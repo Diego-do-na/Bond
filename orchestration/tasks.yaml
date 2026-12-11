@@ -4184,11 +4184,11 @@ tasks:
   agents: []
   tier: heavy
   kind: backend
-  status: claimed
+  status: done
   owner: genaro-claude
   branch: task/T050
   claimed_at: '2026-12-11T05:30:55+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:34:33+00:00'
   agent: claude
   route:
     mode: router
@@ -4199,6 +4199,87 @@ tasks:
     - unlocks 12 (+11.1)
     - backend is a strength (+2.5)
     - heavy task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - docs/agentes.md
+    - src/bond/agents/base.py
+    - src/bond/agents/tools.py
+    - tests/test_agents_base.py
+    commits:
+    - 'feat(agents): add Agent base with tool loop, events and dry mode, plus tool
+      registry'
+    notes: '# T050 handoff: agents/base.py + agents/tools.py
+
+
+      ## Public API
+
+      - `tools.Tool(name: str, description_es: str, schema: dict = {"type": "object",
+      "properties": {}}, fn: Callable)`: frozen dataclass; callable as `tool(**kwargs)`;
+      `to_llm_tool() -> {"name", "description", "input_schema"}`. Validates the name
+      (`[a-zA-Z0-9_-]{1,64}`), a non-empty description, `schema["type"] == "object"`,
+      and rejects async functions.
+
+      - `tools.ToolRegistry(tools: list[Tool] | None = None)`: `register(tool) ->
+      Tool` (duplicate name -> `ValueError`), `get(name) -> Tool` (`KeyError`), `names()`,
+      `functions() -> {name: fn}`, `to_llm_tools() -> list[dict]`, `in`, `len`, iteration.
+
+      - `base.Agent(name: AgentName, system_prompt_es: str, tools: ToolRegistry, bus:
+      EventBus, run_id: str)`; `async run(input: dict) -> dict`; `async emit(type,
+      message, data=None)`. Class attributes `max_steps = 8`, `tier = "standard"`.
+
+      - Hooks: `dry_plan(input) -> list[DryStep]` (required in dry), `dry_output(input,
+      results) -> dict`, `build_prompt(input) -> str`, `parse_output(LLMResult) ->
+      dict`, `decision_message(output) -> str`.
+
+      - `base.DryStep(tool: str, input: dict | Callable[[results], dict])`.
+
+      - `base.AgentError(agent, message, tool=None)`; original exception in `__cause__`.
+
+
+      ## Decisions
+
+      - Event order: `started`, (`tool_call`, `tool_result`)*, `decision`, `finished`.
+      `decision` is published in dry mode too (not only live), so the demo panel looks
+      the same without a key.
+
+      - Mode comes from `get_settings().llm_mode` at each `run`.
+
+      - Live: `llm.run_tool_loop` runs in `asyncio.to_thread`; its `on_step` hands
+      each event to the loop with `run_coroutine_threadsafe(...).result()`, so events
+      keep step order. `already_redacted=True` always (task requirement).
+
+      - Errors: in dry, a failing tool publishes `error` and raises `AgentError(tool=...)`.
+      In live, tool failures go back to the model (`tool_result` with `is_error: true`)
+      as `llm.run_tool_loop` does; only a failure of the loop itself (API error, PII
+      guard) ends in `error` + `AgentError`. No message or `AgentError` text ever
+      includes the exception text, only its type.
+
+      - Event `data` is made JSON-safe (Decimal -> str, dates ISO, Pydantic -> `model_dump`);
+      any value over 4000 chars becomes `{"truncated": true, "chars": n}`.
+
+      - `name` must be an `AgentEvent.agent` literal (`coordinator`, `auditor`, `negotiator`,
+      `builder`, `privacy`); otherwise publishing fails with a Pydantic error.
+
+
+      ## Not done / for later tasks
+
+      - No business tools here (per the task): `detect_leaks`, `draft_cancel_email`,
+      etc. belong to each specialist (SPEC 5.8 lists them under tools.py; the task
+      text moves them out).
+
+      - `Agent` cannot check that its input is redacted. When `privacy.verify` exists,
+      the coordinator should run it on what it passes to agents.
+
+
+      ## Lessons
+
+      - In live mode, agent tools run in a worker thread: they must be sync and must
+      not publish to the bus themselves; return data and let `Agent` emit the events.
+
+      - Tests for agents: use `asyncio.run(agent.run(...))` with a fresh `EventBus()`,
+      and `monkeypatch.chdir(tmp_path)` + unset `ANTHROPIC_API_KEY` + `config.reset_settings()`
+      to force dry.'
+  duration_min: 3.6
 - id: T051
   title: 'agents/auditor.py: especialista que detecta y explica fugas'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -6006,3 +6087,28 @@ memory:
   - frontend
   source: T062
   at: '2026-12-11T05:33:36+00:00'
+- id: M059
+  text: 'In live mode, agent tools run in a worker thread: they must be sync and must
+    not publish to the bus themselves; return data and let `Agent` emit the events.'
+  paths:
+  - src/bond/agents/base.py
+  - src/bond/agents/tools.py
+  - docs/agentes.md
+  - tests/test_agents_base.py
+  kinds:
+  - backend
+  source: T050
+  at: '2026-12-11T05:34:33+00:00'
+- id: M060
+  text: 'Tests for agents: use `asyncio.run(agent.run(...))` with a fresh `EventBus()`,
+    and `monkeypatch.chdir(tmp_path)` + unset `ANTHROPIC_API_KEY` + `config.reset_settings()`
+    to force dry.'
+  paths:
+  - src/bond/agents/base.py
+  - src/bond/agents/tools.py
+  - docs/agentes.md
+  - tests/test_agents_base.py
+  kinds:
+  - backend
+  source: T050
+  at: '2026-12-11T05:34:33+00:00'
