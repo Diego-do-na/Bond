@@ -49,7 +49,7 @@ agents:
     cost: 1
     strengths: [frontend, docs, tests, infra]
     models: {light: "", standard: "", heavy: ""}
-    effort: {light: low, standard: medium, heavy: high}
+    effort: {light: "", standard: "", heavy: ""}
 
   agy:
     cost: 3
