@@ -663,3 +663,46 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T019
+  title: 'privacy/verify.py: verificación final; nada con 10+ dígitos, @, RFC o CURP
+    sobrevive + privacy/header_strip.py: descarta encabezado del estado de cuenta
+    (titular, dirección, client'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    Esta tarea agrupa 2 partes; termina TODAS antes de cerrar. PARTE 1: (a) BUILD
+    — Implementa verify(text) -> tuple[bool, list[str]] que reporta violaciones usando
+    regex_redact.PATTERNS más un patrón de 10+ dígitos seguidos y ''@''; y enforce(text)
+    -> str que, si hay violación, devuelve ''[DESCRIPCION_TACHADA]''. Función assert_clean(transactions)
+    -> list[Transaction] que aplica enforce a cada description y cuenta cuántas fueron
+    reemplazadas por completo. (b) VERIFY — pytest tests/test_privacy_verify.py -q
+    pasa (ya existe). (c) DOCS — Docstring del módulo con la garantía exacta que ofrece
+    verify. PARTE 2: (a) BUILD — Implementa strip_header_lines(lines: list[str]) ->
+    tuple[list[str], int]: devuelve solo las líneas a partir de la primera que parezca
+    movimiento (empieza con fecha válida según ingest.normalize.parse_date) y el número
+    de líneas descartadas; y strip_transactions(transactions) -> list[Transaction]
+    que elimina transacciones cuya description contenga etiquetas típicas de encabezado
+    (''TITULAR'', ''DOMICILIO'', ''NO. DE CLIENTE'', ''RFC DEL CLIENTE'', ''PERIODO'',
+    ''SALDO ANTERIOR'', ''SALDO FINAL''). (b) VERIFY — pytest tests/test_privacy_header.py
+    -q (escríbelo: un bloque de 4 líneas de encabezado + 3 movimientos ⇒ 3 líneas
+    y 4 descartadas; las etiquetas se filtran). (c) DOCS — Docstring con la lista
+    de etiquetas.'
+  scope:
+  - src/bond/privacy/verify.py
+  - tests/test_privacy_verify.py
+  - src/bond/privacy/header_strip.py
+  - tests/test_privacy_header.py
+  depends_on:
+  - T017
+  - T004
+  - T012
+  test_paths:
+  - tests/test_privacy_verify.py
+  - tests/test_privacy_header.py
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
