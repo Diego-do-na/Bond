@@ -6540,11 +6540,11 @@ tasks:
   agents: []
   tier: heavy
   kind: frontend
-  status: claimed
+  status: done
   owner: AaronHero03-copilot
   branch: task/T065
   claimed_at: '2026-12-11T05:56:09+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:00:22+00:00'
   agent: copilot
   route:
     mode: router
@@ -6555,6 +6555,147 @@ tasks:
     - unlocks 6 (+8.4)
     - frontend is a strength (+2.5)
     - heavy task for cost 1 agent (-2.0)
+  handoff:
+    files:
+    - web/src/components/AgentColumn.tsx
+    - web/src/components/DecisionTimeline.tsx
+    - web/src/screens/AgentsLive.module.css
+    - web/src/screens/AgentsLive.test.tsx
+    - web/src/screens/AgentsLive.tsx
+    commits:
+    - 'feat(web): add live agents panel'
+    notes: '# T019 handoff
+
+
+      ## Public functions
+
+
+      - `verify(text: str) -> tuple[bool, list[str]]`
+
+      - `enforce(text: str) -> str`
+
+      - `assert_clean(transactions: list[Transaction]) -> list[Transaction]`
+
+      - `strip_header_lines(lines: list[str]) -> tuple[list[str], int]`
+
+      - `strip_transactions(transactions: list[Transaction]) -> list[Transaction]`
+
+
+      ## Decisions
+
+
+      - `verify` reuses every compiled pattern from `regex_redact.PATTERNS` and also
+      checks contiguous runs of 10+ digits and `@`. Problems are represented by generic
+      labels, never matched PII.
+
+      - `assert_clean` replaces only violating descriptions and copies affected transactions
+      rather than mutating the caller''s objects.
+
+      - `strip_header_lines` recognizes a valid date at the start of a line using
+      `ingest.normalize.parse_date`; if no dated movement is found, it returns no
+      lines.
+
+      - `strip_transactions` matches header labels case- and accent-insensitively
+      and leaves retained transaction objects unchanged.
+
+
+      ## Remaining
+
+
+      - The privacy pipeline and audit modules are separate follow-on work.
+
+
+      ## Lessons
+
+
+      - Final verification must be independent of regex replacement: anything it cannot
+      confidently classify is safer to reject as a whole description.
+
+      - Keep header detection tied to the existing date parser so valid-date rules
+      stay consistent across ingestion and privacy.
+
+
+      # T065 handoff
+
+
+      ## Public functions
+
+
+      - `AgentsLive({ store?: UseBoundStore<StoreApi<RunStore>>, onViewReport?: ()
+      => void }): JSX.Element`
+
+      - `AgentColumn({ agent, events, active }: AgentColumnProps): JSX.Element`
+
+      - `DecisionTimeline({ decisions }: DecisionTimelineProps): JSX.Element`
+
+
+      ## Decisions
+
+
+      - Map `started`, `tool_call`, `tool_result`, `decision`, `error` and `finished`
+      events to agent rows; keep `tool_result` rows in a collapsed per-agent group.
+
+      - Derive the decision timeline from `selectCoordinatorDecisions`; enable report
+      navigation only after the coordinator emits `finished`.
+
+      - Read token/cost totals only from usage metadata on SSE event data. The current
+      API/event mock sends no ledger summary, so the counters show “Sin datos” until
+      supplied.
+
+
+      ## Remaining
+
+
+      - Expose ledger totals in the API or SSE payload to populate token and cost
+      counters during current runs.
+
+
+      ## Lessons
+
+
+      - `AgentEvent.data` is extensible, but current mock/SPEC event shapes do not
+      include ledger totals; do not present invented usage.
+
+      - Run the focused screen check with `npm --prefix web test -- --run src/screens/AgentsLive.test.tsx`;
+      `npm --prefix web run build` also type-checks.'
+    card: '**Provides:** Live agents screen (`AgentsLive`) with 4 agent columns (Coordinador,
+      Auditor, Negociador, Constructor; mobile accordion), SSE event rows (`started`,
+      `tool_call`, `tool_result`, highlighted `decision`, `error`, `finished`), top
+      decision timeline, token/cost counters, active-agent indicator, and ''Ver reporte''
+      action.
+
+      **Files & Signatures:**
+
+      - `web/src/screens/AgentsLive.tsx`: `export interface AgentsLiveProps`, `export
+      function AgentsLive({ store?: UseBoundStore<StoreApi<RunStore>>, onViewReport?:
+      () => void }): JSX.Element`
+
+      - `web/src/components/AgentColumn.tsx`: `export interface AgentColumnProps`,
+      `export function AgentColumn({ agent, events, active }: AgentColumnProps): JSX.Element`
+
+      - `web/src/components/DecisionTimeline.tsx`: `export interface DecisionTimelineProps`,
+      `export function DecisionTimeline({ decisions }: DecisionTimelineProps): JSX.Element`
+
+      **Usage:**
+
+      - Mount `<AgentsLive store={runStore} onViewReport={handleViewReport} />`; `store`
+      defaults if omitted and `onViewReport` fires from the ''Ver reporte'' button.
+
+      - Test/verify: `npm --prefix web test -- --run src/screens/AgentsLive.test.tsx`
+      and `npm --prefix web run build` (includes type-check).
+
+      **Cautions:**
+
+      - `tool_result` events are collapsed per agent to stay legible at 200+ events;
+      decision timeline derives from `selectCoordinatorDecisions` and ''Ver reporte''
+      enables only after coordinator emits `finished`.
+
+      - Token/cost counters read only usage metadata from SSE `AgentEvent.data` and
+      display “Sin datos” until API/SSE exposes ledger totals—never fabricate usage.
+
+      - Keep the `AgentsLive.tsx` header comment''s event→UI mapping in sync with
+      `docs/agentes.md`.'
+  duration_min: 4.2
 - id: T066
   title: 'web/ pantalla Reporte: total ahorrado, tarjetas de fuga con evidencia'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -8337,3 +8478,29 @@ memory:
   - backend
   source: T052
   at: '2026-12-11T05:58:35+00:00'
+- id: M095
+  text: '`AgentEvent.data` is extensible, but current mock/SPEC event shapes do not
+    include ledger totals; do not present invented usage.'
+  paths:
+  - web/src/screens/AgentsLive.tsx
+  - web/src/screens/AgentsLive.module.css
+  - web/src/screens/AgentsLive.test.tsx
+  - web/src/components/AgentColumn.tsx
+  - web/src/components/DecisionTimeline.tsx
+  kinds:
+  - frontend
+  source: T065
+  at: '2026-12-11T06:00:22+00:00'
+- id: M096
+  text: Run the focused screen check with `npm --prefix web test -- --run src/screens/AgentsLive.test.tsx`;
+    `npm --prefix web run build` also type-checks.
+  paths:
+  - web/src/screens/AgentsLive.tsx
+  - web/src/screens/AgentsLive.module.css
+  - web/src/screens/AgentsLive.test.tsx
+  - web/src/components/AgentColumn.tsx
+  - web/src/components/DecisionTimeline.tsx
+  kinds:
+  - frontend
+  source: T065
+  at: '2026-12-11T06:00:22+00:00'
