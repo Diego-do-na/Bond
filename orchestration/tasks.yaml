@@ -439,11 +439,11 @@ tasks:
   agents: []
   tier: light
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T005
   claimed_at: '2026-12-11T04:36:21+00:00'
-  done_at: null
+  done_at: '2026-12-11T04:38:17+00:00'
   agent: claude
   route:
     mode: router
@@ -454,6 +454,174 @@ tasks:
     - unlocks 34 (+15.4)
     - backend is a strength (+2.5)
     - light task for cost 4 agent (-1.5)
+  handoff:
+    files:
+    - src/bond/core/config.py
+    - src/bond/core/ledger.py
+    - tests/test_core_config.py
+    - tests/test_core_ledger.py
+    commits:
+    - 'feat(core): add thread-safe token and cost ledger per run and agent'
+    - 'feat(core): add Settings loader with dry/live mode from .env'
+    notes: '# T005 handoff: core/config.py + core/ledger.py
+
+
+      ## Built
+
+      - `src/bond/core/config.py`: Settings loader (dataclass, no pydantic-settings)
+      with all SPEC 5.1 variables and defaults. Module docstring has the variable/default/effect
+      table (for the README).
+
+      - `src/bond/core/ledger.py`: `Ledger` singleton (thread-safe) with per-run,
+      per-agent token and cost totals. Module docstring documents the `summary` format
+      for the agents panel.
+
+
+      ## Public API
+
+      - `config.get_settings() -> Settings` (lru_cache; loads `./.env` with override=False)
+
+      - `config.reset_settings() -> None`
+
+      - `config.Settings.from_env(env: Mapping[str, str] | None = None) -> Settings`
+      (does not read .env)
+
+      - `Settings.llm_mode -> "live" | "dry"` (live iff ANTHROPIC_API_KEY is non-blank)
+
+      - `Settings` fields: `anthropic_api_key, bond_llm_model, ollama_url, ollama_model,
+      bond_db_url, email_provider, smtp_host, smtp_port:int, smtp_user, smtp_password,
+      smtp_from, resend_api_key, email_allowlist:list[str], bond_host_url, bond_host_token`.
+      Secret fields are hidden from repr.
+
+      - `ledger.Ledger()` and `Ledger.get()` return the same instance.
+
+      - `Ledger.record(run_id, agent, model, input_tokens, output_tokens, cached_tokens=0)
+      -> None` (negative tokens raise ValueError)
+
+      - `Ledger.summary(run_id) -> {"by_agent": {agent: {calls, input_tokens, output_tokens,
+      cached_tokens, total_tokens, estimated_usd}}, "total_tokens": int, "estimated_usd":
+      float}`
+
+      - `Ledger.to_json(run_id) -> str` (same summary plus `run_id`)
+
+      - `Ledger.reset() -> None` (tests only)
+
+      - `ledger.estimate_cost(model, input_tokens, output_tokens, cached_tokens=0)
+      -> Decimal`
+
+      - `ledger.MODEL_PRICES: dict[str, ModelPrice]` (editable; approximate USD per
+      million tokens)
+
+
+      ## Decisions
+
+      - Config is a frozen dataclass plus python-dotenv (already a dependency), so
+      no new package is needed.
+
+      - Blank values count as unset and fall back to the default. An empty ANTHROPIC_API_KEY
+      means dry.
+
+      - `EMAIL_PROVIDER` values other than dry/smtp/resend raise ValueError at load
+      time. This is a misconfiguration, not a missing key, so it fails loudly. The
+      "never raise" rule applies only to missing cloud keys.
+
+      - `EMAIL_ALLOWLIST` is split on commas, trimmed, and lowercased. Empty means
+      an empty list, so nothing is allowed. The allowlist check itself is not in this
+      module; the actions module must do it.
+
+      - `total_tokens = input + output + cached`. Cached tokens are billed at the
+      cache-read rate, and input tokens at the full input rate.
+
+      - `estimated_usd` is a float rounded to 6 decimals, not 2. A single call is
+      often well under one cent, so 2 decimals would show 0.00. This departs from
+      the 2-decimal rule for amounts; it applies to cost estimates, not transaction
+      money.
+
+      - Prices in `MODEL_PRICES` are approximate estimates. Verify them against Anthropic''s
+      pricing page before using them for billing. Models missing from the table record
+      tokens at zero cost.
+
+      - The ledger is in memory only (per process). Persisting it would go through
+      storage.py, which is not in this scope.
+
+
+      ## Not done
+
+      - `make install` was not run: the shell tool blocked it as needing approval,
+      and no `.venv` exists in this worktree. Tests ran with the system python3, which
+      already has the dependencies (pydantic 2.14, pytest 9.2, python-dotenv).
+
+      - The README copy of the config table is not written (the docstring is ready
+      to copy).
+
+      - llm.py must call `Ledger.get().record(...)`. The `test_core_llm.py` tests
+      fail for now because `bond.core.llm` does not exist yet.
+
+
+      ## Lessons
+
+      - `make install` needs approval in agent sessions; if the venv is missing, `python3
+      -m pytest` works when the deps are importable from the system python.
+
+      - Config tests must `monkeypatch.chdir(tmp_path)`. Otherwise a developer''s
+      real `.env` leaks into the environment and makes dry/live tests fail.
+
+      - Call `config.reset_settings()` after changing env vars, because `get_settings()`
+      is cached.
+
+      - `Ledger` is a process-wide singleton: tests need unique run_ids or `Ledger.get().reset()`.
+
+      - Secrets must use `field(repr=False)` in Set'
+    card: '**INTERFACE CARD: T005 (core/config.py, core/ledger.py)**
+
+      1. Provides: env-based Settings with dry/live mode, and a process-wide, thread-safe
+      token and cost Ledger per run and agent.
+
+      2. `config.get_settings() -> Settings` (lru_cache, loads `./.env` with override=False);
+      `config.reset_settings() -> None` (call after changing env vars).
+
+      3. `Settings.from_env(env: Mapping[str,str] | None = None) -> Settings` (does
+      not read .env); `Settings.llm_mode -> "live" | "dry"` (live iff ANTHROPIC_API_KEY
+      is non-blank).
+
+      4. Fields: anthropic_api_key, bond_llm_model, ollama_url, ollama_model, bond_db_url,
+      email_provider, smtp_host, smtp_port:int, smtp_user, smtp_password, smtp_from,
+      resend_api_key, email_allowlist:list[str], bond_host_url, bond_host_token. Secrets
+      are hidden from repr.
+
+      5. `Ledger.get() -> Ledger` (same instance as `Ledger()`); `record(run_id, agent,
+      model, input_tokens, output_tokens, cached_tokens=0) -> None`, called from llm.py.
+
+      6. `summary(run_id) -> {"by_agent": {agent: {calls, input_tokens, output_tokens,
+      cached_tokens, total_tokens, estimated_usd}}, "total_tokens": int, "estimated_usd":
+      float}`.
+
+      7. `to_json(run_id) -> str` (summary plus run_id); `reset() -> None` (tests
+      only).
+
+      8. `estimate_cost(model, input_tokens, output_tokens, cached_tokens=0) -> Decimal`;
+      prices live in editable `MODEL_PRICES` (approximate USD per million tokens).
+      Models missing from the table cost 0.
+
+      9. total_tokens = input + output + cached; estimated_usd is rounded to 6 decimals.
+
+      10. Cautions: negative tokens raise ValueError; an invalid EMAIL_PROVIDER raises
+      at load; an empty EMAIL_ALLOWLIST allows nothing, and the allowlist check itself
+      belongs in the actions module.
+
+      11. Prices are estimates; verify them before billing. The ledger is in memory
+      only, per process. Blank env values count as unset.
+
+      12. Tests: config tests need `monkeypatch.chdir(tmp_path)`; the ledger is a
+      singleton, so use unique run_ids or `Ledger.get().reset()`. test_core_llm.py
+      fails until bond.core.llm exists. Use `'
+  tokens:
+    input: 34
+    output: 19363
+    cache_read: 930971
+    cache_write: 56897
+    sessions: 1
+  duration_min: 1.9
 - id: T006
   title: 'core/llm.py: adaptador Claude con tool-use, json_schema, modo dry y guardia
     anti-PII'
@@ -2926,3 +3094,61 @@ memory:
   - backend
   source: T004
   at: '2026-12-11T04:36:17+00:00'
+- id: M009
+  text: '`make install` needs approval in agent sessions; if the venv is missing,
+    `python3 -m pytest` works when the deps are importable from the system python.'
+  paths:
+  - src/bond/core/config.py
+  - tests/test_core_config.py
+  - src/bond/core/ledger.py
+  - tests/test_core_ledger.py
+  kinds:
+  - backend
+  source: T005
+  at: '2026-12-11T04:38:17+00:00'
+- id: M010
+  text: Config tests must `monkeypatch.chdir(tmp_path)`. Otherwise a developer's real
+    `.env` leaks into the environment and makes dry/live tests fail.
+  paths:
+  - src/bond/core/config.py
+  - tests/test_core_config.py
+  - src/bond/core/ledger.py
+  - tests/test_core_ledger.py
+  kinds:
+  - backend
+  source: T005
+  at: '2026-12-11T04:38:17+00:00'
+- id: M011
+  text: Call `config.reset_settings()` after changing env vars, because `get_settings()`
+    is cached.
+  paths:
+  - src/bond/core/config.py
+  - tests/test_core_config.py
+  - src/bond/core/ledger.py
+  - tests/test_core_ledger.py
+  kinds:
+  - backend
+  source: T005
+  at: '2026-12-11T04:38:17+00:00'
+- id: M012
+  text: '`Ledger` is a process-wide singleton: tests need unique run_ids or `Ledger.get().reset()`.'
+  paths:
+  - src/bond/core/config.py
+  - tests/test_core_config.py
+  - src/bond/core/ledger.py
+  - tests/test_core_ledger.py
+  kinds:
+  - backend
+  source: T005
+  at: '2026-12-11T04:38:17+00:00'
+- id: M013
+  text: Secrets must use `field(repr=False)` in Set
+  paths:
+  - src/bond/core/config.py
+  - tests/test_core_config.py
+  - src/bond/core/ledger.py
+  - tests/test_core_ledger.py
+  kinds:
+  - backend
+  source: T005
+  at: '2026-12-11T04:38:17+00:00'
