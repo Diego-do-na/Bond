@@ -868,3 +868,33 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T025
+  title: 'leaks/fees.py: comisiones evitables vs estructurales'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa detect_fees(transactions) -> list[Leak]: category bank_fee
+    o patrón (COMISION, ANUALIDAD, MANEJO DE CUENTA, INTERESES MORATORIOS, CARGO POR
+    DISPOSICION, SOBREGIRO); evitable=True para anualidad, manejo de cuenta, moratorios,
+    sobregiro; agrupa por tipo; monthly = promedio mensual observado; annual = suma
+    observada escalada a 12 meses; confianza 0.8; details {''fee_type'', ''avoidable'',
+    ''occurrences'', ''category'': ''bank_fee''}; summary con sugerencia (''Tu banco
+    cobra {x} de manejo de cuenta; muchas cuentas lo eliminan con saldo mínimo o nómina'').
+    (b) VERIFY — pytest tests/test_leaks_fees.py -q (escríbelo: anualidad y manejo
+    de cuenta se detectan; un cargo ''COMPRA OXXO'' no). (c) DOCS — Docstring con
+    la tabla fee_type/evitable.'
+  scope:
+  - src/bond/leaks/fees.py
+  - tests/test_leaks_fees.py
+  depends_on:
+  - T004
+  - T013
+  test_paths:
+  - tests/test_leaks_fees.py
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
