@@ -2509,3 +2509,28 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T080
+  title: 'docs/video.md: guion de 2 minutos con tiempos, tomas y texto en pantalla'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Escribe el guion siguiendo SPEC sección 6: por bloque, segundos, qué
+    se ve (pantalla exacta y clic), qué se dice (voz en off en español, ≤35 palabras
+    por bloque), texto en pantalla; lista de preparación previa (correo del equipo
+    abierto en otra pestaña, celular con la URL de la mini-app, datos de ejemplo cargados,
+    Ollama disponible o modo reglas), y plan B si algo falla en vivo. Incluye la toma
+    final de arquitectura (usa docs/arquitectura.png si existe, si no describe el
+    diagrama). (b) VERIFY — Leído en voz alta dura ≤1:50. Cada toma corresponde a
+    una pantalla que existe. (c) DOCS — El propio docs/video.md.'
+  scope:
+  - docs/video.md
+  depends_on:
+  - T076
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: docs
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
