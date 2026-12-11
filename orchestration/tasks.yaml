@@ -1375,3 +1375,33 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T044
+  title: 'replace/views.py: resolver vistas a una configuración lista para el renderizador'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa resolve_view(spec, view_name) -> ViewConfig JSON: para
+    list: columnas (default: primeros 5 campos no computed + computed money), etiquetas,
+    tipo por columna, acción ''nuevo'' y ''ver''; para form: campos editables con
+    widget sugerido (text, number, money, date, checkbox, select, ref-picker con tabla
+    y campo de etiqueta), subformulario para tablas hijas (ref hacia esta tabla) con
+    sus columnas; para detail: secciones campo/valor + tablas hijas + botón imprimir.
+    nav(spec) -> lista de vistas de nivel superior. (b) VERIFY — pytest tests/test_replace_views.py
+    -q (escríbelo: form de cotizaciones incluye subformulario partidas; list de productos
+    tiene columna precio tipo money; nav devuelve 3 entradas). (c) DOCS — Docstring
+    del módulo con el JSON de ViewConfig del cotizador (contrato con host/web); cópialo
+    en el handoff.'
+  scope:
+  - src/bond/replace/views.py
+  - tests/test_replace_views.py
+  depends_on:
+  - T041
+  test_paths:
+  - tests/test_replace_views.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
