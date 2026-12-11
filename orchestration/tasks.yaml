@@ -2630,11 +2630,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T036
   claimed_at: '2026-12-11T05:13:56+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:15:21+00:00'
   agent: claude
   route:
     mode: router
@@ -2645,6 +2645,99 @@ tasks:
     - unlocks 18 (+12.7)
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - docs/miniapps.md
+    - src/bond/replace/examples/cotizador.py
+    commits:
+    - 'feat(replace): add quote builder reference spec with seed and family examples'
+    notes: '# T036: reference specs
+
+
+      ## Built
+
+      - `bond.replace.examples.cotizador.COTIZADOR: MiniAppSpec` (4 tables, 7 views,
+      seed).
+
+      - `get_example(family: str) -> MiniAppSpec`: deep copy. Families: `cotizaciones`,
+      `agenda`, `inventario`, `crm`, `formularios`. Raises `ValueError` otherwise.
+
+      - `docs/miniapps.md`: section "Ejemplo: cotizador" with the spec in JSON (regenerate
+      it if the spec changes).
+
+
+      ## Decisions
+
+      - Seed rows have explicit integer `id`; `ref` fields hold that id.
+
+      - Seed money and quantities are strings; computed fields are not seeded.
+
+      - Minimal examples use the family name as spec `id`.
+
+
+      ## Left undone / watch out
+
+      - engine/seed loader: insert the explicit ids (or keep row order) so refs resolve.
+
+      - `facturación simple` (SPEC 5.6 family) has no example: `get_example` raises.
+      generator/evaluator must handle it.
+
+      - `partidas` has no views (task did not ask); SPEC 5.6 says a form view per
+      table. The UI must edit partidas from the quote''s detail view or add one.
+
+      - Computed order for the engine: partidas.total, then subtotal, iva, total.
+
+
+      ## Tests
+
+      Ran tests/test_replace_cotizador.py and tests/test_replace_validator.py. Did
+      not run the rest of the suite.
+
+
+      ## Lessons
+
+      - `bond` is importable in pytest but not in a bare `python3`; add `src` to `sys.path`.'
+    card: '**INTERFACE CARD: T036 `bond.replace.examples.cotizador`** (`src/bond/replace/examples/cotizador.py`)
+
+      - **Provides:** `COTIZADOR: MiniAppSpec` (id `''cotizador''`, 4 tables, 7 views,
+      seed) and `get_example`. Signatures: `COTIZADOR = ...`, `_EXAMPLES = ...`, `def
+      get_example(family: str) -> MiniAppSpec`.
+
+      - **Call:** `get_example(''cotizaciones'' | ''agenda'' | ''inventario'' | ''crm''
+      | ''formularios'')` returns a deep copy, so mutating it is safe. Any other value
+      raises `ValueError`.
+
+      - **Minimal families:** agenda, inventario, crm, and formularios have 1 table
+      each and use the family name as spec `id`.
+
+      - **Docs:** `docs/miniapps.md`, section "Ejemplo: cotizador", holds the spec
+      as JSON. Regenerate it when the spec changes.
+
+      - **Seed:** each row has an explicit integer `id`, and `ref` fields hold those
+      ids. Money and quantities are strings. Computed fields are not seeded.
+
+      - **Caution, loader:** insert the explicit ids (or keep row order) so refs resolve.
+
+      - **Caution, computed order:** `partidas.total`, then `subtotal`, `iva`, `total`.
+
+      - **Caution, families:** `facturación simple` has no example, so `get_example`
+      raises. Generator and evaluator must handle it.
+
+      - **Caution, views:** `partidas` has no views. Edit it from the quote''s detail
+      view or add a form view (SPEC 5.6 expects one per table).
+
+      - **Caution, imports:** bare `python3` needs `src` on `sys.path`. Under pytest,
+      `bond` imports fine.
+
+      - **Tests:** only `tests/test_replace_cotizador.py` and `tests/test_replace_validator.py`
+      were run. The rest of the suite was not.'
+  tokens:
+    input: 17
+    output: 7260
+    cache_read: 409427
+    cache_write: 50312
+    sessions: 1
+  duration_min: 1.4
 - id: T037
   title: 'replace/engine.py: materializar MiniAppSpec en tablas SQLAlchemy dinámicas'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -4399,3 +4492,14 @@ memory:
   - frontend
   source: T002
   at: '2026-12-11T05:15:07+00:00'
+- id: M034
+  text: '`bond` is importable in pytest but not in a bare `python3`; add `src` to
+    `sys.path`.'
+  paths:
+  - src/bond/replace/examples/cotizador.py
+  - docs/miniapps.md
+  - tests/test_replace_cotizador.py
+  kinds:
+  - backend
+  source: T036
+  at: '2026-12-11T05:15:21+00:00'
