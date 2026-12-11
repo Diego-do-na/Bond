@@ -2335,3 +2335,33 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T071
+  title: 'tests/test_e2e_core.py: CSV sintético → run completo en dry → reporte, acciones
+    y spec'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Prueba de punta a punta con TestClient: POST /runs demo=true, espera
+    (poll) status done ≤30 s, GET report ⇒ fugas de expected.json, GET actions ⇒ ≥1
+    de cada kind cancel_email/claim_email/replace_with_miniapp, POST confirm de la
+    cancel ⇒ sent y .eml en outbox, POST propose+publish ⇒ url local, GET /a/{id}/spec
+    ⇒ 200, POST edit ⇒ version 2. Todo en dry, sin red. Marca con pytest.mark.e2e.
+    (b) VERIFY — pytest tests/test_e2e_core.py -q pasa en <60 s. (c) DOCS — docs/e2e.md
+    con la secuencia y tiempos medidos.'
+  scope:
+  - tests/test_e2e_core.py
+  - docs/e2e.md
+  depends_on:
+  - T057
+  - T058
+  - T059
+  - T060
+  test_paths:
+  - tests/test_e2e_core.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: tests
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
