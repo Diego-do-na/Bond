@@ -2875,11 +2875,21 @@ tasks:
   agents: []
   tier: heavy
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T037
+  claimed_at: '2026-12-11T05:17:02+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 13.28
+    tier: heavy
+    kind: backend
+    reasons:
+    - unlocks 15 (+12.0)
+    - backend is a strength (+2.5)
+    - heavy task for cost 4 agent (-0.5)
 - id: T038
   title: 'replace/crud.py: list/get/create/update/delete genéricos con validación
     y campos computed'
