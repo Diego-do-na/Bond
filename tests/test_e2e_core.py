@@ -26,9 +26,9 @@ from bond.core.models import Leak, LeakKind
 
 pytestmark = pytest.mark.e2e
 
-EXPECTED = json.loads(
-    (Path(__file__).resolve().parents[1] / "data" / "synthetic" / "expected.json").read_text(encoding="utf-8")
-)
+SYNTHETIC_DIR = Path(__file__).resolve().parents[1] / "data" / "synthetic"
+EXPECTED = json.loads((SYNTHETIC_DIR / "expected.json").read_text(encoding="utf-8"))
+DEMO_USER = {"name": "Usuaria Ficticia Demo", "email": "usuaria.demo@example.com", "last4": "0000"}
 RUN_TIMEOUT_S = 30
 FINISHED = {"done", "failed"}
 
@@ -62,6 +62,20 @@ def start_demo_run(client: TestClient) -> str:
     return r.json()["run_id"]
 
 
+def start_upload_run(client: TestClient) -> str:
+    """Same synthetic CSVs as multipart upload, with a synthetic user profile.
+
+    The demo path always runs with an empty `UserProfile`, and every
+    `email_contact` in `data/cancel_steps.yaml` is empty, so a demo cancellation
+    has no recipient and `missing_fields` (it confirms as `failed`). The upload
+    path carries name/email/last4, which makes a sendable cancellation.
+    """
+    files = [("files[]", (p.name, p.read_bytes(), "text/csv")) for p in sorted(SYNTHETIC_DIR.glob("*.csv"))]
+    r = client.post("/runs", files=files, data=DEMO_USER)
+    assert r.status_code == 202, r.text
+    return r.json()["run_id"]
+
+
 def wait_finished(client: TestClient, run_id: str) -> dict:
     """Poll GET /runs/{id} until a terminal status, at most RUN_TIMEOUT_S."""
     deadline = time.monotonic() + RUN_TIMEOUT_S
@@ -75,11 +89,15 @@ def wait_finished(client: TestClient, run_id: str) -> dict:
         time.sleep(0.1)
 
 
+# expected.json (generator) names fee types in English; leaks.fees uses Spanish ones.
+FEE_TYPES = {"account_maintenance": "manejo_de_cuenta", "annual_fee": "anualidad"}
+
+
 def leak_key(leak: dict) -> tuple[str, str]:
     """(kind, merchant) with fees keyed by fee_type: their merchant is 'Comisión bancaria: <label>'."""
     if leak["kind"] == "avoidable_fee":
         fee_type = leak.get("fee_type") or (leak.get("details") or {}).get("fee_type")
-        return leak["kind"], f"fee:{fee_type}"
+        return leak["kind"], f"fee:{FEE_TYPES.get(fee_type, fee_type)}"
     return leak["kind"], leak["merchant"]
 
 
@@ -127,8 +145,13 @@ def test_demo_run_end_to_end(client):
     assert all(a["status"] == "proposed" and a["confirm_token"] for a in actions)
     timings["report+actions"] = time.monotonic() - t0 - timings["run"]
 
-    # 4. confirming a cancellation sends it (dry) and leaves one .eml in outbox/
-    cancel = next(a for a in actions if a["kind"] == "cancel_email" and a["payload"].get("to"))
+    # 4. confirming a cancellation sends it (dry) and leaves one .eml in outbox/.
+    #    Needs a run with a user profile (see start_upload_run).
+    upload_run_id = start_upload_run(client)
+    assert wait_finished(client, upload_run_id)["status"] == "done"
+    upload_actions = client.get(f"/runs/{upload_run_id}/actions").json()
+    cancel = next(a for a in upload_actions
+                  if a["kind"] == "cancel_email" and a["payload"].get("to") and not a["payload"].get("missing_fields"))
     r = client.post(f"/actions/{cancel['id']}/confirm", json={"token": cancel["confirm_token"]})
     assert r.status_code == 200, r.text
     assert r.json()["status"] == "sent", r.json()

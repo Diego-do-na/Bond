@@ -27,12 +27,19 @@ El cwd es `tmp_path`, así que `outbox/` no ensucia el repositorio.
 2. Poll a `GET /runs/{id}` cada 0.1 s hasta `done`/`failed`, con un límite de 30 s.
 3. `GET /runs/{id}/report` → cada fuga de `data/synthetic/expected.json`
    aparece con su `kind` y su comercio. Las comisiones se comparan por `fee_type`,
-   porque su comercio es `Comisión bancaria: <etiqueta>`. Las suscripciones
-   fantasma también se comparan por monto mensual.
+   porque su comercio es `Comisión bancaria: <etiqueta>`. Además, `expected.json`
+   usa nombres en inglés (`account_maintenance`, `annual_fee`) y `leaks.fees` usa
+   nombres en español (`manejo_de_cuenta`, `anualidad`); la prueba los traduce.
+   Las suscripciones fantasma también se comparan por monto mensual.
 4. `GET /runs/{id}/actions` → al menos un `cancel_email` y un `claim_email`,
    todas las acciones en `proposed` y con `confirm_token`.
-5. `POST /actions/{id}/confirm {token}` sobre una cancelación → `sent`, y queda un
-   `.eml` en `outbox/`.
+5. Segundo run: `POST /runs` multipart con los mismos `data/synthetic/*.csv` y un
+   perfil ficticio (`name`, `email`, `last4`), poll hasta `done`. Después,
+   `POST /actions/{id}/confirm {token}` sobre una de sus cancelaciones → `sent`, y
+   queda un `.eml` en `outbox/`. Hace falta este segundo run porque el demo corre con
+   un `UserProfile` vacío y todos los `email_contact` de `data/cancel_steps.yaml`
+   están vacíos. Así, una cancelación del demo no tiene destinatario y trae
+   `missing_fields`, y al confirmarla queda en `failed`.
 6. `POST /apps/propose` → `spec_id`. Luego `POST /apps/{spec_id}/publish` →
    `{url: http://localhost:8000/a/{spec_id}, mode: local, version: 1}`.
 7. `GET /a/{spec_id}/spec` → `200` con el spec.
@@ -57,16 +64,22 @@ propone `replace_with_miniapp` en el run demo.
 
 ## Tiempos medidos
 
-Pendiente. En la sesión de T071 no se pudo ejecutar pytest porque el entorno de
-trabajo pedía aprobación para cada comando de pytest o venv. Corre la prueba con
-`-s`: la última línea imprime
+El agente de T071 no pudo ejecutar pytest: el entorno de trabajo pedía aprobación
+para cada comando de pytest o venv. La única medición real viene del verificador
+de Cauce (intento 1, 2026-12-11): el archivo completo tardó **3.61 s**
+(`1 failed, 1 xfailed`). Ese intento falló en el paso 3, por los nombres de
+`fee_type`, pero el run demo y el xfail sí corrieron completos: cada run tarda
+pocos segundos, muy por debajo del límite de 30 s.
+
+Para medir cada paso, corre la prueba con `-s`. La última línea imprime
 `e2e timings (s), family=...: run=..., report+actions=..., actions+apps=..., total=...`.
-Anota aquí esos valores. El objetivo es que el run tarde 30 s o menos y el archivo
-completo menos de 60 s.
+`actions+apps` incluye el segundo run (con perfil), la confirmación y
+propose/publish/edit.
 
 | Paso | Tiempo (s) |
 |---|---|
-| run demo hasta `done` | pendiente |
-| reporte + acciones | pendiente |
-| confirmar + propose/publish/edit | pendiente |
-| total del archivo | pendiente |
+| archivo completo, intento 1 (falló en el paso 3) | 3.61 |
+| run demo hasta `done` | pendiente (`-s`) |
+| reporte + acciones | pendiente (`-s`) |
+| segundo run + confirmar + propose/publish/edit | pendiente (`-s`) |
+| total del archivo, en verde | pendiente; objetivo < 60 |
