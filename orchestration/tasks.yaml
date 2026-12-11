@@ -1993,3 +1993,37 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T060
+  title: 'api/routes_apps.py: proponer, publicar y editar mini-apps; runtime local
+    en /a/{id}'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa POST /apps/propose {run_id, leak_id} ⇒ Builder en modo
+    propose ⇒ MiniAppSpec + spec_id; POST /apps/{spec_id}/publish ⇒ replace.publish
+    ⇒ {''url''}; POST /apps/{spec_id}/edit {instruction} ⇒ nl_edit + (edit_remote
+    si está en host, si no migrate local) ⇒ {spec, url, version}; y, para el modo
+    local, monta las mismas rutas de host/app.py bajo /a/{id} reutilizando sus routers
+    (importa de host.app las funciones, no copies) y sirve host/web/dist si existe.
+    (b) VERIFY — pytest tests/test_api_apps.py -q (escríbelo en dry sin BOND_HOST_URL:
+    propose devuelve spec válida; publish devuelve url local; edit sube version; GET
+    /a/{id}/spec responde). (c) DOCS — Docstring del router con la nota de modo local
+    vs host.'
+  scope:
+  - src/bond/api/routes_apps.py
+  - tests/test_api_apps.py
+  depends_on:
+  - T056
+  - T053
+  - T045
+  - T042
+  - T043
+  test_paths:
+  - tests/test_api_apps.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
