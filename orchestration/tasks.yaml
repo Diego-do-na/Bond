@@ -1767,3 +1767,37 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T053
+  title: 'agents/builder.py: especialista que evalúa, propone y publica la mini-app'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa Builder(Agent) y registra en este archivo sus herramientas
+    evaluate_replacement (replace.evaluator.evaluate), propose_miniapp (replace.generator.propose_spec)
+    y publish_miniapp (replace.publish.publish): input {leak, user, business_context}
+    → evaluate_replacement; si replaceable: propose_miniapp(family), valida, guarda
+    spec (storage.save_spec) y emite decision (''Propongo {name} con {n} tablas'');
+    publish solo cuando se le pide explícitamente con input {''publish'': True, ''spec_id''}
+    (lo dispara la API tras confirmación del usuario) y entonces emite tool_result
+    con la URL. dry_plan usa el ejemplo de la familia. (b) VERIFY — pytest tests/test_agents_builder.py
+    -q (escríbelo en dry: ghost de Canva ⇒ spec guardada de familia ''formularios''
+    o ''cotizaciones'' según evaluator; publish con BOND_HOST_URL vacío devuelve url
+    local). (c) DOCS — Docstring del módulo.'
+  scope:
+  - src/bond/agents/builder.py
+  - tests/test_agents_builder.py
+  depends_on:
+  - T050
+  - T009
+  - T040
+  - T041
+  - T045
+  test_paths:
+  - tests/test_agents_builder.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
