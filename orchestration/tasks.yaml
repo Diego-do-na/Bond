@@ -6044,11 +6044,11 @@ tasks:
   agents: []
   tier: heavy
   kind: frontend
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T047
   claimed_at: '2026-12-11T06:11:29+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:18:08+00:00'
   agent: claude
   route:
     mode: router
@@ -6058,6 +6058,130 @@ tasks:
     reasons:
     - unlocks 1 (+3.0)
     - heavy task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - host/web/src/components/RefPicker.tsx
+    - host/web/src/components/SubForm.tsx
+    - host/web/src/views/FormView.module.css
+    - host/web/src/views/FormView.test.tsx
+    - host/web/src/views/FormView.tsx
+    commits:
+    - 'feat(host-web): add generic form view with child subform and validation'
+    notes: '# T047 handoff: host/web generic form
+
+
+      ## Built
+
+      - `host/web/src/views/FormView.tsx`: create/edit form for a `form` view. Widgets
+      per type (text, number, money 2 dec, date, bool checkbox, select, ref via RefPicker),
+      Spanish validation, child-table subform, live read-only computed fields (client
+      copy of `bond.replace.formulas`, exact BigInt rational math, round half up).
+
+      - `host/web/src/components/SubForm.tsx`: add/remove rows of a child table.
+
+      - `host/web/src/components/RefPicker.tsx`: `<select>` that loads the referred
+      table.
+
+      - `host/web/src/views/FormView.module.css`, `FormView.test.tsx`.
+
+
+      ## Public API
+
+      - `default FormView({ appId: string, spec: MiniAppSpec, view: ViewConfig, rowId?:
+      string | number, onSaved?: (row: Row) => void, onCancel?: () => void })`
+
+      - `evaluateFormula(formula: string, row: Record<string, unknown>, children?:
+      Record<string, Record<string, unknown>[]>): string | null` ("1624.00")
+
+      - `computeRow(table: TableConfig, values, children?)`, `validateField(field,
+      value): string | null`, `toFixedString(q, places)`, `groupThousands(fixed)`
+
+      - `RefPicker` default; `loadRows(appId, table): Promise<Row[]>` (accepts `Row[]`
+      or the host''s `{rows,total}` envelope); `rowLabel(spec, table, row)`
+
+      - `SubForm` default; type `DraftRow = { key, id?, values }`
+
+
+      Save order: parent create/update → child deletes → child create/update with
+      link field = parent id → re-read parent and call `onSaved`. Ids are remembered,
+      so a retry after a partial failure does not duplicate rows.
+
+
+      ## Not done / for others
+
+      - **Tests NOT run**: node/npm were not on PATH in this environment. Run `npm
+      ci --prefix host/web && npm --prefix host/web test -- --run src/views/FormView.test.tsx`
+      and `npm --prefix host/web run build`.
+
+      - `App.tsx` (out of scope) still shows "disponible próximamente" for form views;
+      wire it with `<FormView appId={route.appId} spec={spec} view={view} />` to see
+      the quote flow in a browser.
+
+      - `api.listRows` is typed `Row[]` but `host/app.py` returns `{rows, total, limit,
+      offset}`; `App.tsx` list view is affected. Fix `api.ts` (out of my scope); `loadRows`
+      already tolerates both.
+
+      - Edit mode reads via the list endpoint (first 100 rows); there is no `getRow`
+      in `api.ts`.
+
+
+      ## Lessons
+
+      - `host/app.py` GET `/apps/{id}/{table}` returns `{rows,total,limit,offset}`,
+      not a bare array; unwrap `.rows`.
+
+      - In host/web tests, `<output>` has implicit role `status`; query computed values
+      by `getByLabelText`, not `getByRole("status")`.
+
+      - Client formulas must mirror `bond.replace.formulas` (ROUND_HALF_UP away from
+      zero, x/0 = 0, empty field = 0); use exact BigInt math, not JS floats.'
+    card: '- **Provides:** generic `form` view, create and edit modes: per-widget
+      inputs (text, number, money 2 dec, date, checkbox, select, ref), Spanish validation,
+      child-table subform, live read-only computed fields.
+
+      - **Entry:** `host/web/src/views/FormView.tsx` (+ `FormView.module.css`, `FormView.test.tsx`);
+      `host/web/src/components/SubForm.tsx`; `host/web/src/components/RefPicker.tsx`.
+
+      - **FormView:** `default FormView({ appId: string, spec: MiniAppSpec, view:
+      ViewConfig, rowId?: string | number, onSaved?: (row: Row) => void, onCancel?:
+      () => void })`
+
+      - **Pure helpers (FormView.tsx):** `evaluateFormula(formula: string, row: Record<string,
+      unknown>, children?): string | null` (returns e.g. "1624.00"); `computeRow(table:
+      TableConfig, values, children?)`; `validateField(field: FieldConfig, value:
+      string | boolean): string | null`; `toFixedString(q, places)`; `groupThousands(fixed:
+      string): string`.
+
+      - **RefPicker:** `loadRows(appId: string, table: string): Promise<Row[]>` (accepts
+      `Row[]` or `{rows,total}`); `rowLabel(spec, table, row): string`; default export
+      `RefPicker` is a `<select>`.
+
+      - **SubForm:** default export `SubForm`; `type DraftRow = { key, id?, values
+      }`.
+
+      - **Save order:** parent create/update → child deletes → child create/update
+      with link field = parent id → re-read parent → `onSaved`. Ids are remembered,
+      so retries after partial failure don''t duplicate rows.
+
+      - **Formula caution:** the client copy must mirror `bond.replace.formulas` (ROUND_HALF_UP
+      away from zero, x/0 = 0, empty = 0) and use exact BigInt math, not JS floats.
+
+      - **Unverified:** tests were NOT run (node/npm not on PATH). Run `npm ci --prefix
+      host/web && npm --prefix host/web test -- --run src/views/FormView.test.tsx`
+      and `npm --prefix host/web run build`.
+
+      - **Not wired:** `App.tsx` still shows "disponible próximamente" for form views;
+      wire with `<FormView appId={route.appId} spec={spec} view={view} />`. Browser
+      quote flow (total with IVA) is not verified.
+
+      - **API bug:** `api.listRows` is typed `Ro'
+  tokens:
+    input: 50
+    output: 40314
+    cache_read: 1461561
+    cache_write: 80048
+    sessions: 1
+  duration_min: 6.7
 - id: T048
   title: 'host/web: vista lista genérica (búsqueda, columnas por tipo, botón nuevo)
     + host/web: vista detalle imprimible + barra de navegación + caja de edición por
@@ -10437,3 +10561,42 @@ memory:
   - backend
   source: T051
   at: '2026-12-11T06:16:31+00:00'
+- id: M130
+  text: '`host/app.py` GET `/apps/{id}/{table}` returns `{rows,total,limit,offset}`,
+    not a bare array; unwrap `.rows`.'
+  paths:
+  - host/web/src/views/FormView.tsx
+  - host/web/src/views/FormView.module.css
+  - host/web/src/views/FormView.test.tsx
+  - host/web/src/components/RefPicker.tsx
+  - host/web/src/components/SubForm.tsx
+  kinds:
+  - frontend
+  source: T047
+  at: '2026-12-11T06:18:08+00:00'
+- id: M131
+  text: In host/web tests, `<output>` has implicit role `status`; query computed values
+    by `getByLabelText`, not `getByRole("status")`.
+  paths:
+  - host/web/src/views/FormView.tsx
+  - host/web/src/views/FormView.module.css
+  - host/web/src/views/FormView.test.tsx
+  - host/web/src/components/RefPicker.tsx
+  - host/web/src/components/SubForm.tsx
+  kinds:
+  - frontend
+  source: T047
+  at: '2026-12-11T06:18:08+00:00'
+- id: M132
+  text: Client formulas must mirror `bond.replace.formulas` (ROUND_HALF_UP away from
+    zero, x/0 = 0, empty field = 0); use exact BigInt math, not JS floats.
+  paths:
+  - host/web/src/views/FormView.tsx
+  - host/web/src/views/FormView.module.css
+  - host/web/src/views/FormView.test.tsx
+  - host/web/src/components/RefPicker.tsx
+  - host/web/src/components/SubForm.tsx
+  kinds:
+  - frontend
+  source: T047
+  at: '2026-12-11T06:18:08+00:00'
