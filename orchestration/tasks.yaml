@@ -3067,11 +3067,11 @@ tasks:
   agents: []
   tier: light
   kind: data
-  status: claimed
+  status: done
   owner: AaronHero03-agy
   branch: task/T030
   claimed_at: '2026-12-11T05:33:40+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:39:04+00:00'
   agent: agy
   route:
     mode: router
@@ -3082,6 +3082,85 @@ tasks:
     - unlocks 12 (+11.1)
     - data is a strength (+2.5)
     - light task for cost 3 agent (-1.0)
+  handoff:
+    files:
+    - data/cancel_steps.yaml
+    - src/bond/actions/steps.py
+    - tests/test_actions_steps.py
+    commits:
+    - 'feat(actions): add merchant cancellation steps catalog and lookup'
+    notes: '# Handoff: T030 (`actions/steps.py` + `data/cancel_steps.yaml`)
+
+
+      ## What was built
+
+      - `data/cancel_steps.yaml`: cancellation steps catalog in es-MX for 19 canonical
+      merchants (`Netflix`, `Spotify`, `Disney+`, `HBO Max`, `Amazon Prime`, `YouTube
+      Premium`, `Apple`, `Google`, `Microsoft 365`, `Adobe`, `Canva`, `Dropbox`, `Smart
+      Fit`, `Sports World`, `Uber One`, `Rappi Pro`, `Telcel`, `Totalplay`, `Izzi`),
+      each with `email_contact` (left empty `""` where no official public cancellation
+      email exists), `url_cancel`, `steps` (3-4 steps), and `notes`.
+
+      - `src/bond/actions/steps.py`: YAML loader and case/whitespace-insensitive merchant
+      lookup with generic fallback.
+
+      - `tests/test_actions_steps.py`: 5 unit tests covering YAML loading, merchant
+      coverage, step types/counts, case-insensitive lookup, and generic fallback.
+
+
+      ## Public API
+
+      - `CancelSteps(merchant: str, email_contact: str = "", url_cancel: str = "",
+      steps: list[str] = ..., notes: str = "", is_generic: bool = False)` (frozen
+      dataclass)
+
+      - `lookup(merchant: str) -> CancelSteps`
+
+      - `load_catalog(path: Path | None = None) -> dict[str, CancelSteps]`
+
+      - `list_merchants() -> list[str]`
+
+      - Constants: `DATA_PATH: Path`, `GENERIC_STEP: str`
+
+
+      ## Decisions
+
+      - Left `email_contact` as `""` for all 19 merchants rather than inventing unverified
+      corporate cancellation emails; callers should fall back to user-supplied or
+      allowlisted demo recipients when `email_contact` is empty.
+
+      - Resolved `DATA_PATH` relative to `steps.py` (`Path(__file__).resolve().parents[3]
+      / "data" / "cancel_steps.yaml"`) so lookup works regardless of CWD.
+
+
+      ## What is left undone
+
+      - Nothing for T030.
+
+
+      ## Lessons
+
+      - Run tests via `.venv/bin/pytest <test_path> -q` after `make install` if `pytest`
+      is not on PATH in the worktree.'
+    card: "**INTERFACE CARD — T030: Merchant Cancellation Steps (`bond.actions.steps`)**\n\
+      - **Provides**: es-MX cancellation catalog for 19 canonical merchants (`data/cancel_steps.yaml`)\
+      \ and case/whitespace-insensitive lookup with generic fallback (`src/bond/actions/steps.py`).\n\
+      - **Files**: `src/bond/actions/steps.py`, `data/cancel_steps.yaml`, `tests/test_actions_steps.py`.\n\
+      - **Model**: `CancelSteps(merchant: str, email_contact: str = \"\", url_cancel:\
+      \ str = \"\", steps: list[str] = ..., notes: str = \"\", is_generic: bool =\
+      \ False)` (frozen dataclass).\n- **Functions**:\n  - `lookup(merchant: str)\
+      \ -> CancelSteps` — returns matching merchant or generic fallback (`GENERIC_STEP`).\n\
+      \  - `load_catalog(path: Path | None = None) -> dict[str, CancelSteps]` — loads\
+      \ YAML from `path` or `DATA_PATH`.\n  - `list_merchants() -> list[str]` — returns\
+      \ the 19 canonical merchant names.\n- **Constants**: `DATA_PATH: Path` (resolved\
+      \ relative to `steps.py`, works regardless of CWD), `GENERIC_STEP: str`.\n-\
+      \ **Usage**: `from bond.actions.steps import lookup, list_merchants, load_catalog,\
+      \ CancelSteps`; e.g., `lookup(\"Netflix\")` (≥3 steps) or `lookup(\"Desconocido\"\
+      )` (generic fallback).\n- **Cautions**: `email_contact` is `\"\"` for all 19\
+      \ merchants (no invented corporate emails)—fall back to user-supplied or allowlisted\
+      \ demo recipients when empty. `CancelSteps` is frozen.\n- **Verify**: `.venv/bin/pytest\
+      \ tests/test_actions_steps.py -q` (if `pytest` is not on PATH)."
+  duration_min: 5.4
 - id: T031
   title: 'actions/cancel_email.py y claim_email.py: construir Action.payload desde
     una Leak'
@@ -6345,3 +6424,14 @@ memory:
   - backend
   source: T019
   at: '2026-12-11T05:38:52+00:00'
+- id: M065
+  text: Run tests via `.venv/bin/pytest <test_path> -q` after `make install` if `pytest`
+    is not on PATH in the worktree.
+  paths:
+  - src/bond/actions/steps.py
+  - data/cancel_steps.yaml
+  - tests/test_actions_steps.py
+  kinds:
+  - data
+  source: T030
+  at: '2026-12-11T05:39:04+00:00'
