@@ -7041,11 +7041,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: genaro-claude
   branch: task/T060
   claimed_at: '2026-12-11T06:08:57+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:13:02+00:00'
   agent: claude
   route:
     mode: router
@@ -7057,6 +7057,69 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (-0.1)
+  handoff:
+    files:
+    - src/bond/api/routes_apps.py
+    - tests/test_api_apps.py
+    commits:
+    - 'feat(api): add mini-app propose, publish and edit routes with local runtime'
+    notes: '# T060 handoff: api/routes_apps.py
+
+
+      ## Public API (router included by `bond.api.app`)
+
+      - `POST /apps/propose` `{run_id, leak_id, business_context?}` -> `{spec_id,
+      spec, family, reason_es}`; `422 not_replaceable`, `404` unknown leak, `502 builder_failed`.
+
+      - `POST /apps/{spec_id}/publish` `{run_id?}` -> `{url, app_id, version, mode}`;
+      with `run_id` the builder-style event goes to the run''s bus (`publish_and_announce`).
+
+      - `POST /apps/{spec_id}/edit` `{instruction}` -> `{spec, url, version, reason_es}`;
+      `422 not_understood` / `invalid_spec`, `502 edit_failed` (host).
+
+      - Local runtime: `GET /a/{id}` (index.html or a "build the runtime" page), `GET
+      /assets/{file}`, and `/a/{id}/...` = bond-host''s API (`/apps/{id}/...`) on
+      Bond''s own DB; `POST /a/{id}/edit` = local edit.
+
+
+      ## Decisions
+
+      - Reuse, not copy: `/a/{id}/{rest}` builds bond-host''s app with `host.app.create_app(database_url=BOND_DB_URL,
+      token="")` once per DB URL and forwards the raw ASGI request with the path rewritten
+      to `/apps/{id}/{rest}` (a `Response` subclass whose `__call__` calls the host
+      app). No token is needed locally because publishing to that host app never happens;
+      specs are registered straight into its `host_apps` table.
+
+      - `storage` is the source of truth: before each `/a/{id}` request the latest
+      spec from `storage` is copied into the host''s `host_apps` if newer; `POST /a/{id}/edit`
+      is intercepted so edits go through storage + local migration, not the host''s
+      own edit.
+
+      - Edit routing: host (`edit_remote`) only when `BOND_HOST_URL` is set **and**
+      the saved URL is not local. A spec never published is edited and saved without
+      migration (publish materializes it later).
+
+      - Builder errors are mapped to 502 without exception text.
+
+
+      ## For other tasks
+
+      - **Runtime (host/web):** in local mode the API base is `/a/{id}` and only `/a/{id}`
+      serves the page, so the SPA must keep its routes in the hash (`/a/{id}#/productos/3`).
+      In bond-host the API base is `/apps/{id}` and `/a/{id}/*` serves the page. A
+      runtime that reads its API base from where it was loaded handles both.
+
+      - The local runtime needs a file/server DB: with `BOND_DB_URL=sqlite:///:memory:`
+      the host app opens a different, empty database.
+
+
+      ## Lessons
+
+      - To mount another FastAPI app under a different path shape from inside an APIRouter
+      (no middleware access), return a `Response` subclass that forwards `scope`/`receive`/`send`
+      with a rewritten `path`; the body is untouched as long as the endpoint declares
+      no body parameter.'
+  duration_min: 4.1
 - id: T061
   title: web/src/theme.ts + globals.css + componentes base (Button, Card, Badge, Progress,
     Money)
@@ -10107,3 +10170,15 @@ memory:
   - backend
   source: T027
   at: '2026-12-11T06:12:34+00:00'
+- id: M125
+  text: To mount another FastAPI app under a different path shape from inside an APIRouter
+    (no middleware access), return a `Response` subclass that forwards `scope`/`receive`/`send`
+    with a rewritten `path`; the body is untouched as long as the endpoint declares
+    no body parameter.
+  paths:
+  - src/bond/api/routes_apps.py
+  - tests/test_api_apps.py
+  kinds:
+  - backend
+  source: T060
+  at: '2026-12-11T06:13:02+00:00'
