@@ -5687,11 +5687,19 @@ tasks:
   agents: []
   tier: standard
   kind: infra
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: genaro-claude
+  branch: task/T044
+  claimed_at: '2026-12-11T06:16:43+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: -1.36
+    tier: standard
+    kind: infra
+    reasons:
+    - standard task for cost 4 agent (-0.5)
 - id: T045
   title: 'replace/publish.py: publicar spec + seed en bond-host y devolver URL'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
