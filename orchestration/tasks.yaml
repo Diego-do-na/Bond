@@ -2265,3 +2265,37 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T072
+  title: 'web/ pantalla Agentes en vivo: panel con coordinador y especialistas, decisiones
+    y costo'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa src/screens/AgentsLive.tsx: 4 columnas (móvil: acordeón)
+    Coordinador, Auditor, Negociador, Constructor; cada evento SSE se agrega como
+    fila con icono por type (started, tool_call con nombre de herramienta, tool_result,
+    decision resaltada, error); las decisiones se muestran además en una línea de
+    tiempo superior (''Netflix: enviar baja, porque …''); contador de tokens/costo
+    del run; animación sutil de ''trabajando'' por agente activo; botón ''Ver reporte''
+    se habilita al evento finished del coordinador. Debe seguir legible con 200+ eventos
+    (virtualiza o colapsa tool_result). (b) VERIFY — npm test -- --run src/screens/AgentsLive.test.tsx
+    pasa con el mock temporizado (eventos se asignan a su columna; decision aparece
+    en la línea de tiempo; botón se habilita al terminar). (c) DOCS — Comentario de
+    cabecera con el mapeo evento→UI (contrato con docs/agentes.md).'
+  scope:
+  - web/src/screens/AgentsLive.tsx
+  - web/src/screens/AgentsLive.module.css
+  - web/src/screens/AgentsLive.test.tsx
+  - web/src/components/AgentColumn.tsx
+  - web/src/components/DecisionTimeline.tsx
+  depends_on:
+  - T068
+  - T069
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: heavy
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
