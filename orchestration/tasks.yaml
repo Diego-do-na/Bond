@@ -2466,11 +2466,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T024
   claimed_at: '2026-12-11T05:27:51+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:29:23+00:00'
   agent: claude
   route:
     mode: router
@@ -2481,6 +2481,79 @@ tasks:
     - unlocks 11 (+10.8)
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - src/bond/leaks/duplicates.py
+    - tests/test_leaks_duplicates.py
+    commits:
+    - 'feat(leaks): detect duplicate charges within 3 days or twice in a month'
+    notes: "# T024: bond.leaks.duplicates\n\n## Public API\n`detect_duplicates(transactions:\
+      \ list[Transaction], recurring: list[Recurring]) -> list[Leak]`\n- Constants:\
+      \ `WINDOW_DAYS = 3`, `RULE_CONFIDENCE = {1: 0.9, 2: 0.75}`.\n- One leak per\
+      \ repeated charge, sorted by repeat date then merchant.\n- `monthly_amount ==\
+      \ annual_amount` = repeated amount; `evidence` = [original id, repeat id].\n\
+      - `details = {\"dates\": [iso, iso], \"rule\": 1|2, \"category\": str|None}`.\n\
+      \n## Decisions\n- Rule 2 requires the same amount too.\n- Rule 2 skips merchants\
+      \ with 2+ charges in more than half of their months (same heuristic as ghost).\n\
+      - Three equal charges give two leaks; a rule 1 repeat is not re-checked by rule\
+      \ 2.\n\n## Left undone / risks (for ingest owners and report)\n- `Transaction.id`\
+      \ = date|amount|description|source. Two identical lines in ONE file share an\
+      \ id, so\n  dedupe-by-id (and this detector) would drop a real same-day double\
+      \ charge. The ingest parser or\n  gen_synthetic (planted Telcel duplicate, same\
+      \ day) must make the two rows differ in description\n  (e.g. reference) or ids\
+      \ must otherwise be made distinct.\n- The same movement in two overlapping files\
+      \ has different ids (source differs), so dedupe-by-id\n  keeps both and rule\
+      \ 1 reports a false duplicate.\n\n## Tests\n`python3 -m pytest tests/test_leaks_duplicates.py\
+      \ -q`: 6 passed. Full suite not run.\n\n## Lessons\n- `Transaction.make_id`\
+      \ includes `source`: dedupe by id does not remove overlaps across files, and\
+      \ identical lines in one file collapse into one id."
+    card: '**INTERFACE CARD: T024 `bond.leaks.duplicates`** (`src/bond/leaks/duplicates.py`)
+
+      1. Provides duplicate-charge leak detection. Tests: `tests/test_leaks_duplicates.py`.
+
+      2. Signature: `detect_duplicates(transactions: list[Transaction], recurring:
+      list[Recurring]) -> list[Leak]`. Constants: `WINDOW_DAYS = 3`, `RULE_CONFIDENCE
+      = {1: 0.9, 2: 0.75}`.
+
+      3. Rule 1: same merchant (or same description if merchant is None), same amount,
+      ≤3 days apart, distinct id. Confidence 0.9.
+
+      4. Rule 2: recurring merchant with 2 charges in the same calendar month, same
+      amount. Confidence 0.75. Skips merchants with 2+ charges in more than half their
+      months (ghost heuristic).
+
+      5. Output: one leak per repeat, sorted by repeat date then merchant. Three equal
+      charges give two leaks. A rule 1 pair is not re-checked by rule 2.
+
+      6. Fields: `monthly_amount == annual_amount` = repeated amount (not annualized);
+      `evidence` = [original id, repeat id]; `details = {"dates": [iso, iso], "rule":
+      1|2, "category": str|None}`.
+
+      7. Summary text: `''Cobro doble de {merchant} el {fecha}''`.
+
+      8. Verify: `python3 -m pytest tests/test_leaks_duplicates.py -q` (6 passed).
+      Full suite not run.
+
+      9. Caution: `Transaction.id = date|amount|description|source`. Identical lines
+      in ONE file share an id, so dedupe-by-id and this detector drop a real same-day
+      double charge. Make descriptions differ (e.g. reference) or make ids distinct;
+      the planted Telcel duplicate in gen_synthetic has this problem.
+
+      10. Caution: the same movement in two overlapping files gets different ids (source
+      differs), so dedupe-by-id keeps both and rule 1 reports a false duplicate.
+
+      11. Caution: `Transaction.make_id` includes `source`; do not assume dedupe by
+      id removes cross-file overlaps.
+
+      12. Open: the docstring relating rules to `ingest.dedupe` is not confirmed done
+      in the notes.'
+  tokens:
+    input: 10
+    output: 6625
+    cache_read: 193300
+    cache_write: 48453
+    sessions: 1
+  duration_min: 1.5
 - id: T025
   title: 'leaks/fees.py: comisiones evitables vs estructurales'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -5592,3 +5665,13 @@ memory:
   - frontend
   source: T061
   at: '2026-12-11T05:28:32+00:00'
+- id: M053
+  text: '`Transaction.make_id` includes `source`: dedupe by id does not remove overlaps
+    across files, and identical lines in one file collapse into one id.'
+  paths:
+  - src/bond/leaks/duplicates.py
+  - tests/test_leaks_duplicates.py
+  kinds:
+  - backend
+  source: T024
+  at: '2026-12-11T05:29:23+00:00'
