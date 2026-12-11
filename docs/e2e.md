@@ -1,0 +1,72 @@
+# Prueba de punta a punta del core (`tests/test_e2e_core.py`)
+
+Recorre el flujo completo de Bond dentro del proceso con `TestClient`, en modo
+`dry`: sin red, sin claves y con SQLite en `tmp_path`.
+
+```bash
+.venv/bin/pytest tests/test_e2e_core.py -q          # solo el e2e
+.venv/bin/pytest tests/test_e2e_core.py -q -s       # además imprime los tiempos
+.venv/bin/pytest -m e2e -q                          # todo lo marcado e2e
+```
+
+## Entorno que fija el fixture
+
+| Variable | Valor | Por qué |
+|---|---|---|
+| `ANTHROPIC_API_KEY`, `BOND_HOST_URL`, `BOND_HOST_TOKEN`, `BOND_SECRET`, `EMAIL_ALLOWLIST` | sin definir | modo dry, runtime local y lista blanca vacía (en dry se permite todo) |
+| `EMAIL_PROVIDER` | `dry` | los correos se escriben en `outbox/*.eml` |
+| `BOND_DB_URL` | `sqlite:///<tmp>/bond.db` | base de datos en archivo, compartida con el runtime local `/a/{id}` |
+| `OLLAMA_URL` | `http://127.0.0.1:9` | puerto cerrado: falla de inmediato, nunca sale a la red |
+
+El cwd es `tmp_path`, así que `outbox/` no ensucia el repositorio.
+
+## Secuencia
+
+1. `POST /runs {"demo": true}` → `202 {run_id}`. Copia `data/synthetic/*.csv` y
+   corre `agents.runs.execute_run` en segundo plano.
+2. Poll a `GET /runs/{id}` cada 0.1 s hasta `done`/`failed`, con un límite de 30 s.
+3. `GET /runs/{id}/report` → cada fuga de `data/synthetic/expected.json`
+   aparece con su `kind` y su comercio. Las comisiones se comparan por `fee_type`,
+   porque su comercio es `Comisión bancaria: <etiqueta>`. Las suscripciones
+   fantasma también se comparan por monto mensual.
+4. `GET /runs/{id}/actions` → al menos un `cancel_email` y un `claim_email`,
+   todas las acciones en `proposed` y con `confirm_token`.
+5. `POST /actions/{id}/confirm {token}` sobre una cancelación → `sent`, y queda un
+   `.eml` en `outbox/`.
+6. `POST /apps/propose` → `spec_id`. Luego `POST /apps/{spec_id}/publish` →
+   `{url: http://localhost:8000/a/{spec_id}, mode: local, version: 1}`.
+7. `GET /a/{spec_id}/spec` → `200` con el spec.
+8. `POST /apps/{spec_id}/edit {"instruction": "agrega campo descuento a <tabla>"}`
+   → `version: 2`. El runtime local también sirve la versión 2.
+
+## Hueco conocido: no hay SaaS reemplazable en los datos sintéticos
+
+Ninguna suscripción de `data/synthetic/` (Sports World, Netflix, Spotify, Disney+,
+HBO Max, Canva, Microsoft 365) está en las familias de `replace.evaluator.FAMILIES`
+(Alegra, Calendly, Bind, Zoho, HubSpot, Jotform…). Por eso la política nunca
+propone `replace_with_miniapp` en el run demo.
+
+- `test_demo_run_proposes_miniapp` deja esto registrado como `xfail` no estricto.
+  Pasará a `XPASS` cuando los datos incluyan, por ejemplo, Alegra.
+- `test_demo_run_end_to_end` usa la acción `replace_with_miniapp` del run si existe.
+  Si no existe, agrega al mismo run una fuga de software reemplazable (Alegra) y
+  sigue con propose → publish → runtime → edit.
+- Arreglo pendiente, fuera del alcance de T071: agregar un cargo mensual de un SaaS
+  reemplazable en `scripts/gen_synthetic.py` y regenerar `data/synthetic/` y
+  `expected.json`.
+
+## Tiempos medidos
+
+Pendiente. En la sesión de T071 no se pudo ejecutar pytest porque el entorno de
+trabajo pedía aprobación para cada comando de pytest o venv. Corre la prueba con
+`-s`: la última línea imprime
+`e2e timings (s), family=...: run=..., report+actions=..., actions+apps=..., total=...`.
+Anota aquí esos valores. El objetivo es que el run tarde 30 s o menos y el archivo
+completo menos de 60 s.
+
+| Paso | Tiempo (s) |
+|---|---|
+| run demo hasta `done` | pendiente |
+| reporte + acciones | pendiente |
+| confirmar + propose/publish/edit | pendiente |
+| total del archivo | pendiente |
