@@ -10395,6 +10395,40 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T079
+  title: 'product/workspace.py + GET /v2/overview: estado actual unificado y periodos'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — workspace.transactions(period=None) = unión deduplicada
+    por id de transacciones de corridas done; workspace.leaks() = fugas de la corrida
+    más reciente por (kind, merchant) con estado de leak_state; parse_period/period_bounds/previous_period
+    para month|quarter|year (ref por defecto = periodo que contiene la transacción
+    más reciente; ''trimestre pasado'' = previous_period). Implementa routes_overview:
+    Overview del contrato (achieved_annual = suma de resolved_verified; next_avoidable
+    = próximo cargo de una fuga abierta usando leaks/recurrence). Todo en Decimal.
+    (b) VERIFY — pytest tests/test_workspace.py -q: deduplicación entre corridas superpuestas,
+    límites de periodos (incluye cambio de año y Q4→Q1), overview sobre data/synthetic.
+    (c) DOCS — Docstring con la definición de ''estado actual'' y de cada cifra del
+    overview.'
+  scope:
+  - src/bond/product/workspace.py
+  - src/bond/api/v2/routes_overview.py
+  - tests/test_workspace.py
+  depends_on:
+  - T077
+  - T078
+  test_paths:
+  - tests/test_workspace.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
