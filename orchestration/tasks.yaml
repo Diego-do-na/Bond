@@ -9810,11 +9810,21 @@ tasks:
   agents: []
   tier: standard
   kind: docs
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-copilot
+  branch: task/T074
+  claimed_at: '2026-12-11T06:39:55+00:00'
   done_at: null
+  agent: copilot
+  route:
+    mode: router
+    score: 3.04
+    tier: standard
+    kind: docs
+    reasons:
+    - unlocks 1 (+3.0)
+    - docs is a strength (+2.5)
+    - standard task for cost 1 agent (-1.0)
 - id: T075
   title: Auditoría final de privacidad y secretos antes de congelar
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
