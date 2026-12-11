@@ -592,3 +592,37 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T017
+  title: 'privacy/regex_redact.py: tachado determinista de tarjeta, CLABE, cuenta,
+    teléfono, correo, RFC, CURP, IBAN'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa redact(text: str) -> tuple[str, dict[str, int]] que aplica,
+    en este orden, patrones para: IBAN, CLABE (18 dígitos), tarjeta (13-19 dígitos
+    permitiendo espacios o guiones cada 4, con validación Luhn; si no pasa Luhn pero
+    son 16 dígitos seguidos también se tacha), cuenta (10-11 dígitos precedidos de
+    ''CTA'', ''CUENTA'', ''NO.'' o solos), teléfono MX (10 dígitos, opcional +52 o
+    52, separadores), correo, RFC (persona moral 12 y física 13, con homoclave), CURP
+    (18). Sustitutos [IBAN] [CLABE] [TARJETA] [CUENTA] [TEL] [EMAIL] [RFC] [CURP].
+    No toca montos (''1,234.56''), fechas, ni referencias de 1-9 dígitos, ni folios
+    con letras+dígitos cortos. Devuelve conteos por tipo. Expón PATTERNS como dict
+    público para el verificador. (b) VERIFY — pytest tests/test_privacy_regex.py -q
+    pasa (ya existe; incluye casos que NO deben tacharse). (c) DOCS — docs/privacidad.md
+    sección ''Regex'': tabla patrón/sustituto/ejemplo ficticio y los falsos positivos
+    conocidos.'
+  scope:
+  - src/bond/privacy/regex_redact.py
+  - docs/privacidad.md
+  - tests/test_privacy_regex.py
+  depends_on:
+  - T001
+  test_paths:
+  - tests/test_privacy_regex.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
