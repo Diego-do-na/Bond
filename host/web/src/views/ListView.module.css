@@ -1,0 +1,122 @@
+/* Generic list view; mobile first (cards), a table from 640 px. Uses the tokens from theme.css. */
+.list { display: grid; gap: 1rem; }
+
+.toolbar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.4rem 0.75rem;
+  align-items: end;
+}
+
+.searchLabel { grid-column: 1 / -1; color: var(--color-ink); font-size: 0.9rem; font-weight: 600; }
+
+.search {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.newButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 0.6rem;
+  background: var(--color-brand);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.search:focus-visible,
+.newButton:focus-visible,
+.rowLink:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+
+.panel {
+  margin: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-muted);
+}
+.panel h2 { margin-bottom: 0.4rem; color: var(--color-ink); }
+.panel p { margin-bottom: 0; }
+
+.error { margin: 0; padding: 1rem; border-radius: 0.8rem; background: #fdecea; color: #b42318; }
+
+.caption { padding-bottom: 0.5rem; color: var(--color-muted); font-size: 0.85rem; text-align: left; }
+
+.rowLink { color: var(--color-ink); font-weight: 700; text-decoration: none; }
+.clickable { cursor: pointer; }
+
+/* Mobile: every row is a card with "label  value" lines. */
+.table { display: block; width: 100%; border-collapse: collapse; }
+.table thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.table caption { display: block; }
+.table tbody { display: grid; gap: 0.75rem; }
+.table tr {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.table td {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0;
+  border: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.table td::before {
+  content: attr(data-label);
+  flex-shrink: 0;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  text-align: left;
+}
+.table td:first-child { font-size: 1.05rem; }
+.table td:first-child::before { align-self: center; }
+
+@media (min-width: 640px) {
+  .table {
+    display: table;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+  .table caption { display: table-caption; }
+  .table thead { position: static; width: auto; height: auto; overflow: visible; clip: auto; display: table-header-group; }
+  .table tbody { display: table-row-group; }
+  .table tr { display: table-row; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+  .table th,
+  .table td {
+    display: table-cell;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+  }
+  .table tbody tr:last-child td { border-bottom: 0; }
+  .table td::before { content: none; }
+  .table td:first-child { font-size: inherit; }
+  .table .numeric { text-align: right; font-variant-numeric: tabular-nums; }
+  .clickable:hover td { background: var(--color-brand-soft); }
+}

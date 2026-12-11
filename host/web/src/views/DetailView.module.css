@@ -1,0 +1,72 @@
+/* Printable detail view; mobile first, uses the tokens from theme.css. Print rules: print.css. */
+.detail,
+.panel {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.panel p { margin: 0; }
+.error { color: #b42318; }
+.muted { margin: 0; color: var(--color-muted); }
+
+.header { display: grid; gap: 0.25rem; }
+.eyebrow {
+  margin: 0;
+  color: var(--color-brand);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.title { margin: 0; font-size: 1.35rem; }
+.meta { margin: 0; color: var(--color-muted); }
+
+.fields { display: grid; gap: 0; margin: 0; }
+.pair {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.pair dt { color: var(--color-muted); }
+.pair dd { margin: 0; overflow-wrap: anywhere; text-align: right; font-variant-numeric: tabular-nums; }
+.computed dd { font-weight: 700; }
+
+.child { display: grid; gap: 0.5rem; }
+.child h3 { margin: 0; font-size: 1.05rem; }
+
+.tableScroll { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.table th,
+.table td { padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--color-border); text-align: left; }
+.table th { color: var(--color-muted); font-size: 0.8rem; }
+.table .numeric { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem; }
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 0.6rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.primary { border: 0; background: var(--color-brand); color: #fff; }
+.secondary { border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-ink); }
+.primary:focus-visible,
+.secondary:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+
+@media (min-width: 700px) {
+  .detail { padding: 2rem; }
+  .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; }
+}
