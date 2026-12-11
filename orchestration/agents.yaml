@@ -55,7 +55,7 @@ agents:
     cost: 3
     strengths: [frontend, infra, data]
     models: {light: "", standard: gemini-3.8-flash-high, heavy: gemini-4-argon-high}
-    effort: {light: low, standard: medium, heavy: high}
+    effort: {light: low, standard: "", heavy: ""}
 
 # Router knobs. CAUCE_ROUTER=fifo (env or orchestration/.env) switches the
 # whole thing off and restores the old "first eligible task in file order".
