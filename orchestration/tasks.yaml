@@ -7651,11 +7651,21 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-copilot
+  branch: task/T057
+  claimed_at: '2026-12-11T06:34:06+00:00'
   done_at: null
+  agent: copilot
+  route:
+    mode: router
+    score: 6.36
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 5 (+7.8)
+    - standard task for cost 1 agent (-1.0)
+    - history on backend (+0.7)
 - id: T058
   title: 'api/routes_runs.py: GET /runs/{id}, SSE /runs/{id}/events y /runs/{id}/privacy/sample'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
