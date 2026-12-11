@@ -4872,11 +4872,11 @@ tasks:
   agents: []
   tier: heavy
   kind: backend
-  status: claimed
+  status: done
   owner: genaro-claude
   branch: task/T042
   claimed_at: '2026-12-11T05:55:19+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:01:31+00:00'
   agent: claude
   route:
     mode: router
@@ -4888,6 +4888,81 @@ tasks:
     - backend is a strength (+2.5)
     - heavy task for cost 4 agent (-0.5)
     - history on backend (+0.0)
+  handoff:
+    files:
+    - src/bond/replace/migrate.py
+    - src/bond/replace/nl_edit.py
+    - tests/test_replace_nl_edit.py
+    commits:
+    - 'feat(replace): edit mini-apps from natural language and migrate without data
+      loss'
+    notes: '# T042 handoff: replace/nl_edit.py + replace/migrate.py
+
+
+      ## Public API
+
+      - `nl_edit.propose_diff(spec, instruction, *, run_id=None) -> ProposedDiff`:
+      `ProposedDiff` subclasses `SpecDiff` and adds `reason_es`. Dry: rules (see module
+      docstring for every supported phrasing); live: `llm.complete(tier="standard",
+      json_schema=ProposedDiff schema, already_redacted=True, agent="builder")` with
+      the spec JSON (no seed) in the prompt. Not understood / API error -> empty diff
+      + `reason_es`.
+
+      - `nl_edit.apply_diff(spec, diff) -> MiniAppSpec`: `version + 1`, validated;
+      `SpecValidationError` (validator''s) on any problem, original spec untouched.
+
+      - `nl_edit.is_hidden(field) -> bool`, `nl_edit.enable_hidden_fields()`, `PROMPT_TEMPLATE`.
+
+      - `migrate.plan_migration(old, new, *, dialect=None) -> list[str]` (CREATE TABLE
+      / ALTER TABLE ... ADD COLUMN, SQLite by default).
+
+      - `migrate.apply_migration(appdb, old, new) -> AppDB`: checks same id, higher
+      version and validity, then `engine.materialize(new, appdb.engine)`.
+
+
+      ## Decisions
+
+      - **`hidden` without touching models.py:** importing `nl_edit` sets `models.Field.model_config["extra"]
+      = "allow"` and rebuilds Field, Table, MiniAppSpec, AddField and SpecDiff (parents
+      inline Field''s schema, so they must be rebuilt too). Side effect: Field now
+      keeps any extra key, globally, once `nl_edit` is imported. **Any process that
+      loads specs with hidden fields must import `bond.replace.nl_edit` first**, or
+      pydantic drops `hidden`. If the team can touch models.py later, add `hidden:
+      bool = False` to `Field` and delete `enable_hidden_fields`.
+
+      - Remove = hide: `hidden=True`, `required=False`, dropped from view `columns`;
+      the DB column and its data stay.
+
+      - Rename changes the **label** only (name and column stay), so no data is lost.
+      Re-adding a hidden field name shows it again.
+
+      - Adding a field that already exists (visible) or touching a missing table/field
+      is a `SpecValidationError`, not a silent no-op.
+
+      - Dry with a stub answer in live code path falls back to the rules.
+
+
+      ## For other tasks
+
+      - `views.py` and `crud.py` do not know about `hidden` yet: views still show
+      hidden fields (outside view `columns`) and crud still accepts them. Filter with
+      `nl_edit.is_hidden` there (owners of those files).
+
+      - bond-host''s `POST /apps/{id}/edit` should do `propose_diff` -> `apply_diff`
+      -> `apply_migration` -> `storage.save_spec`.
+
+
+      ## Seen, not mine
+
+      - On main (Windows), `tests/test_synthetic_gen.py::test_deterministic_and_matches_committed_corpus`
+      fails, plus tests for modules not written yet (`actions.sender`, `api`, `ingest.csv_parser`).
+
+
+      ## Lessons
+
+      - Changing `model_config` of a nested Pydantic v2 model at runtime needs `model_rebuild(force=True)`
+      on it **and on every model that contains it**.'
+  duration_min: 6.2
 - id: T043
   title: 'host/app.py: bond-host, API que aloja mini-apps (spec, CRUD, edit) con token
     de servicio'
@@ -8673,3 +8748,14 @@ memory:
   - backend
   source: T032
   at: '2026-12-11T06:01:05+00:00'
+- id: M101
+  text: Changing `model_config` of a nested Pydantic v2 model at runtime needs `model_rebuild(force=True)`
+    on it **and on every model that contains it**.
+  paths:
+  - src/bond/replace/nl_edit.py
+  - src/bond/replace/migrate.py
+  - tests/test_replace_nl_edit.py
+  kinds:
+  - backend
+  source: T042
+  at: '2026-12-11T06:01:31+00:00'
