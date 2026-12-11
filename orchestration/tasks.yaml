@@ -653,11 +653,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T006
   claimed_at: '2026-12-11T04:52:46+00:00'
-  done_at: null
+  done_at: '2026-12-11T04:58:40+00:00'
   agent: claude
   route:
     mode: router
@@ -668,6 +668,129 @@ tasks:
     - unlocks 20 (+13.2)
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - src/bond/core/llm.py
+    - tests/test_core_llm.py
+    commits:
+    - 'feat(core): add Claude adapter with tool loop, JSON schema, dry mode and PII
+      guard'
+    notes: '# T006: src/bond/core/llm.py
+
+
+      ## Funciones públicas
+
+      - `complete(prompt, *, system=None, tools=None, json_schema=None, tier="standard",
+      already_redacted=False, run_id=None, agent="system", max_tokens=2048) -> LLMResult`
+
+      - `run_tool_loop(prompt, tools: dict[str, callable], max_steps=8, *, on_step=None,
+      tool_specs=None, system=None, tier="standard", already_redacted=False, run_id=None,
+      agent="system", max_tokens=2048) -> LLMResult`
+
+      - `LLMResult(text, json, tool_calls=[{"id","name","input"}], usage={"input_tokens","output_tokens","cached_tokens"},
+      stop_reason)`
+
+      - Errores: `PIIGuardError(ValueError)`, `LLMError(RuntimeError)`.
+
+      - on_step: dicts `{"step", "type": tool_call|tool_result|final|max_steps, ...}`.
+      Traen entradas y salidas de herramientas: no los mandes a un log.
+
+
+      ## Guardia anti-PII (`already_redacted`)
+
+      Con `False` (default) revisa prompt, system, herramientas, schema y resultados
+      de herramientas; lanza `PIIGuardError` sin tocar la red si hay 10+ dígitos seguidos,
+      `@`, RFC o CURP (también en dry). `True` la apaga por completo: solo con texto
+      que salió de `bond.privacy.pipeline`. No detecta nombres ni números con espacios.
+
+
+      ## Decisiones
+
+      - JSON usa `output_config` (salida estructurada), no `tool_choice` forzado:
+      la documentación dice que Opus/Sonnet 5.5 lo rechazan.
+
+      - Modelos: `BOND_LLM_MODEL_LIGHT/STANDARD/HEAVY`; standard cae a `BOND_LLM_MODEL`.
+      llm.py las lee del entorno porque config.py estaba fuera del scope.
+
+      - Dry registra en el ledger con 0 tokens (modelo "dry"); sin run_id se usa "no-run".
+
+      - `max_steps` cuenta llamadas al modelo; en la última no se ejecutan herramientas.
+
+      - Reintentos: 1 intento + 3 (backoff 1, 2, 4 s) en conexión/timeout, 408, 409,
+      429 y 5xx.
+
+
+      ## Pendiente
+
+      - Modo live probado solo con cliente falso; falta una llamada real con clave.
+
+      - Agregar las tres `BOND_LLM_MODEL_*` a config.py y `.env.example`.
+
+      - En dry, `run_tool_loop` no ejecuta ninguna herramienta: los agentes (SPEC
+      5.8) necesitan su propio camino determinista.
+
+
+      ## Lessons
+
+      - Claude structured output closes every object: a free-form `{"type": "object"}`
+      (e.g. `dict` fields like `seed`/`details`) can only return `{}`; declare the
+      properties.
+
+      - In dry mode with `json_schema`, the result carries an extra `"stub": true`
+      key; drop it before validating with `extra="forbid"` models.
+
+      - Transaction ids (hex) or long floats can trip the PII guard; it only skips
+      with `already_redacted=True`.
+
+      - Tests that call llm.py must `monkeypatch.chdir(tmp_path)` and unset `ANTHROPIC_API_KEY`,
+      or a real `.env` turns them live.'
+    card: '1. `src/bond/core/llm.py`: Claude adapter. Exports `complete`, `run_tool_loop`,
+      `LLMResult`, `PIIGuardError(ValueError)`, `LLMError(RuntimeError)`.
+
+      2. `complete(prompt, *, system=None, tools=None, json_schema=None, tier=''standard'',
+      already_redacted=False, run_id=None, agent=''system'', max_tokens=2048) -> LLMResult`
+
+      3. `run_tool_loop(prompt, tools: Mapping[str, Callable], max_steps=8, *, on_step=None,
+      tool_specs=None, system=None, tier=''standard'', already_redacted=False, run_id=None,
+      agent=''system'', max_tokens=2048) -> LLMResult`
+
+      4. `LLMResult(text, json, tool_calls=[{"id","name","input"}], usage={"input_tokens","output_tokens","cached_tokens"},
+      stop_reason)`
+
+      5. Structured output: `complete(p, json_schema=S, tier=''light'', run_id=rid,
+      agent=''x'').json`; without schema, read `.text`.
+
+      6. Tiers come from `BOND_LLM_MODEL_LIGHT/STANDARD/HEAVY` (defaults haiku/sonnet/opus
+      5.5); standard falls back to `BOND_LLM_MODEL`.
+
+      7. Live: 60 s timeout; 1 try plus 3 retries (backoff 1, 2, 4 s) on connection/timeout,
+      408, 409, 429, 5xx; usage goes to the ledger.
+
+      8. Dry: with `json_schema` returns a schema-shaped object with `"stub": true`;
+      with `tools` returns zero tool_calls and text `''[dry]''`; otherwise the truncated
+      prompt. Ledger gets 0 tokens, model `"dry"`, run_id `"no-run"` if none.
+
+      9. PII guard (default on) checks prompt, system, tools, schema and tool results
+      for 10+ digits, `@`, RFC or CURP; it raises before any network call, dry included.
+      It misses names and space-separated numbers.
+
+      10. `already_redacted=True` disables the guard entirely; use it only for text
+      from `bond.privacy.pipeline`. Hex transaction ids and long floats can trip the
+      guard.
+
+      11. `on_step` payloads carry tool inputs and outputs: never log them. `max_steps`
+      counts model calls, and the last step runs no tools. Dry `run_tool_loop` runs
+      no tools, so agents need their own deterministic path (SPEC 5.8).
+
+      12. Declare `properties` in schemas (a bare `{"type":"object"}` returns `{}`);
+      drop `stub` before `extra="forbid"` '
+  tokens:
+    input: 18
+    output: 19327
+    cache_read: 506614
+    cache_write: 71561
+    sessions: 1
+  duration_min: 5.9
 - id: T007
   title: 'core/ollama.py: cliente Ollama con think:false, temperature 0 y None ante
     cualquier fallo'
@@ -3427,3 +3550,43 @@ memory:
   - backend
   source: T009
   at: '2026-12-11T04:52:43+00:00'
+- id: M018
+  text: 'Claude structured output closes every object: a free-form `{"type": "object"}`
+    (e.g. `dict` fields like `seed`/`details`) can only return `{}`; declare the properties.'
+  paths:
+  - src/bond/core/llm.py
+  - tests/test_core_llm.py
+  kinds:
+  - backend
+  source: T006
+  at: '2026-12-11T04:58:40+00:00'
+- id: M019
+  text: 'In dry mode with `json_schema`, the result carries an extra `"stub": true`
+    key; drop it before validating with `extra="forbid"` models.'
+  paths:
+  - src/bond/core/llm.py
+  - tests/test_core_llm.py
+  kinds:
+  - backend
+  source: T006
+  at: '2026-12-11T04:58:40+00:00'
+- id: M020
+  text: Transaction ids (hex) or long floats can trip the PII guard; it only skips
+    with `already_redacted=True`.
+  paths:
+  - src/bond/core/llm.py
+  - tests/test_core_llm.py
+  kinds:
+  - backend
+  source: T006
+  at: '2026-12-11T04:58:40+00:00'
+- id: M021
+  text: Tests that call llm.py must `monkeypatch.chdir(tmp_path)` and unset `ANTHROPIC_API_KEY`,
+    or a real `.env` turns them live.
+  paths:
+  - src/bond/core/llm.py
+  - tests/test_core_llm.py
+  kinds:
+  - backend
+  source: T006
+  at: '2026-12-11T04:58:40+00:00'
