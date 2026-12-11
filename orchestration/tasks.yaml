@@ -7506,11 +7506,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: AaronHero03-copilot
   branch: task/T069
   claimed_at: '2026-12-11T06:01:00+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:05:00+00:00'
   agent: copilot
   route:
     mode: router
@@ -7522,6 +7522,113 @@ tasks:
     - frontend is a strength (+2.5)
     - standard task for cost 1 agent (-1.0)
     - history on frontend (+0.7)
+  handoff:
+    files:
+    - web/README.md
+    - web/src/App.test.tsx
+    - web/src/App.tsx
+    - web/src/components/ErrorScreen.tsx
+    - web/src/components/StepHeader.tsx
+    - web/src/screens/Summary.module.css
+    - web/src/screens/Summary.tsx
+    commits:
+    - 'feat(web): connect seven-step run flow'
+    notes: '# T069 handoff
+
+
+      ## Built
+
+
+      - Connected the seven run-store steps in `App`, with shared Bond header, progress
+      indicator, privacy footer, global loading, and failed-run retry/reset.
+
+      - Added the summary metrics for annual savings, completed actions, published
+      mini-apps, and usage data; documented all seven screens in `web/README.md`.
+
+
+      ## Public functions
+
+
+      - `App({ store?: UseBoundStore<StoreApi<RunStore>> }): JSX.Element`
+
+      - `StepHeader({ step: StepId, showProgress?: boolean }): JSX.Element`
+
+      - `ErrorScreen({ errors: readonly StoreError[], onRetry: () => void }): JSX.Element`
+
+      - `Summary({ useStore?: UseBoundStore<StoreApi<RunStore>> }): JSX.Element`
+
+
+      ## Decisions
+
+
+      - The app count includes a proposed spec only after a URL has been published.
+
+      - Token totals and estimated USD cost are shown only when supplied in agent
+      event usage metadata.
+
+      - Reintentar clears the failed run and returns to Subir so a new analysis can
+      start without reloading.
+
+
+      ## Remaining
+
+
+      - A manual dry API walkthrough was not possible: `http://localhost:8000/health`
+      returned 404, so no working core API was available for that check.
+
+      - Full web suite (`npm --prefix web test -- --run`) and production build passed.
+
+
+      ## Lessons
+
+
+      - Reuse the shared `RunStore` instance for every screen to preserve the no-reload
+      flow.
+
+      - Existing screens embed their own StepIndicator in Tachado, Agentes, and Acciones;
+      the shared header suppresses its duplicate there.
+
+      - Run the web commands from repo root with `npm --prefix web`; install lockfile
+      dependencies with `npm ci --prefix web` if binaries are absent.'
+    card: '**T069 Interface Card — Seven-Step Web Flow & Summary Screen**
+
+      Provides: 7-step `RunStore` flow in `App` (Bond header, step progress, privacy
+      footer, global loading, failed-run error/retry), `Summary` screen (annual savings,
+      completed actions, published mini-apps, token/cost usage, reset button), and
+      7-step docs in `web/README.md`.
+
+      Files & Signatures:
+
+      - `web/src/App.tsx`: `export interface AppProps`; `export default function App({
+      store?: UseBoundStore<StoreApi<RunStore>> }): JSX.Element`
+
+      - `web/src/components/StepHeader.tsx`: `export interface StepHeaderProps`; `export
+      function StepHeader({ step: StepId, showProgress?: boolean }): JSX.Element`
+
+      - `web/src/components/ErrorScreen.tsx`: `export interface ErrorScreenProps`;
+      `export function ErrorScreen({ errors: readonly StoreError[], onRetry: () =>
+      void }): JSX.Element`
+
+      - `web/src/screens/Summary.tsx`: `export interface SummaryProps`; `export function
+      Summary({ useStore?: UseBoundStore<StoreApi<RunStore>> }): JSX.Element`
+
+      Usage: Reuse the shared `RunStore` instance across screens (`store` prop on
+      `App`, `useStore` prop on `Summary`) to preserve the no-reload flow; run web
+      commands from repo root with `npm --prefix web test -- --run` (install deps
+      via `npm ci --prefix web` if binaries are absent).
+
+      Cautions:
+
+      - `StepHeader` suppresses its duplicate progress indicator on Tachado, Agentes,
+      and Acciones because those screens embed their own `StepIndicator`.
+
+      - `Summary` counts a proposed app only after a URL is published, and renders
+      token totals/estimated USD cost only when supplied in agent event usage metadata;
+      Reintentar (`onRetry`) clears the failed run and returns to Subir without reloading.
+
+      - Manual dry API walkthrough was not completed (`http://localhost:8000/health`
+      returned 404); full web test suite and production build passed.'
+  duration_min: 4.0
 - id: T070
   title: 'web/ QA móvil y accesibilidad: 375 px, foco, contraste, textos'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -9011,3 +9118,48 @@ memory:
   - backend
   source: T033
   at: '2026-12-11T06:03:28+00:00'
+- id: M107
+  text: Reuse the shared `RunStore` instance for every screen to preserve the no-reload
+    flow.
+  paths:
+  - web/src/screens/Summary.tsx
+  - web/src/screens/Summary.module.css
+  - web/src/App.tsx
+  - web/src/App.test.tsx
+  - web/src/components/StepHeader.tsx
+  - web/src/components/ErrorScreen.tsx
+  - web/README.md
+  kinds:
+  - frontend
+  source: T069
+  at: '2026-12-11T06:05:00+00:00'
+- id: M108
+  text: Existing screens embed their own StepIndicator in Tachado, Agentes, and Acciones;
+    the shared header suppresses its duplicate there.
+  paths:
+  - web/src/screens/Summary.tsx
+  - web/src/screens/Summary.module.css
+  - web/src/App.tsx
+  - web/src/App.test.tsx
+  - web/src/components/StepHeader.tsx
+  - web/src/components/ErrorScreen.tsx
+  - web/README.md
+  kinds:
+  - frontend
+  source: T069
+  at: '2026-12-11T06:05:00+00:00'
+- id: M109
+  text: Run the web commands from repo root with `npm --prefix web`; install lockfile
+    dependencies with `npm ci --prefix web` if binaries are absent.
+  paths:
+  - web/src/screens/Summary.tsx
+  - web/src/screens/Summary.module.css
+  - web/src/App.tsx
+  - web/src/App.test.tsx
+  - web/src/components/StepHeader.tsx
+  - web/src/components/ErrorScreen.tsx
+  - web/README.md
+  kinds:
+  - frontend
+  source: T069
+  at: '2026-12-11T06:05:00+00:00'
