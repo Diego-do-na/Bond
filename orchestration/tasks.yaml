@@ -479,3 +479,44 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T014
+  title: 'ingest/csv_parser.py: CSV bancario → list[Transaction] con detección de
+    encabezado y columnas'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa parse_csv(path_or_bytes, source: str) -> list[Transaction]:
+    detecta codificación (utf-8-sig, utf-8, latin-1), delimitador con csv.Sniffer
+    con fallback a '','','';'',''\t''; encuentra la fila de encabezado como la primera
+    que contiene un sinónimo de fecha Y uno de descripción (sinónimos de SPEC 5.2,
+    sin acentos y case-insensitive); descarta todo lo anterior (encabezado del banco).
+    Soporta esquema de dos columnas (cargo/abono ⇒ amount = cargo - abono) y de una
+    columna con signo (positivo = abono en algunos bancos: si existe columna ''cargo''
+    o ''retiro'' úsala; si solo hay ''monto'', trata negativos como cargos y positivos
+    como abonos y luego invierte para cumplir ''positivo = cargo''). Filas sin fecha
+    válida o sin monto se descartan y se cuentan en ParseStats(rows_total, rows_ok,
+    rows_skipped, header_row_index, delimiter, encoding). Devuelve (transactions,
+    stats). Rellena description con normalize_description, merchant/category con merchants.classify,
+    id con Transaction.make_id, raw_hash con hash_raw de la línea original. Nunca
+    conserva la línea cruda. (b) VERIFY — pytest tests/test_ingest_csv.py -q pasa
+    (ya existe) y parse_csv sobre los 6 archivos de data/synthetic/ produce el total
+    de expected.json. (c) DOCS — Docstring: algoritmo de detección en 6 pasos; añade
+    a docs/bancos.md qué formatos de data/samples/ pasan.'
+  scope:
+  - src/bond/ingest/csv_parser.py
+  - tests/test_ingest_csv.py
+  - docs/bancos.md
+  depends_on:
+  - T004
+  - T012
+  - T013
+  - T010
+  test_paths:
+  - tests/test_ingest_csv.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
