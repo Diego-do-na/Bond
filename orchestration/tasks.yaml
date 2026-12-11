@@ -1163,6 +1163,24 @@ tasks:
     - unlocks 17 (+12.5)
     - data is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
+  attempts: 1
+  last_failure: "[2026-12-11T05:05:30+00:00] declared tests failed:\n_ _ _ _ _ _ _\
+    \ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py:976:\
+    \ in read_bytes\n    with self.open(mode='rb', buffering=0) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\
+    _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\
+    \ _ \n\nself = PosixPath('/Users/diego/Desktop/Proyects/task-T010/data/synthetic/2026-06.csv')\n\
+    mode = 'rb', buffering = 0, encoding = None, errors = None, newline = None\n\n\
+    \    def open(self, mode='r', buffering=-1, encoding=None,\n             errors=None,\
+    \ newline=None):\n        \"\"\"\n        Open the file pointed to by this path\
+    \ and return a file object, as\n        the built-in open() function does.\n \
+    \       \"\"\"\n        if \"b\" not in mode:\n            encoding = io.text_encoding(encoding)\n\
+    >       return io.open(self, mode, buffering, encoding, errors, newline)\n   \
+    \            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE    \
+    \   FileNotFoundError: [Errno 2] No such file or directory: '/Users/diego/Desktop/Proyects/task-T010/data/synthetic/2026-06.csv'\n\
+    \n/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py:970:\
+    \ FileNotFoundError\n=========================== short test summary info ============================\n\
+    FAILED tests/test_synthetic_gen.py::test_deterministic_and_matches_committed_corpus\n\
+    ========================= 1 failed, 6 passed in 0.08s =========================="
 - id: T011
   title: 'scripts/gen_synthetic_pdf.py: estado de cuenta PDF sintético (COULD)'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
