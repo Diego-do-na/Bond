@@ -3870,11 +3870,11 @@ tasks:
   agents: []
   tier: heavy
   kind: backend
-  status: claimed
+  status: done
   owner: genaro-claude
   branch: task/T041
   claimed_at: '2026-12-11T05:34:54+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:38:07+00:00'
   agent: claude
   route:
     mode: router
@@ -3885,6 +3885,73 @@ tasks:
     - unlocks 10 (+10.4)
     - backend is a strength (+2.5)
     - heavy task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - src/bond/replace/generator.py
+    - tests/test_replace_generator.py
+    commits:
+    - 'feat(replace): propose MiniAppSpec from family example with validated LLM retry'
+    notes: '# T041 handoff: replace/generator.py
+
+
+      ## Public API
+
+      - `propose_spec(family: str, context: dict, *, run_id: str | None) -> MiniAppSpec`:
+      always returns a valid spec (`validator.validate` is empty) with `version ==
+      1` and id `{family}_{6 hex}`. `ValueError` for a family without an example.
+
+      - `build_prompt(family, context, example, errors=None) -> str`: the live prompt
+      (exposed for tests and for showing it in the UI/debug).
+
+      - `new_spec_id(family) -> str`, `PROMPT_TEMPLATE: str`, `MAX_ATTEMPTS = 2`.
+
+      - `context` keys (all optional): `merchant`, `business`, `notes`. Missing ones
+      print "no se sabe".
+
+
+      ## Decisions
+
+      - Dry: the family example with a fresh id; the model is never called.
+
+      - Live: `llm.complete(tier="heavy", json_schema=MiniAppSpec.model_json_schema(),
+      already_redacted=True, agent="builder", max_tokens=8192)`. Invalid answer (Pydantic
+      or validator) -> one retry with the errors listed in the prompt -> example.
+      `LLMError` -> example right away (no retry: the API already retries inside `llm`).
+
+      - The model''s `id` and `version` are always overwritten: the id goes into SQL
+      table names (`app_{id}_{table}`), so it must not come from the model.
+
+      - `"stub"` is dropped from the answer before validation (lesson M019).
+
+      - Seed: structured output can only send `seed = {}` (lesson M018). Example seed
+      rows are carried over for tables that kept their name and all row keys; a carried
+      table whose `ref` targets were not carried is dropped too, so no row points
+      to a missing table.
+
+      - The example is sent without its seed (shorter prompt, and the seed holds example
+      e-mails).
+
+      - The module docstring contains the full prompt; `test_docstring_shows_the_full_prompt`
+      fails if `PROMPT_TEMPLATE` and the docstring drift apart. Edit both together.
+
+
+      ## Not done / for others
+
+      - `examples/cotizador.py` has no example for `facturacion_simple`, which `evaluator.FAMILIES`
+      can return: `propose_spec("facturacion_simple", ...)` raises `ValueError`. The
+      owner of `examples/cotizador.py` should add one, or the builder must catch it.
+
+      - Not tried against the real API (no network in tests): `MiniAppSpec.model_json_schema()`
+      goes through `llm`''s schema handling as-is.
+
+
+      ## Lessons
+
+      - Never take a spec `id` from the model: it becomes part of SQL table names.
+
+      - Test live paths by monkeypatching `bond.core.llm.complete` with a fake key
+      set, `monkeypatch.chdir(tmp_path)` and `config.reset_settings()`.'
+  duration_min: 3.2
 - id: T042
   title: 'replace/nl_edit.py + migrate.py: instrucción en lenguaje natural → SpecDiff
     → spec nueva y migración'
@@ -6122,3 +6189,22 @@ memory:
   - backend
   source: T050
   at: '2026-12-11T05:34:33+00:00'
+- id: M061
+  text: 'Never take a spec `id` from the model: it becomes part of SQL table names.'
+  paths:
+  - src/bond/replace/generator.py
+  - tests/test_replace_generator.py
+  kinds:
+  - backend
+  source: T041
+  at: '2026-12-11T05:38:07+00:00'
+- id: M062
+  text: Test live paths by monkeypatching `bond.core.llm.complete` with a fake key
+    set, `monkeypatch.chdir(tmp_path)` and `config.reset_settings()`.
+  paths:
+  - src/bond/replace/generator.py
+  - tests/test_replace_generator.py
+  kinds:
+  - backend
+  source: T041
+  at: '2026-12-11T05:38:07+00:00'
