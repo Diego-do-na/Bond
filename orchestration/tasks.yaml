@@ -359,3 +359,42 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T011
+  title: 'scripts/gen_synthetic.py: 6 CSV mensuales con fugas y PII plantadas (determinista)'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa el generador de SPEC 5.11 con argparse (--months 6 --seed
+    42 --out data/synthetic/ --start 2026-06). Formato de cada CSV: encabezado de
+    4 filas tipo banco (nombre titular ficticio, dirección ficticia, número de cliente
+    ficticio, línea vacía) y luego columnas Fecha,Concepto,Cargo,Abono,Saldo con fechas
+    dd/mm/yyyy y montos ''1,234.56''. Planta exactamente: nómina quincenal, 10-14
+    gastos variables por mes, suscripciones mensuales Netflix 219, Spotify 115 (129
+    desde mes 4), Disney+ 159, HBO Max 149, Canva 149, Microsoft 365 129, Sports World
+    1099, Telcel 499 (duplicado el mismo día en mes 5), anualidad tarjeta 950 (mes
+    2), comisión manejo de cuenta 120 (mensual); PII en conceptos: ''SPEI A MARIA
+    GOMEZ RUIZ CLABE 012180001234567897'', ''PAGO TDC 4152313412345678'', ''TRANSF
+    DE JUAN PEREZ LOPEZ'', ''REF maria.gomez@example.com'', ''TEL 3312345678'', ''RFC
+    GORM900101AB3'', ''DEPOSITO ANA LUISA TORRES''. Además escribe data/synthetic/expected.json
+    con: transacciones por archivo, fugas esperadas (kind, merchant, monthly, annual)
+    y conteo de PII por tipo. Usa random.Random(seed). (b) VERIFY — python scripts/gen_synthetic.py
+    genera 6 archivos + expected.json; correrlo dos veces produce archivos idénticos
+    (diff vacío); pytest tests/test_synthetic_gen.py -q pasa (escríbelo: determinismo,
+    6 archivos, expected.json con las claves descritas). (c) DOCS — data/synthetic/README.md:
+    qué contiene cada archivo, la lista exacta de fugas plantadas con montos y la
+    PII plantada por tipo (sin valores sensibles reales; son ficticios).'
+  scope:
+  - scripts/gen_synthetic.py
+  - data/synthetic/
+  - tests/test_synthetic_gen.py
+  depends_on:
+  - T001
+  test_paths:
+  - tests/test_synthetic_gen.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: data
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
