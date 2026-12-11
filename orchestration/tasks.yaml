@@ -1331,11 +1331,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: genaro-claude
   branch: task/T012
   claimed_at: '2026-12-11T05:09:06+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:13:30+00:00'
   agent: claude
   route:
     mode: router
@@ -1346,6 +1346,64 @@ tasks:
     - unlocks 17 (+12.5)
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - src/bond/ingest/normalize.py
+    commits:
+    - 'feat(ingest): add amount, date and description normalization for MX statements'
+    notes: '# T012 handoff: ingest/normalize.py
+
+
+      ## Public functions
+
+      - `parse_amount(s: str | None) -> Decimal | None`: money cell to `Decimal` with
+      2 places (half up). Accepts `$1,234.56`, `1234.56`, `1.234,56`, `45,5`, `1,234`,
+      `(120.00)`, `-120`, `120-`, unicode minus/dashes, `MXN`/`M.N.`/`USD` suffixes,
+      NBSP. Returns `None` for empty or non-numeric (`""`, `abc`, `--`).
+
+      - `parse_date(s: str | None) -> date | None`: day-first only. `dd/mm/yyyy`,
+      `dd/mm/yy`, `dd-mm-yyyy`, `dd.mm.yyyy`, `yyyy-mm-dd`, `yyyy/mm/dd`, `dd-MMM-yy`,
+      `dd-MMM-yyyy` (Spanish or English months, any case, full names, `sept`, `dic.`).
+      Trailing time is ignored. Impossible dates give `None`.
+
+      - `normalize_description(s: str | None) -> str`: upper case, no accents (`ñ`
+      -> `N`), control chars to spaces, collapsed whitespace. `None` gives `""`.
+
+
+      None of them raise.
+
+
+      ## Decisions
+
+      - `parse_amount` keeps the sign as written. Mapping to Bond''s convention (positive
+      = charge) belongs to the CSV parser, because it depends on the column layout
+      (signed column vs. cargo/abono columns).
+
+      - A lone `,` followed by 1-2 digits is decimal (`45,5`); followed by groups
+      of 3 it is thousands (`1,234`). A single `.` is always decimal (`1.234` -> `1.23`);
+      several `.` in groups of 3 are thousands.
+
+      - Two-digit years: `< 70` -> 20yy, else 19yy.
+
+      - Month-first dates (US `06/05/2026`) are not supported on purpose: MX statements
+      are day-first.
+
+
+      ## Missing / not done
+
+      - `.5` (no leading zero) returns `None`.
+
+      - No currency detection: `USD` is stripped, not converted.
+
+
+      ## Lessons
+
+      - `normalize_description` is the normalization to pass to `Transaction.make_id`.
+      Use it in every ingest path so ids match.
+
+      - On Windows, set `PYTHONUTF8=1` before running Cauce scripts: `agent_cmd.py`
+      crashes with cp1252 on characters like `→`.'
+  duration_min: 4.4
 - id: T013
   title: 'ingest/merchants.py: catálogo de ≥40 comercios MX → nombre canónico y categoría'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -4008,3 +4066,23 @@ memory:
   - data
   source: T010
   at: '2026-12-11T05:08:35+00:00'
+- id: M028
+  text: '`normalize_description` is the normalization to pass to `Transaction.make_id`.
+    Use it in every ingest path so ids match.'
+  paths:
+  - src/bond/ingest/normalize.py
+  - tests/test_ingest_normalize.py
+  kinds:
+  - backend
+  source: T012
+  at: '2026-12-11T05:13:30+00:00'
+- id: M029
+  text: 'On Windows, set `PYTHONUTF8=1` before running Cauce scripts: `agent_cmd.py`
+    crashes with cp1252 on characters like `→`.'
+  paths:
+  - src/bond/ingest/normalize.py
+  - tests/test_ingest_normalize.py
+  kinds:
+  - backend
+  source: T012
+  at: '2026-12-11T05:13:30+00:00'
