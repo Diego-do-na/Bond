@@ -10599,6 +10599,44 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T085
+  title: Monitor de salida, modo avión y borrar todo
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — privacy/outbound.py: record(agent, destination,
+    text) guarda OutboundEntry en outbound_log (nunca el texto completo: chars + preview
+    de 120 caracteres ya tachado) y summary(). En core/llm.py: toda llamada live registra
+    salida; si airplane está activo (BOND_AIRPLANE=1 o toggle en runtime) complete()
+    responde como dry y emite un aviso, nunca llama a la red; el toggle vive en memoria
+    y en la tabla agent_config. routes_privacy: GET /v2/privacy/summary (conteos de
+    tachado del workspace, muestra antes/después de 3 líneas, llm_used, airplane,
+    ''datos personales que salieron: 0'' calculado verificando que cada preview pasa
+    privacy.verify), GET /v2/privacy/outbound, POST /v2/privacy/airplane {on}, DELETE
+    /v2/data (borra DB, outbox y bandeja procesada; devuelve recibo con conteos).
+    (b) VERIFY — pytest tests/test_privacy_v2.py -q: modo avión impide red aunque
+    haya ANTHROPIC_API_KEY (mock del cliente), cada llamada live deja entrada, DELETE
+    deja todo vacío. (c) DOCS — docs/privacidad.md: secciones monitor de salida, modo
+    avión y borrar todo.'
+  scope:
+  - src/bond/privacy/outbound.py
+  - src/bond/core/llm.py
+  - src/bond/api/v2/routes_privacy.py
+  - docs/privacidad.md
+  - tests/test_privacy_v2.py
+  depends_on:
+  - T077
+  test_paths:
+  - tests/test_privacy_v2.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
