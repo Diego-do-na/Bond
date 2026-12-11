@@ -935,11 +935,11 @@ tasks:
   agents: []
   tier: light
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T007
   claimed_at: '2026-12-11T05:21:57+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:23:07+00:00'
   agent: claude
   route:
     mode: router
@@ -950,6 +950,74 @@ tasks:
     - unlocks 16 (+12.3)
     - backend is a strength (+2.5)
     - light task for cost 4 agent (-1.5)
+  handoff:
+    files:
+    - src/bond/core/ollama.py
+    - tests/test_core_ollama.py
+    commits:
+    - 'feat(core): add Ollama client with think:false, temperature 0 and None on failure'
+    notes: "# T007 handoff: core/ollama.py\n\n## Built\nCliente Ollama local (`src/bond/core/ollama.py`)\
+      \ y tests (`tests/test_core_ollama.py`).\n\n## Public functions\n- `generate(prompt:\
+      \ str, *, model: str | None = None, timeout: float = 20.0, seed: int = 42) ->\
+      \ str | None`\n  - POST `{OLLAMA_URL}/api/generate` con `{model, prompt, think:\
+      \ False, stream: False, options: {temperature: 0, seed}}`.\n  - Devuelve `response[\"\
+      response\"].strip()`.\n  - `None` ante timeout, error de red (conexión rechazada,\
+      \ etc.), HTTP != 200, JSON inválido o falta de `response`. Loguea warning sin\
+      \ el prompt.\n  - `model` por defecto: `OLLAMA_MODEL`. Todo el acceso pasa por\
+      \ un lock de módulo (`_lock`), así que es una petición a la vez.\n- `is_available()\
+      \ -> bool`\n  - GET a `OLLAMA_URL` con timeout de 2 s. `True` solo con HTTP\
+      \ 200.\n\n## Decisions\n- `is_available()` no toma el lock. Es una sonda GET\
+      \ ligera y así `/health` no espera a una generación de hasta 20 s. Si se quiere\
+      \ estricto con D4, basta con envolverla en `_lock`.\n- Los tests sustituyen\
+      \ `ollama._new_client(timeout)` por un cliente con `httpx.MockTransport`. No\
+      \ hay red.\n\n## Not done\n- Nada del alcance. `/health` no está conectado a\
+      \ `is_available()` (lo hace la API, no este módulo).\n- `llm_redact` (privacy)\
+      \ aún no usa `generate`.\n\n## Tests run\n- `python3 -m pytest -q tests/test_core_ollama.py`:\
+      \ 12 passed.\n- No corrí la suite completa ni otros módulos. `.venv` no existe\
+      \ en el worktree, así que usé el python del sistema.\n\n## Lessons\n- Ollama:\
+      \ `generate` nunca lanza excepción de red; siempre revisa `None` antes de usar\
+      \ el texto.\n- Para probar código con httpx, monkeypatch la fábrica de cliente\
+      \ (`_new_client`) en vez de `httpx.Client` directamente.\n- Pasar el prompt\
+      \ a logs es un error de privacidad: loguea solo tipo de error o código HTTP."
+    card: 'INTERFACE CARD: core/ollama.py (T007)
+
+      - Provides a local Ollama client, one request at a time (module lock `_lock`),
+      with `think: False` and `temperature: 0`. File: `src/bond/core/ollama.py`.
+
+      - `generate(prompt: str, *, model: str | None = None, timeout: float = DEFAULT_TIMEOUT
+      (20.0), seed: int = DEFAULT_SEED (42)) -> str | None`
+
+      - POSTs `{OLLAMA_URL}/api/generate` with `{model, prompt, think: False, stream:
+      False, options: {temperature: 0, seed}}` and returns `response["response"].strip()`.
+      `model` defaults to `OLLAMA_MODEL`.
+
+      - Returns `None` on timeout, connection refused, HTTP != 200, invalid JSON,
+      or missing `response`. It logs a warning without the prompt and never raises
+      for these errors. Always check for `None` before using the text.
+
+      - `is_available() -> bool`: GET `{OLLAMA_URL}` with `AVAILABILITY_TIMEOUT` (2
+      s). Returns `True` only on HTTP 200.
+
+      - Cautions: `is_available()` takes no lock, so `/health` does not wait behind
+      a generation (up to 20 s). Wrap it in `_lock` if strict D4 is needed.
+
+      - Cautions: never log the prompt; log only the error type or HTTP code.
+
+      - Testing: `tests/test_core_ollama.py` (12 tests). Replace `ollama._new_client(timeout)`
+      with an `httpx.MockTransport` client. Do not monkeypatch `httpx.Client` directly.
+
+      - Not done: `/health` is not wired to `is_available()` (the API does that).
+      `llm_redact` does not use `generate` yet.
+
+      - Verification gap: only the 12 tests were run, with the system python; the
+      full suite was not run and `.venv` is missing in the worktree.'
+  tokens:
+    input: 24
+    output: 8278
+    cache_read: 538825
+    cache_write: 41220
+    sessions: 1
+  duration_min: 1.2
 - id: T008
   title: 'core/events.py: EventBus en memoria por run con suscripción async para SSE'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -4916,3 +4984,33 @@ memory:
   - backend
   source: T037
   at: '2026-12-11T05:21:53+00:00'
+- id: M043
+  text: 'Ollama: `generate` nunca lanza excepción de red; siempre revisa `None` antes
+    de usar el texto.'
+  paths:
+  - src/bond/core/ollama.py
+  - tests/test_core_ollama.py
+  kinds:
+  - backend
+  source: T007
+  at: '2026-12-11T05:23:07+00:00'
+- id: M044
+  text: Para probar código con httpx, monkeypatch la fábrica de cliente (`_new_client`)
+    en vez de `httpx.Client` directamente.
+  paths:
+  - src/bond/core/ollama.py
+  - tests/test_core_ollama.py
+  kinds:
+  - backend
+  source: T007
+  at: '2026-12-11T05:23:07+00:00'
+- id: M045
+  text: 'Pasar el prompt a logs es un error de privacidad: loguea solo tipo de error
+    o código HTTP.'
+  paths:
+  - src/bond/core/ollama.py
+  - tests/test_core_ollama.py
+  kinds:
+  - backend
+  source: T007
+  at: '2026-12-11T05:23:07+00:00'
