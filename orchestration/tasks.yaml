@@ -10947,6 +10947,51 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T094
+  title: 'Agentes propios: lenguaje natural → spec, YAML, prueba contra historial
+    y ejecución por disparador'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — product/custom_agents.py: CustomAgentSpec del contrato
+    con validación estricta (solo métricas y efectos permitidos; permissions ⊆ [read,
+    propose]). draft(text) → spec: live con Claude json_schema (texto pasado por privacy.pipeline);
+    dry con plantillas por regex (''avísame si gasto en X pasa de $N al mes'', ''resumen
+    semanal'', ''vigila mis suscripciones / si sube alguna'', ''alerta si hay una
+    fuga nueva'', ''negocia retención'' → effect propose). to_yaml(spec) legible con
+    comentarios. backtest(spec) evalúa la condición mes a mes sobre el historial del
+    workspace y devuelve hits. evaluate(trigger) corre los agentes activos: on_upload
+    y on_leak desde un hook al final de agents/runs.py, weekly vía el registro del
+    scheduler; el efecto crea una Proposal o una notificación, nunca una acción. Los
+    agentes propios aparecen en el registro (pausa, presupuesto, actividad). routes_agents
+    (amplía el archivo): POST /v2/agents/draft {text} → {spec, yaml}, POST /v2/agents
+    {spec}, DELETE /v2/agents/{id}, POST /v2/agents/{id}/backtest. (b) VERIFY — pytest
+    tests/test_custom_agents.py -q: 6 frases → specs correctas en dry; backtest del
+    agente ''Uber > $1,500'' coincide con un cálculo independiente; un agente activo
+    crea propuesta al terminar un run; ninguna ruta permite efecto distinto de notify/propose.
+    (c) DOCS — docs/agentes-propios.md: gramática soportada y ejemplos YAML.'
+  scope:
+  - src/bond/product/custom_agents.py
+  - docs/agentes-propios.md
+  - src/bond/agents/runs.py
+  - src/bond/api/v2/routes_agents.py
+  - tests/test_custom_agents.py
+  depends_on:
+  - T086
+  - T090
+  - T089
+  - T087
+  test_paths:
+  - tests/test_custom_agents.py
+  suggested_model: ''
+  agents: []
+  tier: heavy
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
