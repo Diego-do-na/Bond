@@ -7015,11 +7015,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: genaro-claude
   branch: task/T059
   claimed_at: '2026-12-11T06:13:27+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:16:19+00:00'
   agent: claude
   route:
     mode: router
@@ -7031,6 +7031,67 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (-0.1)
+  handoff:
+    files:
+    - src/bond/api/routes_actions.py
+    - src/bond/api/routes_report.py
+    - tests/test_api_actions.py
+    commits:
+    - 'feat(api): add run report, action list and action confirmation routes'
+    notes: '# T059 handoff: api/routes_report.py + api/routes_actions.py
+
+
+      ## Public API (routers included by `bond.api.app`)
+
+      - `GET /runs/{run_id}/report` -> `Report`; `404 not_found`, `409 run_not_finished`
+      while the run''s status is not in `FINISHED_STATUSES = {"done", "finished",
+      "completed"}` (a failed run is also 409).
+
+      - `routes_report.build_report(run_id, period_start, period_end) -> Report` (reusable,
+      e.g. for an export).
+
+      - `GET /runs/{run_id}/actions` -> `[Action + {"confirm_token"}]`; `404` unknown
+      run.
+
+      - `POST /actions/{action_id}/confirm` `{token}` -> updated `Action` (+ `next:
+      "/apps/{spec_id}/publish"` for `replace_with_miniapp`, `null` without spec);
+      `403 invalid_token`, `404`, `409 not_confirmable`, `503 misconfigured`.
+
+      - Examples of every shape are in the router docstrings.
+
+
+      ## Decisions
+
+      - The token is checked in the route before calling the executor, so a bad token
+      is a clean 403 (the executor''s `ValueError` is otherwise used for both bad
+      token and wrong state).
+
+      - Executor `ValueError` (already sent/failed/skipped, or running right now)
+      -> 409 with its Spanish message; `KeyError` -> 404; `RuntimeError` (real provider
+      without `BOND_SECRET`) -> 503.
+
+      - `next` reads `payload.app_spec_id` (what the negotiator writes), falling back
+      to `payload.spec_id`.
+
+      - Report totals = sums of leak amounts, quantized to 2 decimals. Period from
+      the run row, else from the transactions'' dates, else today.
+
+      - A failed send is a 200 with `status: "failed"` (the executor''s contract),
+      not an HTTP error.
+
+
+      ## Not done
+
+      - Publishing after a confirmed mini-app is the client''s next call (`POST /apps/{spec_id}/publish`,
+      T060); the action is not moved to `sent` by that route yet.
+
+
+      ## Lessons
+
+      - When a library raises the same exception type for different failures (here
+      `ValueError` for bad token and wrong state), check the distinguishable case
+      first in the route to get the right HTTP status.'
+  duration_min: 2.9
 - id: T060
   title: 'api/routes_apps.py: proponer, publicar y editar mini-apps; runtime local
     en /a/{id}'
@@ -10245,3 +10306,15 @@ memory:
   - frontend
   source: T070
   at: '2026-12-11T06:15:05+00:00'
+- id: M127
+  text: When a library raises the same exception type for different failures (here
+    `ValueError` for bad token and wrong state), check the distinguishable case first
+    in the route to get the right HTTP status.
+  paths:
+  - src/bond/api/routes_report.py
+  - src/bond/api/routes_actions.py
+  - tests/test_api_actions.py
+  kinds:
+  - backend
+  source: T059
+  at: '2026-12-11T06:16:19+00:00'
