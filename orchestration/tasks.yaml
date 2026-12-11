@@ -9454,11 +9454,21 @@ tasks:
   agents: []
   tier: standard
   kind: tests
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: Angel Landin-claude
+  branch: task/T071
+  claimed_at: '2026-12-11T06:37:13+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 5.355
+    tier: standard
+    kind: tests
+    reasons:
+    - unlocks 2 (+4.8)
+    - tests is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
 - id: T072
   title: 'scripts/demo.sh + make demo: genera datos, arranca core, web y host local,
     abre el navegador'
