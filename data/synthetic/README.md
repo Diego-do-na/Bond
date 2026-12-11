@@ -12,6 +12,16 @@ python scripts/gen_synthetic.py --months 6 --seed 42 --out data/synthetic/ --sta
 
 Cada mes trae: 2 abonos de nómina (12,500.00), 8 suscripciones, la comisión por manejo de cuenta, 10 a 14 gastos variables (Walmart, Soriana, Pemex, OXXO) y los movimientos con PII que le tocan.
 
+| Archivo | Transacciones |
+|---|---|
+| `2026-06.csv` | 22 |
+| `2026-07.csv` | 27 |
+| `2026-08.csv` | 24 |
+| `2026-09.csv` | 23 |
+| `2026-10.csv` | 26 |
+| `2026-11.csv` | 25 |
+| **Total** | **147** |
+
 `expected.json` tiene las transacciones, cargos y abonos exactos por archivo, las fugas esperadas y la PII plantada.
 
 ## Fugas plantadas
