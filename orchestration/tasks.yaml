@@ -9469,6 +9469,25 @@ tasks:
     - unlocks 2 (+4.8)
     - tests is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
+  attempts: 1
+  last_failure: "[2026-12-11T06:40:00+00:00] declared tests failed:\nount_maintenance');\
+    \ got [('avoidable_fee', 'fee:anualidad'), ('avoidable_fee', 'fee:manejo_de_cuenta'),\
+    \ ('duplicate_charge', 'Telcel'), ('ghost_subscription', 'Canva'), ('ghost_subscription',\
+    \ 'Disney+'), ('ghost_subscription', 'HBO Max'), ('ghost_subscription', 'Microsoft\
+    \ 365'), ('ghost_subscription', 'Netflix'), ('ghost_subscription', 'Sports World'),\
+    \ ('ghost_subscription', 'Spotify'), ('price_increase', 'Spotify')]\nE       \
+    \    assert ('avoidable_fee', 'fee:account_maintenance') in {('ghost_subscription',\
+    \ 'Sports World'): {'id': '7cb1903ededd', 'kind': 'ghost_subscription', 'merchant':\
+    \ 'Sports Worl...8c0d35566', 'kind': 'avoidable_fee', 'merchant': 'Comisión bancaria:\
+    \ Anualidad', 'monthly_amount': '158.33', ...}, ...}\n\n/home/TropicGecko/Desktop/Deskathon/task-T071/tests/test_e2e_core.py:116:\
+    \ AssertionError\n=============================== warnings summary ===============================\n\
+    tests/test_e2e_core.py:27\n  /home/TropicGecko/Desktop/Deskathon/task-T071/tests/test_e2e_core.py:27:\
+    \ PytestUnknownMarkWarning: Unknown pytest.mark.e2e - is this a typo?  You can\
+    \ register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html\n\
+    \    pytestmark = pytest.mark.e2e\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n\
+    =========================== short test summary info ============================\n\
+    FAILED tests/test_e2e_core.py::test_demo_run_end_to_end - AssertionError: mis...\n\
+    1 failed, 1 xfailed, 1 warning in 3.61s"
 - id: T072
   title: 'scripts/demo.sh + make demo: genera datos, arranca core, web y host local,
     abre el navegador'
