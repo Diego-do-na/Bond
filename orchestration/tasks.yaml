@@ -176,3 +176,32 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T005
+  title: 'core/config.py: carga de .env y modo dry/live'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa Settings (pydantic-settings o dataclass + os.environ) con
+    todas las variables de SPEC 5.1 y defaults: BOND_DB_URL=''sqlite:///bond.db'',
+    EMAIL_PROVIDER=''dry'', OLLAMA_MODEL=''qwen3.5:9b'', BOND_LLM_MODEL=''claude-sonnet-5-5'',
+    EMAIL_ALLOWLIST='''' (vacío = nada permitido). Propiedad llm_mode -> ''live''
+    si ANTHROPIC_API_KEY está presente, si no ''dry''. Función get_settings() cacheada
+    con lru_cache y reset_settings() para tests. Nunca imprime valores de claves.
+    (b) VERIFY — pytest tests/test_core_config.py -q pasa (escríbelo: sin variables
+    ⇒ dry y defaults; con ANTHROPIC_API_KEY=x ⇒ live; allowlist ''a.com, b.com'' ⇒
+    [''a.com'',''b.com'']). (c) DOCS — Docstring del módulo con la tabla variable/default/efecto
+    (la tarea de README la copiará).'
+  scope:
+  - src/bond/core/config.py
+  - tests/test_core_config.py
+  depends_on:
+  - T001
+  test_paths:
+  - tests/test_core_config.py
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
