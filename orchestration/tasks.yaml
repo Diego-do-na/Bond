@@ -1574,3 +1574,31 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T050
+  title: 'replace/publish.py: publicar spec + seed en bond-host y devolver URL'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa publish(spec, seed, *, run_id) -> PublishResult(url, app_id,
+    version): POST {BOND_HOST_URL}/apps con X-Bond-Token; si BOND_HOST_URL no está
+    configurado o falla, modo local: materializa en la BD local y devuelve url f''http://localhost:8000/a/{spec.id}''
+    (la API de bond-core servirá ese runtime con las mismas rutas que host). edit_remote(app_id,
+    instruction) -> PublishResult. Guarda la spec y url con storage.save_spec. Publica
+    AgentEvent(agent=''builder''). (b) VERIFY — pytest tests/test_replace_publish.py
+    -q (escríbelo con httpx.MockTransport: éxito devuelve url remota; sin BOND_HOST_URL
+    devuelve url local y guarda spec). (c) DOCS — Docstring del módulo con ambos modos.'
+  scope:
+  - src/bond/replace/publish.py
+  - tests/test_replace_publish.py
+  depends_on:
+  - T048
+  - T009
+  test_paths:
+  - tests/test_replace_publish.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
