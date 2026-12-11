@@ -1981,11 +1981,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T018
   claimed_at: '2026-12-11T05:23:11+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:25:23+00:00'
   agent: claude
   route:
     mode: router
@@ -1996,6 +1996,85 @@ tasks:
     - unlocks 13 (+11.4)
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - src/bond/privacy/llm_redact.py
+    - tests/test_privacy_llm.py
+    commits:
+    - 'feat(privacy): redact names and addresses with local Ollama in batches'
+    notes: "## T018: privacy/llm_redact.py\n\n### Public (`bond.privacy.llm_redact`)\n\
+      - `needs_llm(description: str) -> bool`\n- `redact_batch(descriptions: list[str])\
+      \ -> RedactedBatch`: a `list[str]` subclass, same length and order, with\n \
+      \ `.counts: dict[str, int]` (`[NOMBRE]`/`[DIRECCION]`, non-zero only) and `.llm_used:\
+      \ bool`.\n- Also `PROMPT`, `STOPLIST`, `BATCH_SIZE` (12).\n\n### For the pipeline\
+      \ task\n- Run `regex_redact.redact` first, then send only the `needs_llm` ones\
+      \ to `redact_batch`; put results back by position.\n- Merge `.counts` into the\
+      \ regex counts. Slicing or copying the result gives a plain list, so read the\
+      \ attributes first.\n\n### Decisions\n- The spec asks for `-> list[str]` and\
+      \ also counts: solved with the list subclass.\n- Validation adds to the spec:\
+      \ keeps the input if the output is empty, drops an existing `[TOKEN]` or adds\
+      \ new words.\n- Merchant matches are blanked from the line (not the whole line\
+      \ skipped), so `NETFLIX JUAN PEREZ` still goes to the model.\n- STOPLIST adds\
+      \ `TRANSFERENCIA` and `REFERENCIA`.\n\n### Known limits / not done\n- An address\
+      \ with a street number is never redacted (the digit-preservation rule rejects\
+      \ it).\n- A surname equal to a merchant (`JUAN SORIANA`) or a single name (`SPEI\
+      \ JUAN`) gives `needs_llm` False.\n- If Ollama is down, each batch waits its\
+      \ own 20 s timeout; the pipeline may check `ollama.is_available()` first.\n\
+      - Not tried against a real Ollama model (tests monkeypatch `generate`). `docs/privacidad.md`\
+      \ has no `llm_redact` section (out of scope).\n- Ran only `tests/test_privacy_llm.py`\
+      \ (34 passed), with the system `python3`.\n\n## Lessons\n- To fake Ollama in\
+      \ tests, monkeypatch `bond.core.ollama.generate` and call it as `ollama.generate`\
+      \ (import the module, not the function)."
+    card: '```
+
+      INTERFACE CARD: bond.privacy.llm_redact (src/bond/privacy/llm_redact.py)
+
+      Provides local-Ollama name/address redaction in batches; keeps the input when
+      the model fails or its output is invalid.
+
+      needs_llm(description: str) -> bool: True for 2+ consecutive capitalized or
+      ALLCAPS words (≥3 letters) that aren''t merchant matches (merchants.classify)
+      and aren''t in STOPLIST.
+
+      redact_batch(descriptions: list[str]) -> RedactedBatch (a list[str] subclass;
+      same length and order as the input).
+
+      RedactedBatch attributes: .counts: dict[str,int] ([NOMBRE]/[DIRECCION], non-zero
+      only); .llm_used: bool. Read them before slicing or copying, since slices return
+      a plain list.
+
+      Constants: BATCH_SIZE = 12, PROMPT, STOPLIST (adds TRANSFERENCIA and REFERENCIA
+      to the spec list).
+
+      Pipeline: regex_redact.redact first, then needs_llm filter, then redact_batch
+      on those only, put results back by position, merge .counts into the regex counts.
+
+      Validation: same element count; each output keeps every digit and $ from its
+      input; empty output, a dropped [TOKEN], or new words → that element keeps its
+      input (test: one bad element does not discard the rest).
+
+      Merchant matches are blanked from the line; the line is not skipped, so NETFLIX
+      JUAN PEREZ still goes to the model.
+
+      Cautions: addresses with a street number are never redacted (digit rule). needs_llm
+      is False for a surname equal to a merchant (JUAN SORIANA) or a single name (SPEI
+      JUAN).
+
+      Cautions: if Ollama is down, each batch waits its own 20 s timeout; call ollama.is_available()
+      first. Not yet tried against a real model.
+
+      Tests: pytest tests/test_privacy_llm.py -q (34 passed, system python3). Monkeypatch
+      bond.core.ollama.generate and call it as ollama.generate (import the module,
+      not the function).
+
+      ```'
+  tokens:
+    input: 14
+    output: 11405
+    cache_read: 317508
+    cache_write: 54177
+    sessions: 1
+  duration_min: 2.2
 - id: T019
   title: 'privacy/verify.py: verificación final; nada con 10+ dígitos, @, RFC o CURP
     sobrevive + privacy/header_strip.py: descarta encabezado del estado de cuenta
@@ -5107,3 +5186,13 @@ memory:
   - backend
   source: T029
   at: '2026-12-11T05:24:30+00:00'
+- id: M047
+  text: To fake Ollama in tests, monkeypatch `bond.core.ollama.generate` and call
+    it as `ollama.generate` (import the module, not the function).
+  paths:
+  - src/bond/privacy/llm_redact.py
+  - tests/test_privacy_llm.py
+  kinds:
+  - backend
+  source: T018
+  at: '2026-12-11T05:25:23+00:00'
