@@ -5838,11 +5838,11 @@ tasks:
   agents: []
   tier: standard
   kind: infra
-  status: claimed
+  status: done
   owner: genaro-claude
   branch: task/T044
   claimed_at: '2026-12-11T06:16:43+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:25:07+00:00'
   agent: claude
   route:
     mode: router
@@ -5851,6 +5851,80 @@ tasks:
     kind: infra
     reasons:
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - docs/host.md
+    - host/.dockerignore
+    - host/Dockerfile
+    - host/deploy.md
+    - host/fly.toml
+    - host/render.yaml
+    commits:
+    - 'build(host): add Docker image and Render/Fly deployment for bond-host'
+    notes: '# T044 handoff: bond-host deployment (Dockerfile, render.yaml, fly.toml)
+
+
+      ## Files
+
+      - `host/Dockerfile`: multi-stage. `node:20-slim` builds `host/web` only if it
+      has `package.json` (today it does not: the image ships without the runtime,
+      API works). `python:3.11-slim` installs the `bond` package + `psycopg[binary]`,
+      copies `host/{__init__,app,db}.py` and `dist`, runs as non-root, `HEALTHCHECK`
+      on `/health`, `uvicorn host.app:app --port $PORT` (8080 default) with proxy
+      headers.
+
+      - `host/render.yaml`: Blueprint (Blueprint Path `host/render.yaml`): Docker
+      web service (free) + free Postgres, `DATABASE_URL` from the DB, `BOND_HOST_TOKEN`
+      generated, `ANTHROPIC_API_KEY` asked, health check `/health`.
+
+      - `host/fly.toml`: region `qro`, port 8080, `/health` check, auto stop/start.
+      App name must be changed to a unique one.
+
+      - `host/deploy.md`: exact steps for local Docker, Render, Fly, and connecting
+      bond-core. `docs/host.md` links to it.
+
+      - `host/.dockerignore`: see "Heads-up".
+
+
+      ## Decisions
+
+      - Build context is the repo root (`docker build -t bond-host -f host/Dockerfile
+      .`): the image needs `src/` and `host/`. The task''s command (`docker build
+      -t bond-host host/ -f host/Dockerfile .`) has two contexts; the root one is
+      the right one.
+
+      - The start command rewrites `postgres://` / `postgresql://` to `postgresql+psycopg://`
+      (SQLAlchemy 2 + psycopg 3), because `host/db.py` passes `DATABASE_URL` as-is
+      and Fly/Render hand out plain URLs. Default without `DATABASE_URL`: SQLite in
+      `/data` (not persistent).
+
+      - `PUBLIC_URL` falls back to `RENDER_EXTERNAL_URL` or `https://$FLY_APP_NAME.fly.dev`,
+      so no manual URL on either platform.
+
+
+      ## Heads-up
+
+      - Docker only reads `.dockerignore` at the context root or `host/Dockerfile.dockerignore`;
+      the in-scope `host/.dockerignore` is not picked up automatically. Deploys work
+      without it; `deploy.md` says to copy it to `host/Dockerfile.dockerignore` (or
+      to the root) to keep `.venv`/`.env` out of the build context.
+
+      - **Not verified here:** `docker build` / `docker run` (Docker Desktop was not
+      running on this machine). Checked instead: render.yaml/fly.toml parse, the Dockerfile
+      CMD parses as an exec array, and the start script''s URL rewriting (sh simulation).
+
+      - Runtime vs local mode: `host/web/README.md` says the runtime calls `{origin}/apps/{id}/...`.
+      That matches bond-host, but in local mode (T060) the API lives at `/a/{id}/...`.
+      Whoever builds the runtime should read the API base from where the page was
+      loaded, or bond-core should also expose `/apps/{id}/...` GET routes.
+
+
+      ## Lessons
+
+      - `--dockerfile` + explicit working dir (`fly deploy . --config host/fly.toml
+      --dockerfile host/Dockerfile`) avoids guessing how flyctl resolves paths when
+      fly.toml is not at the repo root.'
+  duration_min: 8.4
 - id: T045
   title: 'replace/publish.py: publicar spec + seed en bond-host y devolver URL'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -11063,3 +11137,18 @@ memory:
   - frontend
   source: T048
   at: '2026-12-11T06:22:50+00:00'
+- id: M141
+  text: '`--dockerfile` + explicit working dir (`fly deploy . --config host/fly.toml
+    --dockerfile host/Dockerfile`) avoids guessing how flyctl resolves paths when
+    fly.toml is not at the repo root.'
+  paths:
+  - host/Dockerfile
+  - host/render.yaml
+  - host/fly.toml
+  - host/deploy.md
+  - host/.dockerignore
+  - docs/host.md
+  kinds:
+  - infra
+  source: T044
+  at: '2026-12-11T06:25:07+00:00'
