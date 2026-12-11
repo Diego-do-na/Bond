@@ -2252,11 +2252,21 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: genaro-claude
+  branch: task/T022
+  claimed_at: '2026-12-11T05:25:01+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 12.335
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 11 (+10.8)
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
 - id: T023
   title: 'leaks/price_increase.py: aumentos de precio sostenidos en recurrentes'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
