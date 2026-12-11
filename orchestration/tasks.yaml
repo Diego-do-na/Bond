@@ -9484,11 +9484,20 @@ tasks:
   agents: []
   tier: light
   kind: infra
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-copilot
+  branch: task/T072
+  claimed_at: '2026-12-11T06:37:08+00:00'
   done_at: null
+  agent: copilot
+  route:
+    mode: router
+    score: 5.835
+    tier: light
+    kind: infra
+    reasons:
+    - unlocks 2 (+4.8)
+    - infra is a strength (+2.5)
 - id: T073
   title: 'docs/video.md: guion de 2 minutos con tiempos, tomas y texto en pantalla'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
