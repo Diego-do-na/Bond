@@ -7299,11 +7299,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: AaronHero03-copilot
   branch: task/T055
   claimed_at: '2026-12-11T06:31:57+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:34:01+00:00'
   agent: copilot
   route:
     mode: router
@@ -7314,6 +7314,136 @@ tasks:
     - unlocks 6 (+8.4)
     - standard task for cost 1 agent (-1.0)
     - history on backend (+0.6)
+  handoff:
+    files:
+    - src/bond/agents/runs.py
+    - tests/test_agents_runs.py
+    commits:
+    - 'feat(agents): orchestrate complete run lifecycle'
+    notes: '# T019 handoff
+
+
+      ## Public functions
+
+
+      - `verify(text: str) -> tuple[bool, list[str]]`
+
+      - `enforce(text: str) -> str`
+
+      - `assert_clean(transactions: list[Transaction]) -> list[Transaction]`
+
+      - `strip_header_lines(lines: list[str]) -> tuple[list[str], int]`
+
+      - `strip_transactions(transactions: list[Transaction]) -> list[Transaction]`
+
+
+      ## Decisions
+
+
+      - `verify` reuses every compiled pattern from `regex_redact.PATTERNS` and also
+      checks contiguous runs of 10+ digits and `@`. Problems are represented by generic
+      labels, never matched PII.
+
+      - `assert_clean` replaces only violating descriptions and copies affected transactions
+      rather than mutating the caller''s objects.
+
+      - `strip_header_lines` recognizes a valid date at the start of a line using
+      `ingest.normalize.parse_date`; if no dated movement is found, it returns no
+      lines.
+
+      - `strip_transactions` matches header labels case- and accent-insensitively
+      and leaves retained transaction objects unchanged.
+
+
+      ## Remaining
+
+
+      - The privacy pipeline and audit modules are separate follow-on work.
+
+
+      ## Lessons
+
+
+      - Final verification must be independent of regex replacement: anything it cannot
+      confidently classify is safer to reject as a whole description.
+
+      - Keep header detection tied to the existing date parser so valid-date rules
+      stay consistent across ingestion and privacy.
+
+
+      # T055 handoff
+
+
+      ## Public functions
+
+
+      - `execute_run(run_id: str, file_paths: Sequence[str | Path], user: UserProfile
+      | dict[str, Any] | None = None, *, bus: EventBus | None = None, store: Any =
+      storage) -> CoordinatorResult`
+
+      - `replay(run_id: str, *, store: Any = storage) -> list[AgentEvent]`
+
+
+      ## Decisions
+
+
+      - Dry mode disables optional Ollama redaction; parse errors fail the run rather
+      than silently accepting a partial statement set.
+
+      - Failures persist only exception class and stage, mark the run failed, close
+      the bus, and re-raise the original exception.
+
+
+      ## Remaining
+
+
+      - None known.
+
+
+      ## Lessons
+
+
+      - Persist/publish wrapper events through `store.append_event` and `bus.publish`;
+      the coordinator already does this for its own events.
+
+      - `EventBus.close()` adds a bus-only sentinel; persisted replay contains only
+      explicitly appended events.
+
+      - Dry redaction must pass `use_llm=False` to ensure no local model/network dependency.'
+    card: '**INTERFACE CARD — T055 (`src/bond/agents/runs.py`)**
+
+      **Provides:** Full run lifecycle orchestration (create `Run` → `ingest.pipeline.load_files`
+      → `privacy.pipeline.redact_transactions` → persist redacted transactions → `run_coordinator`
+      → close bus) and persisted event replay.
+
+      **Files:** `src/bond/agents/runs.py` (pipeline + module docstring timeline),
+      `tests/test_agents_runs.py` (6-CSV dry-run & ingest-failure tests).
+
+      **Signatures:**
+
+      - `async def execute_run(run_id: str, file_paths: Sequence[str | Path], user:
+      UserProfile | dict[str, Any] | None = None, *, bus: EventBus | None = None,
+      store: Any = storage) -> CoordinatorResult`
+
+      - `def replay(run_id: str, *, store: Any = storage) -> list[AgentEvent]`
+
+      **Usage:** Call `await execute_run(run_id, file_paths, user, bus=bus, store=store)`
+      as the API background task; call `replay(run_id, store=store)` to fetch persisted
+      `AgentEvent`s (includes `privacy` count events and `coordinator` events).
+
+      **Cautions:**
+
+      - Parse errors fail the whole run rather than accepting partial statement sets.
+
+      - Any exception persists an `error` event (exception class and stage only),
+      marks `Run.status=''failed''`, closes `bus`, and re-raises.
+
+      - Dry mode passes `use_llm=False` to disable optional Ollama redaction (no local
+      model/network dependency).
+
+      - `EventBus.close()` adds a bus-only sentinel; `replay()` returns only explicitly
+      appended `store` events (wrapper events use `store.append_event` and `bus.publish`).'
+  duration_min: 2.1
 - id: T056
   title: 'api/app.py: FastAPI factory, CORS, /health, manejador de errores JSON, montaje
     de routers'
@@ -11247,3 +11377,32 @@ memory:
   - infra
   source: T044
   at: '2026-12-11T06:25:07+00:00'
+- id: M142
+  text: Persist/publish wrapper events through `store.append_event` and `bus.publish`;
+    the coordinator already does this for its own events.
+  paths:
+  - src/bond/agents/runs.py
+  - tests/test_agents_runs.py
+  kinds:
+  - backend
+  source: T055
+  at: '2026-12-11T06:34:01+00:00'
+- id: M143
+  text: '`EventBus.close()` adds a bus-only sentinel; persisted replay contains only
+    explicitly appended events.'
+  paths:
+  - src/bond/agents/runs.py
+  - tests/test_agents_runs.py
+  kinds:
+  - backend
+  source: T055
+  at: '2026-12-11T06:34:01+00:00'
+- id: M144
+  text: Dry redaction must pass `use_llm=False` to ensure no local model/network dependency.
+  paths:
+  - src/bond/agents/runs.py
+  - tests/test_agents_runs.py
+  kinds:
+  - backend
+  source: T055
+  at: '2026-12-11T06:34:01+00:00'
