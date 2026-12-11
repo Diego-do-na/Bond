@@ -1,0 +1,162 @@
+.screen {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--bond-space-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-16);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8);
+}
+
+.title {
+  font-size: var(--bond-text-xl);
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--bond-text);
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  font-size: var(--bond-text-base);
+  color: var(--bond-text-secondary);
+}
+
+/* Savings hero card */
+.heroGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--bond-space-16);
+}
+
+.heroMetric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-4);
+  min-width: 0;
+}
+
+.heroLabel {
+  font-size: var(--bond-text-sm);
+  font-weight: 600;
+  color: var(--bond-savings-text);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.heroMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bond-space-8);
+  padding-top: var(--bond-space-8);
+  border-top: 1px solid var(--bond-savings-border);
+  font-size: var(--bond-text-sm);
+  color: var(--bond-text-secondary);
+}
+
+/* Leak list */
+.listSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-16);
+}
+
+.listHeadingRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--bond-space-8);
+  flex-wrap: wrap;
+}
+
+.listHeading {
+  font-size: var(--bond-text-lg);
+  font-weight: 700;
+  color: var(--bond-text);
+}
+
+.listHint {
+  font-size: var(--bond-text-sm);
+  color: var(--bond-text-muted);
+}
+
+.leakList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-16);
+}
+
+/* Empty & status states */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--bond-space-8);
+}
+
+.emptyTitle {
+  font-size: var(--bond-text-lg);
+  font-weight: 700;
+  color: var(--bond-text);
+}
+
+.emptyBody {
+  font-size: var(--bond-text-base);
+  color: var(--bond-text-secondary);
+  line-height: 1.5;
+}
+
+.errorBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8);
+  padding: var(--bond-space-16);
+  border-radius: var(--bond-radius-sm);
+  background-color: var(--bond-danger-soft);
+  border: 1px solid var(--bond-danger-border);
+  color: var(--bond-danger-text);
+  font-size: var(--bond-text-sm);
+}
+
+.loadingBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8);
+}
+
+/* Footer CTA */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8);
+  padding-top: var(--bond-space-8);
+}
+
+@media (min-width: 640px) {
+  .screen {
+    padding: var(--bond-space-24);
+    gap: var(--bond-space-24);
+  }
+
+  .heroGrid {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: end;
+    gap: var(--bond-space-24);
+  }
+
+  .actions {
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .actions > button {
+    width: auto;
+  }
+}
