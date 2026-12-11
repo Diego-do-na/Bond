@@ -1838,3 +1838,33 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T055
+  title: 'agents/runs.py: pipeline completo de un run (ingest → privacy → coordinador)
+    y reproducción'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa async execute_run(run_id, file_paths, user, *, bus, store)
+    : crea Run; ingest.pipeline.load_files; emite eventos agent=''privacy'' con los
+    conteos; privacy.pipeline.redact_transactions; guarda transacciones tachadas;
+    run_coordinator; cierra el bus. replay(run_id) -> list[AgentEvent] desde storage.
+    Toda excepción se convierte en evento error y Run.status=''failed''. Es la función
+    que llama la API en segundo plano. (b) VERIFY — pytest tests/test_agents_runs.py
+    -q (escríbelo: execute_run sobre los 6 CSV sintéticos en dry termina con status
+    done, ≥3 leaks, y los eventos persistidos incluyen privacy y coordinator). (c)
+    DOCS — Docstring del módulo con la línea de tiempo típica y duraciones esperadas.'
+  scope:
+  - src/bond/agents/runs.py
+  - tests/test_agents_runs.py
+  depends_on:
+  - T054
+  - T020
+  test_paths:
+  - tests/test_agents_runs.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
