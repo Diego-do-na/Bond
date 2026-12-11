@@ -2022,3 +2022,34 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T064
+  title: 'api/routes_runs.py: GET /runs/{id}, SSE /runs/{id}/events y /runs/{id}/privacy/sample'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa GET /runs/{id} ⇒ {status, period_start, period_end, transactions_count,
+    privacy_counts, llm_used, cost: ledger.summary}; GET /runs/{id}/events con sse-starlette:
+    reproduce historial (events.history o storage si el run terminó) y luego stream
+    en vivo, evento ''done'' al cerrar, keep-alive cada 15 s; GET /runs/{id}/privacy/sample
+    ⇒ {''sample'': [[after_regex, final], ...]} desde PrivacyResult guardado en Run.
+    404 JSON si no existe. (b) VERIFY — pytest tests/test_api_runs.py -q (escríbelo:
+    run inexistente ⇒ 404 JSON; tras publicar 2 eventos en el bus, el endpoint SSE
+    devuelve ambos; sample tiene ≤3 pares). (c) DOCS — Docstring del router con ejemplo
+    de cada evento SSE.'
+  scope:
+  - src/bond/api/routes_runs.py
+  - tests/test_api_runs.py
+  depends_on:
+  - T062
+  - T009
+  - T006
+  - T024
+  test_paths:
+  - tests/test_api_runs.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
