@@ -2479,3 +2479,30 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T075
+  title: Auditoría final de privacidad y secretos antes de congelar
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Checklist ejecutada y documentada en docs/auditoria.md: (1) grep de
+    logs: ningún logger imprime description de transacciones (busca ''description''
+    en llamadas a log); (2) llm.py recibe siempre already_redacted desde los agentes
+    (grep de complete( sin el flag ⇒ listar); (3) check_secrets --all limpio; (4)
+    data/ sin PII real (revisión manual de los CSV y samples); (5) outbox/ y bond.db
+    en .gitignore; (6) el ''antes'' de la muestra de privacidad nunca es crudo (lee
+    privacy.pipeline). Corrige lo que encuentres dentro de tu scope y reporta lo demás
+    en el handoff. (b) VERIFY — python scripts/check_secrets.py --all sale 0; los
+    greps de (1) y (2) no devuelven casos sin justificar. (c) DOCS — docs/auditoria.md
+    con cada punto, resultado y fecha.'
+  scope:
+  - docs/auditoria.md
+  depends_on:
+  - T071
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: tests
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
