@@ -5800,11 +5800,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: AaronHero03-copilot
   branch: task/T064
   claimed_at: '2026-12-11T05:44:03+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:47:58+00:00'
   agent: copilot
   route:
     mode: router
@@ -5815,6 +5815,92 @@ tasks:
     - unlocks 6 (+8.4)
     - frontend is a strength (+2.5)
     - standard task for cost 1 agent (-1.0)
+  handoff:
+    files:
+    - web/src/components/RedactionSample.tsx
+    - web/src/screens/Privacy.module.css
+    - web/src/screens/Privacy.test.tsx
+    - web/src/screens/Privacy.tsx
+    commits:
+    - 'feat(web): add privacy redaction screen'
+    notes: '# T064 handoff
+
+
+      ## Public functions
+
+
+      - `Privacy({ store?: UseBoundStore<StoreApi<RunStore>> }): JSX.Element`
+
+      - `RedactionSample({ samples }: RedactionSampleProps): JSX.Element | null`
+
+      - `RedactionSampleProps { samples: PrivacySampleLine[] }`
+
+      - `PrivacyProps { store?: UseBoundStore<StoreApi<RunStore>> }`
+
+
+      ## Decisions
+
+
+      - Uses the existing Zustand store for counts, events and loading; `handleEvent`
+      owns the first coordinator transition.
+
+      - The Ollama health check shows unavailable with rules-only copy unless `/health`
+      reports Ollama available.
+
+      - Count cards cover cards, CLABE accounts, emails, phones, names and RFCs.
+
+
+      ## Remaining
+
+
+      - Production app routing/integration is outside this task scope.
+
+
+      ## Lessons
+
+
+      - In Vitest fake-timer tests, avoid `waitFor` around store/API promises unless
+      timers are advanced explicitly.
+
+      - Keep privacy count aliases in both Spanish and mock-key forms for compatible
+      DTO/store data.'
+    card: '**T064 — Privacy Redaction Screen (`web/`)**
+
+      Provides the Tachado screen: progress bar during `agent=''privacy''` events,
+      Spanish-labeled redaction count cards (cards, CLABE, emails, phones, names,
+      RFCs), a "Ver muestra" before/after preview, local AI status indicator, and
+      auto-advance to Agentes on the first coordinator event.
+
+      **Files & Exports:**
+
+      - `web/src/screens/Privacy.tsx`: `export interface PrivacyProps { store?: UseBoundStore<StoreApi<RunStore>>
+      }`; `export default function Privacy({ store }: PrivacyProps): JSX.Element`
+
+      - `web/src/components/RedactionSample.tsx`: `export interface RedactionSampleProps
+      { samples: PrivacySampleLine[] }`; `export function RedactionSample({ samples
+      }: RedactionSampleProps): JSX.Element | null`
+
+      - `web/src/screens/Privacy.test.tsx`: Vitest suite (`npm test -- --run src/screens/Privacy.test.tsx`).
+
+      **Endpoints & Store:**
+
+      - Uses the existing Zustand `RunStore` for counts, events, and loading; `handleEvent`
+      owns the first coordinator transition.
+
+      - Fetches 3 before/after pairs from `/privacy/sample` on "Ver muestra"; checks
+      `/health` for Ollama availability (shows unavailable / rules-only copy unless
+      reported available).
+
+      **How to Call:** Render `<Privacy />` (or `<Privacy store={customStore} />`
+      in tests); render `<RedactionSample samples={lines} />` for highlighted before/after
+      pairs.
+
+      **Cautions:** Production app routing/integration is not wired yet. Keep privacy
+      count aliases in both Spanish and mock-key forms for DTO/store compatibility.
+
+      In Vitest fake-timer tests, avoid `waitFor` around store/API promises unless
+      timers are advanced explicitly.'
+  duration_min: 3.9
 - id: T065
   title: 'web/ pantalla Agentes en vivo: panel con coordinador y especialistas, decisiones
     y costo'
@@ -7112,3 +7198,27 @@ memory:
   - backend
   source: T053
   at: '2026-12-11T05:45:59+00:00'
+- id: M076
+  text: In Vitest fake-timer tests, avoid `waitFor` around store/API promises unless
+    timers are advanced explicitly.
+  paths:
+  - web/src/screens/Privacy.tsx
+  - web/src/screens/Privacy.module.css
+  - web/src/screens/Privacy.test.tsx
+  - web/src/components/RedactionSample.tsx
+  kinds:
+  - frontend
+  source: T064
+  at: '2026-12-11T05:47:58+00:00'
+- id: M077
+  text: Keep privacy count aliases in both Spanish and mock-key forms for compatible
+    DTO/store data.
+  paths:
+  - web/src/screens/Privacy.tsx
+  - web/src/screens/Privacy.module.css
+  - web/src/screens/Privacy.test.tsx
+  - web/src/components/RedactionSample.tsx
+  kinds:
+  - frontend
+  source: T064
+  at: '2026-12-11T05:47:58+00:00'
