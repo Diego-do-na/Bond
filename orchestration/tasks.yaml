@@ -2211,3 +2211,35 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T067
+  title: 'web/ pantalla Acciones: una tarjeta por acción con confirmación de un clic
+    y estado de envío'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa src/screens/Actions.tsx: ActionCard por Action: merchant,
+    kind en español (''Enviar baja'', ''Enviar reclamo'', ''Reemplazar por mini-app'',
+    ''Ignorar''), rationale del coordinador, vista previa del correo (asunto y cuerpo
+    plegable; si missing_fields, campo para completar últimos 4 dígitos antes de enviar),
+    destinatario y aviso si to_is_user; botón primario que llama confirmAction y muestra
+    ''Enviado a … a las …'' o el error; para replace, el botón lleva a la pantalla
+    Mini-app. Resumen arriba: n acciones, n enviadas. (b) VERIFY — npm test -- --run
+    src/screens/Actions.test.tsx pasa con el mock (confirmar cambia estado; missing_fields
+    bloquea hasta completar). (c) DOCS — Comentario de cabecera.'
+  scope:
+  - web/src/screens/Actions.tsx
+  - web/src/screens/Actions.module.css
+  - web/src/screens/Actions.test.tsx
+  - web/src/components/ActionCard.tsx
+  - web/src/components/EmailPreview.tsx
+  depends_on:
+  - T061
+  - T062
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
