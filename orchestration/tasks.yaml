@@ -552,3 +552,31 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T017
+  title: 'ingest/dedupe.py: elimina transacciones repetidas entre archivos traslapados'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa dedupe(transactions) -> tuple[list[Transaction], int]:
+    elimina duplicados por id exacto; además, si dos transacciones tienen misma fecha,
+    monto y descripción pero distinto source, conserva una. NO debe eliminar cargos
+    duplicados legítimos dentro del MISMO archivo (eso es una fuga que detecta leaks/duplicates):
+    dos filas iguales en el mismo source se conservan si su línea cruda (raw_hash)
+    difiere o su posición difiere; usa un contador de ocurrencias por source. (b)
+    VERIFY — pytest tests/test_ingest_dedupe.py -q (escríbelo: traslape entre dos
+    archivos se reduce; duplicado real en un archivo se conserva). (c) DOCS — Docstring
+    con la regla exacta, porque leaks/duplicates depende de ella.'
+  scope:
+  - src/bond/ingest/dedupe.py
+  - tests/test_ingest_dedupe.py
+  depends_on:
+  - T004
+  test_paths:
+  - tests/test_ingest_dedupe.py
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
