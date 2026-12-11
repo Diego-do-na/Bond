@@ -5272,11 +5272,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: genaro-claude
   branch: task/T043
   claimed_at: '2026-12-11T06:02:11+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:07:53+00:00'
   agent: claude
   route:
     mode: router
@@ -5288,6 +5288,77 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (-0.1)
+  handoff:
+    files:
+    - docs/host.md
+    - host/app.py
+    - host/db.py
+    - tests/test_host_api.py
+    commits:
+    - 'feat(host): add bond-host API serving published mini-apps'
+    notes: '# T043 handoff: bond-host (host/app.py, host/db.py)
+
+
+      ## Public API
+
+      - `host.app.create_app(database_url=None, token=None, public_url=None, web_dist=None)
+      -> FastAPI`; `host.app.app` built from `DATABASE_URL`, `BOND_HOST_TOKEN`, `PUBLIC_URL`.
+      Run: `uvicorn host.app:app --port 8001`.
+
+      - `host.db.HostDB(url)`: `latest(id)`, `latest_version(id)`, `save(spec)`, `appdb(spec)`
+      (materialize + cache), `dispose()`. `make_engine(url)`.
+
+      - Endpoints and JSON shapes: `docs/host.md`.
+
+
+      ## Decisions
+
+      - Only `POST /apps` needs `X-Bond-Token` (constant-time compare). An empty `BOND_HOST_TOKEN`
+      refuses every publish. CRUD and `/edit` are open to whoever has the URL (demo:
+      edit from the phone). Flagged in docs as a gap beyond the demo.
+
+      - `POST /apps` answers `{"id", "app_id", "version", "url"}`: `id` as this task
+      asks, `app_id`/`version` as `bond.replace.publish` (T045) expects. Republishing
+      an existing id stores the next version, migrates additively and never reseeds
+      a non-empty app.
+
+      - `POST /apps/{id}/edit` answers `{"spec", "url", "version", "reason_es"}` (T045''s
+      `edit_remote` reads `spec` and `url`); an empty diff is `422 not_understood`
+      with `reason_es`.
+
+      - Added `GET /apps/{id}/nav` (views.nav) for the runtime menu. `spec`, `views`,
+      `nav`, `edit` are reserved path segments (tables with those names are not reachable
+      by the generic routes).
+
+      - List endpoint returns `{"rows", "total", "limit", "offset"}` (uses `crud.count_rows`).
+
+      - `host.app` imports `bond.replace.nl_edit` at the top so `Field.hidden` survives
+      loading specs (see T042).
+
+      - The HostDB engine opens lazily, so `import host.app` creates no file.
+
+      - Errors: own small handlers (`{"error": {"code", "message"}}` + `fields` for
+      crud validation); host does not import `bond.api`.
+
+      - `test_contract_with_bond_core_publish` runs T045''s `publish` and `edit_remote`
+      against this host end to end.
+
+
+      ## Not done
+
+      - Dockerfile / render.yaml and the React runtime (`host/web`) are other tasks.
+
+      - No per-app auth, no rate limiting.
+
+      - `views.py` / `crud.py` don''t filter hidden fields yet (T042 note).
+
+
+      ## Lessons
+
+      - Point a bond-core httpx factory at a FastAPI `TestClient` to test both sides
+      of an HTTP contract without network (patch `client.close`, since the caller
+      closes it).'
+  duration_min: 5.7
 - id: T044
   title: 'host/Dockerfile + render.yaml + fly.toml: despliegue de bond-host con Postgres'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -9311,3 +9382,16 @@ memory:
   - data
   source: T011
   at: '2026-12-11T06:05:25+00:00'
+- id: M114
+  text: Point a bond-core httpx factory at a FastAPI `TestClient` to test both sides
+    of an HTTP contract without network (patch `client.close`, since the caller closes
+    it).
+  paths:
+  - host/app.py
+  - host/db.py
+  - docs/host.md
+  - tests/test_host_api.py
+  kinds:
+  - backend
+  source: T043
+  at: '2026-12-11T06:07:53+00:00'
