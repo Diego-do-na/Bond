@@ -706,3 +706,52 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T020
+  title: 'privacy/pipeline.py + audit.py: cadena header_strip → regex → llm → verify
+    con auditoría de conteos + scripts/privacy_bench.py: recall de tachado sobre el
+    corpus sintético'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    Esta tarea agrupa 2 partes; termina TODAS antes de cerrar. PARTE 1: (a) BUILD
+    — Implementa redact_transactions(transactions, *, use_llm=True) -> PrivacyResult(transactions:
+    list[Transaction], counts: dict[str, int], sample: list[tuple[str, str]], llm_used:
+    bool): aplica header_strip.strip_transactions, regex_redact.redact a cada description,
+    luego llm_redact.redact_batch solo a las que needs_llm, luego verify.assert_clean;
+    counts agrega por tipo ([TARJETA], [CLABE], ..., [NOMBRE], [DESCRIPCION_TACHADA]);
+    sample son hasta 3 pares (después_de_regex, final) para la UI: el ''antes'' NUNCA
+    es la línea cruda. audit.py: AuditLog que guarda counts por run_id y expone to_dict();
+    jamás guarda valores tachados. Marca en cada Transaction devuelta un atributo
+    privado _redacted=True (usa model_config extra o un set de ids) para que llm.py
+    pueda recibir already_redacted=True desde quien llama. (b) VERIFY — pytest tests/test_privacy_pipeline.py
+    -q (escríbelo: sobre data/synthetic cargado con ingest.pipeline, counts coincide
+    con expected.json en tipos de regex; con use_llm=False y Ollama no disponible
+    no hay excepción; ninguna description final viola verify). (c) DOCS — docs/privacidad.md
+    sección ''Cadena completa'' con diagrama ASCII y la garantía exacta que ofrece
+    Bond. PARTE 2: (a) BUILD — Script que carga data/synthetic/, corre privacy.pipeline
+    con y sin LLM, compara counts contra expected.json y escanea el resultado buscando
+    los valores de PII plantados (los lee de expected.json); imprime tabla tipo/plantados/tachados/recall
+    y sale 1 si recall de regex < 100 %. (b) VERIFY — python scripts/privacy_bench.py
+    sale 0 con recall 100 % en tipos de formato fijo e imprime el recall de nombres
+    con LLM si Ollama está disponible. (c) DOCS — Docstring del script con la última
+    tabla pegada como ejemplo.'
+  scope:
+  - src/bond/privacy/pipeline.py
+  - src/bond/privacy/audit.py
+  - tests/test_privacy_pipeline.py
+  - docs/privacidad.md
+  - scripts/privacy_bench.py
+  depends_on:
+  - T019
+  - T017
+  - T018
+  - T016
+  test_paths:
+  - tests/test_privacy_pipeline.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
