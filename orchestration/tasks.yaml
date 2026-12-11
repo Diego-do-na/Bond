@@ -2466,11 +2466,21 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T024
+  claimed_at: '2026-12-11T05:27:51+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 12.295
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 11 (+10.8)
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
 - id: T025
   title: 'leaks/fees.py: comisiones evitables vs estructurales'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
