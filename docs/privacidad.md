@@ -41,3 +41,56 @@ La palabra clave que antecede a una cuenta (`CTA`, `CUENTA`, `NO.`) se conserva;
 
 - Números largos que no encajan en ningún formato: 12, 13, 14, 15, 17 o 19 dígitos que no pasan Luhn, o un teléfono con lada de otro país. `verify` reemplaza la descripción completa por `[DESCRIPCION_TACHADA]` si queda una secuencia de 10 o más dígitos.
 - Nombres de personas (`SPEI A MARIA GOMEZ RUIZ`): no tienen formato fijo. Los atiende `llm_redact` con el modelo local.
+
+## Cadena completa
+
+`bond.privacy.pipeline.redact_transactions(transactions, *, use_llm=True)` ejecuta toda la cadena de privacidad de forma **100 % local** en la máquina del usuario antes de que cualquier descripción pueda salir hacia Claude (`bond.core.llm`).
+
+```text
+  [Transacciones crudas (local)]
+                |
+                v
+  +-----------------------------+
+  | 1. header_strip             |  Descarta filas con etiquetas de encabezado
+  |    strip_transactions()     |  (TITULAR, DOMICILIO, NO. DE CLIENTE, SALDO...)
+  +-----------------------------+
+                |
+                v
+  +-----------------------------+
+  | 2. regex_redact             |  Tachado determinista de formato fijo:
+  |    redact()                 |  [IBAN], [CLABE], [TARJETA], [CUENTA],
+  +-----------------------------+  [TEL], [EMAIL], [RFC], [CURP]
+                |
+                v  (solo líneas con needs_llm() == True y use_llm == True)
+  +-----------------------------+
+  | 3. llm_redact (Ollama local)|  Tacha nombres ([NOMBRE]) y direcciones
+  |    redact_batch()           |  ([DIRECCION]) por lotes <= 12; si falla o
+  +-----------------------------+  altera dígitos/$, conserva el texto post-regex
+                |
+                v
+  +-----------------------------+
+  | 4. verify                   |  Barrera final: si sobrevive algún patrón
+  |    assert_clean()           |  regex, 10+ dígitos seguidos o '@', reemplaza
+  +-----------------------------+  toda la descripción por [DESCRIPCION_TACHADA]
+                |
+                v
+  +-----------------------------+
+  | 5. audit + marca _redacted  |  AuditLog guarda solo conteos por run_id
+  |    AuditLog.record()        |  (jamás valores); cada Transaction sale con
+  +-----------------------------+  _redacted = True y muestra <= 3 pares seguros
+                |
+                v
+  [PrivacyResult: transactions, counts, sample, llm_used]
+```
+
+### Garantía exacta que ofrece Bond
+
+- **Lo que Bond garantiza siempre (con o sin Ollama):**
+  1. **Ningún estado de cuenta crudo sale de tu computadora.** Toda la cadena corre localmente; la línea original solo se usa para calcular `raw_hash` (SHA-256) y nunca se persiste ni se envía.
+  2. **Ninguna descripción que salga de `privacy.pipeline` contiene datos de formato fijo ni residuos detectables por `verify`:** ni IBAN, ni CLABE, ni tarjeta, ni cuenta (10–11 dígitos), ni teléfono MX, ni correo (`@`), ni RFC, ni CURP, ni secuencias de 10 o más dígitos seguidos. Si algo escapa al tachado por regex, `verify` sustituye la descripción completa por `[DESCRIPCION_TACHADA]`.
+  3. **Los encabezados del estado de cuenta se descartan** (titular, domicilio, número de cliente, RFC del cliente, periodo, saldos).
+  4. **La auditoría y la muestra para la UI jamás exponen texto crudo:** `AuditLog` solo acepta etiquetas de token (`[CLABE]`, `[NOMBRE]`, etc.) y conteos enteros; `sample` entrega a lo sumo 3 pares `(después_de_regex, final)` ya verificados, nunca la línea original.
+  5. **Doble red de seguridad hacia la nube:** `bond.core.llm` bloquea por defecto cualquier texto con 10+ dígitos, `@`, RFC o CURP (`PIIGuardError`) y solo se desactiva con `already_redacted=True` para transacciones marcadas por `bond.privacy.pipeline`.
+
+- **Límite explícito de la garantía (nombres dentro de conceptos):**
+  - Los nombres de personas dentro de una descripción (por ejemplo `SPEI A MARIA GOMEZ RUIZ`) no tienen formato fijo y dependen del modelo local (`llm_redact` con Ollama). Si Ollama no está disponible o el modelo local omite un nombre, Bond sigue funcionando y conserva la descripción ya limpia de datos de formato fijo, por lo que **no garantiza 100 % de recall en nombres propios sin modelo local**. Puedes medir el recall actual sobre el corpus sintético con `python scripts/privacy_bench.py`.
