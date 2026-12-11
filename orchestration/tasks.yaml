@@ -2563,3 +2563,35 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T082
+  title: 'README.md + docs/entrega.md: qué es, para quién, cómo correrlo en 5 comandos,
+    agentes, limitaciones'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Reescribe README.md: una frase, para quién, GIF/captura (placeholder
+    con ruta), ''Cómo correrlo'' en 5 comandos (clonar, make install, cp .env.example
+    .env, make demo, abrir), ''Cómo funciona por dentro'' (enlaza docs/arquitectura.md),
+    ''Cómo se usaron agentes de IA'' (coordinador, especialistas, herramientas, decisiones
+    visibles), ''Privacidad'' (la garantía exacta), ''Limitaciones honestas'', ''Equipo''.
+    docs/entrega.md: texto listo para pegar en el formulario del Deskathon con los
+    tres apartados obligatorios (problema, cómo se usa, cómo se usaron agentes) ≤300
+    palabras cada uno, más la nota: ''Cauce (orchestration/) fue nuestra herramienta
+    de trabajo para coordinar agentes de código durante el evento; no forma parte
+    del producto''. (b) VERIFY — Una persona ajena sigue el README en una Mac limpia
+    y llega al resumen de la demo; los enlaces del README existen (script de verificación
+    de enlaces locales). (c) DOCS — El propio README.'
+  scope:
+  - README.md
+  - docs/entrega.md
+  depends_on:
+  - T079
+  - T081
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: docs
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
