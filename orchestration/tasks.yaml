@@ -9038,11 +9038,11 @@ tasks:
   agents: []
   tier: light
   kind: docs
-  status: claimed
+  status: done
   owner: AaronHero03-copilot
   branch: task/T073
   claimed_at: '2026-12-11T06:20:01+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:22:06+00:00'
   agent: copilot
   route:
     mode: router
@@ -9051,6 +9051,84 @@ tasks:
     kind: docs
     reasons:
     - docs is a strength (+2.5)
+  handoff:
+    files:
+    - docs/video.md
+    commits:
+    - 'docs(video): add two-minute demo script'
+    notes: '# Cauce handoff — T073
+
+
+      ## Qué se hizo
+
+
+      - Se creó `docs/video.md` con el guion completo de 2 minutos, por bloques de
+      tiempo.
+
+      - Se incluyeron clics y pantallas exactas, locución es-MX, texto en pantalla,
+      preparación previa, arquitectura final y plan B.
+
+
+      ## Archivos públicos
+
+
+      - Ninguna función o endpoint nuevo.
+
+      - Documento consumible: `docs/video.md`.
+
+
+      ## Decisiones
+
+
+      - Se usa el diagrama textual final porque `docs/arquitectura.png` no existe.
+
+      - La locución total es de 192 palabras; ningún bloque supera 35 palabras.
+
+
+      ## Falta
+
+
+      - Confirmar en un ensayo de voz real que la lectura se mantiene por debajo de
+      1:50.
+
+      - Subir o actualizar `docs/arquitectura.png` si el equipo decide crear la imagen.
+
+
+      ## Lessons
+
+
+      - Para este guion, la pantalla se nombra igual que el título visible del flujo
+      React.
+
+      - Verificar las cuentas de locución con un conteo automático antes de aprobar
+      cambios.'
+    card: 'INTERFACE CARD — T073 (`docs/video.md`)
+
+      Provides: Complete 2-minute demo script (es-MX voiceover, 192 words total, ≤35
+      words/block) with time blocks, exact screens/clicks, on-screen text, pre-demo
+      prep checklist, live fallback plan B, and closing architecture shot.
+
+      Files: `docs/video.md` (consumable markdown document).
+
+      Functions/Endpoints/Signatures: None (n/a).
+
+      How to use: Read `docs/video.md` for demo preparation and recording; screen
+      names match the visible React flow titles.
+
+      Prep checklist included: team email open in another tab, phone with mini-app
+      URL, sample data loaded, Ollama available or rules mode.
+
+      Cautions:
+
+      - `docs/arquitectura.png` does not exist; the closing shot currently uses a
+      textual diagram—update `docs/video.md` if the image is created later.
+
+      - Real read-aloud rehearsal is still pending to confirm total runtime stays
+      ≤1:50.
+
+      - Run an automated word count check (≤35 words/block) before approving future
+      script edits.'
+  duration_min: 2.1
 - id: T074
   title: 'README.md + docs/entrega.md: qué es, para quién, cómo correrlo en 5 comandos,
     agentes, limitaciones + docs/api.md completo + ejemplos curl + colección HTTP
@@ -10812,3 +10890,21 @@ memory:
   - infra
   source: T003
   at: '2026-12-11T06:19:56+00:00'
+- id: M136
+  text: Para este guion, la pantalla se nombra igual que el título visible del flujo
+    React.
+  paths:
+  - docs/video.md
+  kinds:
+  - docs
+  source: T073
+  at: '2026-12-11T06:22:06+00:00'
+- id: M137
+  text: Verificar las cuentas de locución con un conteo automático antes de aprobar
+    cambios.
+  paths:
+  - docs/video.md
+  kinds:
+  - docs
+  source: T073
+  at: '2026-12-11T06:22:06+00:00'
