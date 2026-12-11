@@ -2933,11 +2933,11 @@ tasks:
   agents: []
   tier: heavy
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T037
   claimed_at: '2026-12-11T05:17:02+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:21:53+00:00'
   agent: claude
   route:
     mode: router
@@ -2948,6 +2948,131 @@ tasks:
     - unlocks 15 (+12.0)
     - backend is a strength (+2.5)
     - heavy task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - src/bond/replace/engine.py
+    - tests/test_replace_engine.py
+    commits:
+    - 'feat(replace): materialize MiniAppSpec into dynamic SQLAlchemy tables'
+    notes: '# T037 handoff: `bond.replace.engine`
+
+
+      ## Built
+
+      `src/bond/replace/engine.py` materializes a `MiniAppSpec` into SQLAlchemy tables
+      named `app_{spec.id}_{table}`. The module docstring has the type mapping. Tests
+      are in `tests/test_replace_engine.py` (8 tests, SQLite in memory).
+
+
+      ## Public API
+
+      - `@dataclass AppDB(spec: MiniAppSpec, metadata: MetaData, tables: dict[str,
+      Table], engine: Engine)`: `tables` is keyed by the spec table name, not the
+      physical name.
+
+      - `materialize(spec: MiniAppSpec, engine: Engine | str) -> AppDB`: idempotent.
+      It creates missing tables and runs `ALTER TABLE ADD COLUMN` for missing columns.
+      It never drops anything.
+
+      - `load_seed(appdb: AppDB, seed: dict[str, list[dict]] | None = None) -> dict[str,
+      int]`: the default seed is `spec.seed`. It inserts in ref-dependency order and
+      keeps explicit `id`s. Computed keys are ignored. An unknown key raises `ValueError`.
+      Strings are coerced by type: money is quantized to 2 decimals and dates come
+      from ISO strings. On Postgres it resets the id sequence.
+
+      - `drop_app(appdb: AppDB) -> None`: for tests only.
+
+      - `build_metadata(spec) -> (MetaData, dict[str, Table])`: builds the tables
+      without touching a database.
+
+      - `table_name(spec_id, table) -> str`.
+
+      - `RESERVED_COLUMNS = {"id", "created_at", "updated_at"}`.
+
+
+      ## Decisions
+
+      - Every field column is nullable. `required` and `select` options must be enforced
+      in `crud`.
+
+      - `ref` maps to `Integer` with a FK to `app_{id}_{ref_table}.id`. If `ref_table`
+      is unknown, or a field uses a reserved name, `ValueError` is raised.
+
+      - `created_at` and `updated_at` are timezone-aware UTC. `updated_at` uses `onupdate`,
+      which only fires for updates done through SQLAlchemy Core or ORM.
+
+      - `AppDB` also carries `engine`, which the task signature did not ask for. Crud
+      needs it.
+
+
+      ## Left undone
+
+      - Columns are never dropped or altered when a field''s type changes. `nl_edit.migrate`
+      can call `materialize(spec_v2, engine)` to add new columns.
+
+      - Not tested against Postgres. The ALTER and setval paths for Postgres are written
+      but have not been run.
+
+
+      ## Lessons
+
+      - For in-memory SQLite tests that open several connections, use `create_engine("sqlite://",
+      poolclass=StaticPool, connect_args={"check_same_thread": False})`.
+
+      - Mini-app tables are `app_{spec.id}_{table}`. Get them with `appdb.tables[spec_table_name]`;
+      don''t rebuild the name by hand.
+
+      - SQLite has no native decimal type: Numeric is stored as a float and rounded
+      back to its scale on read. Keep money at `Numeric(18,2)`.
+
+      - `materialize` is the migration path for added fields and tables. Call it again
+      with the new spec version; it never drops data.'
+    card: '1. Module `src/bond/replace/engine.py` materializes a MiniAppSpec into
+      tables `app_{spec.id}_{table}`. Type mapping and naming are in the module docstring.
+      Tests: `tests/test_replace_engine.py` (8 tests, SQLite in memory).
+
+      2. `@dataclass AppDB(spec, metadata, tables: dict[str, Table], engine: Engine)`.
+      `tables` is keyed by spec table name, not physical name. Get a table with `appdb.tables[name]`,
+      never by rebuilding the name.
+
+      3. `materialize(spec: MiniAppSpec, engine: Engine | str) -> AppDB`: idempotent.
+      Creates missing tables, `ALTER TABLE ADD COLUMN` for missing columns. Never
+      drops anything.
+
+      4. `load_seed(appdb: AppDB, seed: dict[str, list[dict]] | None = None) -> dict[str,
+      int]`: default seed is `spec.seed`. Inserts in ref-dependency order, keeps explicit
+      ids, ignores computed keys.
+
+      5. `load_seed` raises `ValueError` on an unknown key. Money is quantized to
+      2 decimals, dates come from ISO strings, and Postgres resets the id sequence.
+
+      6. `drop_app(appdb: AppDB) -> None` is for tests only.
+
+      7. `build_metadata(spec) -> (MetaData, dict[str, Table])` touches no database.
+      `table_name(spec_id, table) -> str`. `RESERVED_COLUMNS = {"id", "created_at",
+      "updated_at"}`.
+
+      8. Field columns are all nullable. `required` and `select` options must be enforced
+      in `crud`.
+
+      9. `ref` maps to Integer FK `app_{id}_{ref_table}.id`. An unknown ref_table
+      or a reserved field name raises `ValueError`.
+
+      10. Columns are never altered or dropped when a field type changes. To add fields
+      or tables, call `materialize(spec_v2, engine)` (`nl_edit.migrate` does this).
+
+      11. Money must stay `Numeric(18,2)`: SQLite stores Numeric as float. For multi-connection
+      in-memory SQLite tests, use `StaticPool`. `updated_at` `onupdate` only fires
+      for Core/ORM updates.
+
+      12. Not run against Postgres: the ALTER and setval paths are unverified.'
+  tokens:
+    input: 22
+    output: 11003
+    cache_read: 471678
+    cache_write: 45584
+    sessions: 1
+  duration_min: 4.9
 - id: T038
   title: 'replace/crud.py: list/get/create/update/delete genéricos con validación
     y campos computed'
@@ -4731,3 +4856,43 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T05:21:23+00:00'
+- id: M039
+  text: 'For in-memory SQLite tests that open several connections, use `create_engine("sqlite://",
+    poolclass=StaticPool, connect_args={"check_same_thread": False})`.'
+  paths:
+  - src/bond/replace/engine.py
+  - tests/test_replace_engine.py
+  kinds:
+  - backend
+  source: T037
+  at: '2026-12-11T05:21:53+00:00'
+- id: M040
+  text: Mini-app tables are `app_{spec.id}_{table}`. Get them with `appdb.tables[spec_table_name]`;
+    don't rebuild the name by hand.
+  paths:
+  - src/bond/replace/engine.py
+  - tests/test_replace_engine.py
+  kinds:
+  - backend
+  source: T037
+  at: '2026-12-11T05:21:53+00:00'
+- id: M041
+  text: 'SQLite has no native decimal type: Numeric is stored as a float and rounded
+    back to its scale on read. Keep money at `Numeric(18,2)`.'
+  paths:
+  - src/bond/replace/engine.py
+  - tests/test_replace_engine.py
+  kinds:
+  - backend
+  source: T037
+  at: '2026-12-11T05:21:53+00:00'
+- id: M042
+  text: '`materialize` is the migration path for added fields and tables. Call it
+    again with the new spec version; it never drops data.'
+  paths:
+  - src/bond/replace/engine.py
+  - tests/test_replace_engine.py
+  kinds:
+  - backend
+  source: T037
+  at: '2026-12-11T05:21:53+00:00'
