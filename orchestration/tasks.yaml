@@ -743,11 +743,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T009
   claimed_at: '2026-12-11T04:46:54+00:00'
-  done_at: null
+  done_at: '2026-12-11T04:52:43+00:00'
   agent: claude
   route:
     mode: router
@@ -758,6 +758,119 @@ tasks:
     - unlocks 21 (+13.4)
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - src/bond/core/storage.py
+    - tests/test_core_storage.py
+    commits:
+    - 'feat(core): add SQLAlchemy storage for runs, transactions, leaks, actions,
+      specs and events'
+    notes: '# T009 handoff: `bond.core.storage`
+
+
+      Built `src/bond/core/storage.py` (SQLAlchemy) and `tests/test_core_storage.py`
+      (10 passed). Only that test file was run.
+
+
+      ## API (module-level, sync; where a task says `store`, pass the module itself)
+
+      - `init_db(url: str | None = None) -> Engine`: no url reuses the engine or uses
+      `BOND_DB_URL`; also runs lazily on first call.
+
+      - `save_run(run_id, *, status=None, period_start: date|None=None, period_end:
+      date|None=None, privacy_counts: dict|None=None) -> Run` (upsert; None keeps
+      the old value; new runs are "queued")
+
+      - `load_run(run_id) -> Run | None` (attributes: id, created_at, status, period_start,
+      period_end, privacy_counts)
+
+      - `save_transactions(run_id, list[Transaction])`, `load_transactions(run_id)`;
+      same for `save_leaks`/`load_leaks`. Save REPLACES the run''s set, order kept,
+      duplicate ids merged.
+
+      - `save_action(run_id, action)` (upsert), `update_action(action)` (KeyError
+      if absent), `load_action(action_id) -> Action | None`, `load_actions(run_id)`
+
+      - `save_spec(spec, *, run_id=None, url=None)`, `load_spec(spec_id, version=None)
+      -> MiniAppSpec | None` (latest by default), `load_spec_url(spec_id) -> str |
+      None`
+
+      - `append_event(event)`, `load_events(run_id) -> list[AgentEvent]` (append order)
+
+      - Also: `Base`, `SessionLocal` (bound after init_db), row classes.
+
+
+      ## Decisions
+
+      - `Action.id` is the primary key, so it must be unique ACROSS runs (use run_id
+      or uuid in it). `save_action` raises ValueError if the id belongs to another
+      run. `Leak.id` and `Transaction.id` may repeat across runs.
+
+      - Tables have a `position` column (ordering) beyond the columns listed in the
+      task.
+
+
+      ## Left undone
+
+      - `runs` has no column for the privacy sample, `llm_used` or user data that
+      T055/T058 mention ("PrivacyResult guardado en Run"). `privacy_counts` is a free
+      JSON dict but would be a misuse for the sample; T055/T058 need a new column
+      or another store. There are no migrations: `create_all` does not add columns
+      to an existing `bond.db`.
+
+
+      ## Lessons
+
+      - Storage tests: call `storage.init_db("sqlite:///:memory:")` in an autouse
+      fixture for a fresh database.
+
+      - Action ids must be globally unique, not only unique within a run.'
+    card: '- `bond.core.storage` (`src/bond/core/storage.py`): sync SQLAlchemy storage
+      for runs, transactions, leaks, actions, app specs and events. Where a task says
+      `store`, pass the module itself.
+
+      - `init_db(url: str | None = None) -> Engine`: no url reuses the engine or `BOND_DB_URL`;
+      also runs lazily on first call. Exports `Base`, `SessionLocal` (bound after
+      init_db) and row classes `Run`, `TransactionRow`, `LeakRow`, `ActionRow`, `AppSpecRow`,
+      `EventRow`.
+
+      - `save_run(run_id, *, status=None, period_start: date|None=None, period_end:
+      date|None=None, privacy_counts: dict|None=None) -> Run`: upsert; None keeps
+      the old value; new runs are "queued". `load_run(run_id) -> Run|None`.
+
+      - `save_transactions(run_id, list[Transaction])` / `load_transactions(run_id)
+      -> list[Transaction]`; `save_leaks(run_id, list[Leak])` / `load_leaks(run_id)`.
+      Save REPLACES the run''s set; order kept via a `position` column; duplicate
+      ids merged.
+
+      - `save_action(run_id, action)` (upsert); `update_action(action)` (KeyError
+      if absent); `load_action(action_id) -> Action|None`; `load_actions(run_id)`.
+
+      - `save_spec(spec, *, run_id=None, url=None)`; `load_spec(spec_id, version=None)
+      -> MiniAppSpec|None` (latest by default); `load_spec_url(spec_id) -> str|None`.
+
+      - `append_event(event)`; `load_events(run_id) -> list[AgentEvent]` in append
+      order.
+
+      - Caution: `Action.id` is the primary key, so it must be unique ACROSS runs;
+      `save_action` raises ValueError if the id belongs to another run. `Leak.id`
+      and `Transaction.id` may repeat across runs.
+
+      - Caution: `runs` has no column for the privacy sample, `llm_used` or user data.
+      `privacy_counts` is a free JSON dict, not a place for the sample; T055/T058
+      need a new column or another store.
+
+      - Caution: no migrations; `create_all` does not add columns to an existing `bond.db`.
+
+      - Tests: `tests/test_core_storage.py`, 10 passed (only that file was run). Use
+      `init_db("sqlite:///:memory:")` in an autouse fixture.'
+  tokens:
+    input: 18
+    output: 12420
+    cache_read: 496423
+    cache_write: 72391
+    sessions: 1
+  duration_min: 5.8
 - id: T010
   title: 'scripts/gen_synthetic.py: 6 CSV mensuales con fugas y PII plantadas (determinista)
     + docs/bancos.md + data/samples/: 4 formatos CSV de bancos MX (ficticios) para
@@ -3285,3 +3398,22 @@ memory:
   - backend
   source: T013
   at: '2026-12-11T04:46:51+00:00'
+- id: M016
+  text: 'Storage tests: call `storage.init_db("sqlite:///:memory:")` in an autouse
+    fixture for a fresh database.'
+  paths:
+  - src/bond/core/storage.py
+  - tests/test_core_storage.py
+  kinds:
+  - backend
+  source: T009
+  at: '2026-12-11T04:52:43+00:00'
+- id: M017
+  text: Action ids must be globally unique, not only unique within a run.
+  paths:
+  - src/bond/core/storage.py
+  - tests/test_core_storage.py
+  kinds:
+  - backend
+  source: T009
+  at: '2026-12-11T04:52:43+00:00'
