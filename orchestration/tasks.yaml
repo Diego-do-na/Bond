@@ -1705,3 +1705,32 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T051
+  title: 'agents/auditor.py: especialista que detecta y explica fugas'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa Auditor(Agent) y registra en este archivo sus herramientas
+    detect_leaks (leaks.report.detect_all) y estimate_savings (leaks.savings.compute_totals):
+    input {run_id, transactions(tachadas)} → usa ambas, para cada fuga llama leaks.explain
+    y emite un evento decision por fuga (''Detecté {kind} en {merchant}: {monto}/año'');
+    output {leaks: list[Leak], totals}. dry_plan ejecuta lo mismo sin LLM (explain
+    en dry usa plantilla). (b) VERIFY — pytest tests/test_agents_auditor.py -q (escríbelo:
+    sobre el corpus sintético tachado produce las fugas de expected.json y un evento
+    decision por fuga). (c) DOCS — Docstring del módulo.'
+  scope:
+  - src/bond/agents/auditor.py
+  - tests/test_agents_auditor.py
+  depends_on:
+  - T050
+  - T028
+  - T027
+  test_paths:
+  - tests/test_agents_auditor.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
