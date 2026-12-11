@@ -2556,11 +2556,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: AaronHero03-agy
   branch: task/T020
   claimed_at: '2026-12-11T06:01:51+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:08:09+00:00'
   agent: agy
   route:
     mode: router
@@ -2570,6 +2570,110 @@ tasks:
     reasons:
     - unlocks 12 (+11.1)
     - history on backend (+0.5)
+  handoff:
+    files:
+    - docs/privacidad.md
+    - scripts/privacy_bench.py
+    - src/bond/privacy/audit.py
+    - src/bond/privacy/pipeline.py
+    - tests/test_privacy_pipeline.py
+    commits:
+    - 'feat(privacy): add synthetic corpus recall benchmark script'
+    - 'feat(privacy): add redaction pipeline, audit log, tests and docs'
+    notes: "# T020 handoff: privacy/pipeline.py, audit.py, docs/privacidad.md & scripts/privacy_bench.py\n\
+      \n## What was built\n- `src/bond/privacy/pipeline.py`: full local privacy chain\
+      \ (`header_strip.strip_transactions` -> `regex_redact.redact` -> optional `llm_redact.redact_batch`\
+      \ filtered by `needs_llm` -> `verify.assert_clean` -> optional `AuditLog.record`).\
+      \ Marks every returned `Transaction` copy with private attribute `_redacted\
+      \ = True` (without modifying `Transaction.model_config` or mutating caller objects)\
+      \ and builds up to 3 safe `(after_regex, final)` sample pairs for the UI.\n\
+      - `src/bond/privacy/audit.py`: thread-safe `AuditLog` storing only bracketed\
+      \ token counts per `run_id` (structurally rejects non-token keys or negative\
+      \ counts so raw PII values can never be stored).\n- `tests/test_privacy_pipeline.py`:\
+      \ 6 tests covering synthetic corpus regex counts vs `expected.json`, `use_llm=False`\
+      \ and Ollama-unavailable resilience, fake-Ollama name redaction and safe `sample`,\
+      \ `header_strip` + `verify` `[DESCRIPCION_TACHADA]` counting, `AuditLog` serialization/safety,\
+      \ and `bond.core.llm.complete` compatibility.\n- `docs/privacidad.md`: added\
+      \ `Cadena completa` section with ASCII pipeline diagram and exact privacy guarantee\
+      \ (plus explicit limit on person names without local LLM).\n- `scripts/privacy_bench.py`:\
+      \ benchmark script running `privacy.pipeline` with and without LLM on `data/synthetic/`,\
+      \ comparing counts against `expected.json`, scanning outputs for surviving planted\
+      \ PII values, printing the summary table (embedded in docstring), and exiting\
+      \ 1 if fixed-format regex recall < 100% or any `verify` violation occurs.\n\n\
+      ## Public API\n- `src/bond/privacy/pipeline.py`:\n  - `PrivacyResult(transactions:\
+      \ list[Transaction], counts: dict[str, int], sample: list[tuple[str, str]],\
+      \ llm_used: bool)`\n  - `redact_transactions(transactions: Sequence[Transaction],\
+      \ *, use_llm: bool = True, run_id: str | None = None, audit_log: AuditLog |\
+      \ None = None) -> PrivacyResult`\n  - `is_redacted(transaction: Transaction)\
+      \ -> bool`\n- `src/bond/privacy/audit.py`:\n  - `AuditLog()` / `AuditLog.get()\
+      \ -> AuditLog`\n  - `AuditLog.record(run_id: str, counts: Mapping[str, int],\
+      \ *, llm_used: bool = False, transactions_count: int = 0, stripped_headers:\
+      \ int = 0) -> None`\n  - `AuditLog.get_counts(run_id: str) -> dict[str, int]`\n\
+      \  - `AuditLog.to_dict(run_id: str | None = None) -> dict[str, Any]`\n  - `AuditLog.clear(run_id:\
+      \ str | None = None) -> None`\n- `scripts/privacy_bench.py`:\n  - CLI `python\
+      \ scripts/privacy_bench.py [--data-dir PATH]` (exits 0 on 100% fixed-format\
+      \ recall and 0 `verify` violations; exits 1 otherwise).\n\n## Decisions\n- Used\
+      \ `object.__setattr__(tx, \"_redacted\", True)` on fresh `model_copy` instances\
+      \ plus a module-level `_REDACTED_IDS` set (`is_redacted(tx)`) instead of mutating\
+      \ `Transaction.model_config`, keeping the frozen Pydantic contract and `model_dump()`\
+      \ output untouched.\n- Enforced `verify.enforce(after_regex)` on the first element\
+      \ of each `sample` pair so even if regex misses a long digit run or bare `@`,\
+      \ `sample` never exposes unverified fixed-format PII.\n- `AuditLog.record` validates\
+      \ keys against `^\\[[A-Z0-9_ +]+\\]$` and non-negative `int` counts to guarantee\
+      \ redacted values cannot be logged.\n\n## Left undone\n- Nothing in scope. Note\
+      \ that Ollama was not running in this environment during benchmark verification,\
+      \ so `privacy_bench.py` verified 100% fixed-format regex recall and graceful\
+      \ fallback (`llm_used=False`); live Ollama name recall can be observed whenever\
+      \ Ollama is reachable.\n\n## Lessons\n- Set private markers on frozen Pydantic\
+      \ v2 `Transaction` copies with `object.__setattr__(tx, \"_redacted\", True)`\
+      \ so `model_dump()` stays clean and `Transaction.model_config` never needs runtime\
+      \ mutation.\n- Standalone scripts under `scripts/` should insert `Path(__file__).resolve().parents[1]\
+      \ / \"src\"` into `sys.path` because `pytest` adds `src` via `pyproject.toml`\
+      \ `pythonpath`, whereas bare `python scripts/<name>.py` may run without an editable\
+      \ install.\n- Always pass `sa"
+    card: '**Provides:** Full local privacy redaction pipeline (`header_strip` ->
+      `regex` -> optional `llm` -> `verify`), thread-safe token-count audit logging,
+      and synthetic PII recall benchmark.
+
+      **Files & API:**
+
+      - `src/bond/privacy/pipeline.py`: `redact_transactions(transactions: Sequence[Transaction],
+      *, use_llm: bool = True, run_id: str | None = None, audit_log: AuditLog | None
+      = None) -> PrivacyResult`
+
+      - `PrivacyResult(transactions: list[Transaction], counts: dict[str, int], sample:
+      list[tuple[str, str]], llm_used: bool)`; `is_redacted(transaction: Transaction)
+      -> bool`
+
+      - `src/bond/privacy/audit.py`: `AuditLog()` / `AuditLog.get() -> AuditLog` with
+      `record(run_id: str, counts: Mapping[str, int], *, llm_used: bool = False, transactions_count:
+      int = 0, stripped_headers: int = 0) -> None`, `get_counts(run_id: str) -> dict[str,
+      int]`, `to_dict(run_id: str | None = None) -> dict[str, Any]`, `clear(run_id:
+      str | None = None) -> None`.
+
+      - `scripts/privacy_bench.py`: `main(argv: list[str] | None = None) -> int` —
+      CLI `python scripts/privacy_bench.py [--data-dir PATH]` (exits 0 on 100% fixed-format
+      recall and 0 `verify` violations; 1 otherwise).
+
+      - Docs: `docs/privacidad.md` (`Cadena completa` section); Tests: `tests/test_privacy_pipeline.py`.
+
+      **How to call:** Call `redact_transactions(txs, use_llm=True, run_id=..., audit_log=AuditLog.get())`;
+      check `is_redacted(tx)` (or `tx._redacted`) before passing `already_redacted=True`
+      to `bond.core.llm.complete`.
+
+      **Cautions:**
+
+      - Returned `Transaction` objects are fresh `model_copy` instances with `_redacted
+      = True` set via `object.__setattr__` (caller objects are not mutated; `model_dump()`
+      is unaffected).
+
+      - `sample` holds up to 3 `(after_regex, final)` pairs with `verify.enforce`
+      applied to `after_regex` (never raw lines); `AuditLog.record` rejects non-token
+      keys (`^\[[A-Z0-9_ +]+\]$`) and negative counts so raw PII is never stored.
+
+      - If Ollama is unavailable, `redact_transactions` falls back gracefully (`llm_used=False`,
+      no exception), but '
+  duration_min: 6.3
 - id: T021
   title: 'leaks/recurrence.py: detección de cargos recurrentes mensuales y anuales
     por comercio'
@@ -9395,3 +9499,43 @@ memory:
   - backend
   source: T043
   at: '2026-12-11T06:07:53+00:00'
+- id: M115
+  text: Set private markers on frozen Pydantic v2 `Transaction` copies with `object.__setattr__(tx,
+    "_redacted", True)` so `model_dump()` stays clean and `Transaction.model_config`
+    never needs runtime mutation.
+  paths:
+  - src/bond/privacy/pipeline.py
+  - src/bond/privacy/audit.py
+  - tests/test_privacy_pipeline.py
+  - docs/privacidad.md
+  - scripts/privacy_bench.py
+  kinds:
+  - backend
+  source: T020
+  at: '2026-12-11T06:08:09+00:00'
+- id: M116
+  text: Standalone scripts under `scripts/` should insert `Path(__file__).resolve().parents[1]
+    / "src"` into `sys.path` because `pytest` adds `src` via `pyproject.toml` `pythonpath`,
+    whereas bare `python scripts/<name>.py` may run without an editable install.
+  paths:
+  - src/bond/privacy/pipeline.py
+  - src/bond/privacy/audit.py
+  - tests/test_privacy_pipeline.py
+  - docs/privacidad.md
+  - scripts/privacy_bench.py
+  kinds:
+  - backend
+  source: T020
+  at: '2026-12-11T06:08:09+00:00'
+- id: M117
+  text: Always pass `sa
+  paths:
+  - src/bond/privacy/pipeline.py
+  - src/bond/privacy/audit.py
+  - tests/test_privacy_pipeline.py
+  - docs/privacidad.md
+  - scripts/privacy_bench.py
+  kinds:
+  - backend
+  source: T020
+  at: '2026-12-11T06:08:09+00:00'
