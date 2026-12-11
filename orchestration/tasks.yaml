@@ -2116,3 +2116,31 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T067
+  title: docs/api.md completo + ejemplos curl + colección HTTP
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Completa docs/api.md con todos los endpoints de SPEC 5.9 (ya documentados
+    parcialmente por otras tareas): tabla, ejemplo de request y response real tomado
+    de correr la app en dry, códigos de error; crea docs/bond.http (formato REST Client)
+    con las llamadas en orden del demo. Verifica contra el OpenAPI generado (/openapi.json)
+    que no falte ninguna ruta. (b) VERIFY — python -c que descarga /openapi.json de
+    la app en TestClient y compara el conjunto de rutas con las listadas en docs/api.md:
+    sin diferencias. (c) DOCS — El propio docs/api.md.'
+  scope:
+  - docs/bond.http
+  - docs/api.md
+  depends_on:
+  - T063
+  - T064
+  - T065
+  - T066
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: docs
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
