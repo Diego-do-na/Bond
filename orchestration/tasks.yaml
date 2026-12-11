@@ -197,11 +197,11 @@ tasks:
   agents: []
   tier: light
   kind: frontend
-  status: claimed
+  status: done
   owner: AaronHero03-agy
   branch: task/T002
   claimed_at: '2026-12-11T05:06:12+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:15:07+00:00'
   agent: agy
   route:
     mode: router
@@ -212,6 +212,115 @@ tasks:
     - unlocks 14 (+11.7)
     - frontend is a strength (+2.5)
     - light task for cost 3 agent (-1.0)
+  handoff:
+    files:
+    - web/.gitignore
+    - web/README.md
+    - web/index.html
+    - web/package-lock.json
+    - web/package.json
+    - web/src/App.test.tsx
+    - web/src/App.tsx
+    - web/src/main.tsx
+    - web/src/vite-env.d.ts
+    - web/tsconfig.json
+    - web/tsconfig.node.json
+    - web/vite.config.ts
+    - web/vitest.setup.ts
+    commits:
+    - 'chore(web): scaffold Vite React 18 TypeScript frontend with Vitest and API
+      proxy'
+    notes: '# Handoff: T002 — Scaffold frontend `web/`
+
+
+      ## What was built
+
+      - `web/` scaffold with Vite 6, React 18, TypeScript 5.7, Zustand 5, and Vitest
+      3 (`jsdom` + `@testing-library/react` + `@testing-library/jest-dom`).
+
+      - `web/package.json`: scripts `dev`, `build` (`tsc --noEmit && vite build`),
+      `test` (`vitest`), `lint` (`tsc --noEmit`).
+
+      - `web/vite.config.ts`: dev server on port `5173`, proxy `/api` -> `http://localhost:8000`
+      (strips `/api` prefix), Vitest configured with `environment: "jsdom"`, `globals:
+      true`, `setupFiles: "./vitest.setup.ts"`.
+
+      - `web/index.html`: `lang="es"` and responsive viewport meta tag.
+
+      - `web/src/App.tsx`: minimal `<h1>Bond</h1>` placeholder; `web/src/App.test.tsx`
+      verifies it renders.
+
+      - `web/.gitignore`: ignores `node_modules` and `dist`.
+
+      - `web/README.md`: commands, planned folder structure (`src/screens`, `src/components`,
+      `src/store`, `src/api`, `src/theme.ts`), and CSS Modules conventions.
+
+
+      ## Public interfaces / files for downstream tasks
+
+      - Dev server: `http://localhost:5173` with `/api/*` proxied to `http://localhost:8000/*`.
+
+      - Entrypoint: `web/src/main.tsx` -> `web/src/App.tsx` (`export default function
+      App(): JSX.Element`).
+
+      - Dependencies already installed: `react` 18, `react-dom` 18, `zustand` 5, `@testing-library/react`,
+      `@testing-library/jest-dom`, `vitest`, `jsdom`.
+
+
+      ## Left undone
+
+      - Nothing for T002; actual screens, Zustand store, API client, and `src/theme.ts`
+      belong to subsequent frontend tasks.
+
+
+      ## Lessons
+
+      - `npm --prefix web run build && npm --prefix web test -- --run && npm --prefix
+      web run lint` all pass cleanly from repo root.
+
+      - `web/package.json` uses `tsc --noEmit && vite build` instead of `tsc -b` to
+      avoid emitting `.tsbuildinfo` or `.d.ts` files into `web/`.
+
+      - Dev proxy in `web/vite.config.ts` strips the `/api` prefix when forwarding
+      to `http://localhost:8000` (e.g., `/api/health` -> `http://localhost:8000/health`).'
+    card: '**T002 INTERFACE CARD — Frontend Scaffold (`web/`)**
+
+      - **Provides:** Vite 6 + React 18 (`react`, `react-dom`) + TypeScript 5.7 +
+      Zustand 5 + Vitest 3 (`jsdom`, `@testing-library/react`, `@testing-library/jest-dom`)
+      scaffold in `web/`.
+
+      - **Entrypoint & signature:** `web/src/main.tsx` mounts `web/src/App.tsx` (`export
+      default function App(): JSX.Element`, currently renders `<h1>Bond</h1>`).
+
+      - **Existing files:** `web/package.json`, `web/vite.config.ts`, `web/vitest.setup.ts`,
+      `web/index.html` (`lang="es"`, viewport meta), `web/src/vite-env.d.ts`, `web/src/App.test.tsx`,
+      `web/.gitignore`, `web/README.md`.
+
+      - **Planned modules (not yet created):** `web/src/screens`, `web/src/components`,
+      `web/src/store`, `web/src/api`, `web/src/theme.ts` (see `web/README.md`).
+
+      - **Dev server & API proxy:** `http://localhost:5173`; `/api/*` proxies to `http://localhost:8000/*`
+      (e.g., `/api/health` -> `http://localhost:8000/health`).
+
+      - **Scripts (`web/package.json`):** `dev` (port `5173`), `build` (`tsc --noEmit
+      && vite build`), `test` (`vitest`), `lint` (`tsc --noEmit`).
+
+      - **How to run:** `npm --prefix web run build && npm --prefix web test -- --run
+      && npm --prefix web run lint` from repo root; `npm --prefix web run dev` (or
+      `cd web && npm run <script>`).
+
+      - **Test setup:** Configured in `web/vite.config.ts` with `environment: "jsdom"`,
+      `globals: true`, `setupFiles: "./vitest.setup.ts"`.
+
+      - **Caution (proxy):** The dev proxy strips the `/api` prefix when forwarding
+      requests to `http://localhost:8000`.
+
+      - **Caution (styling):** Do not install heavy UI kits (no MUI or Chakra); use
+      CSS Modules + own tokens (`src/theme.ts`).
+
+      - **Caution (build):** Keep `tsc --noEmit && vite build` instead of `tsc -b`
+      to avoid emitting `.tsbuildinfo` or `.d.ts` files into `web/`.'
+  duration_min: 8.9
 - id: T003
   title: scripts/check_secrets.py + pre-commit + workflow de CI que corre tests
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -4217,3 +4326,66 @@ memory:
   - backend
   source: T035
   at: '2026-12-11T05:13:52+00:00'
+- id: M031
+  text: '`npm --prefix web run build && npm --prefix web test -- --run && npm --prefix
+    web run lint` all pass cleanly from repo root.'
+  paths:
+  - web/package.json
+  - web/package-lock.json
+  - web/tsconfig.json
+  - web/tsconfig.node.json
+  - web/vite.config.ts
+  - web/index.html
+  - web/src/main.tsx
+  - web/src/App.tsx
+  - web/src/App.test.tsx
+  - web/src/vite-env.d.ts
+  - web/.gitignore
+  - web/README.md
+  - web/vitest.setup.ts
+  kinds:
+  - frontend
+  source: T002
+  at: '2026-12-11T05:15:07+00:00'
+- id: M032
+  text: '`web/package.json` uses `tsc --noEmit && vite build` instead of `tsc -b`
+    to avoid emitting `.tsbuildinfo` or `.d.ts` files into `web/`.'
+  paths:
+  - web/package.json
+  - web/package-lock.json
+  - web/tsconfig.json
+  - web/tsconfig.node.json
+  - web/vite.config.ts
+  - web/index.html
+  - web/src/main.tsx
+  - web/src/App.tsx
+  - web/src/App.test.tsx
+  - web/src/vite-env.d.ts
+  - web/.gitignore
+  - web/README.md
+  - web/vitest.setup.ts
+  kinds:
+  - frontend
+  source: T002
+  at: '2026-12-11T05:15:07+00:00'
+- id: M033
+  text: Dev proxy in `web/vite.config.ts` strips the `/api` prefix when forwarding
+    to `http://localhost:8000` (e.g., `/api/health` -> `http://localhost:8000/health`).
+  paths:
+  - web/package.json
+  - web/package-lock.json
+  - web/tsconfig.json
+  - web/tsconfig.node.json
+  - web/vite.config.ts
+  - web/index.html
+  - web/src/main.tsx
+  - web/src/App.tsx
+  - web/src/App.test.tsx
+  - web/src/vite-env.d.ts
+  - web/.gitignore
+  - web/README.md
+  - web/vitest.setup.ts
+  kinds:
+  - frontend
+  source: T002
+  at: '2026-12-11T05:15:07+00:00'
