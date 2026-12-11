@@ -57,7 +57,8 @@ export CAUCE_SCRIPTS_DIR="$CAUCE_HOME/scripts"  # python helpers below import fr
 # Semi-auto mode switch: shell env wins, else orchestration/.env (per machine, git ignored).
 [ -z "${CAUCE_AUTO:-}" ] && CAUCE_AUTO="$(dotenv_get CAUCE_AUTO)"
 [ -z "${CAUCE_AUTO_MAX_RETRIES:-}" ] && CAUCE_AUTO_MAX_RETRIES="$(dotenv_get CAUCE_AUTO_MAX_RETRIES)"
-export CAUCE_AUTO CAUCE_AUTO_MAX_RETRIES
+[ -z "${CAUCE_AUTO_HEAVY:-}" ] && CAUCE_AUTO_HEAVY="$(dotenv_get CAUCE_AUTO_HEAVY)"
+export CAUCE_AUTO CAUCE_AUTO_MAX_RETRIES CAUCE_AUTO_HEAVY
 cd "$CAUCE_HOME"
 
 if [ -d ".venv" ]; then
@@ -214,7 +215,7 @@ while true; do
     CHOICE=""
     if [ "${CAUCE_AUTO:-}" = "1" ] && is_auto_agent "$AGENT"; then
       AUTO_WHY=""
-      if echo "$LAUNCH_SUMMARY" | grep -q "heavy tier"; then
+      if [ "${CAUCE_AUTO_HEAVY:-}" != "1" ] && echo "$LAUNCH_SUMMARY" | grep -q "heavy tier"; then
         AUTO_WHY="tarea heavy: la revisa una persona"
       elif echo "$SUMMARY_OUT" | grep -q "OUTSIDE SCOPE"; then
         AUTO_WHY="tocó archivos fuera de su scope"
