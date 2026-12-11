@@ -2299,11 +2299,21 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T035
+  claimed_at: '2026-12-11T05:12:19+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 14.286
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 19 (+13.0)
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
 - id: T036
   title: 'replace/examples/cotizador.py: spec de referencia del cotizador con seed'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
