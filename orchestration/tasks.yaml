@@ -5023,11 +5023,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: genaro-claude
   branch: task/T053
   claimed_at: '2026-12-11T05:41:56+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:45:59+00:00'
   agent: claude
   route:
     mode: router
@@ -5039,6 +5039,50 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (+0.1)
+  handoff:
+    files:
+    - src/bond/agents/builder.py
+    - tests/test_agents_builder.py
+    commits:
+    - 'feat(agents): add builder agent that evaluates, proposes and publishes mini-apps'
+    notes: "# T053 handoff: agents/builder.py\n\n## Public API\n- `Builder(bus: EventBus,\
+      \ run_id: str)`: `Agent` named `\"builder\"`. `await builder.run(input) -> dict`.\n\
+      \  - Propose input: `{\"leak\": Leak | dict, \"user\": dict (ignored), \"business_context\"\
+      : str | {\"business\"|\"giro\", \"notes\"}}` -> `{action: \"propose\", leak_id,\
+      \ merchant, replaceable, family, reason_es, spec_id?, name?, tables?, table_names?,\
+      \ text}`.\n  - Publish input: `{\"publish\": True, \"spec_id\": str}` -> `{action:\
+      \ \"publish\", spec_id, name, url, app_id, version, mode[, remote_error], text}`.\n\
+      - `build_tools(builder) -> ToolRegistry`: `evaluate_replacement(leak_id)`, `propose_miniapp(family)`,\
+      \ `publish_miniapp(spec_id)`.\n- `SYSTEM_PROMPT_ES`.\n\n## Decisions\n- Tools\
+      \ take ids, not whole objects: the leak lives in the agent's input, so the model\
+      \ never has to echo it back (and `summary`/`evidence` never reach the generator).\n\
+      - Per run only the tools of that request are offered: propose -> evaluate +\
+      \ propose; publish -> publish only. On top, `propose_miniapp` refuses a family\
+      \ the evaluator did not approve, and `publish_miniapp` refuses without `publish:\
+      \ True` or with a different `spec_id`.\n- The output is built from what the\
+      \ tools returned (in both modes), not from the model's final text, so the API\
+      \ can trust `spec_id`/`url`.\n- `propose_miniapp` saves the spec with `storage.save_spec(spec,\
+      \ run_id=...)` and does not publish. `publish_miniapp` uses `replace.publish.publish`\
+      \ (local fallback included); its event is covered by the agent's own `tool_result`,\
+      \ which carries the URL.\n- `dry_plan` calls `evaluate` up front to know whether\
+      \ to add the propose step (evaluation in dry is pure rules, so it matches the\
+      \ tool's result).\n- `user` is accepted but never sent to the model or into\
+      \ the spec (may hold the user's name).\n\n## Heads-up: Canva\nThe task says\
+      \ a Canva ghost should end in a saved spec of family `formularios` or `cotizaciones`\
+      \ \"según evaluator\". The evaluator says Canva is **not replaceable** in dry:\
+      \ it is `software`, matches no family, and the LLM fallback returns a stub.\
+      \ So in dry the builder proposes nothing for Canva. The test checks the builder\
+      \ follows the evaluator whatever it says, and covers the saved-spec path with\
+      \ Jotform (formularios) and Alegra (cotizaciones). If the demo needs a Canva\
+      \ mini-app, the evaluator's families need a rule for it (not in this task's\
+      \ scope).\n\n## Not done\n- The API endpoints (`POST /apps/propose`, `/apps/{spec_id}/publish`)\
+      \ that call the builder belong to another task.\n- `facturacion_simple` has\
+      \ no example (see T041): proposing for it raises inside `propose_miniapp` ->\
+      \ `AgentError`.\n\n## Lessons\n- When a tool must only run after user confirmation,\
+      \ don't offer it to the model in the other mode; a refusal inside the tool is\
+      \ the second guard, not the only one.\n- `.cauce-handoff.md` on main may still\
+      \ hold an older task's handoff: overwrite it, don't append."
+  duration_min: 4.1
 - id: T054
   title: 'agents/coordinator.py: orquesta auditor → (negociador ∥ constructor) con
     decisiones visibles'
@@ -7036,3 +7080,24 @@ memory:
   - frontend
   source: T063
   at: '2026-12-11T05:45:51+00:00'
+- id: M074
+  text: When a tool must only run after user confirmation, don't offer it to the model
+    in the other mode; a refusal inside the tool is the second guard, not the only
+    one.
+  paths:
+  - src/bond/agents/builder.py
+  - tests/test_agents_builder.py
+  kinds:
+  - backend
+  source: T053
+  at: '2026-12-11T05:45:59+00:00'
+- id: M075
+  text: '`.cauce-handoff.md` on main may still hold an older task''s handoff: overwrite
+    it, don''t append.'
+  paths:
+  - src/bond/agents/builder.py
+  - tests/test_agents_builder.py
+  kinds:
+  - backend
+  source: T053
+  at: '2026-12-11T05:45:59+00:00'
