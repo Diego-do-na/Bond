@@ -10863,6 +10863,57 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T092
+  title: 'Agente Consultor: preguntas sobre tu dinero con herramientas locales, contexto
+    encadenado y SSE'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — agents/consultant_query.py: motor de consultas determinista
+    sobre workspace e insights con herramientas tipadas: spend(metric, category?,
+    merchant?, period), compare(period_a, period_b, by), top_merchants(period, n),
+    income(period), leaks_summary(status?), upcoming(days), forecast(), anomalies(period),
+    transactions(filters, limit≤20; solo descripciones tachadas). agents/consultant.py:
+    ask(question, conversation_id?) → genera pasos y Answer. Modo dry: parser en español
+    (regex + diccionario de categorías, comercios del catálogo, meses, ''este mes/trimestre/año'',
+    ''el trimestre pasado'', ''octubre'', ''compara X contra Y'', ''cuánto gasté en'',
+    ''mis suscripciones'', ''qué cargos vienen'', ''de dónde sale'') que llena slots;
+    preguntas de seguimiento (''¿y el trimestre pasado?'', ''¿y en Uber?'') reutilizan
+    los slots del último turno. Modo live: Claude con run_tool_loop y las mismas herramientas;
+    a Claude solo llegan la pregunta (pasada por privacy.pipeline) y salidas de herramientas
+    agregadas o tachadas (already_redacted solo en esas); si falla o está en modo
+    avión, cae a dry. Ollama no se usa para responder. Respuesta en bloques (texto
+    + métrica + gráfica/tabla cuando aplique), explain, tx_refs y pinnable (WidgetQuery)
+    cuando la consulta es estructurada. Si la respuesta revela una fuga abierta incluye
+    un bloque leak. Persiste conversaciones y turnos. routes_ask: POST /v2/ask (SSE
+    step… answer, done), GET /v2/conversations, GET /v2/conversations/{id}. Registra
+    ''consultor'' en el registro de agentes y respeta pausa/presupuesto. (b) VERIFY
+    — pytest tests/test_consultant.py -q con 20 preguntas de demo y 5 encadenadas,
+    cifras verificadas contra sumas independientes; prueba que ningún texto enviado
+    al cliente LLM falso contiene PII sin tachar. (c) DOCS — docs/consultor.md: preguntas
+    soportadas en dry, encadenadas y garantías de privacidad.'
+  scope:
+  - src/bond/agents/consultant.py
+  - docs/consultor.md
+  - src/bond/agents/consultant_query.py
+  - src/bond/api/v2/routes_ask.py
+  - tests/test_consultant.py
+  depends_on:
+  - T090
+  - T089
+  - T086
+  - T085
+  test_paths:
+  - tests/test_consultant.py
+  suggested_model: ''
+  agents: []
+  tier: heavy
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
