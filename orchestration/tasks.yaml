@@ -10362,6 +10362,44 @@ tasks:
     - backend is a strength (+2.5)
     - heavy task for cost 4 agent (-0.5)
     - history on backend (-0.0)
+  attempts: 1
+  last_failure: '[2026-12-11T18:30:12+00:00] declared tests failed:
+
+    ]
+
+    FAILED tests/test_api_v2_contract.py::test_fixture_validates_against_schema[money_forecast.json]
+
+    FAILED tests/test_api_v2_contract.py::test_fixture_validates_against_schema[money_habits.json]
+
+    FAILED tests/test_api_v2_contract.py::test_fixture_validates_against_schema[money_sources.json]
+
+    FAILED tests/test_api_v2_contract.py::test_fixture_validates_against_schema[money_summary.json]
+
+    FAILED tests/test_api_v2_contract.py::test_fixture_validates_against_schema[money_trend.json]
+
+    FAILED tests/test_api_v2_contract.py::test_fixture_validates_against_schema[money_upcoming.json]
+
+    FAILED tests/test_api_v2_contract.py::test_fixture_validates_against_schema[outbound.json]
+
+    FAILED tests/test_api_v2_contract.py::test_fixture_validates_against_schema[overview.json]
+
+    FAILED tests/test_api_v2_contract.py::test_fixture_validates_against_schema[privacy_summary.json]
+
+    FAILED tests/test_api_v2_contract.py::test_fixture_validates_against_schema[proposals.json]
+
+    FAILED tests/test_api_v2_contract.py::test_fixture_validates_against_schema[transactions.json]
+
+    FAILED tests/test_api_v2_contract.py::test_fixture_validates_against_schema[widget_data.json]
+
+    FAILED tests/test_api_v2_contract.py::test_fixture_validates_against_schema[widgets.json]
+
+    FAILED tests/test_api_v2_contract.py::test_fixture_money_is_two_decimal_strings
+
+    FAILED tests/test_api_v2_contract.py::test_fixtures_are_rich_and_coherent - F...
+
+    FAILED tests/test_api_v2_contract.py::test_v2_route_table_is_complete - Asser...
+
+    31 failed, 47 passed in 3.04s'
 - id: T078
   title: 'Datos sintéticos v2: Alegra, prueba gratis, USD con comisión, música duplicada,
     ingresos y anomalía'
