@@ -844,11 +844,21 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T008
+  claimed_at: '2026-12-11T05:00:52+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 14.37
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 17 (+12.5)
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
 - id: T009
   title: 'core/storage.py: SQLAlchemy con tablas runs, transactions, leaks, actions,
     app_specs, events'
