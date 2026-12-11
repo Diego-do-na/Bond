@@ -10914,6 +10914,39 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T093
+  title: Reclamos formales PROFECO/banco para duplicados y comisiones (solo dry)
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — actions/formal_claim.py: plantillas en español para
+    queja ante la institución bancaria (UNE) y ante PROFECO para cargos duplicados
+    y comisiones no reconocidas, llenas con comercio, fechas, montos, últimos 4 dígitos
+    y nombre del perfil (con marcadores si faltan). Genera texto y un .md en outbox/formal/;
+    JAMÁS se envía ni tiene destinatario de correo. Nueva ActionKind formal_claim
+    como acción secundaria de duplicate_charge y fee en coordinator.py, con explain.
+    (b) VERIFY — pytest tests/test_formal_claim.py -q: se genera para el duplicado
+    de Telcel; no hay camino de envío (el executor la rechaza si se intenta confirmar
+    con envío). (c) DOCS — docs/acciones.md: sección reclamos formales con su advertencia
+    legal breve (no es asesoría).'
+  scope:
+  - src/bond/actions/formal_claim.py
+  - src/bond/agents/coordinator.py
+  - docs/acciones.md
+  - tests/test_formal_claim.py
+  depends_on:
+  - T091
+  test_paths:
+  - tests/test_formal_claim.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
