@@ -4160,11 +4160,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: genaro-claude
   branch: task/T038
   claimed_at: '2026-12-11T05:46:23+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:51:01+00:00'
   agent: claude
   route:
     mode: router
@@ -4176,6 +4176,76 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (+0.1)
+  handoff:
+    files:
+    - src/bond/replace/crud.py
+    - tests/test_replace_crud.py
+    commits:
+    - 'feat(replace): add generic CRUD with field validation and computed fields'
+    notes: '# T038 handoff: replace/crud.py
+
+
+      ## Public API
+
+      - `list_rows(appdb, table, *, q=None, limit=100, offset=0) -> list[dict]` (limit
+      clamped to 1..`MAX_LIMIT`=500, ordered by id).
+
+      - `count_rows(appdb, table, *, q=None) -> int` (extra: for pagination in the
+      API/runtime).
+
+      - `get_row(appdb, table, row_id) -> dict`
+
+      - `create_row(appdb, table, data) -> dict` / `update_row(appdb, table, row_id,
+      data) -> dict` (partial) / `delete_row(appdb, table, row_id) -> None`.
+
+      - `ValidationError(ValueError)`: `.errors = [{"field", "message"}]`, `str()`
+      = `"Etiqueta: mensaje; ..."`. `NotFoundError(LookupError)`: unknown table, row
+      or bad id.
+
+      - Full rules and formats in the module docstring.
+
+
+      ## Decisions
+
+      - All errors of one write are reported together; messages never echo the submitted
+      values.
+
+      - Unknown keys are errors; `id`/`created_at`/`updated_at` and computed fields
+      in `data` are silently ignored (the runtime may post back a whole row).
+
+      - Money with more than 2 significant decimals is rejected, not rounded. `text`
+      must be a string (no silent number -> text).
+
+      - `delete_row` refuses rows still referenced by a `ref` (SQLite does not enforce
+      FKs by default), with a Spanish message naming the referencing table.
+
+      - Computed fields: evaluated in dependency order; `sum(child.field)` uses child
+      rows linked by the child''s first `ref` to this table, with the child''s computed
+      fields filled in first (recursive). A formula error gives `None` instead of
+      failing the read.
+
+      - Output: money/computed -> 2-decimal strings; number -> 2 decimals, up to 4
+      if needed; dates ISO; ids/refs int.
+
+      - Search is a case-insensitive `contains` over `text` fields, with `%`/`_` escaped.
+      Not accent-insensitive.
+
+
+      ## Not done
+
+      - No accent-insensitive search.
+
+      - Lists compute children per page with one query per child table (fine for mini-app
+      sizes; no caching).
+
+
+      ## Lessons
+
+      - Compute exact expected totals before writing them in a test: the first draft
+      of the seeded-quote test had an arithmetic slip (6001.25, not 5999.25).
+
+      - `.cauce-handoff.md` on main still holds T019''s handoff: overwrite it.'
+  duration_min: 4.6
 - id: T039
   title: 'replace/views.py: resolver vistas a una configuración lista para el renderizador'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -7517,3 +7587,22 @@ memory:
   - frontend
   source: T067
   at: '2026-12-11T05:50:52+00:00'
+- id: M084
+  text: 'Compute exact expected totals before writing them in a test: the first draft
+    of the seeded-quote test had an arithmetic slip (6001.25, not 5999.25).'
+  paths:
+  - src/bond/replace/crud.py
+  - tests/test_replace_crud.py
+  kinds:
+  - backend
+  source: T038
+  at: '2026-12-11T05:51:01+00:00'
+- id: M085
+  text: '`.cauce-handoff.md` on main still holds T019''s handoff: overwrite it.'
+  paths:
+  - src/bond/replace/crud.py
+  - tests/test_replace_crud.py
+  kinds:
+  - backend
+  source: T038
+  at: '2026-12-11T05:51:01+00:00'
