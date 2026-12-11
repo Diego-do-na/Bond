@@ -10631,11 +10631,21 @@ tasks:
   agents: []
   tier: standard
   kind: data
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: Angel Landin-claude
+  branch: task/T078
+  claimed_at: '2026-12-11T18:49:10+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 13.838
+    tier: standard
+    kind: data
+    reasons:
+    - unlocks 21 (+13.4)
+    - data is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
 - id: T079
   title: 'product/workspace.py + GET /v2/overview: estado actual unificado y periodos'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
