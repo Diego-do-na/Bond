@@ -16,6 +16,11 @@ Life cycle of ``await agent.run(input)``:
 3. ``decision``: the agent's conclusion (``output``), in both modes.
 4. ``finished``, and ``run`` returns the output dict.
 
+Before step 1 the registry (``bond.product.agents_registry``) is consulted: a
+paused agent emits ``paused`` and returns ``{"skipped": "paused"}`` without
+running; an agent over its monthly token budget emits ``budget_exhausted`` and
+runs in dry mode.
+
 If anything fails, an ``error`` event is published and ``AgentError`` is raised
 (the original exception is its ``__cause__``). Event messages never include the
 exception text, which could carry data; only its type and the tool name.
@@ -49,11 +54,14 @@ from bond.core import llm
 from bond.core.config import get_settings
 from bond.core.events import EventBus
 from bond.core.models import AgentEvent
+from bond.product import agents_registry
 
 __all__ = ["Agent", "AgentError", "AgentName", "DryStep"]
 
 AgentName = Literal["coordinator", "auditor", "negotiator", "builder", "privacy"]
-EventType = Literal["started", "tool_call", "tool_result", "decision", "finished", "error"]
+EventType = Literal[
+    "started", "tool_call", "tool_result", "decision", "finished", "error", "paused", "budget_exhausted"
+]
 
 MAX_EVENT_DATA_CHARS = 4000
 
@@ -104,6 +112,13 @@ class Agent:
     async def run(self, input: dict) -> dict:
         """Run the agent once; see the module docstring for the event order."""
         mode = get_settings().llm_mode
+        gate = agents_registry.check_gate(self.name)
+        if gate == "paused":
+            await self.emit("paused", f"{self.name} está en pausa y se omitió")
+            return {"skipped": "paused"}
+        if gate == "budget_exhausted":
+            mode = "dry"
+            await self.emit("budget_exhausted", f"{self.name} agotó su presupuesto de tokens; corre en modo dry")
         await self.emit("started", f"{self.name} empezó", {"mode": mode})
         try:
             if mode == "live":
@@ -121,16 +136,21 @@ class Agent:
 
     async def emit(self, type: EventType, message: str, data: dict | None = None) -> None:
         """Publish one ``AgentEvent`` for this agent and run."""
-        await self.bus.publish(
-            AgentEvent(
-                run_id=self.run_id,
-                ts=datetime.now(UTC),
-                agent=self.name,
-                type=type,
-                message=message,
-                data=_event_data(data or {}),
-            )
-        )
+        fields = {
+            "run_id": self.run_id,
+            "ts": datetime.now(UTC),
+            "agent": self.name,
+            "type": type,
+            "message": message,
+            "data": _event_data(data or {}),
+        }
+        if type in ("paused", "budget_exhausted"):
+            # the frozen AgentEvent.type Literal does not list these two: skip validation
+            event = AgentEvent.model_construct(**fields)
+        else:
+            event = AgentEvent(**fields)
+        agents_registry.record_event(event)
+        await self.bus.publish(event)
 
     # --- hooks for subclasses ---------------------------------------------
 
