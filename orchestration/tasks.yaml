@@ -10465,6 +10465,34 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T081
+  title: 'insights/merchants_norm.py: agrupar variantes de comercio'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — canonical(description) y cluster(transactions) →
+    grupos con nombre canónico: primero el catálogo, después normalización (mayúsculas,
+    quitar ''*'', números de sucursal, sufijos MX/SA DE CV, fechas) y similitud difflib
+    ≥ 0.82 entre los restantes. ''UBER *TRIP'', ''UBER EATS MX'' y ''UBR* PENDING''
+    deben quedar en Uber / Uber Eats correctamente. Devuelve explain. (b) VERIFY —
+    pytest tests/test_merchants_norm.py -q con al menos 20 casos reales sintéticos.
+    (c) DOCS — Docstring con reglas y umbral.'
+  scope:
+  - src/bond/insights/merchants_norm.py
+  - tests/test_merchants_norm.py
+  depends_on:
+  - T077
+  test_paths:
+  - tests/test_merchants_norm.py
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
