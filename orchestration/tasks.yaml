@@ -11022,6 +11022,46 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T096
+  title: 'Bond notó: propuestas proactivas, incluida ''creo un agente para esto'''
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — product/proposals.py: generadores — upcoming_charge
+    (cargo de una fuga abierta en ≤ 7 días), anomaly (anomalías del último periodo),
+    new_leak (fuga nueva tras un run), budget (agente con ≥ 80 % de presupuesto) y
+    create_agent: si en conversaciones el mismo intent+slot se preguntó 3+ veces en
+    14 días, propone un agente propio con spec prellenada (''Veo que preguntas seguido
+    por Uber. ¿Creo un agente que te avise si pasa de $1,500?'', umbral = p75 mensual
+    redondeado). Deduplicación por clave, supresión ''no vuelvas a sugerir'' por clave.
+    accept: upcoming_charge → devuelve el leak_id/acción para abrirla; create_agent
+    → crea el agente (pausado hasta que el usuario confirme en la UI). routes_proposals:
+    GET /v2/proposals, POST accept/dismiss {suppress: bool}. Se regeneran al terminar
+    un run y en el scheduler. (b) VERIFY — pytest tests/test_proposals.py -q: cada
+    tipo aparece con data/synthetic + conversaciones de prueba; suprimir evita que
+    reaparezca. (c) DOCS — docs/propuestas.md: cada tipo, cuándo aparece y cómo se
+    suprime.'
+  scope:
+  - src/bond/product/proposals.py
+  - docs/propuestas.md
+  - src/bond/api/v2/routes_proposals.py
+  - tests/test_proposals.py
+  depends_on:
+  - T092
+  - T094
+  - T082
+  - T083
+  test_paths:
+  - tests/test_proposals.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
