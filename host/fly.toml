@@ -1,0 +1,29 @@
+# Fly.io config for bond-host. Deploy from the repository root:
+#   fly deploy . --config host/fly.toml --dockerfile host/Dockerfile
+# Steps (app, Postgres, secrets) in host/deploy.md.
+
+app = "bond-host"            # must be unique on Fly: change it (e.g. bond-host-<team>)
+primary_region = "qro"       # Querétaro, México
+
+[env]
+  PORT = "8080"
+  # PUBLIC_URL defaults to https://$FLY_APP_NAME.fly.dev inside the image.
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = "15s"
+    interval = "30s"
+    method = "GET"
+    path = "/health"
+    timeout = "5s"
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1

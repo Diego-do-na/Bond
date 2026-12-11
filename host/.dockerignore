@@ -1,0 +1,25 @@
+# Ignore list for building bond-host from the repository root.
+# Docker only reads ".dockerignore" at the root of the build context, or
+# "<Dockerfile>.dockerignore" next to the Dockerfile (BuildKit). To use this list:
+#   cp host/.dockerignore host/Dockerfile.dockerignore   (BuildKit, Docker 23+)
+# Render and Fly build fine without it; it only keeps the upload small and
+# keeps secrets (.env) out of the build context.
+
+**/.git
+**/.venv
+**/node_modules
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.ruff_cache
+**/*.egg-info
+**/dist
+.env
+**/.env
+*.db
+outbox/
+orchestration/
+web/
+data/
+docs/
+tests/
