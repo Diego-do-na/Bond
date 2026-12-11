@@ -11173,6 +11173,40 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T100
+  title: 'E2E v2: del archivo soltado a la respuesta del Consultor, sin red'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — tests/test_e2e_v2.py con TestClient y dry: seed
+    → soltar 2026-11 en la bandeja → esperar run → overview cambia → fuga nueva →
+    propuesta → POST /v2/ask ''¿cuánto gasté en comida este trimestre?'' y ''¿y el
+    trimestre pasado?'' con cifras verificadas → fijar widget → crear agente desde
+    texto, backtest, activar → modo avión → MCP resumen → DELETE /v2/data. Mide tiempos
+    y falla si el flujo tarda más de 20 s. (b) VERIFY — pytest tests/test_e2e_v2.py
+    -q y suite completa verde en una máquina limpia (make install). (c) DOCS — docs/e2e.md:
+    sección v2; docs/api-v2.md: consolida la referencia de todos los endpoints v2
+    a partir de los docstrings de los routers.'
+  scope:
+  - tests/test_e2e_v2.py
+  - docs/e2e.md
+  - docs/api-v2.md
+  depends_on:
+  - T099
+  - T098
+  - T093
+  - T091
+  test_paths:
+  - tests/test_e2e_v2.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: tests
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
