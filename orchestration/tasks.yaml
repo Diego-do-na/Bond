@@ -4722,3 +4722,12 @@ memory:
   - backend
   source: T017
   at: '2026-12-11T05:21:17+00:00'
+- id: M038
+  text: 'replace/engine.py: rutas Postgres (add column, reset de secuencia tras seed
+    con ids explicitos) sin probar; ref agregado a tabla existente no crea FK. Probar
+    en Postgres antes del deploy de bond-host.'
+  paths:
+  - src/bond/replace/
+  kinds: []
+  source: human
+  at: '2026-12-11T05:21:23+00:00'
