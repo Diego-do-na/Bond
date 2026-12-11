@@ -146,7 +146,8 @@ Patrones de `check_secrets.SECRET_PATTERNS`: `sk-ant-`, `re_[A-Za-z0-9]{20,}`, `
 - `.gitignore` contiene `bond.db` y `outbox/`. Como no tienen `/` inicial, aplican en cualquier nivel del repo.
 - También contiene `.env` y `.venv`.
 - En el worktree no existen `outbox/`, `bond.db` ni `.env`.
-- **Pendiente:** `git check-ignore -v outbox/x.eml bond.db .env` y `git ls-files | grep -E "bond\.db|outbox/|\.env$"` deben salir vacíos o con código de ignorado. No se ejecutaron.
+- **Segunda sesión (2026-12-11):** `git ls-files | grep -E "bond[.]db|outbox/|[.]env$|cauce-handoff"` devuelve solo `.cauce-handoff.md`. No hay `bond.db`, `outbox/` ni `.env` trackeados. Pero `.cauce-handoff.md` **sí está trackeado**, aunque `.gitignore` lo excluye: un commit anterior lo añadió antes de la regla. Como ese archivo no contiene secretos, no lo cambié, pero debe salir del índice (`git rm --cached .cauce-handoff.md`) en una tarea de mantenimiento. No lo commiteé en esta tarea.
+- **Pendiente:** `git check-ignore -v outbox/x.eml bond.db .env` no se pudo ejecutar en la segunda sesión (aprobación requerida).
 
 ---
 
@@ -171,8 +172,9 @@ Patrones de `check_secrets.SECRET_PATTERNS`: `sk-ant-`, `re_[A-Za-z0-9]{20,}`, `
 
 ## Pendientes
 
-1. Ejecutar `python3 scripts/check_secrets.py --all; echo $?` y dejar constancia de la salida 0 (sin aprobación en esta sesión no se pudo).
-2. Ejecutar `git check-ignore -v outbox/x.eml bond.db .env` y `git ls-files | grep -E "bond\.db|outbox/|\.env$"`.
-3. Ejecutar `pytest -q tests/test_core_llm.py tests/test_privacy_pipeline.py tests/test_privacy_verify.py tests/test_privacy_llm.py tests/test_check_secrets.py` (los que cubren los módulos auditados). No se corrieron.
+1. Ejecutar `python3 scripts/check_secrets.py --all` y dejar constancia de la salida 0. En ambas sesiones la herramienta pidió aprobación; no se corrió.
+2. Ejecutar `git check-ignore -v outbox/x.eml bond.db .env .cauce-handoff.md`. Tampoco se corrió.
+3. Ejecutar `pytest -q tests/test_core_llm.py tests/test_privacy_pipeline.py tests/test_privacy_verify.py tests/test_privacy_llm.py tests/test_check_secrets.py`. Tampoco se corrió: pidió aprobación en ambas sesiones.
+3b. Sacar `.cauce-handoff.md` del índice (`git rm --cached`), porque está trackeado pese a `.gitignore`.
 4. Corregir hallazgos A y B (ver §2.2) en la tarea de API/replace. Son cambios de código fuera del alcance de T075.
 5. Decidir si la muestra de privacidad se persiste (hallazgo funcional de §6).
