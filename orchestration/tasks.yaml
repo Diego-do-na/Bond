@@ -10351,6 +10351,50 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T078
+  title: 'Datos sintéticos v2: Alegra, prueba gratis, USD con comisión, música duplicada,
+    ingresos y anomalía'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — Extiende scripts/gen_synthetic.py (determinista,
+    misma semilla) sin cambiar las fugas existentes ni sus montos. Añade a los 6 CSV:
+    Alegra $699/mes (software, familia cotizaciones → la fuga debe salir reemplazable
+    y disparar al Constructor); ''DUOLINGO PLUS'' cargo $0.00 o $1.00 y luego $229
+    a los 14 días y mensual después; cargos ''AWS EMEA USD 12.40'' con línea ''COMISION
+    POR CONVERSION DIVISAS'' de $8.90 el mismo día (3 meses); Apple Music $129 junto
+    a Spotify activo (servicio duplicado de música); nómina quincenal ''NOMINA ACME
+    SA'' -$18,500 los días 15 y último; ingreso freelance irregular ''SPEI RECIBIDO
+    CLIENTE'' 2 veces; recibo ''CFE SUMINISTRADOR'' bimestral ~$480 con un bimestre
+    de $1,350 (anomalía); gastos variados de comida, súper, transporte y salud para
+    que las categorías tengan cuerpo. Actualiza src/bond/ingest/merchants.py y docs/comercios.md
+    con Alegra, Duolingo, AWS, Apple Music, CFE, nómina y SPEI. En data/synthetic/expected.json
+    añade la clave ''expected_v2'' (nuevas fugas esperadas por tipo y comercio, ingresos
+    esperados por mes, la anomalía) sin tocar las claves que usa test_e2e_core. Regenera
+    los CSV y README. (b) VERIFY — pytest tests/test_synthetic_v2.py -q (nuevo: determinismo,
+    presencia de cada caso, que expected_v2 coincide con lo generado) y la suite completa
+    verde (test_e2e_core incluido; si el xfail de mini-app pasa a XPASS es lo esperado).
+    (c) DOCS — data/synthetic/README.md con la tabla de casos plantados v2; nota en
+    el handoff de qué agente debería detectar cada caso.'
+  scope:
+  - scripts/gen_synthetic.py
+  - data/synthetic/
+  - src/bond/ingest/merchants.py
+  - docs/comercios.md
+  - tests/test_synthetic_v2.py
+  depends_on:
+  - T077
+  test_paths:
+  - tests/test_synthetic_v2.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: data
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
