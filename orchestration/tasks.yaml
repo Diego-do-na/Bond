@@ -10810,11 +10810,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T079
   claimed_at: '2026-12-11T18:53:15+00:00'
-  done_at: null
+  done_at: '2026-12-11T19:18:45+00:00'
   agent: claude
   route:
     mode: router
@@ -10846,6 +10846,81 @@ tasks:
     \ short test summary info ============================\nFAILED tests/test_workspace.py::test_overview_endpoint\
     \ - TypeError: '<' not s...\nFAILED tests/test_workspace.py::test_overview_endpoint_no_data\
     \ - TypeError: '...\n2 failed, 23 passed in 2.48s"
+  handoff:
+    files:
+    - src/bond/api/v2/routes_overview.py
+    - src/bond/product/workspace.py
+    - tests/test_workspace.py
+    commits:
+    - 'fix(api): pass status_code by keyword in overview error responses'
+    - 'feat(product): add workspace state, periods and GET /v2/overview'
+    notes: "# T079 handoff: workspace + GET /v2/overview\n\n## Built\n- `src/bond/product/workspace.py`\
+      \ (docstring defines \"estado actual\" and each overview figure):\n  - `transactions(period:\
+      \ Period | None = None) -> list[Transaction]`: dedup by id over `done` runs,\
+      \ newer run wins, sorted by (date, id).\n  - `leaks() -> list[tuple[Leak, str]]`:\
+      \ latest run per (kind, merchant); status from `leak_state`, default `detected`.\n\
+      \  - `parse_period(kind, ref=None, *, latest=None) -> Period` (raises `ValueError`\
+      \ or `NoData`), `period_bounds(Period) -> (date, date)` inclusive, `previous_period(Period)\
+      \ -> Period`, `latest_date() -> date | None`.\n  - `next_avoidable(items, txs,\
+      \ today) -> dict | None`, `overview(period, today=None) -> dict`.\n- `src/bond/api/v2/routes_overview.py`:\
+      \ real `GET /v2/overview`; 422 `invalid_period`, 404 `no_data`.\n- `tests/test_workspace.py`.\n\
+      \n## Decisions\n- Leaks are NOT filtered by period; `period` in the overview\
+      \ echoes the selection.\n- `next_avoidable`: last charge of the merchant's recurring\
+      \ series + cadence until >= today (`date.today()` in the route).\n- `detected_monthly`\
+      \ = detected_annual / 12, half-up.\n\n## Status\n- Attempt 1 failed 2 endpoint\
+      \ tests (23 passed): `JSONResponse(404, body)` passes status as content. Fixed\
+      \ with keywords.\n- Attempt 2 could not re-run pytest locally (`.venv/bin/pytest`\
+      \ needs approval in this shell); verify with `pytest tests/test_workspace.py\
+      \ -q`.\n\n## Lessons\n- `JSONResponse` takes `content` first: always `JSONResponse(status_code=...,\
+      \ content=error_body(...))`.\n- `.cauce-handoff.md` is tracked on main despite\
+      \ being \"ignored\": never `git commit -a`; stage files explicitly.\n- `.venv/bin/pytest`\
+      \ may require approval in agent shells; run it with no pipes.\n- `LeakStateRow`\
+      \ is keyed by leak id; a new run with a changed leak id starts as `detected`."
+    card: '- **Provides:** unified current-state workspace (`src/bond/product/workspace.py`)
+      and `GET /v2/overview` (`src/bond/api/v2/routes_overview.py`).
+
+      - `transactions(period: Period | None = None) -> list[Transaction]`: dedupes
+      by id across `done` runs, newer run wins, sorted by (date, id).
+
+      - `leaks() -> list[tuple[Leak, str]]`: latest run per (kind, merchant); state
+      comes from `leak_state`, default `"detected"`.
+
+      - `parse_period(kind: str | None, ref: str | None = None, *, latest: date |
+      None = None) -> Period`: kinds are month|quarter|year; raises `ValueError` or
+      `NoData`.
+
+      - `period_bounds(period: Period) -> tuple[date, date]` (inclusive); `previous_period(period:
+      Period) -> Period`; `latest_date() -> date | None`.
+
+      - `next_avoidable(items: list[tuple[Leak, str]], txs: list[Transaction], today:
+      date) -> dict | None`; `overview(period: Period, today: date | None = None)
+      -> dict`.
+
+      - `get_overview(period: PeriodKind | None = None, ref: str | None = None)`:
+      422 `invalid_period`, 404 `no_data`.
+
+      - Tests: `tests/test_workspace.py`; run `pytest tests/test_workspace.py -q`.
+      Not confirmed passing: the last run was not re-verified after the fix.
+
+      - Caution: leaks are NOT filtered by period; the overview''s `period` only echoes
+      the selection.
+
+      - Caution: `JSONResponse` takes `content` first; always call `JSONResponse(status_code=...,
+      content=error_body(...))`.
+
+      - Caution: `detected_monthly` = `detected_annual / 12`, half-up; the route uses
+      `date.today()` for `next_avoidable`.
+
+      - Caution: `LeakStateRow` is keyed by leak id, so a changed leak id starts as
+      `detected`. Never `git commit -a` (`.cauce-handoff.md` is tracked); stage files
+      explicitly.'
+  tokens:
+    input: 58
+    output: 17696
+    cache_read: 1734326
+    cache_write: 136662
+    sessions: 1
+  duration_min: 25.5
 - id: T080
   title: 'insights/categorize.py: taxonomía, reglas + Naive Bayes que aprende de correcciones'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
@@ -14415,3 +14490,46 @@ memory:
   - data
   source: T078
   at: '2026-12-11T18:53:11+00:00'
+- id: M172
+  text: '`JSONResponse` takes `content` first: always `JSONResponse(status_code=...,
+    content=error_body(...))`.'
+  paths:
+  - src/bond/product/workspace.py
+  - src/bond/api/v2/routes_overview.py
+  - tests/test_workspace.py
+  kinds:
+  - backend
+  source: T079
+  at: '2026-12-11T19:18:45+00:00'
+- id: M173
+  text: '`.cauce-handoff.md` is tracked on main despite being "ignored": never `git
+    commit -a`; stage files explicitly.'
+  paths:
+  - src/bond/product/workspace.py
+  - src/bond/api/v2/routes_overview.py
+  - tests/test_workspace.py
+  kinds:
+  - backend
+  source: T079
+  at: '2026-12-11T19:18:45+00:00'
+- id: M174
+  text: '`.venv/bin/pytest` may require approval in agent shells; run it with no pipes.'
+  paths:
+  - src/bond/product/workspace.py
+  - src/bond/api/v2/routes_overview.py
+  - tests/test_workspace.py
+  kinds:
+  - backend
+  source: T079
+  at: '2026-12-11T19:18:45+00:00'
+- id: M175
+  text: '`LeakStateRow` is keyed by leak id; a new run with a changed leak id starts
+    as `detected`.'
+  paths:
+  - src/bond/product/workspace.py
+  - src/bond/api/v2/routes_overview.py
+  - tests/test_workspace.py
+  kinds:
+  - backend
+  source: T079
+  at: '2026-12-11T19:18:45+00:00'
