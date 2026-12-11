@@ -5959,11 +5959,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: AaronHero03-agy
   branch: task/T066
   claimed_at: '2026-12-11T05:45:55+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:50:09+00:00'
   agent: agy
   route:
     mode: router
@@ -5973,6 +5973,97 @@ tasks:
     reasons:
     - unlocks 6 (+8.4)
     - frontend is a strength (+2.5)
+  handoff:
+    files:
+    - web/src/components/LeakCard.tsx
+    - web/src/screens/Report.module.css
+    - web/src/screens/Report.test.tsx
+    - web/src/screens/Report.tsx
+    commits:
+    - 'feat(web): add Report screen and LeakCard component'
+    notes: "# T066 Handoff — `web/` Report screen & `LeakCard`\n\n## What was built\n\
+      - `web/src/components/LeakCard.tsx`: Presentational card for a `Leak` displaying\
+      \ kind `Badge`, merchant, monthly/annual `Money`, confidence `Progress` bar,\
+      \ es-MX `summary`, double-counting note when `leak.details.superseded_by` is\
+      \ set, and an expandable `\"Ver evidencia\"` / `\"Ocultar evidencia\"` list\
+      \ of supporting transactions (date, redacted description, amount).\n- `web/src/screens/Report.tsx`\
+      \ + `web/src/screens/Report.module.css`: Step 4 (`\"report\"`) screen with analyzed\
+      \ period subtitle, highlighted annual & monthly `Money` hero card, `LeakCard`\
+      \ list, friendly empty state when `leaks` is empty, loading/error handling,\
+      \ and primary `\"Ver acciones\"` button advancing the Zustand run store to `\"\
+      actions\"`.\n- `web/src/screens/Report.test.tsx`: 5 Vitest + Testing Library\
+      \ tests covering 3-card mock report, exact annual/monthly totals, expandable\
+      \ evidence rows, `createMockReport` integration, `superseded_by` note, empty\
+      \ state, and `\"Ver acciones\"` navigation.\n\n## Public API\n- `web/src/components/LeakCard.tsx`:\n\
+      \  - `export interface EvidenceTransaction { id: string; date: string; description:\
+      \ string; amount: MoneyString | number; currency?: string }`\n  - `export interface\
+      \ LeakCardProps { leak: Leak; transactionsById?: Record<string, EvidenceTransaction>;\
+      \ supersededBy?: Leak | null; defaultExpanded?: boolean; className?: string\
+      \ }`\n  - `export function LeakCard(props: LeakCardProps): JSX.Element`\n  -\
+      \ `export function formatIsoDateEsMx(isoDate: string): string`\n- `web/src/screens/Report.tsx`:\n\
+      \  - `export interface ReportProps { useStore?: UseBoundStore<StoreApi<RunStore>>;\
+      \ report?: ReportData | null; transactions?: readonly EvidenceTransaction[]\
+      \ | Record<string, EvidenceTransaction>; onViewActions?: () => void }`\n  -\
+      \ `export function Report(props: ReportProps): JSX.Element`\n\n## Decisions\
+      \ & notes\n- Because `Report` in `web/src/api/types.ts` carries transaction\
+      \ IDs in `leak.evidence: string[]` without a separate `transactions` field,\
+      \ `Report` and `LeakCard` resolve full transaction rows from (1) optional `transactions`\
+      \ prop, (2) optional runtime `report.transactions` or `leak.details.evidence_transactions`\
+      \ / `leak.details.transactions`, and (3) clean fallback rows showing the transaction\
+      \ ID, date, redacted label, and amount when only IDs are present (as in `createMockReport`).\n\
+      - `superseded_by` reads `leak.details.superseded_by` (matching `src/bond/leaks/savings.py`)\
+      \ and looks up the superseding leak in `report.leaks` to explain why the leak\
+      \ is not double-counted in the totals.\n\n## What is left\n- Wire `Report` into\
+      \ the main app shell (`web/src/App.tsx`, handled by a downstream task).\n- If\
+      \ `GET /runs/{id}/report` is later extended to include a `transactions` list\
+      \ alongside `leaks`, `Report` will pick it up automatically without changes.\n\
+      \n## Lessons\n- `Money` renders its `suffix` (e.g. `\"/mes\"`, `\"/año\"`) inside\
+      \ a child `<span>`, so Testing Library `getByText(\"$1,099.00/mes\")` will not\
+      \ match across elements; assert with `toHaveTextContent(`${formatMoney(\"1099.00\"\
+      )}/mes`)` on the parent element or `data-testid`.\n- `src/bond/leaks/savings.py`\
+      \ marks non-double-counted `price_increase` leaks via `leak.details[\"superseded_by\"\
+      ] = ghost_leak.id` and leaves them in `report.leaks` so the UI can display them\
+      \ with an explanatory note."
+    card: 'INTERFACE CARD — T066 (web/ Report screen & LeakCard)
+
+      Provides: Step 4 ("report") screen with analyzed period, annual/monthly Money
+      totals, LeakCard list (kind Badge, merchant, monthly/annual Money, confidence
+      Progress bar, es-MX summary, superseded_by note, expandable "Ver evidencia"
+      rows), empty/loading/error states, and "Ver acciones" button.
+
+      Files: `web/src/screens/Report.tsx`, `web/src/screens/Report.module.css`, `web/src/components/LeakCard.tsx`,
+      `web/src/screens/Report.test.tsx`.
+
+      Report API (`web/src/screens/Report.tsx`):
+
+      - `export interface ReportProps { useStore?: UseBoundStore<StoreApi<RunStore>>;
+      report?: ReportData | null; transactions?: readonly EvidenceTransaction[] |
+      Record<string, EvidenceTransaction>; onViewActions?: () => void }`
+
+      - `export function Report(props: ReportProps): JSX.Element`
+
+      LeakCard API (`web/src/components/LeakCard.tsx`):
+
+      - `export interface EvidenceTransaction { id: string; date: string; description:
+      string; amount: MoneyString | number; currency?: string }`
+
+      - `export interface LeakCardProps { leak: Leak; transactionsById?: Record<string,
+      EvidenceTransaction>; supersededBy?: Leak | null; defaultExpanded?: boolean;
+      className?: string }`
+
+      - `export function LeakCard(props: LeakCardProps): JSX.Element` | `export function
+      formatIsoDateEsMx(isoDate: string): string`
+
+      Usage: Wire `<Report />` into `web/src/App.tsx` (not yet mounted); reads Zustand
+      `RunStore` by default and advances to `"actions"` on `"Ver acciones"`, or override
+      via `useStore`/`report`/`transactions`/`onViewActions`.
+
+      Cautions: Evidence resolves from `transactions` prop → `report.transactions`
+      or `leak.details.(evidence_transactions|transactions)` → ID fallback; `leak.details.superseded_by`
+      looks up the superseding leak in `report.leaks`; `Money` renders `suffix` (`"/mes"`,
+      `"/año"`) in a child `<span>`, so assert with `toHaveTextContent` on the parent/`data-testid`,
+      not `getByText`.'
+  duration_min: 4.2
 - id: T067
   title: 'web/ pantalla Acciones: una tarjeta por acción con confirmación de un clic
     y estado de envío'
@@ -7232,3 +7323,30 @@ memory:
   - frontend
   source: T064
   at: '2026-12-11T05:47:58+00:00'
+- id: M078
+  text: '`Money` renders its `suffix` (e.g. `"/mes"`, `"/año"`) inside a child `<span>`,
+    so Testing Library `getByText("$1,099.00/mes")` will not match across elements;
+    assert with `toHaveTextContent(`${formatMoney("1099.00")}/mes`)` on the parent
+    element or `data-testid`.'
+  paths:
+  - web/src/screens/Report.tsx
+  - web/src/screens/Report.module.css
+  - web/src/screens/Report.test.tsx
+  - web/src/components/LeakCard.tsx
+  kinds:
+  - frontend
+  source: T066
+  at: '2026-12-11T05:50:09+00:00'
+- id: M079
+  text: '`src/bond/leaks/savings.py` marks non-double-counted `price_increase` leaks
+    via `leak.details["superseded_by"] = ghost_leak.id` and leaves them in `report.leaks`
+    so the UI can display them with an explanatory note.'
+  paths:
+  - web/src/screens/Report.tsx
+  - web/src/screens/Report.module.css
+  - web/src/screens/Report.test.tsx
+  - web/src/components/LeakCard.tsx
+  kinds:
+  - frontend
+  source: T066
+  at: '2026-12-11T05:50:09+00:00'
