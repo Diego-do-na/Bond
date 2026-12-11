@@ -1465,3 +1465,34 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T044
+  title: 'host/Dockerfile + render.yaml + fly.toml: despliegue de bond-host con Postgres'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Dockerfile multi-stage: etapa node 20 que construye host/web (si existe
+    package.json) y etapa python 3.11-slim que instala el paquete bond y arranca uvicorn
+    host.app:app --host 0.0.0.0 --port $PORT. render.yaml con servicio web + base
+    Postgres gratuita y variables; fly.toml equivalente. Script host/deploy.md con
+    los pasos exactos para Render y para Fly, y cómo obtener la URL pública. Health
+    check en /health. (b) VERIFY — docker build -t bond-host host/ -f host/Dockerfile
+    . termina; docker run -e DATABASE_URL=sqlite:///tmp.db -p 8080:8080 bond-host
+    responde /health. (c) DOCS — host/deploy.md completo; añade a docs/host.md el
+    enlace.'
+  scope:
+  - host/Dockerfile
+  - host/render.yaml
+  - host/fly.toml
+  - host/deploy.md
+  - host/.dockerignore
+  - docs/host.md
+  depends_on:
+  - T043
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: infra
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
