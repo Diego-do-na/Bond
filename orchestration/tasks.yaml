@@ -61,3 +61,42 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T002
+  title: 'Scaffold frontend web/: Vite + React 18 + TypeScript + vitest + proxy a
+    la API'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Crea web/ con Vite (react-ts): package.json (scripts dev/build/test/lint),
+    tsconfig, vite.config.ts con proxy de /api → http://localhost:8000 y server.port
+    5173, index.html con lang=''es'' y meta viewport, src/main.tsx, src/App.tsx (solo
+    un <h1>Bond</h1>), src/vite-env.d.ts, vitest configurado con jsdom y @testing-library/react,
+    src/App.test.tsx que verifica que renderiza ''Bond''. Añade zustand como dependencia.
+    Añade web/.gitignore (node_modules, dist). No instales UI kits pesados (ni MUI
+    ni Chakra); se usará CSS modules + tokens propios. (b) VERIFY — cd web && npm
+    install && npm run build && npm test -- --run pasan. npm run dev levanta en 5173.
+    (c) DOCS — web/README.md: comandos, estructura de carpetas prevista (src/screens,
+    src/components, src/store, src/api, src/theme.ts) y la convención de CSS modules.'
+  scope:
+  - web/package.json
+  - web/package-lock.json
+  - web/tsconfig.json
+  - web/tsconfig.node.json
+  - web/vite.config.ts
+  - web/index.html
+  - web/src/main.tsx
+  - web/src/App.tsx
+  - web/src/App.test.tsx
+  - web/src/vite-env.d.ts
+  - web/.gitignore
+  - web/README.md
+  - web/vitest.setup.ts
+  depends_on: []
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
