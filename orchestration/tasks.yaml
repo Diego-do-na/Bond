@@ -3877,11 +3877,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T033
   claimed_at: '2026-12-11T06:01:10+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:03:28+00:00'
   agent: claude
   route:
     mode: router
@@ -3893,6 +3893,95 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (-0.1)
+  handoff:
+    files:
+    - src/bond/actions/executor.py
+    - tests/test_actions_executor.py
+    commits:
+    - 'feat(actions): add executor to confirm, send and publish action results'
+    notes: "# T033 handoff: `src/bond/actions/executor.py`\n\n## What was built\n\
+      Confirm → execute → update `Action` → publish `AgentEvent`. The docstring holds\
+      \ the `Action.status` state machine.\n\n## Public functions\n- `make_token(action_id:\
+      \ str) -> str`: HMAC-SHA256 hex of `action_id` with `BOND_SECRET`. Falls back\
+      \ to `\"dev\"` only when `EMAIL_PROVIDER == \"dry\"`. Raises `RuntimeError`\
+      \ with smtp/resend and no secret.\n- `verify_token(action_id: str, token: str)\
+      \ -> bool`: constant-time comparison.\n- `async confirm_and_execute(action_id:\
+      \ str, token: str, *, bus: EventBus, store: ModuleType) -> Action`\n  - `store`\
+      \ is the `bond.core.storage` module.\n  - Bad token → `ValueError`. Unknown\
+      \ id → `KeyError`. Status not in {proposed, confirmed} → `ValueError`, and nothing\
+      \ is resent. Concurrent confirm of the same id in this process → `ValueError`.\n\
+      \  - `cancel_email`/`claim_email`: if `payload[\"missing_fields\"]` is non-empty\
+      \ → `failed` without sending. Otherwise it builds `sender.Email` explicitly\
+      \ and runs `sender.send` through `asyncio.to_thread`. The result is `sent` or\
+      \ `failed`, and `result` = `{ok, provider, message_id, to_domain, to_is_user[,\
+      \ error]}`.\n  - `replace_with_miniapp` → `confirmed`, `result={\"next\": \"\
+      publish\"}`, `executed_at=None`.\n  - `ignore` → `skipped`.\n  - Publishes `AgentEvent(agent=\"\
+      negotiator\", type=\"tool_result\" | \"error\")` to the bus and also persists\
+      \ it with `store.append_event`. `data` = `{action_id, leak_id, kind, status,\
+      \ provider?, message_id?, error?, missing_fields?, next?}`. It never contains\
+      \ the body or the full recipient address.\n- Constants: `DEV_SECRET = \"dev\"\
+      `, `CONFIRMABLE`.\n\n## Decisions\n- The SPEC says `confirm(action_id, token)`.\
+      \ The task asked for `confirm_and_execute`, and that is the only name provided.\
+      \ It is async because `bus.publish` is async.\n- The event's `run_id` is read\
+      \ from `storage.ActionRow.run_id` through `store.SessionLocal`, because the\
+      \ `Action` model has no `run_id`.\n- `BOND_SECRET` is read from `os.environ`\
+      \ directly. It is not in `Settings`, and `config.py` is outside my scope.\n\n\
+      ## Left undone\n- Tests NOT run: this worktree has no `.venv`, and `make install`\
+      \ / pytest needed approval that was not granted. Run `pytest tests/test_actions_executor.py\
+      \ -q` first.\n- The double-send guard works only within one process. Two API\
+      \ workers could still both send.\n- The API should map `KeyError` → 404, `ValueError`\
+      \ → 400/409, and run `replace.publish` for actions with `result.next == \"publish\"\
+      `, then update the status to sent/failed.\n\n## Lessons\n- `build_cancel` takes\
+      \ `to` from `steps.lookup(merchant).email_contact`, not from `leak.details`.\
+      \ In tests, override `payload[\"to\"]` so it matches `EMAIL_ALLOWLIST`.\n- `confirm_and_execute`\
+      \ is async: `await` it and mark tests `@pytest.mark.asyncio` (pytest-asyncio\
+      \ strict mode).\n- The confirmation token is `executor.make_token(action_id)`.\
+      \ In dry mode without `BOND_SECRET`, the secret is `\"dev\"`."
+    card: '**INTERFACE CARD: T033 `src/bond/actions/executor.py`**
+
+      - **Provides:** confirm → execute → update `Action` → publish `AgentEvent`.
+      The `Action.status` state machine is in the module docstring.
+
+      - **`make_token(action_id: str) -> str`:** HMAC-SHA256 hex keyed by `BOND_SECRET`.
+      Falls back to `"dev"` only when `EMAIL_PROVIDER == "dry"`. Raises `RuntimeError`
+      for smtp/resend without a secret.
+
+      - **`verify_token(action_id: str, token: str) -> bool`:** constant-time comparison.
+
+      - **`async confirm_and_execute(action_id: str, token: str, *, bus: EventBus,
+      store: ModuleType) -> Action`:** `store` is the `bond.core.storage` module.
+      Must be awaited.
+
+      - **Errors:** bad token → `ValueError`; unknown id → `KeyError`; status not
+      in {proposed, confirmed} → `ValueError` with nothing resent; concurrent confirm
+      of the same id in one process → `ValueError`.
+
+      - **Kinds:** `cancel_email`/`claim_email` → `sender.send` via `asyncio.to_thread`,
+      status `sent` or `failed`, `result={ok, provider, message_id, to_domain, to_is_user[,
+      error]}`. Non-empty `missing_fields` → `failed` without sending. `replace_with_miniapp`
+      → `confirmed`, `result={"next": "publish"}`. `ignore` → `skipped`.
+
+      - **Event:** `AgentEvent(agent="negotiator", type="tool_result"|"error")` goes
+      to `bus` and `store.append_event`. `data` never contains the body or the full
+      recipient. Constants: `DEV_SECRET = "dev"`, `CONFIRMABLE`.
+
+      - **Caution:** `BOND_SECRET` is read from `os.environ`, not `Settings`. The
+      double-send guard is per-process only, so multiple API workers can still double-send.
+
+      - **Caution:** the API should map `KeyError`→404 and `ValueError`→400/409, and
+      run `replace.publish` when `result.next == "publish"`. That wiring is not done
+      yet.
+
+      - **Caution:** `tests/test_actions_executor.py` has NOT been run. Run `pytest
+      tests/test_actions_executor.py -q` first. Tests need `@pytest.mark.asyncio`,
+      and `payload["to"]` must match `EMAIL_ALLOWLIST`.'
+  tokens:
+    input: 40
+    output: 14961
+    cache_read: 1007892
+    cache_write: 50278
+    sessions: 1
+  duration_min: 2.3
 - id: T034
   title: 'replace/formulas.py: evaluador aritmético seguro para campos computed'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -8882,3 +8971,33 @@ memory:
   - backend
   source: T016
   at: '2026-12-11T06:01:47+00:00'
+- id: M104
+  text: '`build_cancel` takes `to` from `steps.lookup(merchant).email_contact`, not
+    from `leak.details`. In tests, override `payload["to"]` so it matches `EMAIL_ALLOWLIST`.'
+  paths:
+  - src/bond/actions/executor.py
+  - tests/test_actions_executor.py
+  kinds:
+  - backend
+  source: T033
+  at: '2026-12-11T06:03:28+00:00'
+- id: M105
+  text: '`confirm_and_execute` is async: `await` it and mark tests `@pytest.mark.asyncio`
+    (pytest-asyncio strict mode).'
+  paths:
+  - src/bond/actions/executor.py
+  - tests/test_actions_executor.py
+  kinds:
+  - backend
+  source: T033
+  at: '2026-12-11T06:03:28+00:00'
+- id: M106
+  text: The confirmation token is `executor.make_token(action_id)`. In dry mode without
+    `BOND_SECRET`, the secret is `"dev"`.
+  paths:
+  - src/bond/actions/executor.py
+  - tests/test_actions_executor.py
+  kinds:
+  - backend
+  source: T033
+  at: '2026-12-11T06:03:28+00:00'
