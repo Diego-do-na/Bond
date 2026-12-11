@@ -1,0 +1,330 @@
+.screen {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--bond-space-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-16);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--bond-space-16);
+}
+
+.eyebrow {
+  margin-bottom: var(--bond-space-4);
+  color: var(--bond-savings-text);
+  font-size: var(--bond-text-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.header h1 {
+  color: var(--bond-text);
+  font-size: var(--bond-text-xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.subtitle {
+  margin-top: var(--bond-space-8);
+  color: var(--bond-text-secondary);
+  line-height: 1.5;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bond-space-8);
+  padding: var(--bond-space-8) var(--bond-space-16);
+  border: 1px solid var(--bond-attention-border);
+  border-radius: var(--bond-radius-pill);
+  background: var(--bond-attention-soft);
+  color: var(--bond-attention-text);
+  font-size: var(--bond-text-sm);
+  font-weight: 600;
+}
+
+.statusDone {
+  border-color: var(--bond-savings-border);
+  background: var(--bond-savings-soft);
+  color: var(--bond-savings-text);
+}
+
+.statusDot,
+.workingDot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.statusBadge:not(.statusDone) .statusDot,
+.workingDot {
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+.usageCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-8) var(--bond-space-16);
+}
+
+.usageHeading {
+  color: var(--bond-text);
+  font-weight: 700;
+}
+
+.usageValues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bond-space-16);
+  color: var(--bond-text-secondary);
+  font-size: var(--bond-text-sm);
+}
+
+.usageValues strong {
+  color: var(--bond-text);
+}
+
+.timeline {
+  padding: var(--bond-space-16);
+  border: 1px solid var(--bond-info-border);
+  border-radius: var(--bond-radius);
+  background: var(--bond-info-soft);
+}
+
+.timeline h2 {
+  margin-bottom: var(--bond-space-8);
+  color: var(--bond-text);
+  font-size: var(--bond-text-base);
+  font-weight: 700;
+}
+
+.timelineEmpty {
+  color: var(--bond-text-secondary);
+  font-size: var(--bond-text-sm);
+}
+
+.timelineList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8);
+}
+
+.timelineItem {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--bond-space-8);
+  color: var(--bond-text);
+  line-height: 1.45;
+}
+
+.timelineMarker {
+  width: 9px;
+  height: 9px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--bond-info);
+  box-shadow: 0 0 0 3px var(--bond-surface);
+}
+
+.timelineItem p {
+  overflow-wrap: anywhere;
+}
+
+.agentGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--bond-space-16);
+  align-items: start;
+}
+
+.agentColumn {
+  min-width: 0;
+  border: 1px solid var(--bond-border);
+  border-radius: var(--bond-radius);
+  background: var(--bond-surface);
+  box-shadow: var(--bond-shadow-sm);
+  overflow: hidden;
+}
+
+.agentHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--bond-space-8);
+  padding: var(--bond-space-16);
+  color: var(--bond-text);
+  cursor: pointer;
+  list-style: none;
+}
+
+.agentHeading::-webkit-details-marker {
+  display: none;
+}
+
+.agentName {
+  display: block;
+  font-weight: 700;
+}
+
+.eventCount {
+  display: block;
+  margin-top: 3px;
+  color: var(--bond-text-muted);
+  font-size: 12px;
+}
+
+.working {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--bond-savings-text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.workingDot {
+  background: var(--bond-savings);
+}
+
+.eventList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8);
+  padding: 0 var(--bond-space-16) var(--bond-space-16);
+}
+
+.eventRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--bond-space-8);
+  min-width: 0;
+  padding: var(--bond-space-8);
+  border-left: 3px solid var(--bond-border-strong);
+  border-radius: var(--bond-radius-sm);
+  background: var(--bond-bg);
+}
+
+.decisionRow {
+  border-left-color: var(--bond-info);
+  background: var(--bond-info-soft);
+}
+
+.errorRow {
+  border-left-color: var(--bond-danger);
+  background: var(--bond-danger-soft);
+}
+
+.eventIcon {
+  display: inline-flex;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--bond-surface);
+  color: var(--bond-text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.decisionRow .eventIcon {
+  color: var(--bond-info);
+}
+
+.errorRow .eventIcon {
+  color: var(--bond-danger);
+}
+
+.eventContent {
+  min-width: 0;
+  color: var(--bond-text-secondary);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.eventType {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--bond-text);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.eventContent time {
+  display: block;
+  margin-top: 4px;
+  color: var(--bond-text-muted);
+  font-size: 10px;
+}
+
+.toolResultGroup > details > summary {
+  padding: var(--bond-space-8);
+  color: var(--bond-text-secondary);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.toolResultGroup > details[open] > summary {
+  margin-bottom: var(--bond-space-8);
+  border-bottom: 1px solid var(--bond-border);
+}
+
+.emptyColumn {
+  padding: var(--bond-space-8);
+  color: var(--bond-text-muted);
+  font-size: 12px;
+  font-style: italic;
+}
+
+.actions {
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (min-width: 640px) {
+  .agentGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .screen {
+    padding: var(--bond-space-24);
+  }
+
+  .agentGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statusDot,
+  .workingDot {
+    animation: none;
+  }
+}
