@@ -1525,3 +1525,41 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T046
+  title: 'host/web: scaffold Vite + React del runtime genérico de mini-apps'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Crea host/web (Vite react-ts) con router por hash (#/apps/{id}/{view}),
+    cliente API en src/api.ts (getSpec, getView, listRows, createRow, updateRow, deleteRow,
+    edit) que usa la base de la URL actual, store mínimo, página de carga y error
+    en español, vitest configurado. Base path configurable para servirse bajo /a/{id}.
+    Mobile first: viewport, fuente del sistema, tokens en src/theme.css. (b) VERIFY
+    — cd host/web && npm install && npm run build && npm test -- --run pasan. (c)
+    DOCS — host/web/README.md con rutas y contrato con ViewConfig (enlaza docs/miniapps.md).'
+  scope:
+  - host/web/package.json
+  - host/web/package-lock.json
+  - host/web/tsconfig.json
+  - host/web/tsconfig.node.json
+  - host/web/vite.config.ts
+  - host/web/index.html
+  - host/web/src/main.tsx
+  - host/web/src/App.tsx
+  - host/web/src/api.ts
+  - host/web/src/theme.css
+  - host/web/src/router.tsx
+  - host/web/README.md
+  - host/web/.gitignore
+  - host/web/vitest.setup.ts
+  - host/web/src/App.test.tsx
+  depends_on:
+  - T001
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
