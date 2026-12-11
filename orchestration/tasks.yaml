@@ -1,4 +1,63 @@
 # tasks.yaml — the single source of truth for Cauce's task board.
 # NEVER edit this file by hand outside of orchestration/scripts/*.py.
 # See git history / README.md for the full schema.
-tasks: []
+tasks:
+- id: T001
+  title: 'Scaffold backend: pyproject, paquete bond, conftest, smoke test y check_all.sh'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Crea pyproject.toml con [project] name=bond, requires-python>=3.11,
+    dependencias (fastapi, uvicorn[standard], pydantic>=2, sqlalchemy>=2, python-dotenv,
+    httpx, python-multipart, pyyaml, pdfplumber, anthropic, sse-starlette) y [tool.pytest.ini_options]
+    con pythonpath=[''src'',''.''] y testpaths=[''tests'']. Crea requirements.txt
+    y requirements-dev.txt (pytest, pytest-asyncio, ruff). Crea TODOS los paquetes
+    vacíos con __init__.py: src/bond/, src/bond/core, ingest, privacy, leaks, actions,
+    replace, replace/examples, agents, api; y host/__init__.py, tests/__init__.py,
+    conftest.py en la raíz (vacío salvo sys.path a src como respaldo). Crea .env.example
+    con TODAS las variables de SPEC 5.1 comentadas en español, .gitignore (añade .env,
+    bond.db, outbox/, node_modules, dist, .venv, __pycache__), Makefile con targets
+    install/test/check/demo (demo solo imprime ''pendiente'' por ahora), scripts/check_all.sh
+    (pytest -q; luego, si existe web/package.json, npm --prefix web run build; si
+    existe host/web/package.json, lo mismo) ejecutable. tests/test_smoke.py: importa
+    bond y cada subpaquete. NO toques los tests ya existentes en tests/ (los escribió
+    el equipo): deben seguir recolectándose aunque fallen por módulos aún no implementados.
+    (b) VERIFY — pip install -e . -r requirements-dev.txt y pytest tests/test_smoke.py
+    -q pasa; pytest --collect-only -q recolecta todos los tests sin ImportError de
+    ruta (errores de módulos faltantes dentro de bond.* son esperados); bash scripts/check_all.sh
+    termina sin error de sintaxis. (c) DOCS — Actualiza AGENTS.md sección ''Cómo correr''
+    con los 4 comandos exactos (instalar, test, check, demo). En el handoff lista
+    los paquetes creados.'
+  scope:
+  - pyproject.toml
+  - requirements.txt
+  - requirements-dev.txt
+  - conftest.py
+  - Makefile
+  - .env.example
+  - .gitignore
+  - scripts/check_all.sh
+  - tests/test_smoke.py
+  - src/bond/__init__.py
+  - src/bond/core/__init__.py
+  - src/bond/ingest/__init__.py
+  - src/bond/privacy/__init__.py
+  - src/bond/leaks/__init__.py
+  - src/bond/actions/__init__.py
+  - src/bond/replace/__init__.py
+  - src/bond/replace/examples/__init__.py
+  - src/bond/agents/__init__.py
+  - src/bond/api/__init__.py
+  - host/__init__.py
+  - tests/__init__.py
+  - AGENTS.md
+  depends_on: []
+  test_paths:
+  - tests/test_smoke.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: infra
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
