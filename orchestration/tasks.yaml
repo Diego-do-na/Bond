@@ -549,3 +549,46 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T016
+  title: 'ingest/pipeline.py: load_files(paths) → transacciones + estadísticas, CSV
+    y PDF + ingest/dedupe.py: elimina transacciones repetidas entre archivos traslapados'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    Esta tarea agrupa 2 partes; termina TODAS antes de cerrar. PARTE 1: (a) BUILD
+    — Implementa load_files(paths: list[Path]) -> IngestResult(transactions: list[Transaction],
+    stats_by_file: dict[str, ParseStats], dropped_duplicates: int, period_start, period_end):
+    elige parser por extensión (.csv → csv_parser, .pdf → pdf_parser si está disponible,
+    si no error claro), concatena, aplica dedupe, ordena por fecha, calcula periodo.
+    Errores por archivo se acumulan en IngestResult.errors[(file, mensaje_es)] sin
+    abortar los demás. (b) VERIFY — pytest tests/test_ingest_pipeline.py -q (escríbelo:
+    los 6 CSV sintéticos ⇒ total esperado de expected.json; un archivo inexistente
+    queda en errors y los demás cargan). (c) DOCS — Docstring con la firma de IngestResult;
+    es la entrada de privacy.pipeline. PARTE 2: (a) BUILD — Implementa dedupe(transactions)
+    -> tuple[list[Transaction], int]: elimina duplicados por id exacto; además, si
+    dos transacciones tienen misma fecha, monto y descripción pero distinto source,
+    conserva una. NO debe eliminar cargos duplicados legítimos dentro del MISMO archivo
+    (eso es una fuga que detecta leaks/duplicates): dos filas iguales en el mismo
+    source se conservan si su línea cruda (raw_hash) difiere o su posición difiere;
+    usa un contador de ocurrencias por source. (b) VERIFY — pytest tests/test_ingest_dedupe.py
+    -q (escríbelo: traslape entre dos archivos se reduce; duplicado real en un archivo
+    se conserva). (c) DOCS — Docstring con la regla exacta, porque leaks/duplicates
+    depende de ella.'
+  scope:
+  - src/bond/ingest/pipeline.py
+  - tests/test_ingest_pipeline.py
+  - src/bond/ingest/dedupe.py
+  - tests/test_ingest_dedupe.py
+  depends_on:
+  - T014
+  - T004
+  test_paths:
+  - tests/test_ingest_pipeline.py
+  - tests/test_ingest_dedupe.py
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
