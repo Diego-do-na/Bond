@@ -1,0 +1,13 @@
+repos:
+  - repo: local
+    hooks:
+      - id: check-secrets
+        name: Check for secrets and payment details
+        entry: python scripts/check_secrets.py
+        language: system
+        pass_filenames: true
+        exclude: ^tests/fixtures_secrets/bad\.txt$
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.13
+    hooks:
+      - id: ruff
