@@ -1994,11 +1994,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T015
   claimed_at: '2026-12-11T06:05:30+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:11:21+00:00'
   agent: claude
   route:
     mode: router
@@ -2009,6 +2009,79 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (-0.1)
+  handoff:
+    files:
+    - src/bond/ingest/pdf_parser.py
+    - tests/test_ingest_pdf.py
+    commits:
+    - 'feat(ingest): parse bank statement PDFs with pdfplumber'
+    notes: "# T015 handoff: ingest/pdf_parser.py\n\n## Built\n- `src/bond/ingest/pdf_parser.py`\n\
+      \  - `parse_pdf(path_or_bytes: str | Path | bytes, source: str) -> tuple[list[Transaction],\
+      \ ParseStats]`\n  - `class UnsupportedPDF(ValueError)`: `str(exc)` is a Spanish\
+      \ message for the user (no table / scanned PDF, or unreadable/encrypted PDF).\n\
+      \  - `ParseStats.delimiter == ParseStats.encoding == \"pdf\"`.\n  - `pipeline.load_files`\
+      \ picks it up automatically (dynamic import), so `.pdf` uploads now work.\n\
+      - `tests/test_ingest_pdf.py`: builds the 2026-06 PDF in tmp with `scripts/gen_synthetic_pdf.build_pdf`,\
+      \ checks it gives the same (date, amount, description) list as the CSV; a hand-written\
+      \ text-only PDF (no deps) raises `UnsupportedPDF`; garbage bytes raise `UnsupportedPDF`;\
+      \ `load_files` accepts the PDF.\n\n## Decisions\n- Reuses csv_parser's `_key`,\
+      \ `_map_columns`, `_to_transaction`, `_Columns` (they are underscore-private;\
+      \ csv_parser is outside my scope). Suggest making them public in csv_parser\
+      \ later.\n- Every header row (repeated per page) is dropped; a headerless table\
+      \ with the same column count as the last header is treated as a continuation.\n\
+      - `raw_hash` = sha256 of the row cells joined with `|` (includes balance, so\
+      \ identical same-day charges stay distinct for dedupe).\n\n## Not done\n- Tests\
+      \ NOT run yet: the worktree has no `.venv` and `make install` needed approval.\
+      \ Run `make install && .venv/bin/pip install reportlab && .venv/bin/pytest tests/test_ingest_pdf.py\
+      \ -q`.\n- The synthetic-PDF tests `importorskip(\"reportlab\")`: without reportlab\
+      \ they are skipped, not failed. reportlab is still missing from requirements-dev.txt\
+      \ (out of my scope).\n- No OCR: scanned PDFs are rejected by design.\n\n## Lessons\n\
+      - New worktrees have no `.venv`; `make install` may need user approval. Ask\
+      \ instead of retrying.\n- Tests that need a PDF should build it in `tmp_path`\
+      \ via `scripts/gen_synthetic_pdf.build_pdf` (load with `importlib.util.spec_from_file_location`);\
+      \ `data/synthetic/pdf/` is not committed.\n- `parse_pdf` raises `UnsupportedPDF`\
+      \ (a `ValueError` subclass) with a user-facing Spanish message."
+    card: '1. `pdf_parser.py` ingests bank-statement PDFs into `list[Transaction]`
+      plus `ParseStats`. Pipeline wiring is done.
+
+      2. `parse_pdf(path_or_bytes: str | Path | bytes, source: str) -> tuple[list[Transaction],
+      ParseStats]` (`src/bond/ingest/pdf_parser.py`)
+
+      3. `class UnsupportedPDF(ValueError)`: `str(exc)` is a Spanish user-facing message
+      (no table or scanned PDF, or unreadable/encrypted).
+
+      4. `ParseStats.delimiter == ParseStats.encoding == "pdf"`.
+
+      5. `pipeline.load_files` finds it by dynamic import, so `.pdf` uploads work
+      with no extra wiring.
+
+      6. Reuses csv_parser''s underscore-private `_key`, `_map_columns`, `_to_transaction`,
+      `_Columns`. Import them, don''t copy; making them public is a suggested follow-up.
+
+      7. Header rows (repeated per page) are dropped. A headerless table with the
+      same column count as the last header is treated as a continuation.
+
+      8. `raw_hash` = sha256 of row cells joined with `|`, including balance, so same-day
+      identical charges stay distinct.
+
+      9. `tests/test_ingest_pdf.py` builds its PDF in `tmp_path` via `scripts/gen_synthetic_pdf.build_pdf`
+      (load with `importlib.util.spec_from_file_location`). Without `reportlab` the
+      synthetic tests skip; they do not fail.
+
+      10. Run: `make install && .venv/bin/pip install reportlab && .venv/bin/pytest
+      tests/test_ingest_pdf.py -q`. **Tests have NOT been run yet.**
+
+      11. Cautions: no OCR, so scanned PDFs are rejected. New worktrees have no `.venv`,
+      and `make install` needs user approval. `reportlab` is missing from requirements-dev.txt.
+
+      12. `data/synthetic/pdf/` is not committed; keep generated PDFs in `tmp_path`.'
+  tokens:
+    input: 32
+    output: 9848
+    cache_read: 645409
+    cache_write: 41172
+    sessions: 1
+  duration_min: 5.9
 - id: T016
   title: 'ingest/pipeline.py: load_files(paths) → transacciones + estadísticas, CSV
     y PDF + ingest/dedupe.py: elimina transacciones repetidas entre archivos traslapados'
@@ -9770,3 +9843,34 @@ memory:
   - frontend
   source: T046
   at: '2026-12-11T06:08:30+00:00'
+- id: M120
+  text: New worktrees have no `.venv`; `make install` may need user approval. Ask
+    instead of retrying.
+  paths:
+  - src/bond/ingest/pdf_parser.py
+  - tests/test_ingest_pdf.py
+  kinds:
+  - backend
+  source: T015
+  at: '2026-12-11T06:11:21+00:00'
+- id: M121
+  text: Tests that need a PDF should build it in `tmp_path` via `scripts/gen_synthetic_pdf.build_pdf`
+    (load with `importlib.util.spec_from_file_location`); `data/synthetic/pdf/` is
+    not committed.
+  paths:
+  - src/bond/ingest/pdf_parser.py
+  - tests/test_ingest_pdf.py
+  kinds:
+  - backend
+  source: T015
+  at: '2026-12-11T06:11:21+00:00'
+- id: M122
+  text: '`parse_pdf` raises `UnsupportedPDF` (a `ValueError` subclass) with a user-facing
+    Spanish message.'
+  paths:
+  - src/bond/ingest/pdf_parser.py
+  - tests/test_ingest_pdf.py
+  kinds:
+  - backend
+  source: T015
+  at: '2026-12-11T06:11:21+00:00'
