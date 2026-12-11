@@ -28,6 +28,8 @@ from router import launch_settings, load_profiles
 
 # CLIs that take the initial prompt via -i instead of as a trailing argument.
 PROMPT_VIA_I = {"copilot", "agy"}
+# CLIs supported by semi-auto mode (CAUCE_AUTO=1).
+AUTO_AGENTS = {"claude", "agy", "copilot"}
 # Flag each CLI uses for reasoning effort (absent = it has none).
 EFFORT_FLAG = {"muse": "--reasoning-effort", "copilot": "--reasoning-effort", "agy": "--effort"}
 
@@ -52,13 +54,18 @@ def build_argv(agent: str, task: dict[str, Any], data: dict[str, Any],
     settings = launch_settings(agent, task, load_profiles(), dotenv)
     argv = [agent]
     import os
-    # CAUCE_AUTO=1 (modo semi-automático): claude corre sin interfaz (-p), acepta
-    # ediciones de archivos y solo puede usar los comandos permitidos en
-    # .claude/settings.json del repo; todo lo demás queda denegado, nunca se salta.
-    if agent == "claude" and (os.environ.get("CAUCE_AUTO") or dotenv.get("CAUCE_AUTO")) == "1":
+    # CAUCE_AUTO=1 (modo semi-automático): corre sin interfaz (-p / --print).
+    # claude usa acceptEdits + .claude/settings.json; agy usa --mode (default auto);
+    # copilot usa --allow-all-tools para no bloquearse en modo no interactivo.
+    auto_enabled = agent in AUTO_AGENTS and (os.environ.get("CAUCE_AUTO") or dotenv.get("CAUCE_AUTO")) == "1"
+    hl = ""
+    if auto_enabled:
         from agent_caps import headless_flag  # noqa: PLC0415
         hl = headless_flag(agent) or "-p"
-        argv += [hl, "--permission-mode", "acceptEdits"]
+        if agent == "claude":
+            argv += [hl, "--permission-mode", "acceptEdits"]
+        elif agent == "copilot":
+            argv.append("--allow-all-tools")
         settings_auto = True
     else:
         settings_auto = False
@@ -76,14 +83,18 @@ def build_argv(agent: str, task: dict[str, Any], data: dict[str, Any],
     if flag and settings["effort"]:
         argv += [flag, settings["effort"]]
     if agent == "agy":
-        import os
         mode = os.environ.get("CAUCE_AGY_MODE") or dotenv.get("CAUCE_AGY_MODE") or "auto"
         argv += ["--mode", mode]
         if (os.environ.get("CAUCE_AGY_SKIP_PERMISSIONS") or dotenv.get("CAUCE_AGY_SKIP_PERMISSIONS")) == "1":
             argv.append("--dangerously-skip-permissions")
     prompt = continuation_prompt(task) if resume_flag else build_prompt(task, data, root=root)
     if prompt:
-        argv += (["-i", prompt] if agent in PROMPT_VIA_I else [prompt])
+        if settings_auto and agent in PROMPT_VIA_I:
+            argv += [hl, prompt]
+        elif agent in PROMPT_VIA_I:
+            argv += ["-i", prompt]
+        else:
+            argv.append(prompt)
     return argv, settings
 
 

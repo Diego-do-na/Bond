@@ -26,9 +26,9 @@
 # the session (task_log.py, no model call) so you don't have to scroll
 # back through the whole conversation to decide.
 #
-# Semi-auto mode (CAUCE_AUTO=1, claude only): the agent runs headless with
-# acceptEdits and the repo's .claude/settings.json allow/deny list (nothing
-# is ever skipped: anything not allowed is denied). After the session, the
+# Semi-auto mode (CAUCE_AUTO=1, claude/agy/copilot): the agent runs headless
+# (claude with acceptEdits + .claude/settings.json, agy with --mode auto/accept-edits,
+# copilot with --allow-all-tools). After the session, the
 # loop answers for you ONLY when it is safe:
 #   [f]inish  if the tier is not heavy, no OUTSIDE SCOPE, nothing UNCOMMITTED,
 #             a handoff exists and the helper review says VERDICT: OK (or no review);
@@ -46,6 +46,10 @@ OWNER="${1:-}"
 AGENT="${2:-claude}"
 
 [ "$AGENT" = "cursor" ] && AGENT="cursor-agent"
+
+is_auto_agent() {
+  case "$1" in claude|agy|copilot) return 0 ;; *) return 1 ;; esac
+}
 
 # shellcheck disable=SC1091
 source "$(dirname "${BASH_SOURCE[0]}")/_env.sh"   # sets MAIN_ROOT, CAUCE_HOME, CAUCE_EXTERNAL
@@ -208,7 +212,7 @@ while true; do
     echo " [c]heckpoint & relay (fresh session from a summary, frees the context window)"
     echo " [l]et go (release to another agent)   [q]uit"
     CHOICE=""
-    if [ "${CAUCE_AUTO:-}" = "1" ] && [ "$AGENT" = "claude" ]; then
+    if [ "${CAUCE_AUTO:-}" = "1" ] && is_auto_agent "$AGENT"; then
       AUTO_WHY=""
       if echo "$LAUNCH_SUMMARY" | grep -q "heavy tier"; then
         AUTO_WHY="tarea heavy: la revisa una persona"
@@ -243,7 +247,7 @@ while true; do
           echo "finish_task.py reported a problem (see above): $TASK_ID is left claimed, not finished."
           echo "The failure was recorded: the relaunch gets the failure output and a stronger tier."
           RESUME_ARG="--resume"
-          if [ "${CAUCE_AUTO:-}" = "1" ] && [ "$AGENT" = "claude" ] && [ "$AUTO_TRIES" -lt "${CAUCE_AUTO_MAX_RETRIES:-2}" ]; then
+          if [ "${CAUCE_AUTO:-}" = "1" ] && is_auto_agent "$AGENT" && [ "$AUTO_TRIES" -lt "${CAUCE_AUTO_MAX_RETRIES:-2}" ]; then
             AUTO_TRIES=$((AUTO_TRIES + 1))
             echo " [auto] finish falló (tests o merge): reabro con la falla en el prompt ($AUTO_TRIES/${CAUCE_AUTO_MAX_RETRIES:-2})"
             continue
