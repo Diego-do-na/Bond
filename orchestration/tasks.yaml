@@ -7651,11 +7651,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: AaronHero03-copilot
   branch: task/T057
   claimed_at: '2026-12-11T06:34:06+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:37:03+00:00'
   agent: copilot
   route:
     mode: router
@@ -7666,6 +7666,67 @@ tasks:
     - unlocks 5 (+7.8)
     - standard task for cost 1 agent (-1.0)
     - history on backend (+0.7)
+  handoff:
+    files:
+    - src/bond/api/routes_upload.py
+    - tests/test_api_upload.py
+    commits:
+    - 'feat(api): add statement upload run endpoint'
+    notes: '# T057 Handoff
+
+
+      Implemented `POST /runs`: multipart CSV/PDF uploads (1–12 files, 10 MiB each)
+      and `{"demo": true}` queue a run with status `queued`; optional form fields
+      populate `UserProfile`. Files live in an OS temporary run directory and are
+      removed after background execution.
+
+
+      ## Public interface
+
+      - `async def create_run(request: Request, background_tasks: BackgroundTasks)
+      -> JSONResponse`
+
+
+      ## Decisions
+
+      - Upload bytes are copied in bounded chunks to unique temporary paths; staged
+      paths do not include user filenames.
+
+      - The background wrapper removes its run directory after success or failure.
+
+      - Demo statements are copied from `data/synthetic/*.csv` into the run directory.
+
+
+      ## Remaining
+
+      - None known.
+
+
+      ## Lessons
+
+      - `python-multipart` is required at runtime for `Request.form()`; it is already
+      declared in project dependencies.
+
+      - Keep uploaded statements outside the repository and clean temporary run files
+      in a `finally` block.'
+    card: "**INTERFACE CARD — T057 (`POST /runs` statement upload & demo run)**\n\
+      - **Provides:** `POST /runs` endpoint that creates a `Run` (`status='queued'`)\
+      \ in storage and schedules `agents.runs.execute_run` via `BackgroundTasks`.\n\
+      - **File:** `src/bond/api/routes_upload.py` (tests: `tests/test_api_upload.py`).\n\
+      - **Handler:** `async def create_run(request: Request, background_tasks: BackgroundTasks)\
+      \ -> JSONResponse`\n- **Module constants:** `_MAX_FILES` (12), `_MAX_FILE_SIZE`\
+      \ (10 MiB), `_CHUNK_SIZE`, `_SYNTHETIC_DIR` (`data/synthetic/*.csv`).\n- **Call\
+      \ (multipart upload):** `POST /runs` with `files[]` (1–12 `.csv`/`.pdf` files,\
+      \ ≤10 MiB each) and optional form fields `name`, `email`, `last4` (populates\
+      \ `UserProfile`) → `202 {\"run_id\": ...}`; invalid extension → `422` JSON error.\n\
+      - **Call (demo):** `POST /runs` with JSON `{\"demo\": true}` → copies `data/synthetic/*.csv`\
+      \ into the temp run directory, queues the run, and returns `202 {\"run_id\"\
+      : ...}`.\n- **Cautions:**\n  - Uploaded bytes are copied in bounded chunks to\
+      \ unique paths in an OS temp directory (never inside the repo; staged paths\
+      \ omit user filenames) and cleaned up in a `finally` block after background\
+      \ execution succeeds or fails.\n  - `python-multipart` is required at runtime\
+      \ for `Request.form()` (already declared in project dependencies)."
+  duration_min: 3.0
 - id: T058
   title: 'api/routes_runs.py: GET /runs/{id}, SSE /runs/{id}/events y /runs/{id}/privacy/sample'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -11416,3 +11477,23 @@ memory:
   - backend
   source: T055
   at: '2026-12-11T06:34:01+00:00'
+- id: M145
+  text: '`python-multipart` is required at runtime for `Request.form()`; it is already
+    declared in project dependencies.'
+  paths:
+  - src/bond/api/routes_upload.py
+  - tests/test_api_upload.py
+  kinds:
+  - backend
+  source: T057
+  at: '2026-12-11T06:37:03+00:00'
+- id: M146
+  text: Keep uploaded statements outside the repository and clean temporary run files
+    in a `finally` block.
+  paths:
+  - src/bond/api/routes_upload.py
+  - tests/test_api_upload.py
+  kinds:
+  - backend
+  source: T057
+  at: '2026-12-11T06:37:03+00:00'
