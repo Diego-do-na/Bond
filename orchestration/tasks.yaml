@@ -4293,11 +4293,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: AaronHero03-agy
   branch: task/T061
   claimed_at: '2026-12-11T05:19:28+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:28:32+00:00'
   agent: agy
   route:
     mode: router
@@ -4307,6 +4307,154 @@ tasks:
     reasons:
     - unlocks 12 (+11.1)
     - frontend is a strength (+2.5)
+  handoff:
+    files:
+    - web/src/components/ui/Badge.module.css
+    - web/src/components/ui/Badge.tsx
+    - web/src/components/ui/Button.module.css
+    - web/src/components/ui/Button.tsx
+    - web/src/components/ui/Card.module.css
+    - web/src/components/ui/Card.tsx
+    - web/src/components/ui/Money.module.css
+    - web/src/components/ui/Money.tsx
+    - web/src/components/ui/Progress.module.css
+    - web/src/components/ui/Progress.tsx
+    - web/src/components/ui/StepIndicator.module.css
+    - web/src/components/ui/StepIndicator.tsx
+    - web/src/components/ui/index.ts
+    - web/src/components/ui/ui.test.tsx
+    - web/src/globals.css
+    - web/src/screens/Kitchen.tsx
+    - web/src/theme.ts
+    commits:
+    - 'feat(web): add theme tokens, globals.css, base UI components, and Kitchen showcase'
+    notes: '# Handoff — T061 (`web/src/theme.ts` + `globals.css` + base UI components)
+
+
+      ## Public API & Exports
+
+
+      ### `web/src/theme.ts`
+
+      - `theme`: design tokens (`colors`, `typography`, `radii`, `shadows`, `spacing`,
+      `breakpoints`).
+
+      - `BOND_STEPS: readonly BondStep[]`: the 7 steps in es-MX (`upload`, `privacy`,
+      `agents`, `report`, `actions`, `miniapp`, `summary`).
+
+      - `LEAK_KIND_META: Record<LeakKind, { label, bg, text, border }>`: es-MX labels
+      and AA-contrast colors for `ghost_subscription`, `price_increase`, `duplicate_charge`,
+      `avoidable_fee`.
+
+      - Types: `Theme`, `LeakKind`, `StepId`, `BondStep`.
+
+
+      ### `web/src/globals.css`
+
+      - CSS reset, `:root` custom properties (`--bond-*`) mirroring `theme.ts`, `:focus-visible`
+      ring, `.sr-only`, shared `@keyframes` (`bond-spin`, `bond-indeterminate`), and
+      `@media (prefers-reduced-motion: reduce)`.
+
+
+      ### `web/src/components/ui/index.ts`
+
+      - `Button({ variant?: "primary" | "secondary" | "danger", size?: "sm" | "md"
+      | "lg", loading?: boolean, loadingLabel?: string, fullWidth?: boolean, ...buttonProps
+      })`
+
+      - `Card({ title?, subtitle?, headerAction?, footer?, tone?: "default" | "savings"
+      | "attention" | "danger", padding?: "none" | "sm" | "md" | "lg", as?: "div"
+      | "section" | "article", ...htmlProps })`
+
+      - `Badge({ kind?: LeakKind, tone?: "neutral" | "savings" | "attention" | "danger"
+      | "info", dot?: boolean, children?, ...spanProps })`
+
+      - `Progress({ value?: number, max?: number, label?: string, showValue?: boolean,
+      tone?: "savings" | "attention" | "danger", size?: "sm" | "md", ...divProps })`
+
+      - `Money({ amount: number | string, currency?: string, showSign?: boolean, suffix?:
+      string, size?: "sm" | "base" | "lg" | "xl" | "xxl", tone?: "default" | "savings"
+      | "attention" | "danger" | "muted", ...spanProps })`
+
+      - `formatMoney(amount: number | string, options?: { currency?: string, showSign?:
+      boolean }): string`
+
+      - `StepIndicator({ currentStep: number | StepId, steps?: readonly BondStep[],
+      onStepClick?: (stepNumber: number, stepId: StepId) => void, className? })`
+
+
+      ### `web/src/screens/Kitchen.tsx`
+
+      - Default export `Kitchen()`: dev-only showcase screen rendering all tokens
+      and base components.
+
+
+      ## Decisions Made
+
+      - **WCAG AA contrast**: Selected `#047857` (savings green, ~5.48:1 with white),
+      `#B45309` (attention amber, ~5.02:1 with white), `#B91C1C` (danger red, ~6.47:1
+      with white), and `#0F172A` / `#475569` / `#64748B` text on `#F8FAFC` / `#FFFFFF`.
+
+      - **CSS Modules + CSS custom properties with fallbacks**: Each UI component
+      uses a `.module.css` file referencing `--bond-*` variables with inline fallbacks
+      so components stay styled even in isolated test renders.
+
+      - **Decimal-friendly `Money`**: Accepts `number | string` because `SPEC.md`
+      §4 serializes Python `Decimal` fields as JSON strings (e.g., `"219.00"`). Uses
+      `Intl.NumberFormat("es-MX", { style: "currency", currency })` with `tabular-nums`.
+
+      - **Flexible `StepIndicator`**: Accepts either a 1-based step number (`1..7`)
+      or a `StepId` string (`"upload"`..`"summary"`), and renders a compact segmented
+      bar on mobile (`375px`) and a 7-column stepper on `>= 640px`.
+
+
+      ## What Remains / Notes for Downstream Tasks
+
+      - `web/src/main.tsx` and `web/src/App.tsx` were intentionally not modified (outside
+      T061 scope). T069 (or whoever wires `App.tsx`) should add `import "./globals.css";`
+      in `web/src/main.tsx` or `web/src/App.tsx`.
+
+      - `web/src/screens/Kitchen.tsx` is a standalone dev showcase; if needed during
+      local development, mount it conditionally behind `import.meta.env.DEV`.
+
+
+      ## Lessons
+
+      - `web/node_modules` is not preinstalled in fresh worktrees; running `npm --prefix
+      web ci` installs dependencies cleanly in ~2s before running Vitest and `vite
+      build`.
+
+      - Accepting both `number | string` in `Money` and `number | StepId` in `StepIndicator`
+      avoids friction with downstream tasks (T062–T069) before `store/run.ts` and
+      `api/types.ts` are finalized.'
+    card: "**T061 Interface Card — Theme, `globals.css`, and Base UI Components**\n\
+      - `web/src/theme.ts`: exports `theme` (`colors`, `typography`, `radii`, `shadows`,\
+      \ `spacing`, `breakpoints`), `BOND_STEPS: readonly BondStep[]` (`upload`, `privacy`,\
+      \ `agents`, `report`, `actions`, `miniapp`, `summary`), `LEAK_KIND_META: Record<LeakKind,\
+      \ { label, bg, text, border }>` (`ghost_subscription`, `price_increase`, `duplicate_charge`,\
+      \ `avoidable_fee`), and types `Theme`, `LeakKind`, `StepId`, `BondStep`.\n-\
+      \ `web/src/globals.css`: CSS reset, `:root` `--bond-*` custom properties mirroring\
+      \ `theme.ts`, `:focus-visible` ring, `.sr-only`, `@keyframes` (`bond-spin`,\
+      \ `bond-indeterminate`), and `@media (prefers-reduced-motion: reduce)`.\n- `web/src/components/ui/index.ts`\
+      \ (barrel exports):\n  - `Button({ variant?: \"primary\" | \"secondary\" | \"\
+      danger\", size?: \"sm\" | \"md\" | \"lg\", loading?: boolean, loadingLabel?:\
+      \ string, fullWidth?: boolean, ...buttonProps })`\n  - `Card({ title?, subtitle?,\
+      \ headerAction?, footer?, tone?: \"default\" | \"savings\" | \"attention\" |\
+      \ \"danger\", padding?: \"none\" | \"sm\" | \"md\" | \"lg\", as?: \"div\" |\
+      \ \"section\" | \"article\", ...htmlProps })`\n  - `Badge({ kind?: LeakKind,\
+      \ tone?: \"neutral\" | \"savings\" | \"attention\" | \"danger\" | \"info\",\
+      \ dot?: boolean, children?, ...spanProps })`\n  - `Progress({ value?: number,\
+      \ max?: number, label?: string, showValue?: boolean, tone?: \"savings\" | \"\
+      attention\" | \"danger\", size?: \"sm\" | \"md\", ...divProps })` (determinate\
+      \ & indeterminate)\n  - `Money({ amount: number | string, currency?: string,\
+      \ showSign?: boolean, suffix?: string, size?: \"sm\" | \"base\" | \"lg\" | \"\
+      xl\" | \"xxl\", tone?: \"default\" | \"savings\" | \"attention\" | \"danger\"\
+      \ | \"muted\", ...spanProps })` & `formatMoney(amount: number | string, options?:\
+      \ { currency?: string, showSign?: boolean }): string` (`es-MX` currency, `tabular-nums`,\
+      \ accepts Decimal JSON strings).\n  - `StepIndicator({ currentStep: number |\
+      \ StepId, steps?: readonly BondStep[], onStepClick?: (stepNumber: number, stepId:\
+      \ StepId) => void, class"
+  duration_min: 9.1
 - id: T062
   title: 'web/src/api/ + store: cliente tipado de la API y store Zustand del run'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -5410,3 +5558,28 @@ memory:
   - backend
   source: T040
   at: '2026-12-11T05:27:47+00:00'
+- id: M051
+  text: '`web/node_modules` is not preinstalled in fresh worktrees; running `npm --prefix
+    web ci` installs dependencies cleanly in ~2s before running Vitest and `vite build`.'
+  paths:
+  - web/src/theme.ts
+  - web/src/globals.css
+  - web/src/components/ui/
+  - web/src/screens/Kitchen.tsx
+  kinds:
+  - frontend
+  source: T061
+  at: '2026-12-11T05:28:32+00:00'
+- id: M052
+  text: Accepting both `number | string` in `Money` and `number | StepId` in `StepIndicator`
+    avoids friction with downstream tasks (T062–T069) before `store/run.ts` and `api/types.ts`
+    are finalized.
+  paths:
+  - web/src/theme.ts
+  - web/src/globals.css
+  - web/src/components/ui/
+  - web/src/screens/Kitchen.tsx
+  kinds:
+  - frontend
+  source: T061
+  at: '2026-12-11T05:28:32+00:00'
