@@ -9966,11 +9966,11 @@ tasks:
   agents: []
   tier: light
   kind: tests
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T075
   claimed_at: '2026-12-11T06:42:54+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:47:35+00:00'
   agent: claude
   route:
     mode: router
@@ -9981,6 +9981,111 @@ tasks:
     - unlocks 1 (+3.0)
     - tests is a strength (+2.5)
     - light task for cost 4 agent (-1.5)
+  handoff:
+    files:
+    - docs/auditoria.md
+    commits:
+    - 'docs(privacy): record blocked checks and tracked handoff in audit'
+    - 'docs(privacy): add final privacy and secrets audit'
+    notes: "# T075 handoff: auditoría final de privacidad y secretos\n\n## Qué se\
+      \ construyó\n\n- `docs/auditoria.md` (único archivo tocado): checklist de 6\
+      \ puntos con resultado y fecha 2026-12-11.\n- No se cambió código. El alcance\
+      \ era solo `docs/auditoria.md`.\n\n## Estado de los puntos\n\n1. Logs sin descripciones:\
+      \ PASA (lectura de las 24 llamadas de logger y las líneas siguientes).\n2. `complete(`\
+      \ con `already_redacted=True` solo con texto tachado: FALLA en 2 flujos (ver\
+      \ hallazgos).\n3. `check_secrets.py --all`: NO EJECUTADO (la herramienta de\
+      \ Bash pidió aprobación). Equivalente con grep: sin secretos reales.\n4. `data/`\
+      \ sin PII real: PASA (datos declarados ficticios).\n5. `outbox/` y `bond.db`\
+      \ en `.gitignore`: PASA por lectura. `git check-ignore` no se ejecutó.\n6. \"\
+      Antes\" de la muestra nunca crudo: PASA (es post-regex, pasa por `verify.enforce`).\n\
+      \n## Hallazgos para otras tareas (no se corrigieron, fuera de scope)\n\n- **A\
+      \ (importante):** `POST /apps/propose` → `business_context` (texto libre del\
+      \ usuario) → `Builder._context` → `replace/generator.propose_spec` → `llm.complete(already_redacted=True)`\
+      \ (`generator.py:167`). Texto del usuario sin tachar sale a Claude con la guardia\
+      \ apagada.\n  - Fix sugerido: tachar con `regex_redact.redact` + `verify.enforce`\
+      \ antes, o usar `already_redacted=False` y convertir `PIIGuardError` en 422.\n\
+      - **B (importante):** `POST /apps/{id}/edit` → `replace/nl_edit.propose_diff(spec,\
+      \ instruction)` → `llm.complete(already_redacted=True)` (`nl_edit.py:183`).\
+      \ Misma situación con la instrucción libre.\n- **C (funcional):** `api/routes_runs.save_privacy_result`\
+      \ no tiene llamadas. `GET /runs/{id}/privacy/sample` siempre devuelve `[]`.\
+      \ Llamar `save_privacy_result` desde `agents/runs.py` después de `redact_transactions`\
+      \ (línea ~73).\n- **D (menor):** `privacy/pipeline._REDACTED_IDS` es un conjunto\
+      \ global sin límite; `is_redacted` solo se usa en tests.\n- **E (doc):** `data/synthetic/README.md`\
+      \ menciona `pdf/estado_2026-06.pdf` que no existe en el repo.\n\n## Commit\n\
+      \n- `d4d1958 docs(privacy): add final privacy and secrets audit` (solo `docs/auditoria.md`).\n\
+      - `.cauce-handoff.md` NO se commiteó: aparece como `M` porque está trackeado\
+      \ en git pese a `.gitignore`. Hay que sacarlo del índice con `git rm --cached\
+      \ .cauce-handoff.md` en una tarea de mantenimiento.\n\n## Pendientes (no ejecutados)\n\
+      \n- `python3 scripts/check_secrets.py --all; echo $?` → debe dar 0.\n- `git\
+      \ check-ignore -v outbox/x.eml bond.db .env` y `git ls-files | grep -E \"bond\\\
+      .db|outbox/|\\.env$\"`.\n- `pytest -q tests/test_core_llm.py tests/test_privacy_pipeline.py\
+      \ tests/test_privacy_verify.py tests/test_privacy_llm.py tests/test_check_secrets.py`.\n\
+      - **Commit no hecho:** `git add` y `git commit` pidieron aprobación. Commit\
+      \ pendiente de `docs/auditoria.md` con mensaje `docs(privacy): add final privacy\
+      \ and secrets audit`.\n\n## Functions and endpoints others will call\n\nNinguna\
+      \ función nueva. Se auditaron, sin cambiar:\n- `bond.core.llm.complete(prompt,\
+      \ *, system, tools, json_schema, tier, already_redacted=False, run_id, agent,\
+      \ max_tokens) -> LLMResult`\n- `bond.privacy.pipeline.redact_transactions(transactions,\
+      \ *, use_llm=True, run_id=None, audit_log=None) -> PrivacyResult`\n- `bond.privacy.verify.enforce(text:\
+      \ str) -> str`\n\n## Lessons\n\n- Antes de decir que `already_redacted=True`\
+      \ es seguro, rastrea de dónde viene cada parte del prompt. El flag apaga toda\
+      \ la guardia y ningún llamador lo verifica.\n- Un grep de `complete(` no basta:\
+      \ también revisa los argumentos de cada llamada (los campos libres del usuario\
+      \ entran por rutas de API).\n- `scripts/check_secrets.py`, `pytest` y `git check-ignore`\
+      \ pidieron aprobación en esta tarea (dos sesiones). `git commit`, `git add`\
+      \ y `git ls-files` sí funcionaron en la segunda. Si una herramienta pide aprobación,\
+      \ documenta el equivalente con grep y marca el punto como no ejecutado.\n- `.cauce-handoff.md`\
+      \ aparece en `git ls-files` aunque esté en `.gitignore`: git no ignora un archivo\
+      \ que ya está trackeado. Revisa `git ls-files` antes de cerrar la tarea.\n-\
+      \ `data"
+    card: '```
+
+      INTERFACE CARD: T075 final privacy/secrets audit (docs only; no code or functions
+      changed)
+
+      PROVIDES: docs/auditoria.md, a 6-point checklist with result and date (2026-12-11).
+
+      CALL: bond.core.llm.complete(prompt, *, system, tools, json_schema, tier, already_redacted=False,
+      run_id, agent, max_tokens) -> LLMResult
+
+      CALL: bond.privacy.pipeline.redact_transactions(transactions, *, use_llm=True,
+      run_id=None, audit_log=None) -> PrivacyResult
+
+      CALL: bond.privacy.verify.enforce(text: str) -> str
+
+      ENDPOINT: GET /runs/{id}/privacy/sample always returns []. api/routes_runs.save_privacy_result
+      has no callers; call it from agents/runs.py after redact_transactions (~line
+      73).
+
+      CAUTION: already_redacted=True disables the whole guard and no caller checks
+      it. Pass it only for text already run through regex redact and enforce.
+
+      OPEN A: POST /apps/propose sends raw business_context to Claude via replace/generator.py:167
+      with already_redacted=True.
+
+      OPEN B: POST /apps/{id}/edit sends the free-text instruction via replace/nl_edit.py:183
+      with already_redacted=True.
+
+      OPEN: privacy/pipeline._REDACTED_IDS is an unbounded global set (is_redacted
+      is used only in tests). data/synthetic/README.md cites pdf/estado_2026-06.pdf,
+      which doesn''t exist.
+
+      NOT RUN (tool approval denied): check_secrets.py --all (grep equivalent clean),
+      git check-ignore, pytest. Rerun before relying on the audit.
+
+      GIT: .cauce-handoff.md is tracked despite .gitignore; fix with git rm --cached.
+
+      GIT: Notes list commit d4d1958 but also say the commit is pending. Check git
+      log before relying on either.
+
+      ```'
+  tokens:
+    input: 92
+    output: 37407
+    cache_read: 3782362
+    cache_write: 108068
+    sessions: 1
+  duration_min: 4.7
 - id: T076
   title: 'Congelación: retirar orchestration/ de main, verificar check_all.sh y etiquetar
     v1.0'
@@ -11890,3 +11995,50 @@ memory:
   - tests
   source: T071
   at: '2026-12-11T06:42:48+00:00'
+- id: M156
+  text: Antes de decir que `already_redacted=True` es seguro, rastrea de dónde viene
+    cada parte del prompt. El flag apaga toda la guardia y ningún llamador lo verifica.
+  paths:
+  - docs/auditoria.md
+  kinds:
+  - tests
+  source: T075
+  at: '2026-12-11T06:47:35+00:00'
+- id: M157
+  text: 'Un grep de `complete(` no basta: también revisa los argumentos de cada llamada
+    (los campos libres del usuario entran por rutas de API).'
+  paths:
+  - docs/auditoria.md
+  kinds:
+  - tests
+  source: T075
+  at: '2026-12-11T06:47:35+00:00'
+- id: M158
+  text: '`scripts/check_secrets.py`, `pytest` y `git check-ignore` pidieron aprobación
+    en esta tarea (dos sesiones). `git commit`, `git add` y `git ls-files` sí funcionaron
+    en la segunda. Si una herramienta pide aprobación, documenta el equivalente con
+    grep y marca el punto como no ejecutado.'
+  paths:
+  - docs/auditoria.md
+  kinds:
+  - tests
+  source: T075
+  at: '2026-12-11T06:47:35+00:00'
+- id: M159
+  text: '`.cauce-handoff.md` aparece en `git ls-files` aunque esté en `.gitignore`:
+    git no ignora un archivo que ya está trackeado. Revisa `git ls-files` antes de
+    cerrar la tarea.'
+  paths:
+  - docs/auditoria.md
+  kinds:
+  - tests
+  source: T075
+  at: '2026-12-11T06:47:35+00:00'
+- id: M160
+  text: '`data'
+  paths:
+  - docs/auditoria.md
+  kinds:
+  - tests
+  source: T075
+  at: '2026-12-11T06:47:35+00:00'
