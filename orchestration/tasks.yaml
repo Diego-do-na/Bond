@@ -2331,11 +2331,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: genaro-claude
   branch: task/T022
   claimed_at: '2026-12-11T05:25:01+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:26:59+00:00'
   agent: claude
   route:
     mode: router
@@ -2346,6 +2346,66 @@ tasks:
     - unlocks 11 (+10.8)
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - src/bond/leaks/ghost.py
+    commits:
+    - 'feat(leaks): detect ghost subscriptions with computed confidence'
+    notes: '# T022 handoff: leaks/ghost.py
+
+
+      ## Public API
+
+      - `detect_ghost(recurring: list[Recurring]) -> list[Leak]`: one `ghost_subscription`
+      leak per monthly, optional-category recurring charge seen in 3+ months. Order
+      follows the input (sorted by merchant).
+
+      - Constants: `MIN_MONTHS = 3`, `BASE_CONFIDENCE = 0.60`, `MAX_CONFIDENCE = 0.95`
+      (also `SAME_CATEGORY_BONUS = 0.20`, `STABLE_AMOUNT_BONUS = 0.10`).
+
+
+      ## Decisions
+
+      - Confidence = min(0.95, 0.60 + 0.20 if another recurring charge (any merchant,
+      any cadence) shares the category + 0.10 if every monthly amount is equal), rounded
+      to 2 decimals.
+
+      - `monthly_amount` = last monthly amount, `annual_amount` = ×12, both quantized
+      to 0.01. `evidence` = ids of every transaction in the series (repeated charges
+      in a month included).
+
+      - `details` = `{"months": n, "same_category": [sorted merchant names], "category":
+      category}`. No Decimals inside, so it survives JSON as-is.
+
+      - Leak id = sha1("ghost_subscription|merchant|evidence ids...")[:16]: deterministic
+      across runs.
+
+      - Extra guard (not in the task text): skip merchants with 2+ charges in more
+      than half of their months. `recurrence` flags frequent purchases (delivery orders)
+      as monthly; without the guard they would be "ghost subscriptions".
+
+
+      ## Synthetic corpus result (needs a team decision)
+
+      Over `data/synthetic/` it reports 7 leaks: the 3 planted ghosts (Sports World
+      0.70, Disney+ 0.90, Canva 0.90) plus Netflix, Spotify, HBO Max and Microsoft
+      365. Those 4 are the `rule_candidates` in `expected.json`: the SPEC 5.4 rule
+      (which this task implements) catches them, SPEC 5.11 lists only 3. If the team
+      wants only the 3, the rule itself must change (for example a usage signal),
+      not this detector''s thresholds.
+
+
+      ## Missing
+
+      - No usage signal exists in statements, so "ghost" means "optional and recurring";
+      the coordinator/UI should present it as "¿todavía lo usas?".
+
+
+      ## Lessons
+
+      - `Recurring.transactions` can hold several charges per month; count months
+      with `len(rec.months)`, not transactions.'
+  duration_min: 2.0
 - id: T023
   title: 'leaks/price_increase.py: aumentos de precio sostenidos en recurrentes'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -5206,3 +5266,13 @@ memory:
   - backend
   source: T018
   at: '2026-12-11T05:25:23+00:00'
+- id: M048
+  text: '`Recurring.transactions` can hold several charges per month; count months
+    with `len(rec.months)`, not transactions.'
+  paths:
+  - src/bond/leaks/ghost.py
+  - tests/test_leaks_ghost.py
+  kinds:
+  - backend
+  source: T022
+  at: '2026-12-11T05:26:59+00:00'
