@@ -5172,11 +5172,19 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-agy
+  branch: task/T052
+  claimed_at: '2026-12-11T05:54:20+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 8.49
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 8 (+9.5)
 - id: T053
   title: 'agents/builder.py: especialista que evalúa, propone y publica la mini-app'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
