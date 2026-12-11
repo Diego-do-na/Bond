@@ -1,0 +1,132 @@
+{
+  "seed": 42,
+  "start": "2026-06",
+  "months": 6,
+  "transactions_per_file": {
+    "2026-06.csv": 22,
+    "2026-07.csv": 27,
+    "2026-08.csv": 24,
+    "2026-09.csv": 23,
+    "2026-10.csv": 26,
+    "2026-11.csv": 25
+  },
+  "total_transactions": 147,
+  "charges_per_file": {
+    "2026-06.csv": "9892.64",
+    "2026-07.csv": "13130.47",
+    "2026-08.csv": "8501.07",
+    "2026-09.csv": "8178.62",
+    "2026-10.csv": "11581.84",
+    "2026-11.csv": "11080.22"
+  },
+  "credits_per_file": {
+    "2026-06.csv": "25000.00",
+    "2026-07.csv": "25000.00",
+    "2026-08.csv": "25750.00",
+    "2026-09.csv": "25000.00",
+    "2026-10.csv": "25000.00",
+    "2026-11.csv": "25600.00"
+  },
+  "leaks": [
+    {
+      "kind": "ghost_subscription",
+      "merchant": "Sports World",
+      "monthly": "1099.00",
+      "annual": "13188.00"
+    },
+    {
+      "kind": "ghost_subscription",
+      "merchant": "Disney+",
+      "monthly": "159.00",
+      "annual": "1908.00"
+    },
+    {
+      "kind": "ghost_subscription",
+      "merchant": "Canva",
+      "monthly": "149.00",
+      "annual": "1788.00"
+    },
+    {
+      "kind": "price_increase",
+      "merchant": "Spotify",
+      "monthly": "14.00",
+      "annual": "168.00"
+    },
+    {
+      "kind": "duplicate_charge",
+      "merchant": "Telcel",
+      "monthly": "499.00",
+      "annual": "499.00"
+    },
+    {
+      "kind": "avoidable_fee",
+      "merchant": "Comisión bancaria",
+      "monthly": "120.00",
+      "annual": "1440.00",
+      "fee_type": "account_maintenance"
+    },
+    {
+      "kind": "avoidable_fee",
+      "merchant": "Comisión bancaria",
+      "monthly": "79.17",
+      "annual": "950.00",
+      "fee_type": "annual_fee"
+    }
+  ],
+  "rule_candidates": [
+    {
+      "kind": "ghost_subscription",
+      "merchant": "Netflix",
+      "monthly": "219.00",
+      "annual": "2628.00"
+    },
+    {
+      "kind": "ghost_subscription",
+      "merchant": "Spotify",
+      "monthly": "129.00",
+      "annual": "1548.00"
+    },
+    {
+      "kind": "ghost_subscription",
+      "merchant": "HBO Max",
+      "monthly": "149.00",
+      "annual": "1788.00"
+    },
+    {
+      "kind": "ghost_subscription",
+      "merchant": "Microsoft 365",
+      "monthly": "129.00",
+      "annual": "1548.00"
+    }
+  ],
+  "pii": {
+    "name": 3,
+    "clabe": 1,
+    "card": 1,
+    "email": 1,
+    "phone": 1,
+    "rfc": 1
+  },
+  "pii_values": {
+    "name": [
+      "MARIA GOMEZ RUIZ",
+      "JUAN PEREZ LOPEZ",
+      "ANA LUISA TORRES"
+    ],
+    "clabe": [
+      "012180001234567897"
+    ],
+    "card": [
+      "4152313412345678"
+    ],
+    "email": [
+      "maria.gomez@example.com"
+    ],
+    "phone": [
+      "3312345678"
+    ],
+    "rfc": [
+      "GORM900101AB3"
+    ]
+  }
+}
