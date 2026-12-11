@@ -1593,3 +1593,47 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T048
+  title: 'host/web: vista lista genérica (búsqueda, columnas por tipo, botón nuevo)
+    + host/web: vista detalle imprimible + barra de navegación + caja de edición por
+    lenguaje natural'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    Esta tarea agrupa 2 partes; termina TODAS antes de cerrar. PARTE 1: (a) BUILD
+    — Implementa src/views/ListView.tsx: recibe ViewConfig kind=list; tabla responsiva
+    (en móvil, tarjetas); formatea money con Intl es-MX, date dd/mm/yyyy, bool ✓/—,
+    ref muestra la etiqueta; buscador con debounce que llama listRows(q); botón ''Nuevo''
+    navega al form; clic en fila navega a detail. Test con datos mock. (b) VERIFY
+    — npm test -- --run src/views/ListView.test.tsx pasa; en el navegador la lista
+    de productos del cotizador se ve bien a 375 px. (c) DOCS — Comentario de cabecera
+    con las props. PARTE 2: (a) BUILD — Implementa src/views/DetailView.tsx (secciones
+    campo/valor, tablas hijas, botón Imprimir con CSS @media print limpio), src/components/Nav.tsx
+    (vistas de nav(spec), nombre de la app) y src/components/EditBox.tsx (input ''Pide
+    un cambio…'' que llama POST /edit, muestra ''Aplicando…'', recarga spec y muestra
+    ''Listo: versión N''). Integra todo en App.tsx según la ruta. (b) VERIFY — npm
+    run build pasa; flujo manual: abrir cotización → imprimir muestra solo el detalle;
+    EditBox con ''agrega campo descuento'' cambia el formulario. (c) DOCS — host/web/README.md
+    actualizado con el flujo completo.'
+  scope:
+  - host/web/src/views/ListView.tsx
+  - host/web/src/views/ListView.module.css
+  - host/web/src/views/ListView.test.tsx
+  - host/web/src/format.ts
+  - host/web/src/views/DetailView.tsx
+  - host/web/src/views/DetailView.module.css
+  - host/web/src/components/Nav.tsx
+  - host/web/src/components/EditBox.tsx
+  - host/web/src/print.css
+  - host/web/README.md
+  depends_on:
+  - T046
+  - T047
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
