@@ -451,3 +451,30 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T014
+  title: 'ingest/normalize.py: montos y fechas en formatos MX'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa parse_amount(s: str) -> Decimal | None aceptando ''$1,234.56'',
+    ''1234.56'', ''1.234,56'', ''(120.00)'' (negativo), ''-120'', ''120.00 MXN'',
+    espacios y signos unicode de menos; parse_date(s: str) -> date | None aceptando
+    dd/mm/yyyy, dd/mm/yy, yyyy-mm-dd, dd-MMM-yy y dd-MMM-yyyy con meses en español
+    (ene, feb, mar, abr, may, jun, jul, ago, sep, oct, nov, dic) e inglés; normalize_description(s)
+    -> str (mayúsculas, espacios colapsados, sin acentos, sin caracteres de control).
+    Nunca lanza: devuelve None si no entiende. (b) VERIFY — pytest tests/test_ingest_normalize.py
+    -q pasa (ya existe). (c) DOCS — Docstring con la tabla de formatos soportados.'
+  scope:
+  - src/bond/ingest/normalize.py
+  - tests/test_ingest_normalize.py
+  depends_on:
+  - T001
+  test_paths:
+  - tests/test_ingest_normalize.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
