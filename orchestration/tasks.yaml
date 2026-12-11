@@ -7115,11 +7115,22 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-copilot
+  branch: task/T069
+  claimed_at: '2026-12-11T06:01:00+00:00'
   done_at: null
+  agent: copilot
+  route:
+    mode: router
+    score: 8.61
+    tier: standard
+    kind: frontend
+    reasons:
+    - unlocks 5 (+7.8)
+    - frontend is a strength (+2.5)
+    - standard task for cost 1 agent (-1.0)
+    - history on frontend (+0.7)
 - id: T070
   title: 'web/ QA móvil y accesibilidad: 375 px, foco, contraste, textos'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
