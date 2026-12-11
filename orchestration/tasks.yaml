@@ -11537,6 +11537,48 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T109
+  title: 'Dinero: ingresos y gastos, categorías corregibles, tendencia con pronóstico,
+    calendario y fuentes'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. Frontend: React 18 + TS + CSS Modules, tokens de web/src/globals.css,
+    componentes de web/src/components/ui y web/src/components/charts. Bordes rectos
+    (radius 0; solo orbes y puntos de estado son círculos). Modo oscuro por defecto
+    y claro, contraste AA. Texto en español de México. Datos SOLO vía web/src/api/v2
+    (con VITE_BOND_MOCK=1 usa el mock; la pantalla debe verse completa con el mock).
+    Cada pantalla implementa sus 5 estados: vacío útil, cargando (con presencia del
+    agente), con datos, error con reintento y éxito. Respeta prefers-reduced-motion.
+    (a) BUILD — screens/dinero/ (usa el periodo global): KPI ingresos, gastos, balance
+    y variación; Donut de categorías con lista y corrección inline (PATCH categoría,
+    opción ''aplicar a este comercio'', toast ''Bond aprendió''); LineChart de 6 periodos
+    + pronóstico con banda; top comercios normalizados; UpcomingCalendar de próximos
+    cargos y saldo proyectado con el día de menor margen marcado; anomalías y hábitos
+    como tarjetas con Explain. Toda cifra con TraceLink. Pestaña Fuentes (#/dinero/fuentes):
+    lista de estados de cuenta (banco, periodo, movimientos, fecha), zona para soltar
+    (reutiliza components/Dropzone.tsx) y estado de la carpeta vigilada. (b) VERIFY
+    — npm --prefix web run test -- <tus archivos de prueba> pasa; npm --prefix web
+    run build pasa (tsc sin errores); revisa con VITE_BOND_MOCK=1 npm --prefix web
+    run dev en modo oscuro y claro, a 1440 px y a 900 px. DineroScreen.test.tsx: cambio
+    de periodo recalcula, corrección de categoría. (c) DOCS — En el handoff: qué endpoint
+    alimenta cada bloque.'
+  scope:
+  - web/src/screens/dinero/
+  depends_on:
+  - T103
+  - T104
+  - T106
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
