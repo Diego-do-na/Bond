@@ -11062,6 +11062,40 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T097
+  title: 'Ahorro verificado: cerrar el ciclo cuando el cargo desaparece'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — product/verify_savings.py: tras cada run, para cada
+    fuga en sent o resolved, si el periodo nuevo cubre la fecha esperada del siguiente
+    cargo y el cargo no aparece (tolerancia ±5 días, mismo comercio normalizado),
+    registra savings_verification y pasa la fuga a resolved_verified con explain (''Sports
+    World no te cobró en diciembre: ahorro confirmado de $13,188 al año''); si el
+    cargo sigue, crea una propuesta ''la baja no se aplicó''. Engánchalo al final
+    de agents/runs.py junto al hook de agentes propios. (b) VERIFY — pytest tests/test_verify_savings.py
+    -q con dos corridas sucesivas (con y sin el cargo). (c) DOCS — docs/fugas.md:
+    sección ahorro verificado.'
+  scope:
+  - src/bond/product/verify_savings.py
+  - docs/fugas.md
+  - src/bond/agents/runs.py
+  - tests/test_verify_savings.py
+  depends_on:
+  - T094
+  - T089
+  - T096
+  test_paths:
+  - tests/test_verify_savings.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
