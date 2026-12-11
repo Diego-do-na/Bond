@@ -29,6 +29,18 @@ web/src/
   main.tsx      # Punto de entrada React
 ```
 
+## Flujo
+
+1. **Subir:** arrastra estados de cuenta CSV/PDF o inicia una prueba con datos de ejemplo. El aviso de privacidad permanece visible.
+2. **Tachado:** revisa el avance del tachado local, los conteos de datos protegidos y la muestra antes/después.
+3. **Agentes:** sigue en vivo al coordinador y sus especialistas, sus decisiones y el uso de tokens/costo cuando la API lo proporciona.
+4. **Reporte:** consulta el ahorro estimado, las fugas detectadas y la evidencia de los movimientos.
+5. **Acciones:** revisa las acciones propuestas y confirma los envíos o la creación de una mini-app.
+6. **Mini-app:** publica la mini-app propuesta, abre el enlace y solicita cambios en lenguaje natural.
+7. **Resumen:** consulta el ahorro anual, las acciones ejecutadas, las apps creadas y el uso del run; el botón **Analizar otros estados** inicia una sesión nueva sin recargar la página.
+
+La navegación de los siete pasos usa el mismo estado de ejecución (Zustand); si falla el run, aparece una pantalla global de error con opción de reintentar.
+
 ## Convención de CSS Modules
 
 - Cada pantalla o componente que necesite estilos propios usa un archivo `*.module.css` junto al `.tsx` (por ejemplo, `UploadScreen.tsx` + `UploadScreen.module.css`).
