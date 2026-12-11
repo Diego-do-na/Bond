@@ -2428,11 +2428,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: genaro-claude
   branch: task/T023
   claimed_at: '2026-12-11T05:27:39+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:29:49+00:00'
   agent: claude
   route:
     mode: router
@@ -2443,6 +2443,59 @@ tasks:
     - unlocks 11 (+10.8)
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - src/bond/leaks/price_increase.py
+    commits:
+    - 'feat(leaks): detect sustained price increases in monthly recurring charges'
+    notes: '# T023 handoff: leaks/price_increase.py
+
+
+      ## Public API
+
+      - `detect_price_increase(recurring: list[Recurring]) -> list[Leak]`: one `price_increase`
+      leak per monthly recurring charge (4+ months) whose latest price is ≥ 5 % above
+      the median of the earlier months and held for 2+ months. Order follows the input.
+
+      - Constants: `MIN_OCCURRENCES = 4`, `MIN_NEW_PERIODS = 2`, `MIN_INCREASE_PCT
+      = Decimal(5)`.
+
+
+      ## Decisions
+
+      - New price = last monthly amount; the "new run" = trailing months within 1
+      % of it. Old price = `median_low` of the months before that run. A one-month
+      spike ends with the old price again, so it is never reported.
+
+      - `details` = `{"old_price": "115.00", "new_price": "129.00", "since": "2026-09-05",
+      "pct": 12.17, "category": ...}`. Prices are strings (survive JSON unchanged);
+      `since` is the ISO date of the first charge at the new price.
+
+      - `monthly_amount` = new - old; `annual_amount` = ×12. Confidence 0.70, or 0.90
+      with 3+ months at the new price.
+
+      - `evidence` = ids of every charge in the series (old and new prices).
+
+      - Leak id = sha1("price_increase|merchant|since")[:16].
+
+      - Extra guard (not in the task text): skip merchants with 2+ charges in more
+      than half of their months. Without it, Pemex (fuel purchases) shows up as a
+      false "price increase" on the synthetic corpus. Same rule as `ghost._looks_like_purchases`;
+      both are private copies. If a third detector needs it, move it to `recurrence.py`
+      in a task that owns that file.
+
+
+      ## Synthetic corpus result
+
+      Exactly the planted leak: Spotify 115.00 -> 129.00 since 2026-09-05, 14.00/month,
+      168.00/year, confidence 0.90. No false positives.
+
+
+      ## Lessons
+
+      - Before comparing monthly amounts, exclude frequent-purchase merchants (fuel,
+      groceries): `recurrence` marks them monthly on dates alone.'
+  duration_min: 2.2
 - id: T024
   title: 'leaks/duplicates.py: cargos duplicados por ventana de 3 días o doble cargo
     mensual'
@@ -5685,3 +5738,13 @@ memory:
   - backend
   source: T024
   at: '2026-12-11T05:29:23+00:00'
+- id: M054
+  text: 'Before comparing monthly amounts, exclude frequent-purchase merchants (fuel,
+    groceries): `recurrence` marks them monthly on dates alone.'
+  paths:
+  - src/bond/leaks/price_increase.py
+  - tests/test_leaks_price.py
+  kinds:
+  - backend
+  source: T023
+  at: '2026-12-11T05:29:49+00:00'
