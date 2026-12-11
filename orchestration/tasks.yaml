@@ -4391,11 +4391,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: genaro-claude
   branch: task/T045
   claimed_at: '2026-12-11T05:38:31+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:41:29+00:00'
   agent: claude
   route:
     mode: router
@@ -4406,6 +4406,83 @@ tasks:
     - unlocks 10 (+10.4)
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - src/bond/replace/publish.py
+    - tests/test_replace_publish.py
+    commits:
+    - 'feat(replace): publish mini-apps to bond-host with local fallback and remote
+      edit'
+    notes: '# T045 handoff: replace/publish.py
+
+
+      ## Public API
+
+      - `publish(spec: MiniAppSpec, seed: dict[str, list[dict]] | None = None, *,
+      run_id: str | None) -> PublishResult`: synchronous. Remote if `BOND_HOST_URL`
+      is set, local otherwise or when the host fails. Raises `PublishError` only if
+      local mode fails too.
+
+      - `async publish_and_announce(spec, seed=None, *, run_id: str, bus: EventBus)
+      -> PublishResult`: `publish` in a worker thread, then `await bus.publish(result.event)`.
+      Use this from async code (API, coordinator).
+
+      - `edit_remote(app_id: str, instruction: str, *, run_id: str | None = None)
+      -> PublishResult`: remote only; `PublishError` without host, on bad `app_id`
+      (`^[a-z][a-z0-9_]*$`), empty instruction or host failure.
+
+      - `PublishResult(url, app_id, version, mode: "remote" | "local", event: AgentEvent
+      | None)`.
+
+      - `PublishError`, `local_url(spec_id)`, `LOCAL_BASE_URL = "http://localhost:8000"`,
+      `_new_client(timeout)` (httpx factory, patched in tests).
+
+
+      ## Contract with bond-host (host/app.py does not exist yet; implement it to
+      match)
+
+      - `POST /apps`, header `X-Bond-Token`, body `{"spec": MiniAppSpec JSON, "seed":
+      {table: [rows]}}` -> 2xx `{"url": "https://...", "app_id"?: str, "version"?:
+      int}`. `url` required.
+
+      - `POST /apps/{app_id}/edit`, same header, body `{"instruction": str}` -> 2xx
+      `{"spec": MiniAppSpec JSON, "url"?: str}` (url defaults to the stored one).
+
+
+      ## Decisions
+
+      - `publish` is sync and returns the event instead of publishing it: builder
+      tools run in a worker thread and must not touch the bus (T050 lesson). The event
+      is `AgentEvent(agent="builder", type="tool_result")`, `data = {action, app_id,
+      version, url, mode[, remote_error]}`; no event when `run_id` is None.
+
+      - Fallback reason in `data["remote_error"]` is only the exception type or `HTTP
+      <status>`, never a response body.
+
+      - Local mode materializes into `storage.init_db()`''s engine and loads the seed
+      only if every seeded table is empty, so republishing a new version keeps data
+      and never duplicates example rows.
+
+      - Missing `BOND_HOST_TOKEN`: the request goes without the header (the host will
+      reject it and we fall back to local).
+
+      - Seed values are made JSON-safe (Decimal/date to strings) before the POST.
+
+
+      ## Not done
+
+      - The local runtime route `/a/{spec_id}` must be served by bond-core''s API
+      (another task).
+
+      - `edit_remote` has no local path: the local NL edit (`replace.nl_edit`) belongs
+      to another task.
+
+
+      ## Lessons
+
+      - Tests that touch `storage` must call `storage.init_db("sqlite:///:memory:")`
+      in the fixture; `publish` reuses that engine for the app tables.'
+  duration_min: 3.0
 - id: T046
   title: 'host/web: scaffold Vite + React del runtime genérico de mini-apps'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -6582,3 +6659,13 @@ memory:
   - backend
   source: T025
   at: '2026-12-11T05:41:19+00:00'
+- id: M068
+  text: Tests that touch `storage` must call `storage.init_db("sqlite:///:memory:")`
+    in the fixture; `publish` reuses that engine for the app tables.
+  paths:
+  - src/bond/replace/publish.py
+  - tests/test_replace_publish.py
+  kinds:
+  - backend
+  source: T045
+  at: '2026-12-11T05:41:29+00:00'
