@@ -16,6 +16,7 @@ Bond: plataforma cero-chat que detecta fugas de dinero en estados de cuenta, eje
 8. Montos `Decimal` con 2 decimales; positivo = cargo. Fechas ISO.
 9. Antes de terminar: `pytest -q` (o al menos tus `test_paths`) en verde dentro de tu worktree, todo commiteado.
 10. Deja `.cauce-handoff.md` con: funciones públicas (firma), decisiones tomadas, lo que falta, y una sección `## Lessons`.
+11. Commits y PRs sin atribución a IA: nada de `Co-Authored-By`, enlaces de sesión, "Generated with" ni menciones a Claude o a cualquier asistente. Mensaje en inglés, formato `tipo(modulo): qué cambió`.
 
 ## Cómo correr
 (La tarea de scaffold completa esta sección con los comandos exactos.)
