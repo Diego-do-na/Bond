@@ -1798,11 +1798,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: genaro-claude
   branch: task/T017
   claimed_at: '2026-12-11T05:15:13+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:21:17+00:00'
   agent: claude
   route:
     mode: router
@@ -1813,6 +1813,64 @@ tasks:
     - unlocks 14 (+11.7)
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - docs/privacidad.md
+    - src/bond/privacy/regex_redact.py
+    commits:
+    - 'feat(privacy): add deterministic regex redaction for MX PII formats'
+    notes: '# T017 handoff: privacy/regex_redact.py
+
+
+      ## Public API
+
+      - `redact(text: str) -> tuple[str, dict[str, int]]`: replaces fixed-format PII
+      with `[IBAN]`, `[CLABE]`, `[TARJETA]`, `[CUENTA]`, `[TEL]`, `[EMAIL]`, `[RFC]`,
+      `[CURP]`, in that order. Counts only include tokens that matched (no zero entries).
+      Non-string input gives `("", {})`. Never raises.
+
+      - `PATTERNS: dict[str, re.Pattern[str]]`: token -> compiled regex, in application
+      order. If a regex has a named group `v` (or `bare`), only that group is the
+      PII; the keyword before it (`CTA`, `CUENTA`, `NO.`) stays.
+
+      - `luhn_ok(digits: str) -> bool`: Luhn checksum.
+
+
+      ## Decisions
+
+      - `[TARJETA]` is applied only when the digits pass Luhn or there are exactly
+      16 of them. `PATTERNS["[TARJETA]"]` alone over-matches (any 13-19 digit run);
+      a verifier that uses it gets a stricter check, which is fine.
+
+      - A bare 10-digit number is `[TEL]`, a bare 11-digit number is `[CUENTA]`; 10-digit
+      accounts need a `CTA`/`CUENTA`/`NO.` prefix to count as `[CUENTA]`. Required
+      by the tests (`TEL 3312345678` -> `[TEL]`).
+
+      - RFC and CURP check that the YYMMDD part is a valid month/day, to avoid tagging
+      random codes.
+
+      - Phone matching refuses digits glued to `.`, `,`, `/`, `$` or followed by `.<digit>`,
+      so amounts like `1234567890.00` and dates are not touched.
+
+      - Every regex is case-insensitive except digit-only ones (descriptions in `nu.csv`
+      are mixed case).
+
+
+      ## Missing
+
+      - Long digit runs that match no format (12-15, 17 or 19 digits failing Luhn)
+      are left for `privacy.verify` (10+ digits -> whole description replaced).
+
+      - Person names are not handled here (that is `llm_redact`).
+
+
+      ## Lessons
+
+      - `redact` returns counts per token only; never log the matched values.
+
+      - `docs/privacidad.md` has the `Regex` section; the other privacy tasks can
+      add their own sections there.'
+  duration_min: 6.1
 - id: T018
   title: 'privacy/llm_redact.py: tachado de nombres con Ollama local, por lotes, con
     conservación ante fallo'
@@ -4643,3 +4701,24 @@ memory:
   - backend
   source: T021
   at: '2026-12-11T05:16:58+00:00'
+- id: M036
+  text: '`redact` returns counts per token only; never log the matched values.'
+  paths:
+  - src/bond/privacy/regex_redact.py
+  - docs/privacidad.md
+  - tests/test_privacy_regex.py
+  kinds:
+  - backend
+  source: T017
+  at: '2026-12-11T05:21:17+00:00'
+- id: M037
+  text: '`docs/privacidad.md` has the `Regex` section; the other privacy tasks can
+    add their own sections there.'
+  paths:
+  - src/bond/privacy/regex_redact.py
+  - docs/privacidad.md
+  - tests/test_privacy_regex.py
+  kinds:
+  - backend
+  source: T017
+  at: '2026-12-11T05:21:17+00:00'
