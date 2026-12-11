@@ -1734,3 +1734,36 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T052
+  title: 'agents/negotiator.py: especialista que decide y redacta la acción por fuga'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa Negotiator(Agent) y registra en este archivo sus herramientas
+    draft_cancel_email (actions.cancel_email.build_cancel), draft_claim_email (actions.claim_email.build_claim)
+    y lookup_cancel_steps (actions.steps.lookup): input {leak, feasibility, user}
+    → policy.decide; según kind usa esas herramientas; crea Action(status=''proposed'',
+    rationale=decision.rationale_es, payload) y la guarda en storage; emite decision
+    con el kind elegido y el porqué. En live puede pedir al LLM (tier light) que mejore
+    el tono del correo, pero la decisión del kind SIEMPRE es la de policy (no la cambia
+    el LLM). (b) VERIFY — pytest tests/test_agents_negotiator.py -q (escríbelo: ghost
+    de Canva con feasibility replaceable ⇒ Action replace_with_miniapp; duplicado
+    Telcel ⇒ claim_email con payload.to; evento decision presente). (c) DOCS — Docstring
+    del módulo con la regla ''el LLM no decide el kind''.'
+  scope:
+  - src/bond/agents/negotiator.py
+  - tests/test_agents_negotiator.py
+  depends_on:
+  - T050
+  - T049
+  - T009
+  - T031
+  test_paths:
+  - tests/test_agents_negotiator.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
