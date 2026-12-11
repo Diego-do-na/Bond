@@ -10637,6 +10637,41 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T086
+  title: 'Registro de agentes: estado, pausa, presupuesto de tokens y actividad'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — product/agents_registry.py: agentes integrados (coordinador,
+    auditor, negociador, constructor, consultor) + propios; status idle|working|paused
+    derivado de eventos; pause/resume; presupuesto mensual de tokens (BOND_AGENT_BUDGET_TOKENS,
+    editable) y uso desde el ledger; métricas (decisiones, fugas encontradas, dinero
+    detectado) y últimas 3 decisiones. En agents/base.py: antes de correr, si el agente
+    está en pausa emite evento ''paused'' y se salta; si agotó el presupuesto corre
+    en dry y emite ''budget_exhausted''. routes_agents: GET /v2/agents, PATCH /v2/agents/{id}
+    {paused?, budget_tokens?}, GET /v2/agents/activity?agent=&run_id= (eventos de
+    todas las corridas, más recientes primero, paginado). (b) VERIFY — pytest tests/test_agents_registry.py
+    -q: pausa salta al agente sin romper el run; presupuesto agotado fuerza dry; actividad
+    paginada. (c) DOCS — docs/agentes.md: sección registro, pausa y presupuesto.'
+  scope:
+  - src/bond/product/agents_registry.py
+  - src/bond/agents/base.py
+  - src/bond/api/v2/routes_agents.py
+  - docs/agentes.md
+  - tests/test_agents_registry.py
+  depends_on:
+  - T077
+  test_paths:
+  - tests/test_agents_registry.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
