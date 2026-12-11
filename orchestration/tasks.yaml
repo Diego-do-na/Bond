@@ -2457,11 +2457,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: genaro-claude
   branch: task/T029
   claimed_at: '2026-12-11T05:22:03+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:24:30+00:00'
   agent: claude
   route:
     mode: router
@@ -2472,6 +2472,68 @@ tasks:
     - unlocks 12 (+11.1)
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - docs/acciones.md
+    - src/bond/actions/templates.py
+    commits:
+    - 'feat(actions): add formal es-MX cancellation and claim email templates'
+    notes: '# T029 handoff: actions/templates.py
+
+
+      ## Public API
+
+      - `Email` (dataclass): `subject: str`, `body_text: str`, `body_html: str`, `to:
+      str | None = None`, `missing_fields: list[str] = []`.
+
+      - `render_cancel(merchant, user_name, last4: str | None, effective_date: date,
+      reference: str | None) -> Email`
+
+      - `render_claim(merchant, charges: list[tuple[date, Decimal]], account_last4:
+      str | None, reference: str | None, *, user_name: str | None = None) -> Email`
+
+      - Constants `LAST4_PLACEHOLDER = "[ÚLTIMOS 4 DÍGITOS]"`, `NAME_PLACEHOLDER =
+      "[TU NOMBRE]"`.
+
+
+      ## Decisions
+
+      - `templates.Email` is NOT `sender.Email`. The sender''s `Email(to, subject,
+      body_text, body_html=None, reply_to=None)` belongs to another task and has no
+      `missing_fields`. To send, build `sender.Email(to=..., subject=e.subject, body_text=e.body_text,
+      body_html=e.body_html)`; do not pass a payload with `missing_fields`/`steps`
+      straight into `sender.Email(**payload)`.
+
+      - `missing_fields` uses `"last4"` for both renderers (cancel''s `last4` and
+      claim''s `account_last4`) and `"user_name"` for the name, so the UI handles
+      one set of keys.
+
+      - Only exactly 4 digits count as last4. A longer number is treated as missing,
+      never trimmed, so a full card number can''t end up in a message.
+
+      - `render_claim` got an optional keyword `user_name` (the task signature had
+      no name, but the letter must be signed). Without it the signature is `[TU NOMBRE]`
+      and `missing_fields` has `"user_name"`.
+
+      - Claims: with 2+ charges the first is accepted and the rest are claimed as
+      duplicates (total = sum of the rest); with one charge the whole charge is claimed
+      as "no reconocido".
+
+      - No Jinja2 (not a dependency): text and HTML are built from one list of blocks,
+      HTML-escaped.
+
+
+      ## Missing
+
+      - No recipient logic (`to` stays `None`); that belongs to the action builder
+      with `steps.py`.
+
+
+      ## Lessons
+
+      - Before sending, check `Email.missing_fields` is empty; placeholders are visible
+      in the body.'
+  duration_min: 2.5
 - id: T030
   title: 'actions/steps.py + data/cancel_steps.yaml: pasos de baja por comercio (≥15)
     y genérico'
@@ -5024,3 +5086,14 @@ memory:
   - backend
   source: T007
   at: '2026-12-11T05:23:07+00:00'
+- id: M046
+  text: Before sending, check `Email.missing_fields` is empty; placeholders are visible
+    in the body.
+  paths:
+  - src/bond/actions/templates.py
+  - docs/acciones.md
+  - tests/test_actions_templates.py
+  kinds:
+  - backend
+  source: T029
+  at: '2026-12-11T05:24:30+00:00'
