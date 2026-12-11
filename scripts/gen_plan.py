@@ -523,7 +523,7 @@ T("publish",
   "pytest tests/test_replace_publish.py -q (escríbelo con httpx.MockTransport: éxito devuelve url remota; sin BOND_HOST_URL devuelve url local y guarda spec).",
   "Docstring del módulo con ambos modos.",
   ["src/bond/replace/publish.py", "tests/test_replace_publish.py"],
-  deps=["host_api", "events"], tests=["tests/test_replace_publish.py"], tier="standard")
+  deps=["engine", "events", "storage"], tests=["tests/test_replace_publish.py"], tier="standard")
 
 # --- host web runtime (React genérico) ---
 T("host_web_scaffold",
@@ -572,36 +572,37 @@ T("policy",
 
 T("agent_base",
   "agents/base.py + tools.py: clase Agent con bucle de herramientas, eventos y modo dry",
-  "Implementa Tool(name, description_es, schema: dict, fn: callable) y registro build_tools(ctx) con las 8 herramientas de SPEC 5.8 envolviendo los módulos reales (detect_leaks→leaks.report.detect_all, estimate_savings→leaks.savings, draft_cancel_email→actions.cancel_email.build_cancel, draft_claim_email→build_claim, evaluate_replacement→replace.evaluator.evaluate, propose_miniapp→replace.generator.propose_spec, publish_miniapp→replace.publish.publish, lookup_cancel_steps→actions.steps.lookup). "
-  "Agent(name, system_prompt_es, tools, bus, run_id) con async run(input: dict) -> dict: emite started; en live usa llm.run_tool_loop (already_redacted=True) emitiendo tool_call/tool_result por paso y decision al final; en dry ejecuta un plan fijo definido por subclase (método dry_plan) para que la demo sea determinista sin red; emite finished o error. Nunca pasa transacciones crudas: solo las ya tachadas del run.",
-  "pytest tests/test_agents_base.py -q (escríbelo: un agente de prueba con una tool en dry emite started, tool_call, tool_result, finished en orden; una tool que lanza ⇒ evento error y la excepción se propaga controlada).",
-  "docs/agentes.md sección 'Base': ciclo de vida, eventos emitidos y cómo agregar una herramienta.",
+  "Implementa en tools.py Tool(name, description_es, schema: dict, fn: callable) y ToolRegistry (register, get, to_llm_tools() en formato de tool-use de Anthropic). "
+  "En base.py: Agent(name, system_prompt_es, tools: ToolRegistry, bus, run_id) con async run(input: dict) -> dict: emite started; en live usa llm.run_tool_loop (already_redacted=True) emitiendo tool_call/tool_result por paso y decision al final; en dry ejecuta un plan fijo que define cada subclase (método dry_plan) para que la demo sea determinista sin red; emite finished o error. "
+  "NO implementes aquí las herramientas de negocio: cada especialista (auditor, negotiator, builder) define y registra las suyas en su propio archivo. Nunca pasa transacciones crudas: solo las ya tachadas del run.",
+  "pytest tests/test_agents_base.py -q (escríbelo: un agente de prueba con una tool falsa en dry emite started, tool_call, tool_result, finished en orden; una tool que lanza ⇒ evento error y la excepción se propaga controlada; to_llm_tools produce name/description/input_schema).",
+  "docs/agentes.md sección 'Base': ciclo de vida, eventos emitidos y cómo un especialista registra herramientas.",
   ["src/bond/agents/base.py", "src/bond/agents/tools.py", "docs/agentes.md", "tests/test_agents_base.py"],
-  deps=["llm", "events", "leaks_report", "cancel_email", "evaluator", "spec_generator", "publish", "cancel_steps"], tests=["tests/test_agents_base.py"], tier="heavy")
+  deps=["llm", "events"], tests=["tests/test_agents_base.py"], tier="heavy")
 
 T("auditor",
   "agents/auditor.py: especialista que detecta y explica fugas",
-  "Implementa Auditor(Agent): input {run_id, transactions(tachadas)} → usa detect_leaks y estimate_savings, para cada fuga llama leaks.explain y emite un evento decision por fuga ('Detecté {kind} en {merchant}: {monto}/año'); output {leaks: list[Leak], totals}. dry_plan ejecuta lo mismo sin LLM (explain en dry usa plantilla).",
+  "Implementa Auditor(Agent) y registra en este archivo sus herramientas detect_leaks (leaks.report.detect_all) y estimate_savings (leaks.savings.compute_totals): input {run_id, transactions(tachadas)} → usa ambas, para cada fuga llama leaks.explain y emite un evento decision por fuga ('Detecté {kind} en {merchant}: {monto}/año'); output {leaks: list[Leak], totals}. dry_plan ejecuta lo mismo sin LLM (explain en dry usa plantilla).",
   "pytest tests/test_agents_auditor.py -q (escríbelo: sobre el corpus sintético tachado produce las fugas de expected.json y un evento decision por fuga).",
   "Docstring del módulo.",
   ["src/bond/agents/auditor.py", "tests/test_agents_auditor.py"],
-  deps=["agent_base", "explain"], tests=["tests/test_agents_auditor.py"], tier="standard")
+  deps=["agent_base", "explain", "leaks_report"], tests=["tests/test_agents_auditor.py"], tier="standard")
 
 T("negotiator",
   "agents/negotiator.py: especialista que decide y redacta la acción por fuga",
-  "Implementa Negotiator(Agent): input {leak, feasibility, user} → policy.decide; según kind usa draft_cancel_email/draft_claim_email/lookup_cancel_steps; crea Action(status='proposed', rationale=decision.rationale_es, payload) y la guarda en storage; emite decision con el kind elegido y el porqué. En live puede pedir al LLM (tier light) que mejore el tono del correo, pero la decisión del kind SIEMPRE es la de policy (no la cambia el LLM).",
+  "Implementa Negotiator(Agent) y registra en este archivo sus herramientas draft_cancel_email (actions.cancel_email.build_cancel), draft_claim_email (actions.claim_email.build_claim) y lookup_cancel_steps (actions.steps.lookup): input {leak, feasibility, user} → policy.decide; según kind usa esas herramientas; crea Action(status='proposed', rationale=decision.rationale_es, payload) y la guarda en storage; emite decision con el kind elegido y el porqué. En live puede pedir al LLM (tier light) que mejore el tono del correo, pero la decisión del kind SIEMPRE es la de policy (no la cambia el LLM).",
   "pytest tests/test_agents_negotiator.py -q (escríbelo: ghost de Canva con feasibility replaceable ⇒ Action replace_with_miniapp; duplicado Telcel ⇒ claim_email con payload.to; evento decision presente).",
   "Docstring del módulo con la regla 'el LLM no decide el kind'.",
   ["src/bond/agents/negotiator.py", "tests/test_agents_negotiator.py"],
-  deps=["agent_base", "policy", "storage"], tests=["tests/test_agents_negotiator.py"], tier="standard")
+  deps=["agent_base", "policy", "storage", "cancel_email"], tests=["tests/test_agents_negotiator.py"], tier="standard")
 
 T("builder",
   "agents/builder.py: especialista que evalúa, propone y publica la mini-app",
-  "Implementa Builder(Agent): input {leak, user, business_context} → evaluate_replacement; si replaceable: propose_miniapp(family), valida, guarda spec (storage.save_spec) y emite decision ('Propongo {name} con {n} tablas'); publish solo cuando se le pide explícitamente con input {'publish': True, 'spec_id'} (lo dispara la API tras confirmación del usuario) y entonces emite tool_result con la URL. dry_plan usa el ejemplo de la familia.",
+  "Implementa Builder(Agent) y registra en este archivo sus herramientas evaluate_replacement (replace.evaluator.evaluate), propose_miniapp (replace.generator.propose_spec) y publish_miniapp (replace.publish.publish): input {leak, user, business_context} → evaluate_replacement; si replaceable: propose_miniapp(family), valida, guarda spec (storage.save_spec) y emite decision ('Propongo {name} con {n} tablas'); publish solo cuando se le pide explícitamente con input {'publish': True, 'spec_id'} (lo dispara la API tras confirmación del usuario) y entonces emite tool_result con la URL. dry_plan usa el ejemplo de la familia.",
   "pytest tests/test_agents_builder.py -q (escríbelo en dry: ghost de Canva ⇒ spec guardada de familia 'formularios' o 'cotizaciones' según evaluator; publish con BOND_HOST_URL vacío devuelve url local).",
   "Docstring del módulo.",
   ["src/bond/agents/builder.py", "tests/test_agents_builder.py"],
-  deps=["agent_base", "storage"], tests=["tests/test_agents_builder.py"], tier="standard")
+  deps=["agent_base", "storage", "evaluator", "spec_generator", "publish"], tests=["tests/test_agents_builder.py"], tier="standard")
 
 T("coordinator",
   "agents/coordinator.py: orquesta auditor → (negociador ∥ constructor) con decisiones visibles",
@@ -762,7 +763,7 @@ T("e2e_core",
   "pytest tests/test_e2e_core.py -q pasa en <60 s.",
   "docs/e2e.md con la secuencia y tiempos medidos.",
   ["tests/test_e2e_core.py", "docs/e2e.md"],
-  deps=["api_docs"], tests=["tests/test_e2e_core.py"], tier="standard", kind="tests")
+  deps=["api_upload", "api_runs", "api_report_actions", "api_apps"], tests=["tests/test_e2e_core.py"], tier="standard", kind="tests")
 
 T("demo_script",
   "scripts/demo.sh + make demo: genera datos, arranca core, web y host local, abre el navegador",
@@ -770,7 +771,7 @@ T("demo_script",
   "make demo levanta todo en una Mac limpia con Python 3.11 y Node 20; el flujo 'Probar con datos de ejemplo' llega al resumen.",
   "README sección 'Correr la demo' (la completa la tarea de README; aquí deja docs/demo.md con los pasos y los puertos).",
   ["scripts/demo.sh", "scripts/demo_reset.sh", "docs/demo.md", "Makefile"],
-  deps=["e2e_core", "web_summary"], tier="light", kind="infra")
+  deps=["api_upload", "web_summary"], tier="light", kind="infra")
 
 T("video_script",
   "docs/video.md: guion de 2 minutos con tiempos, tomas y texto en pantalla",
@@ -817,6 +818,61 @@ T("freeze_cleanup",
 # Validación local
 # =====================================================================
 
+
+MERGES = [  # (destino, [fusionadas]) — tareas chicas que no ameritan sesión propia
+    ("config", ["ledger"]),
+    ("ingest_pipeline", ["dedupe"]),
+    ("privacy_verify", ["header_strip"]),
+    ("privacy_pipeline", ["privacy_bench"]),
+    ("readme", ["api_docs", "architecture_diagram"]),
+    ("host_web_list", ["host_web_detail"]),
+    ("synthetic_gen", ["bank_formats"]),
+]
+
+
+def apply_merges():
+    global TASKS
+    by = {t["key"]: t for t in TASKS}
+    for into, others in MERGES:
+        dst = by[into]
+        parts = [dst["description"].replace(PRE, "", 1)]
+        titles = [dst["title"]]
+        for o in others:
+            src = by[o]
+            parts.append(src["description"].replace(PRE, "", 1))
+            titles.append(src["title"])
+            dst["scope"] = list(dict.fromkeys(dst["scope"] + src["scope"]))
+            dst["test_paths"] = list(dict.fromkeys(dst["test_paths"] + src["test_paths"]))
+            dst["depends_on"] = list(dict.fromkeys(dst["depends_on"] + src["depends_on"]))
+            order = {"light": 0, "standard": 1, "heavy": 2}
+            if order[src["tier"]] > order[dst["tier"]]:
+                dst["tier"] = src["tier"]
+        dst["title"] = " + ".join(titles)[:180]
+        dst["description"] = PRE + "Esta tarea agrupa " + str(len(parts)) + " partes; termina TODAS antes de cerrar. " + " ".join(
+            f"PARTE {i + 1}: {p}" for i, p in enumerate(parts))
+        gone = set(others)
+        for t in TASKS:
+            if t["key"] in gone:
+                continue
+            deps = [into if d in gone else d for d in t["depends_on"]]
+            t["depends_on"] = [d for d in dict.fromkeys(deps) if d != t["key"]]
+        TASKS = [t for t in TASKS if t["key"] not in gone]
+        by = {t["key"]: t for t in TASKS}
+    # una tarea no puede depender de algo que va después de ella en el archivo: reordena topológicamente
+    order, seen = [], set()
+    by = {t["key"]: t for t in TASKS}
+    def visit(k):
+        if k in seen:
+            return
+        seen.add(k)
+        for d in by[k]["depends_on"]:
+            visit(d)
+        order.append(by[k])
+    for t in TASKS:
+        visit(t["key"])
+    TASKS = order
+
+
 def overlap(a: list[str], b: list[str]) -> bool:
     def n(p): return p.strip().rstrip("/")
     for x in a:
@@ -839,6 +895,7 @@ def ancestors(key, by):
 
 
 def main():
+    apply_merges()
     by = {t["key"]: t for t in TASKS}
     warns = []
     for i, a in enumerate(TASKS):
