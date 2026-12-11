@@ -1491,11 +1491,21 @@ tasks:
   agents: []
   tier: light
   kind: data
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: Angel Landin-claude
+  branch: task/T011
+  claimed_at: '2026-12-11T06:03:33+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 3.8
+    tier: light
+    kind: data
+    reasons:
+    - unlocks 1 (+3.0)
+    - data is a strength (+2.5)
+    - light task for cost 4 agent (-1.5)
 - id: T012
   title: 'ingest/normalize.py: montos y fechas en formatos MX'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
