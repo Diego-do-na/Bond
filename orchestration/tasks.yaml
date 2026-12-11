@@ -1491,11 +1491,11 @@ tasks:
   agents: []
   tier: light
   kind: data
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T011
   claimed_at: '2026-12-11T06:03:33+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:05:25+00:00'
   agent: claude
   route:
     mode: router
@@ -1506,6 +1506,89 @@ tasks:
     - unlocks 1 (+3.0)
     - data is a strength (+2.5)
     - light task for cost 4 agent (-1.5)
+  handoff:
+    files:
+    - data/synthetic/README.md
+    - scripts/gen_synthetic_pdf.py
+    commits:
+    - 'feat(synthetic): add PDF statement generator from synthetic CSV'
+    notes: "# Handoff T011: estado de cuenta PDF sintético\n\n## Estado: parcial.\
+      \ El PDF NO está generado y el código NO se ejecutó.\n\nBloqueo: en esta sesión\
+      \ el shell pidió aprobación para cada comando (incluido `pip install` y `python3\
+      \ -m py_compile`). No se pudo instalar `reportlab` ni `pdfplumber`, y no existe\
+      \ `.venv` en el worktree. Por eso:\n- `data/synthetic/pdf/estado_2026-06.pdf`\
+      \ NO existe.\n- `scripts/gen_synthetic_pdf.py` NO se ha ejecutado ni compilado.\
+      \ Revisado solo por lectura.\n- La verificación con pdfplumber NO se corrió.\n\
+      - No se corrió ningún test. No hay test nuevo: `tests/` no estaba en mi scope.\n\
+      \n## Qué se construyó\n- `scripts/gen_synthetic_pdf.py` (commit 659cce3)\n \
+      \ - `read_statement(csv_path: Path) -> Statement`\n  - `totals(statement: Statement)\
+      \ -> dict[str, Decimal]` (saldo inicial, cargos, abonos, saldo final; lanza\
+      \ `ValueError` si no cuadra)\n  - `build_pdf(statement: Statement, out: Path)\
+      \ -> Path` (reportlab, `invariant=1`)\n  - `verify_pdf(pdf_path: Path, statement:\
+      \ Statement) -> int` (pdfplumber; compara filas de movimientos con el CSV)\n\
+      \  - `main(argv: Sequence[str] | None = None) -> int`\n  - CLI: `--months YYYY-MM\
+      \ ...` | `--all`, `--out-dir`, `--verify`. Default: 2026-06.\n- `data/synthetic/README.md`:\
+      \ sección \"PDF\" añadida.\n\n## Pendiente\n1. Instalar `reportlab` (`.venv/bin/pip\
+      \ install reportlab`) y `pdfplumber`.\n2. Ejecutar `python scripts/gen_synthetic_pdf.py\
+      \ --verify`. Eso crea el PDF y comprueba 22 filas.\n3. Si falla `totals()` por\
+      \ saldo que no cuadra, revisar el CSV (no el script).\n4. Confirmar que `SimpleDocTemplate(invariant=1)`\
+      \ existe en la versión de reportlab instalada. Si no, quitarlo y fijar el PDF\
+      \ con otra vía.\n5. Decidir si `reportlab` entra en `requirements-dev.txt` (hoy\
+      \ no está; el script lo necesita para generar).\n6. Commitear `data/synthetic/pdf/estado_2026-06.pdf`\
+      \ una vez generado.\n\n## Lessons\n- `reportlab` no está en `requirements.txt`\
+      \ ni `requirements-dev.txt`. `pdfplumber` sí está. Instala `reportlab` aparte\
+      \ antes de generar PDFs.\n- Los CSV de `data/synthetic/` tienen 4 filas de encabezado\
+      \ bancario, luego `Fecha,Concepto,Cargo,Abono,Saldo` en la fila 5, y datos desde\
+      \ la fila 6. Los montos llevan comas (`\"1,039.07\"`); parsearlos con `Decimal`\
+      \ tras quitar comas.\n- El PDF se construye desde el mismo CSV, así que hereda\
+      \ los conceptos tal cual. Revisar si hay PII antes de usarlo para medir tachado.\n\
+      - En el shell de agentes, `pip install` y `python3 -m py_compile` pueden pedir\
+      \ aprobación. Si pasa, avisar al usuario en vez de reintentar."
+    card: '- `scripts/gen_synthetic_pdf.py` (commit 659cce3): genera un estado de
+      cuenta PDF ficticio con reportlab a partir del CSV sintético del mismo mes.
+
+      - **ESTADO: PARCIAL.** El script se escribió pero no se ha ejecutado ni compilado.
+      No existe `data/synthetic/pdf/estado_2026-06.pdf`, la verificación con pdfplumber
+      no se corrió y no hay tests nuevos.
+
+      - `read_statement(csv_path: Path) -> Statement`: cabecera en la fila 5 (`HEADER_ROWS`),
+      datos desde la fila 6.
+
+      - `totals(statement: Statement) -> dict[str, Decimal]`: saldo inicial, cargos,
+      abonos, saldo final; lanza `ValueError` si no cuadra.
+
+      - `build_pdf(statement: Statement, out: Path) -> Path`: usa `SimpleDocTemplate(invariant=1)`,
+      sin confirmar que exista en la versión instalada de reportlab.
+
+      - `verify_pdf(pdf_path: Path, statement: Statement) -> int`: pdfplumber; compara
+      filas de movimientos con el CSV (22 en 2026-06).
+
+      - `main(argv: Sequence[str] | None = None) -> int`. CLI: `--verify`, `--months
+      YYYY-MM ...` o `--all`, `--out-dir`; por defecto 2026-06.
+
+      - Constantes: `ROOT`, `SYNTH_DIR`, `PDF_DIR`, `DEFAULT_MONTHS`, `HEADER_ROWS`,
+      `COLUMNS`, `CENT`; clases `Movement`, `Statement` (campos no detallados en el
+      material).
+
+      - Cautela: `reportlab` no está en `requirements.txt` ni `requirements-dev.txt`;
+      `pdfplumber` sí. Instalar con `.venv/bin/pip install reportlab`. Si el shell
+      pide aprobación, avisar al usuario en vez de reintentar.
+
+      - Cautela: los importes llevan comas (`"1,039.07"`); quitarlas antes de pasar
+      a `Decimal`. Los conceptos se copian tal cual del CSV: revisar PII antes de
+      usar el PDF.
+
+      - Docs: `data/synthetic/README.md` ya tiene la sección "PDF".
+
+      - Pendiente: ejecutar `python scripts/gen_synthetic_pdf.py --verify`, decidir
+      si `reportlab` entra en `requirements-dev.txt`, y commitear el PDF una vez generado.'
+  tokens:
+    input: 30
+    output: 14809
+    cache_read: 555420
+    cache_write: 38594
+    sessions: 1
+  duration_min: 1.9
 - id: T012
   title: 'ingest/normalize.py: montos y fechas en formatos MX'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -9173,3 +9256,48 @@ memory:
   - frontend
   source: T069
   at: '2026-12-11T06:05:00+00:00'
+- id: M110
+  text: '`reportlab` no está en `requirements.txt` ni `requirements-dev.txt`. `pdfplumber`
+    sí está. Instala `reportlab` aparte antes de generar PDFs.'
+  paths:
+  - scripts/gen_synthetic_pdf.py
+  - data/synthetic/pdf/
+  - data/synthetic/README.md
+  kinds:
+  - data
+  source: T011
+  at: '2026-12-11T06:05:25+00:00'
+- id: M111
+  text: Los CSV de `data/synthetic/` tienen 4 filas de encabezado bancario, luego
+    `Fecha,Concepto,Cargo,Abono,Saldo` en la fila 5, y datos desde la fila 6. Los
+    montos llevan comas (`"1,039.07"`); parsearlos con `Decimal` tras quitar comas.
+  paths:
+  - scripts/gen_synthetic_pdf.py
+  - data/synthetic/pdf/
+  - data/synthetic/README.md
+  kinds:
+  - data
+  source: T011
+  at: '2026-12-11T06:05:25+00:00'
+- id: M112
+  text: El PDF se construye desde el mismo CSV, así que hereda los conceptos tal cual.
+    Revisar si hay PII antes de usarlo para medir tachado.
+  paths:
+  - scripts/gen_synthetic_pdf.py
+  - data/synthetic/pdf/
+  - data/synthetic/README.md
+  kinds:
+  - data
+  source: T011
+  at: '2026-12-11T06:05:25+00:00'
+- id: M113
+  text: En el shell de agentes, `pip install` y `python3 -m py_compile` pueden pedir
+    aprobación. Si pasa, avisar al usuario en vez de reintentar.
+  paths:
+  - scripts/gen_synthetic_pdf.py
+  - data/synthetic/pdf/
+  - data/synthetic/README.md
+  kinds:
+  - data
+  source: T011
+  at: '2026-12-11T06:05:25+00:00'
