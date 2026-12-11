@@ -580,3 +580,32 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T018
+  title: 'ingest/pdf_parser.py: estado de cuenta PDF → list[Transaction] con pdfplumber
+    (COULD)'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa parse_pdf(path, source) -> tuple[list[Transaction], ParseStats]:
+    extrae tablas con pdfplumber página por página, localiza la tabla cuyo encabezado
+    tenga fecha y concepto, reutiliza la lógica de columnas de csv_parser (importa
+    sus helpers públicos, no los copies), descarta encabezado. Si no hay tabla reconocible
+    lanza UnsupportedPDF con mensaje en español. (b) VERIFY — pytest tests/test_ingest_pdf.py
+    -q (escríbelo: el PDF sintético produce el mismo número de transacciones que su
+    CSV; un PDF sin tablas lanza UnsupportedPDF). (c) DOCS — Docstring con limitaciones
+    conocidas (PDF escaneado no soportado).'
+  scope:
+  - src/bond/ingest/pdf_parser.py
+  - tests/test_ingest_pdf.py
+  depends_on:
+  - T016
+  - T013
+  test_paths:
+  - tests/test_ingest_pdf.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
