@@ -327,3 +327,35 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T010
+  title: 'core/storage.py: SQLAlchemy con tablas runs, transactions, leaks, actions,
+    app_specs, events'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Define Base, engine desde BOND_DB_URL, SessionLocal, y modelos ORM:
+    Run(id, created_at, status, period_start, period_end, privacy_counts JSON), TransactionRow(id,
+    run_id, json), LeakRow(id, run_id, json), ActionRow(id, run_id, leak_id, status,
+    json), AppSpecRow(id, run_id, version, json, url), EventRow(id autoinc, run_id,
+    ts, json). Funciones: init_db(), save_run, save_transactions(run_id, list[Transaction]),
+    load_transactions, save_leaks, load_leaks, save_action, update_action, load_actions,
+    save_spec, load_spec, append_event, load_events. Guardan y leen los modelos Pydantic
+    vía model_dump_json/model_validate_json. Sin PII en columnas indexadas. (b) VERIFY
+    — pytest tests/test_core_storage.py -q (escríbelo con sqlite:///:memory: : round-trip
+    de cada modelo; update_action cambia status). (c) DOCS — Docstring con el mapa
+    tabla→modelo Pydantic.'
+  scope:
+  - src/bond/core/storage.py
+  - tests/test_core_storage.py
+  depends_on:
+  - T004
+  - T005
+  test_paths:
+  - tests/test_core_storage.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
