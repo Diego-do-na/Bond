@@ -786,3 +786,30 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T022
+  title: 'leaks/ghost.py: suscripciones fantasma con confianza calculada'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa detect_ghost(recurring: list[Recurring]) -> list[Leak]:
+    candidato si cadence monthly, merchants.is_optional(category) y ≥3 meses; confianza
+    0.6 base, +0.2 si hay otro recurrente en la misma categoría (p.ej. dos streamings),
+    +0.1 si el monto no cambió en todos los meses observados, tope 0.95. monthly_amount
+    = último monto; annual = ×12; evidence = ids; summary es-MX: ''Pagas {monto} al
+    mes por {merchant} desde hace {n} meses''. details: {''months'': n, ''same_category'':
+    [...], ''category'': category}. kind=ghost_subscription. (b) VERIFY — pytest tests/test_leaks_ghost.py
+    -q pasa (ya existe). (c) DOCS — Docstring con la fórmula de confianza.'
+  scope:
+  - src/bond/leaks/ghost.py
+  - tests/test_leaks_ghost.py
+  depends_on:
+  - T021
+  test_paths:
+  - tests/test_leaks_ghost.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
