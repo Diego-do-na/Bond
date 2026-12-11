@@ -23,8 +23,13 @@ Tabla de variables:
 | EMAIL_ALLOWLIST       | (vacía)                   | Dominios destinatarios permitidos, separados por comas. Vacía = nada permitido. |
 | BOND_HOST_URL         | (vacía)                   | URL de bond-host (publicación de mini-apps).                  |
 | BOND_HOST_TOKEN       | (vacía)                   | Token de servicio para bond-host. Secreto.                    |
+| BOND_WATCH_DIR        | ./bandeja                 | Carpeta vigilada: los estados que caen aquí se analizan (v2). |
+| BOND_REANALYZE_MINUTES| 30                        | Cada cuántos minutos se reanaliza el workspace (entero ≥ 1).  |
+| BOND_AIRPLANE         | 0                         | `1` = modo avión: fuerza dry/Ollama aunque haya clave.        |
+| BOND_DEMO             | 0                         | `1` habilita `POST /v2/demo/reset` (modo presentación).       |
+| BOND_AGENT_BUDGET_TOKENS | 200000                 | Tokens por agente al mes (entero ≥ 0); al agotarse pasa a dry. |
 
-Regla de modo: falta de `ANTHROPIC_API_KEY` ⇒ modo `dry`, que devuelve respuestas
+Regla de modo: falta de `ANTHROPIC_API_KEY` o `BOND_AIRPLANE=1` ⇒ modo `dry`, que devuelve respuestas
 deterministas marcadas `"stub": true` y nunca lanza excepción por falta de clave.
 
 Uso:
@@ -61,6 +66,22 @@ def _parse_list(raw: str) -> list[str]:
     return [item.strip().lower() for item in raw.split(",") if item.strip()]
 
 
+def _parse_flag(raw: str) -> bool:
+    """'1', 'true', 'yes', 'on', 'si' (sin importar mayúsculas) -> True; lo demás -> False."""
+    return raw.strip().lower() in {"1", "true", "yes", "on", "si", "sí"}
+
+
+def _parse_int(env: Mapping[str, str], name: str, default: int, minimum: int | None = None) -> int:
+    """Entero de la variable `name`; ValueError en español si no es válido."""
+    try:
+        value = int(_read(env, name, str(default)))
+    except ValueError as exc:
+        raise ValueError(f"{name} debe ser un entero") from exc
+    if minimum is not None and value < minimum:
+        raise ValueError(f"{name} debe ser un entero mayor o igual a {minimum}")
+    return value
+
+
 @dataclass(frozen=True)
 class Settings:
     anthropic_api_key: str = field(default="", repr=False)
@@ -78,11 +99,16 @@ class Settings:
     email_allowlist: list[str] = field(default_factory=list)
     bond_host_url: str = ""
     bond_host_token: str = field(default="", repr=False)
+    bond_watch_dir: str = "./bandeja"
+    bond_reanalyze_minutes: int = 30
+    bond_airplane: bool = False
+    bond_demo: bool = False
+    bond_agent_budget_tokens: int = 200000
 
     @property
     def llm_mode(self) -> str:
-        """'live' si hay ANTHROPIC_API_KEY; si no, 'dry'."""
-        return "live" if self.anthropic_api_key else "dry"
+        """'live' si hay ANTHROPIC_API_KEY y no está el modo avión; si no, 'dry'."""
+        return "live" if self.anthropic_api_key and not self.bond_airplane else "dry"
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
@@ -91,10 +117,9 @@ class Settings:
         provider = _read(source, "EMAIL_PROVIDER", "dry").lower()
         if provider not in EMAIL_PROVIDERS:
             raise ValueError(f"EMAIL_PROVIDER debe ser uno de {', '.join(EMAIL_PROVIDERS)}")
-        try:
-            smtp_port = int(_read(source, "SMTP_PORT", "587"))
-        except ValueError as exc:
-            raise ValueError("SMTP_PORT debe ser un entero") from exc
+        smtp_port = _parse_int(source, "SMTP_PORT", 587)
+        reanalyze_minutes = _parse_int(source, "BOND_REANALYZE_MINUTES", 30, minimum=1)
+        budget_tokens = _parse_int(source, "BOND_AGENT_BUDGET_TOKENS", 200000, minimum=0)
         return cls(
             anthropic_api_key=_read(source, "ANTHROPIC_API_KEY", ""),
             bond_llm_model=_read(source, "BOND_LLM_MODEL", "claude-sonnet-5-5"),
@@ -111,6 +136,11 @@ class Settings:
             email_allowlist=_parse_list(_read(source, "EMAIL_ALLOWLIST", "")),
             bond_host_url=_read(source, "BOND_HOST_URL", ""),
             bond_host_token=_read(source, "BOND_HOST_TOKEN", ""),
+            bond_watch_dir=_read(source, "BOND_WATCH_DIR", "./bandeja"),
+            bond_reanalyze_minutes=reanalyze_minutes,
+            bond_airplane=_parse_flag(_read(source, "BOND_AIRPLANE", "0")),
+            bond_demo=_parse_flag(_read(source, "BOND_DEMO", "0")),
+            bond_agent_budget_tokens=budget_tokens,
         )
 
 

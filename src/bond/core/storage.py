@@ -12,6 +12,10 @@ lee con `model_validate_json()`):
 | `app_specs`    | AppSpecRow     | MiniAppSpec     | (id, version)     |
 | `events`       | EventRow       | AgentEvent      | id (autoincrement)|
 
+Las tablas v2 (`leak_state`, `conversation`, `widget`, …) viven en
+`bond.product.tables` sobre esta misma `Base`; `init_db` las importa antes de
+`create_all`.
+
 Privacidad: las columnas sueltas solo llevan ids, estados, fechas y versiones;
 descripciones y comercios viven dentro de `json`, que no se indexa. Quien llama
 debe guardar únicamente transacciones ya tachadas.
@@ -122,6 +126,10 @@ def init_db(url: str | None = None) -> Engine:
     engine nuevo y descarta el anterior.
     """
     global _engine
+    # v2 tables live in bond.product.tables on this same Base; importing here
+    # (not at module top) avoids the import cycle and registers them before create_all.
+    import bond.product.tables  # noqa: F401
+
     if url is not None or _engine is None:
         engine = _create_engine(url or get_settings().bond_db_url)
         Base.metadata.create_all(engine)
