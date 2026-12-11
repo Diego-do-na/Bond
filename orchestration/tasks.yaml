@@ -10823,6 +10823,46 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T091
+  title: 'Los agentes explican todo: narración humana en 3 niveles para cada decisión'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — agents/narrate.py: funciones puras que convierten
+    decisiones, fugas y acciones en Explain {short, detail, method, trace}. short
+    en español natural, sin ''porque La categoría…'' ni números crudos: ''Cancela
+    Sports World: pagas $1,099 al mes y no hay señales de uso que lo justifiquen.''
+    detail: 2–3 frases con la evidencia. trace: reglas y umbrales aplicados. Sustituye
+    los textos actuales en coordinator.py, policy.py, negotiator.py y builder.py;
+    los eventos de agentes llevan data.explain. Cubre todos los tipos de fuga (incluidos
+    los nuevos) y todas las decisiones (cancelar, reclamar, reemplazar, ignorar, solo
+    reportar). Fija la frase de ''Fuga detectada'' para que no sea una lista ''1)
+    2) 3)''. (b) VERIFY — pytest tests/test_narrate.py -q: snapshot de las 11+ decisiones
+    del run demo; ninguna short contiene ''porque La'', ''confianza es 0.'', ni montos
+    sin formato $; suite completa verde. (c) DOCS — docs/explicaciones.md: cómo explican
+    los agentes, con un ejemplo de cada nivel.'
+  scope:
+  - src/bond/agents/narrate.py
+  - docs/explicaciones.md
+  - src/bond/agents/coordinator.py
+  - src/bond/agents/policy.py
+  - src/bond/agents/negotiator.py
+  - src/bond/agents/builder.py
+  - tests/test_narrate.py
+  depends_on:
+  - T084
+  - T086
+  test_paths:
+  - tests/test_narrate.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
