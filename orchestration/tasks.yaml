@@ -4845,11 +4845,22 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: genaro-claude
+  branch: task/T053
+  claimed_at: '2026-12-11T05:41:56+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 11.022
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 9 (+10.0)
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
+    - history on backend (+0.1)
 - id: T054
   title: 'agents/coordinator.py: orquesta auditor → (negociador ∥ constructor) con
     decisiones visibles'
