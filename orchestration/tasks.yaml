@@ -976,3 +976,30 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T031
+  title: 'leaks/savings.py: cálculo de ahorro mensual/anual y totales sin doble conteo'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa compute_totals(leaks) -> Totals(monthly, annual, by_kind:
+    dict): suma monthly_amount y annual_amount; evita doble conteo cuando una misma
+    suscripción aparece como ghost y price_increase (conserva ghost completa y descarta
+    la diferencia del aumento, marcando en details[''superseded_by'']); los duplicados
+    suman su monto una sola vez al anual. Función rank(leaks) -> list[Leak] por annual
+    desc, luego confianza. (b) VERIFY — pytest tests/test_leaks_savings.py -q pasa
+    (ya existe). (c) DOCS — Docstring con la regla de doble conteo (la UI la explica
+    al usuario).'
+  scope:
+  - src/bond/leaks/savings.py
+  - tests/test_leaks_savings.py
+  depends_on:
+  - T004
+  test_paths:
+  - tests/test_leaks_savings.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
