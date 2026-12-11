@@ -1801,3 +1801,40 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T054
+  title: 'agents/coordinator.py: orquesta auditor → (negociador ∥ constructor) con
+    decisiones visibles'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa async run_coordinator(run_id, transactions_redacted, user,
+    *, bus, store) -> CoordinatorResult(report, actions, specs): emite started y un
+    evento decision con el plan (''1) auditar 2) decidir por fuga 3) construir reemplazos'');
+    ejecuta Auditor; guarda leaks; para cada fuga (asyncio.gather con semáforo 3):
+    evaluator si category software, Negotiator, y si la decisión es replace_with_miniapp
+    lanza Builder (sin publicar); emite decision resumen por fuga (''{merchant}: {kind}
+    porque {rationale}''); al final emite finished con totales (ahorro anual, acciones
+    por tipo, costo tokens de ledger). Guarda todo en storage y marca Run.status=''done''.
+    Errores de un especialista no tumban el run: se emite error y se continúa. (b)
+    VERIFY — pytest tests/test_agents_coordinator.py -q pasa (escríbelo: en dry sobre
+    el corpus sintético produce ≥1 acción de cada tipo cancel_email, claim_email,
+    replace_with_miniapp; la secuencia de eventos incluye started, decision del plan,
+    una decision por fuga y finished). (c) DOCS — Docstring del módulo con el diagrama
+    de secuencia en ASCII y el formato de cada evento (contrato con el panel en vivo);
+    cópialo en el handoff.'
+  scope:
+  - src/bond/agents/coordinator.py
+  - tests/test_agents_coordinator.py
+  depends_on:
+  - T051
+  - T052
+  - T053
+  test_paths:
+  - tests/test_agents_coordinator.py
+  suggested_model: ''
+  agents: []
+  tier: heavy
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
