@@ -9494,11 +9494,11 @@ tasks:
   agents: []
   tier: light
   kind: infra
-  status: claimed
+  status: done
   owner: AaronHero03-copilot
   branch: task/T072
   claimed_at: '2026-12-11T06:37:08+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:39:51+00:00'
   agent: copilot
   route:
     mode: router
@@ -9508,6 +9508,143 @@ tasks:
     reasons:
     - unlocks 2 (+4.8)
     - infra is a strength (+2.5)
+  handoff:
+    files:
+    - Makefile
+    - docs/demo.md
+    - scripts/demo.sh
+    - scripts/demo_reset.sh
+    commits:
+    - 'feat(demo): launch local app services'
+    notes: '# T019 handoff
+
+
+      ## Public functions
+
+
+      - `verify(text: str) -> tuple[bool, list[str]]`
+
+      - `enforce(text: str) -> str`
+
+      - `assert_clean(transactions: list[Transaction]) -> list[Transaction]`
+
+      - `strip_header_lines(lines: list[str]) -> tuple[list[str], int]`
+
+      - `strip_transactions(transactions: list[Transaction]) -> list[Transaction]`
+
+
+      ## Decisions
+
+
+      - `verify` reuses every compiled pattern from `regex_redact.PATTERNS` and also
+      checks contiguous runs of 10+ digits and `@`. Problems are represented by generic
+      labels, never matched PII.
+
+      - `assert_clean` replaces only violating descriptions and copies affected transactions
+      rather than mutating the caller''s objects.
+
+      - `strip_header_lines` recognizes a valid date at the start of a line using
+      `ingest.normalize.parse_date`; if no dated movement is found, it returns no
+      lines.
+
+      - `strip_transactions` matches header labels case- and accent-insensitively
+      and leaves retained transaction objects unchanged.
+
+
+      ## Remaining
+
+
+      - The privacy pipeline and audit modules are separate follow-on work.
+
+
+      ## Lessons
+
+
+      - Final verification must be independent of regex replacement: anything it cannot
+      confidently classify is safer to reject as a whole description.
+
+      - Keep header detection tied to the existing date parser so valid-date rules
+      stay consistent across ingestion and privacy.
+
+
+      # T072 handoff
+
+
+      Implemented `make demo` with `scripts/demo.sh`: create a missing `.env`, generate
+      absent synthetic fixtures, launch the API and Vite, open the browser, and stop
+      both services on Ctrl+C. Added `scripts/demo_reset.sh` for the default local
+      database and outbox, plus `docs/demo.md` with setup and ports.
+
+
+      ## Public interfaces
+
+
+      - `make demo`: runs the local API at `http://localhost:8000` and web at `http://localhost:5173`.
+
+      - `bash scripts/demo.sh`: starts and supervises the local demo; Ctrl+C stops
+      it.
+
+      - `bash scripts/demo_reset.sh`: removes root `bond.db` and `outbox/`.
+
+
+      ## Decisions and remaining work
+
+
+      - No local `bond-host` process is started; core uses its integrated local publisher
+      when `BOND_HOST_URL` is empty and the configured external host otherwise.
+
+      - `tests/test_api_upload.py` passed (5 tests); shell syntax, Make dry-run, and
+      whitespace checks passed.
+
+      - Full browser flow was not run: this worktree lacks `.venv` and `web/node_modules`,
+      and has Python 3.14/Node 26 rather than the specified Python 3.11/Node 20.
+
+
+      ## Lessons
+
+
+      - Run `make install` and `npm ci --prefix web` before `make demo`.
+
+      - The local demo uses ports 8000 (API) and 5173 (Vite); `--strictPort` prevents
+      Vite silently choosing another port.
+
+      - Reset only removes the default `bond.db` and `outbox/`; it does not touch
+      custom databases or synthetic statements.'
+    card: '**T072 — Local Demo Launcher & Reset**
+
+      Provides: One-command local demo startup (`.env` bootstrap, synthetic data generation,
+      API + Vite servers, browser open, Ctrl+C teardown), local state reset, and setup/port
+      docs.
+
+      Files & Entrypoints:
+
+      - `make demo` — invokes `scripts/demo.sh`; serves API at `http://localhost:8000`
+      and web at `http://localhost:5173`.
+
+      - `bash scripts/demo.sh` — copies `.env.example` to `.env` if missing (warns
+      dry mode), generates `data/synthetic` if absent, runs `uvicorn bond.api` (8000)
+      and `npm run dev` (5173), opens `http://localhost:5173`, and stops both on Ctrl+C
+      (`trap`).
+
+      - `bash scripts/demo_reset.sh` — deletes root `bond.db` and `outbox/`.
+
+      - `docs/demo.md` — documents demo steps and ports (README ''Correr la demo''
+      section deferred to README task).
+
+      Usage: Run `make install` and `npm ci --prefix web` before `make demo`; run
+      `bash scripts/demo_reset.sh` to reset default local state.
+
+      Cautions:
+
+      - No local `bond-host` process is started; core uses its integrated local publisher
+      when `BOND_HOST_URL` is empty, or the configured external host otherwise.
+
+      - Ports 8000 (API) and 5173 (Vite with `--strictPort`) must be free; `demo_reset.sh`
+      does not touch custom DBs or `data/synthetic`.
+
+      - Full browser flow was not verified (worktree lacked `.venv`/`web/node_modules`
+      and had Python 3.14/Node 26 instead of Python 3.11/Node 20).'
+  duration_min: 2.7
 - id: T073
   title: 'docs/video.md: guion de 2 minutos con tiempos, tomas y texto en pantalla'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -11516,3 +11653,38 @@ memory:
   - backend
   source: T057
   at: '2026-12-11T06:37:03+00:00'
+- id: M147
+  text: Run `make install` and `npm ci --prefix web` before `make demo`.
+  paths:
+  - scripts/demo.sh
+  - scripts/demo_reset.sh
+  - docs/demo.md
+  - Makefile
+  kinds:
+  - infra
+  source: T072
+  at: '2026-12-11T06:39:51+00:00'
+- id: M148
+  text: The local demo uses ports 8000 (API) and 5173 (Vite); `--strictPort` prevents
+    Vite silently choosing another port.
+  paths:
+  - scripts/demo.sh
+  - scripts/demo_reset.sh
+  - docs/demo.md
+  - Makefile
+  kinds:
+  - infra
+  source: T072
+  at: '2026-12-11T06:39:51+00:00'
+- id: M149
+  text: Reset only removes the default `bond.db` and `outbox/`; it does not touch
+    custom databases or synthetic statements.
+  paths:
+  - scripts/demo.sh
+  - scripts/demo_reset.sh
+  - docs/demo.md
+  - Makefile
+  kinds:
+  - infra
+  source: T072
+  at: '2026-12-11T06:39:51+00:00'
