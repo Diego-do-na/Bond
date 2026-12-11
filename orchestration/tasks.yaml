@@ -4809,11 +4809,20 @@ tasks:
   agents: []
   tier: light
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-copilot
+  branch: task/T049
+  claimed_at: '2026-12-11T05:50:56+00:00'
   done_at: null
+  agent: copilot
+  route:
+    mode: router
+    score: 8.476
+    tier: light
+    kind: backend
+    reasons:
+    - unlocks 9 (+10.0)
+    - history on backend (-0.5)
 - id: T050
   title: 'agents/base.py + tools.py: clase Agent con bucle de herramientas, eventos
     y modo dry'
