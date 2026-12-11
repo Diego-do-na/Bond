@@ -55,7 +55,15 @@ def agents_activity(
 ):
     items = []
     for entry in agents_registry.activity(agent=agent, run_id=run_id, limit=limit, offset=offset):
-        items.append({**entry, "type": _ACTIVITY_TYPES.get(entry["type"], entry["type"])})
+        items.append(
+            {
+                "ts": entry["ts"],
+                "agent": entry["agent"],
+                "type": _ACTIVITY_TYPES.get(entry["type"], entry["type"]),
+                "message": entry["message"],
+                "run_id": entry["run_id"],
+            }
+        )
     return ActivityList.model_validate({"items": items})
 
 
