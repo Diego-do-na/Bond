@@ -439,11 +439,21 @@ tasks:
   agents: []
   tier: light
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T005
+  claimed_at: '2026-12-11T04:36:21+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 16.308
+    tier: light
+    kind: backend
+    reasons:
+    - unlocks 34 (+15.4)
+    - backend is a strength (+2.5)
+    - light task for cost 4 agent (-1.5)
 - id: T006
   title: 'core/llm.py: adaptador Claude con tool-use, json_schema, modo dry y guardia
     anti-PII'
