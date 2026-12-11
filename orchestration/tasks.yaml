@@ -10560,6 +10560,45 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T084
+  title: 'Fugas nuevas: prueba gratis convertida, comisión por divisas y servicios
+    duplicados'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — leaks/trials.py (free_trial_converted: cargo ≤ $10
+    o $0 seguido de cargo completo del mismo comercio a 6–31 días; confianza 0.85),
+    leaks/fx_fees.py (fx_fee: comisión de conversión o cargo en USD con línea de comisión
+    el mismo día; anual = promedio mensual × 12; confianza 0.8), leaks/overlap.py
+    (overlapping_service: 2+ recurrentes activos de la misma subcategoría música,
+    video o nube; la fuga es el más barato; confianza 0.75). Cada uno con evidence,
+    details y la misma forma de Leak que v1. Regístralos en agents/auditor.py para
+    que el run los produzca; no dupliques ahorro con ghost (si un servicio ya es fantasma,
+    overlap no lo cuenta en el total). (b) VERIFY — pytest tests/test_leaks_v2.py
+    -q: detecta los 3 casos de expected_v2 y nada más en data/synthetic; suite completa
+    verde. (c) DOCS — docs/fugas.md: sección por tipo nuevo con regla, confianza y
+    ejemplo.'
+  scope:
+  - src/bond/leaks/trials.py
+  - src/bond/leaks/fx_fees.py
+  - src/bond/leaks/overlap.py
+  - src/bond/agents/auditor.py
+  - docs/fugas.md
+  - tests/test_leaks_v2.py
+  depends_on:
+  - T077
+  - T078
+  test_paths:
+  - tests/test_leaks_v2.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
