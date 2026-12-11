@@ -1573,11 +1573,21 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: Angel Landin-claude
+  branch: task/T014
+  claimed_at: '2026-12-11T05:14:30+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 13.74
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 15 (+12.0)
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
 - id: T015
   title: 'ingest/pdf_parser.py: estado de cuenta PDF → list[Transaction] con pdfplumber
     (COULD)'
