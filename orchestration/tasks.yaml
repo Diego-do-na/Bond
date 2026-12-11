@@ -5616,11 +5616,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: AaronHero03-agy
   branch: task/T063
   claimed_at: '2026-12-11T05:42:19+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:45:51+00:00'
   agent: agy
   route:
     mode: router
@@ -5630,6 +5630,95 @@ tasks:
     reasons:
     - unlocks 6 (+8.4)
     - frontend is a strength (+2.5)
+  handoff:
+    files:
+    - web/src/components/Dropzone.tsx
+    - web/src/screens/Upload.module.css
+    - web/src/screens/Upload.test.tsx
+    - web/src/screens/Upload.tsx
+    commits:
+    - 'feat(web): add Upload screen and Dropzone component'
+    notes: "# Handoff — T063: Pantalla Subir (`Upload` + `Dropzone`)\n\n## What was\
+      \ built\n- `web/src/components/Dropzone.tsx`: Accessible drag-and-drop + multi-file\
+      \ picker (`.csv,.pdf`) with client-side extension and size (<= 10 MB) validation\
+      \ in es-MX and byte-size formatting.\n- `web/src/screens/Upload.tsx` & `web/src/screens/Upload.module.css`:\
+      \ Step 1 (`\"upload\"`) screen with the fixed privacy banner (`\"Tus datos se\
+      \ tachan en tu compu antes de salir a internet\"` + shield icon), `Dropzone`,\
+      \ selected file list with formatted sizes and per-file removal, optional cancellation-email\
+      \ profile fields (nombre, correo, últimos 4 dígitos), primary `\"Analizar\"\
+      ` button, and secondary `\"Probar con datos de ejemplo\"` (`{ demo: true }`)\
+      \ button. Mobile-first layout tested for 375 px and desktop (`>= 640px`).\n\
+      - `web/src/screens/Upload.test.tsx`: 9 Vitest + Testing Library unit tests covering\
+      \ UI rendering, invalid extensions, oversized/empty files, drag&drop + file\
+      \ list + submit (`createRun(files)` + step transition to `\"privacy\"`), demo\
+      \ button (`createRun({ demo: true })` + step transition), optional field validation,\
+      \ API error handling, and `Dropzone` helpers.\n\n## Public exports (signatures)\n\
+      - `web/src/components/Dropzone.tsx`:\n  - `export const ALLOWED_EXTENSIONS:\
+      \ readonly [\".csv\", \".pdf\"]`\n  - `export const DEFAULT_ACCEPT: string`\
+      \ (`\".csv,.pdf\"`)\n  - `export const MAX_FILE_SIZE_BYTES: number` (`10 * 1024\
+      \ * 1024`)\n  - `export function formatFileSize(bytes: number): string`\n  -\
+      \ `export function validateFiles(files: readonly File[], options?: FileValidationOptions):\
+      \ FileValidationResult`\n  - `export function Dropzone(props: DropzoneProps):\
+      \ JSX.Element`\n- `web/src/screens/Upload.tsx`:\n  - `export interface UploadUserProfile\
+      \ { name: string; email: string; last4: string }`\n  - `export interface UploadProps\
+      \ { useStore?: UseBoundStore<StoreApi<RunStore>>; initialProfile?: Partial<UploadUserProfile>;\
+      \ onProfileChange?: (profile: UploadUserProfile) => void; onRunStarted?: (runId:\
+      \ string, mode: \"files\" | \"demo\") => void }`\n  - `export function Upload(props:\
+      \ UploadProps): JSX.Element`\n\n## Decisions & notes\n- `Upload` accepts an\
+      \ optional `useStore` prop defaulting to singleton `useRunStore`, so `App.tsx`\
+      \ can render `<Upload />` with zero props while unit tests inject isolated `createRunStore(mockClient)`\
+      \ instances.\n- Optional profile fields (`name`, `email`, `last4`) are kept\
+      \ local and surfaced via `onProfileChange` because `web/src/store/run.ts` is\
+      \ outside T063's scope; if `App.tsx` or T066 (Acciones) wants them shared across\
+      \ steps, wire `onProfileChange` in `App.tsx` or add `userProfile` to the store\
+      \ in a later task.\n- `Dropzone.tsx` uses `--bond-*` CSS custom properties inline\
+      \ so it remains self-contained within T063's scope (no `Dropzone.module.css`\
+      \ needed).\n\n## Left undone\n- Wiring `<Upload />` into `web/src/App.tsx` (belongs\
+      \ to the app router/shell task).\n\n## Lessons\n- Passing an optional `useStore?:\
+      \ UseBoundStore<StoreApi<RunStore>>` prop (defaulting to `useRunStore`) on every\
+      \ screen component makes Testing Library tests completely isolated with `createRunStore(createMockClient(...))`\
+      \ without mutating the global singleton.\n- When testing screens that call `store.startRun(...)`\
+      \ with `createMockClient`, stub `subscribeEvents: vi.fn(() => () => {})` unless\
+      \ testing live SSE progression, so background mock timers don't leak across\
+      \ tests."
+    card: '**T063 INTERFACE CARD — Upload Screen & Dropzone**
+
+      Provides Step 1 (`"upload"`) UI with fixed privacy banner, `.csv`/`.pdf` drag&drop
+      picker (<= 10 MB, es-MX validation), file list, optional profile fields, `"Analizar"`
+      (`createRun(files)`), and `"Probar con datos de ejemplo"` (`createRun({ demo:
+      true })`), advancing step to `"privacy"`.
+
+      **Files:** `web/src/screens/Upload.tsx`, `web/src/screens/Upload.module.css`,
+      `web/src/components/Dropzone.tsx`, `web/src/screens/Upload.test.tsx`.
+
+      **Upload exports (`web/src/screens/Upload.tsx`):**
+
+      - `Upload(props: UploadProps): JSX.Element`
+
+      - `UploadUserProfile { name: string; email: string; last4: string }`
+
+      - `UploadProps { useStore?: UseBoundStore<StoreApi<RunStore>>; initialProfile?:
+      Partial<UploadUserProfile>; onProfileChange?: (profile: UploadUserProfile) =>
+      void; onRunStarted?: (runId: string, mode: "files" | "demo") => void }`
+
+      **Dropzone exports (`web/src/components/Dropzone.tsx`):**
+
+      - `Dropzone(props: DropzoneProps): JSX.Element`, `validateFiles(files: readonly
+      File[], options?: FileValidationOptions): FileValidationResult`, `formatFileSize(bytes:
+      number): string`
+
+      - Constants: `ALLOWED_EXTENSIONS: readonly [".csv", ".pdf"]`, `DEFAULT_ACCEPT:
+      string` (`".csv,.pdf"`), `MAX_FILE_SIZE_BYTES: number` (`10 * 1024 * 1024`)
+
+      **Usage:** Render `<Upload />` in `App.tsx` (defaults to singleton `useRunStore`)
+      or pass `useStore={createRunStore(mockClient)}` in tests; wire `onProfileChange`
+      to share profile fields across steps.
+
+      **Cautions:** Not yet wired into `web/src/App.tsx`; profile fields are local
+      (not in `web/src/store/run.ts`); `Dropzone` uses `--bond-*` CSS vars inline;
+      in tests with `createMockClient`, stub `subscribeEvents: vi.fn(() => () => {})`
+      to prevent leaked timers.'
+  duration_min: 3.5
 - id: T064
   title: 'web/ pantalla Tachado: conteos por tipo, muestra antes/después y estado
     de la IA local'
@@ -6911,3 +7000,30 @@ memory:
   - backend
   source: T028
   at: '2026-12-11T05:43:59+00:00'
+- id: M072
+  text: 'Passing an optional `useStore?: UseBoundStore<StoreApi<RunStore>>` prop (defaulting
+    to `useRunStore`) on every screen component makes Testing Library tests completely
+    isolated with `createRunStore(createMockClient(...))` without mutating the global
+    singleton.'
+  paths:
+  - web/src/screens/Upload.tsx
+  - web/src/screens/Upload.module.css
+  - web/src/screens/Upload.test.tsx
+  - web/src/components/Dropzone.tsx
+  kinds:
+  - frontend
+  source: T063
+  at: '2026-12-11T05:45:51+00:00'
+- id: M073
+  text: 'When testing screens that call `store.startRun(...)` with `createMockClient`,
+    stub `subscribeEvents: vi.fn(() => () => {})` unless testing live SSE progression,
+    so background mock timers don''t leak across tests.'
+  paths:
+  - web/src/screens/Upload.tsx
+  - web/src/screens/Upload.module.css
+  - web/src/screens/Upload.test.tsx
+  - web/src/components/Dropzone.tsx
+  kinds:
+  - frontend
+  source: T063
+  at: '2026-12-11T05:45:51+00:00'
