@@ -28,6 +28,10 @@ $env:BOND_HOST_TOKEN = "un-token-local"; .venv\Scripts\uvicorn.exe host.app:app 
 
 Si existe `host/web/dist` (build del runtime React), se sirve en `/` y en `/a/{id}` (cualquier ruta bajo `/a/` regresa `index.html`); `/assets/*` y los archivos sueltos de `dist` se sirven tal cual.
 
+## Desplegar
+
+Contenedor (`host/Dockerfile`), Render (`host/render.yaml`) y Fly (`host/fly.toml`) con Postgres: pasos exactos, cómo obtener la URL pública y cómo conectar bond-core en [host/deploy.md](../host/deploy.md).
+
 ## Endpoints
 
 Errores siempre `{"error": {"code", "message"}}`; los errores de validación de filas agregan `fields: [{"field", "message"}]`. Los mensajes no repiten los valores enviados. CORS abierto (`*`) solo para `GET`.

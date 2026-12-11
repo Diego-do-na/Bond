@@ -1,0 +1,33 @@
+# Render Blueprint for bond-host: Docker web service + free Postgres.
+# Create it from the dashboard: New > Blueprint, pick the repo and set
+# "Blueprint Path" to host/render.yaml. Steps in host/deploy.md.
+
+services:
+  - type: web
+    name: bond-host
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./host/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bond-host-db
+          property: connectionString
+      # Service token: bond-core must use the same value as its BOND_HOST_TOKEN.
+      - key: BOND_HOST_TOKEN
+        generateValue: true
+      # Optional: natural-language edits beyond the dry rules.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      # PUBLIC_URL is not needed: the image falls back to RENDER_EXTERNAL_URL.
+
+databases:
+  - name: bond-host-db
+    plan: free
+    region: oregon
+    databaseName: bond_host
+    user: bond
