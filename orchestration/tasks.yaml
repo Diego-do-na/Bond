@@ -6360,11 +6360,20 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-agy
+  branch: task/T051
+  claimed_at: '2026-12-11T06:12:38+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 8.613
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 8 (+9.5)
+    - history on backend (+0.1)
 - id: T052
   title: 'agents/negotiator.py: especialista que decide y redacta la acción por fuga'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
