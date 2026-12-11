@@ -1050,3 +1050,38 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T031
+  title: 'actions/cancel_email.py y claim_email.py: construir Action.payload desde
+    una Leak'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa build_cancel(leak, user: UserProfile(name, email, last4=None))
+    -> dict payload {''to'', ''subject'', ''body_text'', ''body_html'', ''steps'':
+    [...], ''missing_fields'': [...]} usando templates.render_cancel y steps.lookup;
+    ''to'' = email_contact del YAML si existe, si no el correo del propio usuario
+    (para que se lo reenvíe) y marca payload[''to_is_user'']=True. build_claim(leak,
+    user) análogo con render_claim usando leak.details[''dates''] y evidence; ''to''
+    = correo del usuario con to_is_user=True (el reclamo se presenta al banco; el
+    usuario lo reenvía o lo pega en el portal). Ambos en src/bond/actions/cancel_email.py
+    y claim_email.py. (b) VERIFY — pytest tests/test_actions_build.py -q (escríbelo:
+    build_cancel de una ghost Netflix tiene subject con ''Netflix'' y steps; build_claim
+    de un duplicado incluye ambas fechas). (c) DOCS — Docstring con el formato exacto
+    de payload (lo consume el frontend y el executor).'
+  scope:
+  - src/bond/actions/cancel_email.py
+  - src/bond/actions/claim_email.py
+  - tests/test_actions_build.py
+  depends_on:
+  - T029
+  - T030
+  - T004
+  test_paths:
+  - tests/test_actions_build.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
