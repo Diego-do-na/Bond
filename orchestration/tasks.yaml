@@ -2420,3 +2420,62 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T074
+  title: 'README.md + docs/entrega.md: qué es, para quién, cómo correrlo en 5 comandos,
+    agentes, limitaciones + docs/api.md completo + ejemplos curl + colección HTTP
+    + docs/arquitectura.md +'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    Esta tarea agrupa 3 partes; termina TODAS antes de cerrar. PARTE 1: (a) BUILD
+    — Reescribe README.md: una frase, para quién, GIF/captura (placeholder con ruta),
+    ''Cómo correrlo'' en 5 comandos (clonar, make install, cp .env.example .env, make
+    demo, abrir), ''Cómo funciona por dentro'' (enlaza docs/arquitectura.md), ''Cómo
+    se usaron agentes de IA'' (coordinador, especialistas, herramientas, decisiones
+    visibles), ''Privacidad'' (la garantía exacta), ''Limitaciones honestas'', ''Equipo''.
+    docs/entrega.md: texto listo para pegar en el formulario del Deskathon con los
+    tres apartados obligatorios (problema, cómo se usa, cómo se usaron agentes) ≤300
+    palabras cada uno, más la nota: ''Cauce (orchestration/) fue nuestra herramienta
+    de trabajo para coordinar agentes de código durante el evento; no forma parte
+    del producto''. (b) VERIFY — Una persona ajena sigue el README en una Mac limpia
+    y llega al resumen de la demo; los enlaces del README existen (script de verificación
+    de enlaces locales). (c) DOCS — El propio README. PARTE 2: (a) BUILD — Completa
+    docs/api.md con todos los endpoints de SPEC 5.9 (ya documentados parcialmente
+    por otras tareas): tabla, ejemplo de request y response real tomado de correr
+    la app en dry, códigos de error; crea docs/bond.http (formato REST Client) con
+    las llamadas en orden del demo. Verifica contra el OpenAPI generado (/openapi.json)
+    que no falte ninguna ruta. (b) VERIFY — python -c que descarga /openapi.json de
+    la app en TestClient y compara el conjunto de rutas con las listadas en docs/api.md:
+    sin diferencias. (c) DOCS — El propio docs/api.md. PARTE 3: (a) BUILD — Escribe
+    docs/arquitectura.md con: diagrama Mermaid de componentes (bond-core local, Ollama
+    vía Tailscale, Claude API, bond-host + Postgres, runtime React), diagrama de secuencia
+    de un run (ingest → privacy → coordinador → especialistas → acciones → publish),
+    la frontera de privacidad marcada, y decisiones D1-D17 resumidas con su porqué.
+    Exporta el diagrama de componentes a docs/arquitectura.png (mermaid-cli si está
+    disponible; si no, deja el .mmd y una nota). (b) VERIFY — Los bloques Mermaid
+    renderizan sin error en GitHub (valida con mermaid-cli o un visor). (c) DOCS —
+    El propio documento.'
+  scope:
+  - README.md
+  - docs/entrega.md
+  - docs/bond.http
+  - docs/api.md
+  - docs/arquitectura.md
+  - docs/arquitectura.mmd
+  - docs/arquitectura.png
+  depends_on:
+  - T072
+  - T057
+  - T058
+  - T059
+  - T060
+  - T054
+  - T056
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: docs
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
