@@ -626,3 +626,40 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T018
+  title: 'privacy/llm_redact.py: tachado de nombres con Ollama local, por lotes, con
+    conservación ante fallo'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa needs_llm(description) -> bool (2+ palabras capitalizadas
+    o en mayúsculas consecutivas de ≥3 letras que no coincidan con merchants.classify
+    y que no sean palabras de una STOPLIST de términos bancarios: SPEI, TRANSF, PAGO,
+    CARGO, ABONO, REF, COMPRA, DEPOSITO, RETIRO, CAJERO, TDC, TDD); redact_batch(descriptions:
+    list[str]) -> list[str]: agrupa en lotes de ≤12, prompt fijo en español con instrucciones
+    estrictas (''Reemplaza nombres de personas por [NOMBRE] y direcciones personales
+    por [DIRECCION]. NO toques comercios, montos, fechas ni códigos. Devuelve JSON
+    array de strings del mismo largo''), llama ollama.generate; valida la respuesta:
+    mismo número de elementos, cada salida conserva todos los dígitos y símbolos $
+    de la entrada; si falla la validación o generate devuelve None, conserva la entrada
+    original. Devuelve también conteo de [NOMBRE]/[DIRECCION] aplicados. (b) VERIFY
+    — pytest tests/test_privacy_llm.py -q (escríbelo con monkeypatch de ollama.generate:
+    respuesta válida tacha; respuesta con largo distinto conserva; None conserva;
+    needs_llm True para ''TRANSF DE JUAN PEREZ LOPEZ'' y False para ''NETFLIX.COM'').
+    (c) DOCS — Docstring del módulo con el prompt exacto, las reglas de validación
+    y por qué no es la única barrera.'
+  scope:
+  - src/bond/privacy/llm_redact.py
+  - tests/test_privacy_llm.py
+  depends_on:
+  - T007
+  - T013
+  test_paths:
+  - tests/test_privacy_llm.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
