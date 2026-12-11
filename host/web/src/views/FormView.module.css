@@ -1,0 +1,95 @@
+/* Generic mini-app form; mobile first, uses the tokens from theme.css. */
+.form {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.field { display: grid; gap: 0.35rem; }
+.checkField { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 0.5rem; }
+
+.label { color: var(--color-ink); font-size: 0.9rem; font-weight: 600; }
+
+.input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.input:focus-visible,
+.checkbox:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 1px; }
+.input[aria-invalid="true"] { border-color: #b42318; }
+
+.checkbox { width: 1.25rem; height: 1.25rem; accent-color: var(--color-brand); }
+
+.error { color: #b42318; font-size: 0.85rem; }
+.hint { margin: 0; color: var(--color-muted); }
+
+.subform {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.8rem;
+}
+
+.legend { padding-inline: 0.35rem; font-weight: 700; }
+
+.childList { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+
+.childRow {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.85rem;
+  border-radius: 0.7rem;
+  background: var(--color-brand-soft);
+}
+
+.childFields { display: grid; gap: 0.75rem; }
+
+.computed {
+  display: block;
+  min-height: 2.75rem;
+  padding: 0.55rem 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.totals { display: grid; gap: 0.35rem; margin: 0; padding: 0.85rem 1rem; border-radius: 0.8rem; background: var(--color-brand-soft); }
+.totalRow { display: flex; justify-content: space-between; gap: 1rem; }
+.totalRow dt { color: var(--color-muted); }
+.totalRow dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 700; }
+.totalRow:last-child dd { font-size: 1.15rem; }
+
+.formError { margin: 0; color: #b42318; font-weight: 600; }
+.formOk { margin: 0; color: var(--color-brand); font-weight: 600; }
+
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem; }
+
+.primary,
+.secondary {
+  min-height: 2.75rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary { border: 0; background: var(--color-brand); color: #fff; }
+.secondary { justify-self: start; border: 1px solid var(--color-brand); background: var(--color-surface); color: var(--color-brand); }
+.primary:disabled,
+.secondary:disabled { opacity: 0.6; cursor: progress; }
+
+@media (min-width: 700px) {
+  .childFields { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+  .childRow { grid-template-columns: 1fr auto; align-items: end; }
+}
