@@ -9454,11 +9454,11 @@ tasks:
   agents: []
   tier: standard
   kind: tests
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T071
   claimed_at: '2026-12-11T06:37:13+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:42:48+00:00'
   agent: claude
   route:
     mode: router
@@ -9488,6 +9488,106 @@ tasks:
     =========================== short test summary info ============================\n\
     FAILED tests/test_e2e_core.py::test_demo_run_end_to_end - AssertionError: mis...\n\
     1 failed, 1 xfailed, 1 warning in 3.61s"
+  handoff:
+    files:
+    - docs/e2e.md
+    - tests/test_e2e_core.py
+    commits:
+    - 'test(e2e): map fee types and confirm cancellation on a run with a user profile'
+    - 'test(e2e): add dry end-to-end core test and e2e docs'
+    notes: "# T071 handoff: tests/test_e2e_core.py + docs/e2e.md\n\n## Built\n- `tests/test_e2e_core.py`\
+      \ (marked `pytest.mark.e2e`):\n  - `test_demo_run_end_to_end`:\n    1. POST\
+      \ /runs demo, poll GET /runs/{id} until `done` (≤30 s).\n    2. The report contains\
+      \ every leak in `expected.json`.\n    3. Actions include `cancel_email` and\
+      \ `claim_email`.\n    4. A second run (multipart upload of the same CSVs with\
+      \ a synthetic profile): confirming one of its cancellations gives `sent` and\
+      \ 1 `.eml` in outbox.\n    5. Propose + publish gives a local url, GET /a/{id}/spec\
+      \ is 200, edit gives version 2.\n\n    Prints timings with `-s`.\n  - `test_demo_run_proposes_miniapp`:\
+      \ non-strict `xfail` for the data gap below.\n  - Fixture `client`: dry env,\
+      \ file SQLite under tmp_path, chdir to tmp_path, cleanup of `routes_apps._local_hosts`.\n\
+      \  - Helpers: `start_demo_run(client) -> str`, `start_upload_run(client) ->\
+      \ str`, `wait_finished(client, run_id) -> dict`, `add_replaceable_leak(run_id)\
+      \ -> str`.\n- `docs/e2e.md`: the sequence, the environment, the known gaps,\
+      \ and timings (only the 3.61 s Cauce measured in attempt 1).\n\n## Attempt 2\
+      \ fixes\n- Attempt 1 failed at the report check: `expected.json` uses English\
+      \ fee types (`account_maintenance`, `annual_fee`), `leaks.fees` uses Spanish\
+      \ ones (`manejo_de_cuenta`, `anualidad`). The test now maps them (`FEE_TYPES`).\n\
+      - Fixed in advance (never reached in attempt 1): a demo cancellation can't be\
+      \ sent. The demo path uses an empty `UserProfile` and every `email_contact`\
+      \ in `data/cancel_steps.yaml` is empty, so `to=\"\"` with `missing_fields` and\
+      \ confirm gives `failed`. The confirm step now uses a second run uploaded with\
+      \ name/email/last4.\n\n## NOT VERIFIED\nPytest and venv commands needed approval\
+      \ in this session too, so I didn't run anything after the fix (only a syntax\
+      \ check). Steps 3–7 were checked by reading the code, not by running them. Run\
+      \ `pytest tests/test_e2e_core.py -q -s` and copy the timings into docs/e2e.md.\n\
+      \n## Left undone\n- No replaceable SaaS in `data/synthetic`, so no `replace_with_miniapp`\
+      \ in the demo run. The test adds an Alegra leak to the run instead. Real fix\
+      \ (out of scope): add one (e.g. Alegra, software) to `scripts/gen_synthetic.py`\
+      \ and regenerate.\n- The demo run can't produce a sendable cancellation (empty\
+      \ profile + no merchant contacts). Possible fix in `routes_upload.py`: accept\
+      \ `name/email/last4` in the demo JSON body, or use a synthetic default profile.\n\
+      - The `e2e` marker is not registered in `pyproject.toml`, so pytest warns about\
+      \ an unknown mark.\n\n## Lessons\n- `data/synthetic/expected.json` names fee\
+      \ types in English (`account_maintenance`, `annual_fee`); `leaks.fees` uses\
+      \ Spanish (`manejo_de_cuenta`, `anualidad`) and merchant `Comisión bancaria:\
+      \ <label>`. Map them before comparing.\n- `POST /runs {\"demo\": true}` runs\
+      \ with an empty `UserProfile`, and every `email_contact` in `data/cancel_steps.yaml`\
+      \ is empty, so demo cancellations have no recipient and confirm as `failed`.\
+      \ To test sending, upload the CSVs as multipart with `name`, `email` and `last4`.\n\
+      - `data/synthetic` has no SaaS in `replace.evaluator.FAMILIES`, so a demo run\
+      \ never yields `replace_with_miniapp`.\n- `storage.save_leaks` replaces the\
+      \ run's whole leak list; load and append to add one.\n- Fixtures that use the\
+      \ local mini-app runtime must dispose `routes_apps._local_hosts` and call `storage.init_db(\"\
+      sqlite:///:memory:\")` at teardown.\n- Point `OLLAMA_URL` at `http://127.0.0.1:9`\
+      \ in tests so the privacy step fails fast with no network."
+    card: '```
+
+      INTERFACE CARD: T071 · tests/test_e2e_core.py + docs/e2e.md
+
+      Provides: dry e2e test of the core flow, marked pytest.mark.e2e. NOT yet run
+      (see Status).
+
+      Constants: SYNTHETIC_DIR, EXPECTED (expected.json), DEMO_USER, RUN_TIMEOUT_S
+      (30), FINISHED, FEE_TYPES (EN→ES fee map), leak_key(leak: dict) -> tuple[str,
+      str]
+
+      Fixture: client(monkeypatch, tmp_path) -> TestClient. Dry env, file SQLite in
+      tmp_path, chdir there. Teardown disposes routes_apps._local_hosts and calls
+      storage.init_db("sqlite:///:memory:").
+
+      Helpers: start_demo_run(client) -> str (POST /runs {"demo": true}); start_upload_run(client)
+      -> str (multipart CSVs + name, email, last4).
+
+      wait_finished(client, run_id) -> dict (polls GET /runs/{id} until done, ≤RUN_TIMEOUT_S);
+      add_replaceable_leak(run_id) -> str (adds an Alegra leak).
+
+      Endpoints: POST /runs, GET /runs/{id}, GET report, GET actions, POST confirm,
+      POST propose, POST publish, GET /a/{id}/spec, POST edit.
+
+      test_demo_run_end_to_end: report has all expected.json leaks; actions include
+      cancel_email and claim_email; upload-run cancel confirm gives sent + 1 .eml
+      in outbox; propose+publish gives local url; spec 200; edit gives version 2.
+
+      test_demo_run_proposes_miniapp: non-strict xfail (no SaaS in data/synthetic,
+      so no replace_with_miniapp).
+
+      Caution: demo run has empty UserProfile and empty email_contact, so confirm
+      gives failed. Send only from an upload run.
+
+      Caution: storage.save_leaks replaces the whole list, so load, append, then save.
+      Set OLLAMA_URL=http://127.0.0.1:9. e2e mark is not registered in pyproject.toml.
+
+      Status: pytest and timings unverified. Only 3.61 s (Cauce, attempt 1) was measured.
+      Run pytest tests/test_e2e_core.py -q -s, then fill in docs/e2e.md.
+
+      ```'
+  tokens:
+    input: 108
+    output: 27683
+    cache_read: 3355921
+    cache_write: 150536
+    sessions: 1
+  duration_min: 5.6
 - id: T072
   title: 'scripts/demo.sh + make demo: genera datos, arranca core, web y host local,
     abre el navegador'
@@ -11717,3 +11817,66 @@ memory:
   - infra
   source: T072
   at: '2026-12-11T06:39:51+00:00'
+- id: M150
+  text: '`data/synthetic/expected.json` names fee types in English (`account_maintenance`,
+    `annual_fee`); `leaks.fees` uses Spanish (`manejo_de_cuenta`, `anualidad`) and
+    merchant `Comisión bancaria: <label>`. Map them before comparing.'
+  paths:
+  - tests/test_e2e_core.py
+  - docs/e2e.md
+  kinds:
+  - tests
+  source: T071
+  at: '2026-12-11T06:42:48+00:00'
+- id: M151
+  text: '`POST /runs {"demo": true}` runs with an empty `UserProfile`, and every `email_contact`
+    in `data/cancel_steps.yaml` is empty, so demo cancellations have no recipient
+    and confirm as `failed`. To test sending, upload the CSVs as multipart with `name`,
+    `email` and `last4`.'
+  paths:
+  - tests/test_e2e_core.py
+  - docs/e2e.md
+  kinds:
+  - tests
+  source: T071
+  at: '2026-12-11T06:42:48+00:00'
+- id: M152
+  text: '`data/synthetic` has no SaaS in `replace.evaluator.FAMILIES`, so a demo run
+    never yields `replace_with_miniapp`.'
+  paths:
+  - tests/test_e2e_core.py
+  - docs/e2e.md
+  kinds:
+  - tests
+  source: T071
+  at: '2026-12-11T06:42:48+00:00'
+- id: M153
+  text: '`storage.save_leaks` replaces the run''s whole leak list; load and append
+    to add one.'
+  paths:
+  - tests/test_e2e_core.py
+  - docs/e2e.md
+  kinds:
+  - tests
+  source: T071
+  at: '2026-12-11T06:42:48+00:00'
+- id: M154
+  text: Fixtures that use the local mini-app runtime must dispose `routes_apps._local_hosts`
+    and call `storage.init_db("sqlite:///:memory:")` at teardown.
+  paths:
+  - tests/test_e2e_core.py
+  - docs/e2e.md
+  kinds:
+  - tests
+  source: T071
+  at: '2026-12-11T06:42:48+00:00'
+- id: M155
+  text: Point `OLLAMA_URL` at `http://127.0.0.1:9` in tests so the privacy step fails
+    fast with no network.
+  paths:
+  - tests/test_e2e_core.py
+  - docs/e2e.md
+  kinds:
+  - tests
+  source: T071
+  at: '2026-12-11T06:42:48+00:00'
