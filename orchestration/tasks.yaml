@@ -2272,3 +2272,39 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T069
+  title: web/ pantalla Resumen + App.tsx con los 7 pasos conectados
+  description: Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa src/screens/Summary.tsx (ahorro anual, acciones ejecutadas,
+    apps creadas, costo del run en tokens, botón 'Analizar otros estados') y reescribe
+    src/App.tsx para renderizar la pantalla según store.step con el Step indicator,
+    encabezado con logo de texto 'Bond' y pie con el aviso de privacidad. Maneja estados
+    de error globales (run failed ⇒ pantalla de error con reintentar) y carga. (b)
+    VERIFY — npm test -- --run pasa completo; flujo manual con 'Probar con datos de
+    ejemplo' contra la API en dry recorre los 7 pasos sin recargar. (c) DOCS — web/README.md
+    sección 'Flujo' con captura o descripción de cada paso.
+  scope:
+  - web/src/screens/Summary.tsx
+  - web/src/screens/Summary.module.css
+  - web/src/App.tsx
+  - web/src/App.test.tsx
+  - web/src/components/StepHeader.tsx
+  - web/src/components/ErrorScreen.tsx
+  - web/README.md
+  depends_on:
+  - T063
+  - T064
+  - T065
+  - T066
+  - T067
+  - T068
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
