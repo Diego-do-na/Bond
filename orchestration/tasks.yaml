@@ -5375,11 +5375,21 @@ tasks:
   agents: []
   tier: light
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-copilot
+  branch: task/T046
+  claimed_at: '2026-12-11T06:05:04+00:00'
   done_at: null
+  agent: copilot
+  route:
+    mode: router
+    score: 6.973
+    tier: light
+    kind: frontend
+    reasons:
+    - unlocks 2 (+4.8)
+    - frontend is a strength (+2.5)
+    - history on frontend (+0.6)
 - id: T047
   title: 'host/web: formulario genérico con subformulario de tablas hijas y validación'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
