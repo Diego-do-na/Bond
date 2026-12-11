@@ -10346,11 +10346,22 @@ tasks:
   agents: []
   tier: heavy
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: Angel Landin-claude
+  branch: task/T077
+  claimed_at: '2026-12-11T17:55:58+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 16.529
+    tier: heavy
+    kind: backend
+    reasons:
+    - unlocks 40 (+16.1)
+    - backend is a strength (+2.5)
+    - heavy task for cost 4 agent (-0.5)
+    - history on backend (-0.0)
 - id: T078
   title: 'Datos sintéticos v2: Alegra, prueba gratis, USD con comisión, música duplicada,
     ingresos y anomalía'
