@@ -11296,6 +11296,26 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (-0.4)
+  attempts: 1
+  last_failure: "[2026-12-11T23:33:46+00:00] declared tests failed:\nstr | None =\
+    \ None,\n        limit: int = Query(50, ge=1, le=500),\n        offset: int =\
+    \ Query(0, ge=0),\n    ):\n        items = []\n        for entry in agents_registry.activity(agent=agent,\
+    \ run_id=run_id, limit=limit, offset=offset):\n            items.append({**entry,\
+    \ \"type\": _ACTIVITY_TYPES.get(entry[\"type\"], entry[\"type\"])})\n>       return\
+    \ ActivityList.model_validate({\"items\": items})\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\
+    E       pydantic_core._pydantic_core.ValidationError: 2 validation errors for\
+    \ ActivityList\nE       items.0.data\nE         Extra inputs are not permitted\
+    \ [type=extra_forbidden, input_value={'output': {'text': 'list...al_amount': '120.00'}]}},\
+    \ input_type=dict]\nE           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\n\
+    E       items.1.data\nE         Extra inputs are not permitted [type=extra_forbidden,\
+    \ input_value={'tool': 'ping', 'output': {'ok': True}}, input_type=dict]\nE  \
+    \         For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\n\
+    \n/home/TropicGecko/Desktop/Deskathon/task-T086/src/bond/api/v2/routes_agents.py:59:\
+    \ ValidationError\n------------------------------ Captured log call -------------------------------\n\
+    ERROR    bond.api.errors:errors.py:72 Unhandled API exception: ValidationError\n\
+    =========================== short test summary info ============================\n\
+    FAILED tests/test_agents_registry.py::test_api_list_patch_and_activity - pyda...\n\
+    1 failed, 6 passed in 3.85s"
 - id: T087
   title: Carpeta vigilada y re-análisis programado
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
