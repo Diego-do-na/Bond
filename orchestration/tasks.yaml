@@ -273,11 +273,21 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T004
+  claimed_at: '2026-12-11T04:32:34+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 18.511
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 45 (+16.6)
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
 - id: T005
   title: 'core/config.py: carga de .env y modo dry/live + core/ledger.py: registro
     de tokens y costo por llamada, agente y run'
