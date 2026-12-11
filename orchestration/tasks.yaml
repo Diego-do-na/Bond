@@ -56,11 +56,11 @@ tasks:
   agents: []
   tier: standard
   kind: infra
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T001
   claimed_at: '2026-12-11T04:25:09+00:00'
-  done_at: null
+  done_at: '2026-12-11T04:32:30+00:00'
   agent: claude
   route:
     mode: router
@@ -70,6 +70,99 @@ tasks:
     reasons:
     - unlocks 63 (+18.0)
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - .env.example
+    - .gitignore
+    - AGENTS.md
+    - Makefile
+    - conftest.py
+    - host/__init__.py
+    - pyproject.toml
+    - requirements-dev.txt
+    - requirements.txt
+    - scripts/check_all.sh
+    - src/bond/__init__.py
+    - src/bond/actions/__init__.py
+    - src/bond/agents/__init__.py
+    - src/bond/api/__init__.py
+    - src/bond/core/__init__.py
+    - src/bond/ingest/__init__.py
+    - src/bond/leaks/__init__.py
+    - src/bond/privacy/__init__.py
+    - src/bond/replace/__init__.py
+    - src/bond/replace/examples/__init__.py
+    - tests/__init__.py
+    - tests/test_smoke.py
+    commits:
+    - 'chore(scaffold): default ollama url to localhost'
+    - 'chore(scaffold): make check script executable and set asyncio loop scope'
+    - 'feat(scaffold): backend package, pytest config and check script'
+    notes: "# T001 handoff: backend scaffold (done)\n\n## Built\npyproject.toml, requirements(-dev).txt,\
+      \ conftest.py, Makefile, .env.example, .gitignore,\nscripts/check_all.sh, tests/test_smoke.py,\
+      \ AGENTS.md \"Cómo correr\".\nNo public functions.\n\nPackages created: bond,\
+      \ bond.core, bond.ingest, bond.privacy, bond.leaks, bond.actions,\nbond.replace,\
+      \ bond.replace.examples, bond.agents, bond.api, host, tests.\n\n## Verification\n\
+      - `pytest tests/test_smoke.py -q`: 11 passed.\n- `pytest --collect-only -q`:\
+      \ 27 tests collected, 15 collection errors; those shown are missing bond.* modules.\n\
+      - `bash scripts/check_all.sh`: runs, exits 2 on those collection errors (expected).\n\
+      - `pip install -e . -r requirements-dev.txt`: succeeded, but into Cauce's venv\
+      \ (see below).\n- Not run: `make install` and the other make targets (needed\
+      \ approval). No web/ apps exist yet.\n\n## Left to do (human)\n`pip` on PATH\
+      \ is Bond/orchestration/.venv. The install added the project dependencies there,\n\
+      plus an editable `bond` pointing at this worktree. Removing it needed approval:\n\
+      \n    /Users/diego/Desktop/Proyects/Bond/orchestration/.venv/bin/pip uninstall\
+      \ bond\n\n## Notes for later tasks\n- tests/test_core_llm.py imports `bond.core.ledger.Ledger`;\
+      \ SPEC lists ledger.py under agents/.\n- Tests call `bond.core.config.reset_settings()`.\n\
+      \n## Lessons\n- Do not `pip install` with the bare `pip` in agent sessions:\
+      \ it is Cauce's own venv; use `make install` (.venv).\n- pytest works without\
+      \ installing bond: pyproject sets pythonpath = [\"src\", \".\"].\n- Run commands\
+      \ from the worktree root without a `cd &&` prefix."
+    card: 'INTERFACE CARD: T001 backend scaffold
+
+      1. **Provides:** package `bond` (`src/bond/`) with empty subpackages `core`,
+      `ingest`, `privacy`, `leaks`, `actions`, `replace` (+ `replace/examples`), `agents`,
+      `api`; top-level packages `host` and `tests`. No public functions yet.
+
+      2. **Config files:** `pyproject.toml` (name=bond, requires-python>=3.11, `[tool.pytest.ini_options]`
+      pythonpath=[''src'',''.''], testpaths=[''tests'']), `requirements.txt`, `requirements-dev.txt`,
+      `.env.example` (SPEC 5.1 vars, commented).
+
+      3. **`conftest.py` (root):** `_SRC = ...` adds `src` to sys.path as a fallback.
+      Keep it otherwise empty.
+
+      4. **Makefile targets:** `make install`, `make test`, `make check`, `make demo`
+      (demo prints only ''pendiente''). Not run yet in T001.
+
+      5. **`bash scripts/check_all.sh`:** runs `pytest -q`, then `npm --prefix web
+      run build` if `web/package.json` exists, and the same for `host/web/package.json`.
+
+      6. **Smoke test:** `pytest tests/test_smoke.py -q` → 11 passed.
+
+      7. **Collection:** `pytest --collect-only -q` → 27 collected, 15 collection
+      errors, all missing `bond.*` modules. check_all.sh exits 2 until those exist.
+
+      8. **Caution:** never run bare `pip install`. That `pip` is Cauce''s venv (Bond/orchestration/.venv).
+      Use `make install`. pytest works without installing bond.
+
+      9. **Caution:** run commands from the worktree root, with no `cd &&` prefix.
+
+      10. **Caution:** do not modify the team''s existing tests in `tests/`. `tests/test_core_llm.py`
+      imports `bond.core.ledger.Ledger`, but SPEC lists ledger under agents/. Reconcile
+      this.
+
+      11. **Caution:** tests call `bond.core.config.reset_settings()`, so that function
+      must exist.
+
+      12. **Open human item:** uninstall the editable `bond` from the Cauce venv with
+      `/Users/diego/Desktop/Proyects/Bond/orchestration/.venv/bin/pip uninstall bond`.'
+  tokens:
+    input: 46
+    output: 13718
+    cache_read: 1580142
+    cache_write: 93112
+    sessions: 1
+  duration_min: 7.4
 - id: T002
   title: 'Scaffold frontend web/: Vite + React 18 + TypeScript + vitest + proxy a
     la API'
@@ -2546,3 +2639,93 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+memory:
+- id: M001
+  text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
+    own venv; use `make install` (.venv).'
+  paths:
+  - pyproject.toml
+  - requirements.txt
+  - requirements-dev.txt
+  - conftest.py
+  - Makefile
+  - .env.example
+  - .gitignore
+  - scripts/check_all.sh
+  - tests/test_smoke.py
+  - src/bond/__init__.py
+  - src/bond/core/__init__.py
+  - src/bond/ingest/__init__.py
+  - src/bond/privacy/__init__.py
+  - src/bond/leaks/__init__.py
+  - src/bond/actions/__init__.py
+  - src/bond/replace/__init__.py
+  - src/bond/replace/examples/__init__.py
+  - src/bond/agents/__init__.py
+  - src/bond/api/__init__.py
+  - host/__init__.py
+  - tests/__init__.py
+  - AGENTS.md
+  kinds:
+  - infra
+  source: T001
+  at: '2026-12-11T04:32:30+00:00'
+- id: M002
+  text: 'pytest works without installing bond: pyproject sets pythonpath = ["src",
+    "."].'
+  paths:
+  - pyproject.toml
+  - requirements.txt
+  - requirements-dev.txt
+  - conftest.py
+  - Makefile
+  - .env.example
+  - .gitignore
+  - scripts/check_all.sh
+  - tests/test_smoke.py
+  - src/bond/__init__.py
+  - src/bond/core/__init__.py
+  - src/bond/ingest/__init__.py
+  - src/bond/privacy/__init__.py
+  - src/bond/leaks/__init__.py
+  - src/bond/actions/__init__.py
+  - src/bond/replace/__init__.py
+  - src/bond/replace/examples/__init__.py
+  - src/bond/agents/__init__.py
+  - src/bond/api/__init__.py
+  - host/__init__.py
+  - tests/__init__.py
+  - AGENTS.md
+  kinds:
+  - infra
+  source: T001
+  at: '2026-12-11T04:32:30+00:00'
+- id: M003
+  text: Run commands from the worktree root without a `cd &&` prefix.
+  paths:
+  - pyproject.toml
+  - requirements.txt
+  - requirements-dev.txt
+  - conftest.py
+  - Makefile
+  - .env.example
+  - .gitignore
+  - scripts/check_all.sh
+  - tests/test_smoke.py
+  - src/bond/__init__.py
+  - src/bond/core/__init__.py
+  - src/bond/ingest/__init__.py
+  - src/bond/privacy/__init__.py
+  - src/bond/leaks/__init__.py
+  - src/bond/actions/__init__.py
+  - src/bond/replace/__init__.py
+  - src/bond/replace/examples/__init__.py
+  - src/bond/agents/__init__.py
+  - src/bond/api/__init__.py
+  - host/__init__.py
+  - tests/__init__.py
+  - AGENTS.md
+  kinds:
+  - infra
+  source: T001
+  at: '2026-12-11T04:32:30+00:00'
