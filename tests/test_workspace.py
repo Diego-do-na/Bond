@@ -177,10 +177,9 @@ def test_overview_over_synthetic_corpus():
     assert model.next_avoidable is not None and model.next_avoidable.date >= date(2026, 12, 11)
 
 
-def test_overview_endpoint(monkeypatch):
+def test_overview_endpoint():
     from bond.api.app import create_app
 
-    # in-memory sqlite is per-connection: share one connection across request threads
     make_run("r1", monthly("Canva", "Suscripciones", ["149.00"] * 4, start="2026-08-14"), [leak("a", "Canva", "1788.00")])
     client = TestClient(create_app())
     body = client.get("/v2/overview").json()

@@ -21,7 +21,9 @@ def get_overview(period: PeriodKind | None = None, ref: str | None = None):
     try:
         selected = workspace.parse_period(period, ref)
     except workspace.NoData:
-        return JSONResponse(404, error_body("no_data", "Todavía no hay estados de cuenta analizados."))
+        return JSONResponse(
+            status_code=404, content=error_body("no_data", "Todavía no hay estados de cuenta analizados.")
+        )
     except ValueError:
-        return JSONResponse(422, error_body("invalid_period", "El periodo no es válido."))
+        return JSONResponse(status_code=422, content=error_body("invalid_period", "El periodo no es válido."))
     return Overview(**workspace.overview(selected))
