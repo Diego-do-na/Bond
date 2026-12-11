@@ -1266,3 +1266,34 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T038
+  title: 'replace/crud.py: list/get/create/update/delete genéricos con validación
+    y campos computed'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa list_rows(appdb, table, *, q=None, limit=100, offset=0),
+    get_row, create_row(data), update_row(id, data), delete_row(id): valida por Field
+    (required, tipo, options, ref existente), ignora computed en escritura y los calcula
+    en lectura con formulas.evaluate (incluye sum sobre tabla hija por ref); errores
+    ValidationError con mensajes en español; búsqueda q sobre campos text. Devuelve
+    dicts JSON-serializables (Decimal → str con 2 decimales, date → ISO). (b) VERIFY
+    — pytest tests/test_replace_crud.py -q (escríbelo: crear cotización con 2 partidas
+    en COTIZADOR y leerla devuelve subtotal, iva y total exactos; required faltante
+    ⇒ ValidationError; ref inexistente ⇒ ValidationError). (c) DOCS — Docstring del
+    módulo con firmas y formato de error.'
+  scope:
+  - src/bond/replace/crud.py
+  - tests/test_replace_crud.py
+  depends_on:
+  - T037
+  - T034
+  test_paths:
+  - tests/test_replace_crud.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
