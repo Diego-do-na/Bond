@@ -3639,11 +3639,22 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: Angel Landin-claude
+  branch: task/T032
+  claimed_at: '2026-12-11T05:59:04+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 9.699
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 6 (+8.4)
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
+    - history on backend (-0.1)
 - id: T033
   title: 'actions/executor.py: confirmar → enviar → actualizar Action → publicar evento'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
