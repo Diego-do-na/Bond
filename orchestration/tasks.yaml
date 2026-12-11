@@ -6372,11 +6372,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T048
   claimed_at: '2026-12-11T06:18:13+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:22:50+00:00'
   agent: claude
   route:
     mode: router
@@ -6385,6 +6385,107 @@ tasks:
     kind: frontend
     reasons:
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - host/web/README.md
+    - host/web/src/components/EditBox.tsx
+    - host/web/src/components/Nav.tsx
+    - host/web/src/format.ts
+    - host/web/src/print.css
+    - host/web/src/views/DetailView.module.css
+    - host/web/src/views/DetailView.tsx
+    - host/web/src/views/ListView.module.css
+    - host/web/src/views/ListView.test.tsx
+    - host/web/src/views/ListView.tsx
+    commits:
+    - 'feat(host-web): add printable detail view, nav bar and edit box'
+    - 'feat(host-web): add generic list view with search and typed columns'
+    notes: "# T048 handoff: host/web list, detail, nav, edit box\n\n## Built\n- `src/views/ListView.tsx`:\
+      \ `default ListView({ appId, spec, view, fetchRows?(q) => Promise<Row[]>, navigate?(hash),\
+      \ debounceMs? = 300 })`. Responsive table → cards below 640 px (CSS only, same\
+      \ DOM, `td[data-label]`). Debounced search. \"Nuevo\" → first form view of the\
+      \ table; row click → `#/apps/{id}/{detail}/{rowId}` (or the form with the row\
+      \ if there is no detail view).\n  - `searchRows(appId, table, q): Promise<Row[]>`:\
+      \ `GET /apps/{id}/{table}?q=`; empty q goes through `loadRows`.\n- `src/views/DetailView.tsx`:\
+      \ `default DetailView({ appId, spec, view, rowId, navigate? })`. Field/value\
+      \ `dl`, one table per child table, buttons Volver / Editar / Imprimir (`window.print()`),\
+      \ root has `.print-root`.\n- `src/components/Nav.tsx`: `default Nav({ appId,\
+      \ spec, current? })`; `navEntries(spec): NavEntry[]` (mirrors `views.nav`);\
+      \ `viewHref(appId, viewName, rowId?)`; `parseAppHash(hash): { appId, viewName,\
+      \ rowId? } | null`; `findView(spec, table, kind)`.\n- `src/components/EditBox.tsx`:\
+      \ `default EditBox({ appId, onApplied(spec) })`: `edit()` → \"Aplicando…\" →\
+      \ `getSpec()` → \"Listo: versión N\".\n- `src/format.ts`: `formatMoney`, `formatNumber`,\
+      \ `formatDate` (dd/mm/yyyy), `formatBool` (✓/—), `formatValue(spec, table, field,\
+      \ value, refLabels?)`, `isMoneyField`, `viewFields(table, columns)`, `childTables(spec,\
+      \ table)`.\n- `src/print.css`: global styles for Nav/EditBox plus `@media print`\
+      \ (`.no-print`, `.print-root`).\n\n## Not done (blocked by scope)\n- **App.tsx\
+      \ integration and router**: `src/App.tsx` and `src/router.tsx` are not in this\
+      \ task's scope, so they are not wired. The router regex rejects the third segment\
+      \ `/{rowId}`. To wire it: in App use `parseAppHash(window.location.hash)` (listening\
+      \ to `hashchange`) instead of `useHashRoute`; keep `spec` in state; render `<Nav\
+      \ appId spec current={viewName}/>`, then by `view.kind`: `ListView`, `FormView`\
+      \ (`rowId`, `onSaved={(row) => location.hash = viewHref(appId, detail?.name\
+      \ ?? list.name, row.id)}`), `DetailView` (`rowId` required); then `<EditBox\
+      \ appId onApplied={setSpec}/>`. Re-derive `view` from the new spec after an\
+      \ edit.\n- `api.listRows` has no `q` param, so `ListView.searchRows` repeats\
+      \ the URL logic of `api.ts`. Move it into `api.ts` when someone owns that file.\n\
+      - Tests and build were **not run** here: npm wasn't on PATH in the agent sandbox.\n\
+      - Manual 375 px / print / \"agrega campo descuento\" checks need App wiring\
+      \ first.\n\n## Lessons\n- `host/web` tests can inject data with the `fetchRows`/`navigate`\
+      \ props on ListView instead of mocking `fetch`.\n- Global chrome and print styles\
+      \ live in `host/web/src/print.css`; mark screen-only UI with `.no-print` and\
+      \ the printable root with `.print-root`.\n- Detail/edit routes use `#/apps/{id}/{view}/{rowId}`;\
+      \ build them with `viewHref` from `components/Nav.tsx`."
+    card: '```
+
+      host/web T048 UI (list, detail, nav, edit box). App.tsx and router.tsx are NOT
+      wired (out of scope); the components are standalone.
+
+      ListView: default ListView({ appId, spec, view, fetchRows?(q), navigate?(hash),
+      debounceMs? = 300 }). Table becomes cards below 640px (CSS, td[data-label]).
+
+      searchRows(appId, table, q): Promise<Row[]> calls GET /apps/{id}/{table}?q=;
+      empty q goes through loadRows.
+
+      DetailView: default DetailView({ appId, spec, view, rowId, navigate? }). Buttons
+      Volver / Editar / Imprimir (window.print()); root has class .print-root.
+
+      Nav: default Nav({ appId, spec, current? }); navEntries(spec): NavEntry[]; viewHref(appId,
+      viewName, rowId?); parseAppHash(hash): { appId, viewName, rowId? } | null; findView(spec,
+      table, kind).
+
+      EditBox: default EditBox({ appId, onApplied(spec) }). edit() shows "Aplicando…",
+      then getSpec(), then "Listo: versión N".
+
+      format.ts: formatMoney / formatNumber / formatDate (dd/mm/yyyy) / formatBool
+      (✓ / —) take (value: unknown); formatValue(spec, table, field, value, refLabels?);
+      isMoneyField; viewFields(table, columns); childTables(spec, table).
+
+      Detail and edit routes are #/apps/{id}/{view}/{rowId}; always build them with
+      viewHref, never by string concatenation.
+
+      CAUTION: the router regex rejects the third segment /{rowId}. To wire it, use
+      parseAppHash on hashchange instead of useHashRoute, keep spec in state, and
+      re-derive view after each edit.
+
+      CAUTION: api.listRows has no q param, so searchRows repeats api.ts URL logic;
+      move it into api.ts when that file has an owner.
+
+      CAUTION: print styles live in src/print.css; mark screen-only UI with .no-print.
+      Tests inject data via fetchRows/navigate props rather than mocking fetch.
+
+      CAUTION: npm tests, npm run build, the 375px check, print check, and "agrega
+      campo descuento" check have NOT been run (npm not on PATH; they need App wiring
+      first).
+
+      ```'
+  tokens:
+    input: 64
+    output: 34563
+    cache_read: 2250422
+    cache_write: 85054
+    sessions: 1
+  duration_min: 4.6
 - id: T049
   title: 'agents/policy.py: reglas duras de decisión por fuga (sin LLM)'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -10908,3 +11009,57 @@ memory:
   - docs
   source: T073
   at: '2026-12-11T06:22:06+00:00'
+- id: M138
+  text: '`host/web` tests can inject data with the `fetchRows`/`navigate` props on
+    ListView instead of mocking `fetch`.'
+  paths:
+  - host/web/src/views/ListView.tsx
+  - host/web/src/views/ListView.module.css
+  - host/web/src/views/ListView.test.tsx
+  - host/web/src/format.ts
+  - host/web/src/views/DetailView.tsx
+  - host/web/src/views/DetailView.module.css
+  - host/web/src/components/Nav.tsx
+  - host/web/src/components/EditBox.tsx
+  - host/web/src/print.css
+  - host/web/README.md
+  kinds:
+  - frontend
+  source: T048
+  at: '2026-12-11T06:22:50+00:00'
+- id: M139
+  text: Global chrome and print styles live in `host/web/src/print.css`; mark screen-only
+    UI with `.no-print` and the printable root with `.print-root`.
+  paths:
+  - host/web/src/views/ListView.tsx
+  - host/web/src/views/ListView.module.css
+  - host/web/src/views/ListView.test.tsx
+  - host/web/src/format.ts
+  - host/web/src/views/DetailView.tsx
+  - host/web/src/views/DetailView.module.css
+  - host/web/src/components/Nav.tsx
+  - host/web/src/components/EditBox.tsx
+  - host/web/src/print.css
+  - host/web/README.md
+  kinds:
+  - frontend
+  source: T048
+  at: '2026-12-11T06:22:50+00:00'
+- id: M140
+  text: Detail/edit routes use `#/apps/{id}/{view}/{rowId}`; build them with `viewHref`
+    from `components/Nav.tsx`.
+  paths:
+  - host/web/src/views/ListView.tsx
+  - host/web/src/views/ListView.module.css
+  - host/web/src/views/ListView.test.tsx
+  - host/web/src/format.ts
+  - host/web/src/views/DetailView.tsx
+  - host/web/src/views/DetailView.module.css
+  - host/web/src/components/Nav.tsx
+  - host/web/src/components/EditBox.tsx
+  - host/web/src/print.css
+  - host/web/README.md
+  kinds:
+  - frontend
+  source: T048
+  at: '2026-12-11T06:22:50+00:00'
