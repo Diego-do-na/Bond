@@ -5350,11 +5350,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: AaronHero03-agy
   branch: task/T052
   claimed_at: '2026-12-11T05:54:20+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:58:35+00:00'
   agent: agy
   route:
     mode: router
@@ -5363,6 +5363,91 @@ tasks:
     kind: backend
     reasons:
     - unlocks 8 (+9.5)
+  handoff:
+    files:
+    - src/bond/agents/negotiator.py
+    - tests/test_agents_negotiator.py
+    commits:
+    - 'feat(agents): implement Negotiator specialist with policy-locked kind and email
+      tools'
+    notes: "# T052 handoff: agents/negotiator.py\n\n## What was built\n- Implemented\
+      \ `Negotiator(Agent)` in `src/bond/agents/negotiator.py` and its test suite\
+      \ in `tests/test_agents_negotiator.py`.\n- Rule enforced and documented in module\
+      \ docstring: **el LLM no decide el kind**. `policy.decide(leak, feasibility)`\
+      \ always determines `Action.kind`; in `live` mode `llm.complete(..., tier=\"\
+      light\")` is only used to polish email tone (with user PII masked and restored),\
+      \ never to choose or alter `kind`.\n\n## Public API\n- `bond.agents.negotiator.Negotiator(bus:\
+      \ EventBus, run_id: str)` (`Agent` subclass, `name=\"negotiator\"`, `tier=\"\
+      light\"`):\n  - `async run(input: dict) -> dict`\n  - Input keys: `leak` (`Leak\
+      \ | dict`), `feasibility` (`Feasibility | dict | None`, optional), `user` (`UserProfile\
+      \ | dict | None`, optional), `app_spec_id` / `spec_id` (`str | None`, optional\
+      \ for `replace_with_miniapp`).\n  - Output dict: `{\"action_id\", \"leak_id\"\
+      , \"merchant\", \"kind\", \"status\", \"rationale\", \"confidence\", \"action\"\
+      , \"text\"}`.\n  - Persists `Action(id=\"act_<sha1(run_id|leak_id)[:16]>\",\
+      \ leak_id=leak.id, kind=decision.kind, status=\"proposed\", rationale=decision.rationale_es,\
+      \ payload=..., executed_at=None, result=None)` via `storage.save_action(run_id,\
+      \ action)`.\n  - Emits `decision` event with `\"{merchant} → {kind} ({label_es}):\
+      \ {rationale_es}\"`.\n- `bond.agents.negotiator.build_tools(negotiator: Negotiator)\
+      \ -> ToolRegistry`:\n  - `lookup_cancel_steps(merchant: str) -> dict` (wraps\
+      \ `bond.actions.steps.lookup`)\n  - `draft_cancel_email(leak_id: str) -> dict`\
+      \ (wraps `bond.actions.cancel_email.build_cancel`)\n  - `draft_claim_email(leak_id:\
+      \ str) -> dict` (wraps `bond.actions.claim_email.build_claim`)\n- `bond.agents.negotiator.SYSTEM_PROMPT_ES:\
+      \ str`\n\n## Decisions & Notes\n- `Action.id` is `f\"act_{sha1(f'{run_id}|{leak_id}')[:16]}\"\
+      `, ensuring global uniqueness across runs and deterministic idempotency within\
+      \ a run.\n- `feasibility` accepts either a `Feasibility` model or a `dict` (e.g.\
+      \ `Builder` output), adapted via `_FeasibilityAdapter`.\n- For `replace_with_miniapp`,\
+      \ `payload` carries `{\"app_spec_id\": ..., \"family\": ..., \"reason_es\":\
+      \ ...}` (with `app_spec_id=None` if not yet proposed, so `Coordinator` can update\
+      \ it after `Builder` finishes).\n- In `live` mode, `Negotiator._polish_email_live`\
+      \ masks `user.name`, `user.email`, and `user.last4` before calling `llm.complete`,\
+      \ verifies required placeholders (`[ÚLTIMOS 4 DÍGITOS]`, `[TU NOMBRE]`) are\
+      \ preserved, restores original values, regenerates `body_html`, and falls back\
+      \ to the template draft on any LLM error.\n- Nothing left undone in T052 scope.\n\
+      \n## Lessons\n- `Action` in `bond.core.models` has no defaults for `executed_at`\
+      \ and `result`; always pass `executed_at=None, result=None` explicitly.\n- Derive\
+      \ `Action.id` from `(run_id, leak_id)` (e.g. `act_<sha1[:16]>`) so it stays\
+      \ deterministic in dry mode while remaining globally unique across runs in SQLite.\n\
+      - When polishing emails in live mode, mask `UserProfile` fields before calling\
+      \ `llm.complete` so no unredacted user PII leaves the machine, and verify template\
+      \ placeholders survive the rewrite before accepting the output."
+    card: '**INTERFACE CARD — T052 (`src/bond/agents/negotiator.py`)**
+
+      - **Provides**: `Negotiator(Agent)` specialist (`name="negotiator"`, `tier="light"`)
+      that decides `Action.kind` via `policy.decide`, drafts action payloads, persists
+      `Action(status="proposed")` via `storage.save_action(run_id, action)`, and emits
+      a `decision` event (`"{merchant} → {kind} ({label_es}): {rationale_es}"`).
+
+      - **Class**: `Negotiator(bus: EventBus, run_id: str) -> None`
+
+      - **Entry point**: `await negotiator.run(input: dict) -> dict` (also defines
+      `dry_plan(input: dict) -> list[DryStep]`, `dry_output(input: dict, results:
+      dict[str, Any]) -> dict`, `decision_message(output: dict) -> str`).
+
+      - **Input dict**: `{"leak": Leak | dict, "feasibility": Feasibility | dict |
+      None, "user": UserProfile | dict | None, "app_spec_id" | "spec_id": str | None}`
+      (missing `leak` raises `AgentError`; `feasibility` dicts such as `Builder` output
+      are adapted automatically).
+
+      - **Output dict**: `{"action_id", "leak_id", "merchant", "kind", "status", "rationale",
+      "confidence", "action", "text"}`.
+
+      - **Tools & exports**: `build_tools(negotiator: Negotiator) -> ToolRegistry`
+      registers `lookup_cancel_steps(merchant: str) -> dict` (`actions.steps.lookup`),
+      `draft_cancel_email(leak_id: str) -> dict` (`actions.cancel_email.build_cancel`),
+      and `draft_claim_email(leak_id: str) -> dict` (`actions.claim_email.build_claim`);
+      also exports `SYSTEM_PROMPT_ES: str`.
+
+      - **Action IDs**: Deterministic within a run and unique across runs: `act_<sha1(f"{run_id}|{leak_id}")[:16]>`.
+
+      - **Miniapp payload**: For `replace_with_miniapp`, `payload` is `{"app_spec_id":
+      ..., "family": ..., "reason_es": ...}` (`app_spec_id` defaults to `None` so
+      `Coordinator` can update it after `Builder` finishes).
+
+      - **Caution — Policy lock**: **El LLM no decide el kind**; `policy.decide(leak,
+      feasibility)` always determines `Action.kind`. In `live` mode, `llm.complete(...,
+      tier="light")` only polishes email tone (skipped for `replace_with_miniapp`),
+      masks/restores `user.'
+  duration_min: 4.3
 - id: T053
   title: 'agents/builder.py: especialista que evalúa, propone y publica la mini-app'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -8200,3 +8285,35 @@ memory:
   - backend
   source: T056
   at: '2026-12-11T05:56:04+00:00'
+- id: M092
+  text: '`Action` in `bond.core.models` has no defaults for `executed_at` and `result`;
+    always pass `executed_at=None, result=None` explicitly.'
+  paths:
+  - src/bond/agents/negotiator.py
+  - tests/test_agents_negotiator.py
+  kinds:
+  - backend
+  source: T052
+  at: '2026-12-11T05:58:35+00:00'
+- id: M093
+  text: Derive `Action.id` from `(run_id, leak_id)` (e.g. `act_<sha1[:16]>`) so it
+    stays deterministic in dry mode while remaining globally unique across runs in
+    SQLite.
+  paths:
+  - src/bond/agents/negotiator.py
+  - tests/test_agents_negotiator.py
+  kinds:
+  - backend
+  source: T052
+  at: '2026-12-11T05:58:35+00:00'
+- id: M094
+  text: When polishing emails in live mode, mask `UserProfile` fields before calling
+    `llm.complete` so no unredacted user PII leaves the machine, and verify template
+    placeholders survive the rewrite before accepting the output.
+  paths:
+  - src/bond/agents/negotiator.py
+  - tests/test_agents_negotiator.py
+  kinds:
+  - backend
+  source: T052
+  at: '2026-12-11T05:58:35+00:00'
