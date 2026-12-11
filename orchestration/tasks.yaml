@@ -1944,11 +1944,11 @@ tasks:
   agents: []
   tier: light
   kind: backend
-  status: claimed
+  status: done
   owner: AaronHero03-agy
   branch: task/T016
   claimed_at: '2026-12-11T05:58:40+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:01:47+00:00'
   agent: agy
   route:
     mode: router
@@ -1958,6 +1958,83 @@ tasks:
     reasons:
     - unlocks 13 (+11.4)
     - light task for cost 3 agent (-1.0)
+  handoff:
+    files:
+    - src/bond/ingest/dedupe.py
+    - src/bond/ingest/pipeline.py
+    - tests/test_ingest_dedupe.py
+    - tests/test_ingest_pipeline.py
+    commits:
+    - 'feat(ingest): add multi-file ingestion pipeline'
+    - 'feat(ingest): add cross-file transaction deduplication'
+    notes: "# Handoff T016: `bond.ingest.dedupe` + `bond.ingest.pipeline`\n\n## Built\n\
+      - `src/bond/ingest/dedupe.py`: cross-file and exact-duplicate deduplication\
+      \ that preserves legitimate duplicate charges within the same file for `bond.leaks.duplicates`.\n\
+      - `src/bond/ingest/pipeline.py`: multi-file ingestion pipeline supporting `.csv`\
+      \ (and `.pdf` when `bond.ingest.pdf_parser.parse_pdf` is present), per-file\
+      \ error collection, deduplication, date sorting, and period calculation.\n-\
+      \ `tests/test_ingest_dedupe.py` and `tests/test_ingest_pipeline.py`: 10 tests\
+      \ covering synthetic corpus totals, overlapping files, real same-file duplicate\
+      \ charges, missing/invalid/unsupported files.\n\n## Public API\n- `bond.ingest.dedupe.dedupe(transactions:\
+      \ list[Transaction]) -> tuple[list[Transaction], int]`\n  - Drops exact `(id,\
+      \ raw_hash)` duplicates.\n  - Uses a per-source occurrence counter for `(source,\
+      \ date, amount, description)` and deduplicates across files by `(date, amount,\
+      \ description, occurrence)`, so two rows with different `raw_hash` in the same\
+      \ file survive as occurrences 1 and 2, while overlapping files' occurrences\
+      \ 1 and 2 are dropped.\n- `bond.ingest.pipeline.IngestResult` (dataclass):\n\
+      \  - `transactions: list[Transaction]`\n  - `stats_by_file: dict[str, ParseStats]`\n\
+      \  - `dropped_duplicates: int`\n  - `period_start: date | None`\n  - `period_end:\
+      \ date | None`\n  - `errors: list[tuple[str, str]]` (`(filename, mensaje_es)`)\n\
+      - `bond.ingest.pipeline.load_files(paths: Sequence[str | Path]) -> IngestResult`\n\
+      \n## Left undone\n- None for T016. PDF parsing is dynamically imported from\
+      \ `bond.ingest.pdf_parser.parse_pdf` when that optional module is added; until\
+      \ then `.pdf` files produce a clear Spanish error in `IngestResult.errors`.\n\
+      \n## Lessons\n- `csv_parser.py` currently builds `Transaction.id` without a\
+      \ line occurrence index, so `dedupe` must distinguish same-file duplicate charges\
+      \ by `(id, raw_hash)` and a per-source occurrence counter rather than dropping\
+      \ on `id` alone.\n- `load_files` dynamically imports `bond.ingest.pdf_parser.parse_pdf`\
+      \ via `importlib` so PDF support plugs in automatically once implemented without\
+      \ breaking CSV-only runs."
+    card: '**Provides:** Multi-file transaction ingestion (`.csv`, optional `.pdf`)
+      with cross-file deduplication, date sorting, period calculation, and non-fatal
+      per-file error collection (feeds `privacy.pipeline`; preserves same-file duplicate
+      charges for `bond.leaks.duplicates`).
+
+      **Files & API:**
+
+      - `src/bond/ingest/pipeline.py`: `load_files(paths: Sequence[str | Path]) ->
+      IngestResult`
+
+      - `src/bond/ingest/pipeline.py`: `IngestResult` dataclass (`transactions: list[Transaction]`,
+      `stats_by_file: dict[str, ParseStats]`, `dropped_duplicates: int`, `period_start:
+      date | None`, `period_end: date | None`, `errors: list[tuple[str, str]]` as
+      `(filename, mensaje_es)`)
+
+      - `src/bond/ingest/dedupe.py`: `dedupe(transactions: list[Transaction]) -> tuple[list[Transaction],
+      int]`
+
+      **How to call:**
+
+      - `res = load_files([Path("a.csv"), Path("b.csv")])` — dispatches parser by
+      extension, concatenates, runs `dedupe`, sorts by date, computes period bounds,
+      and appends per-file failures to `res.errors` without aborting remaining files.
+
+      - `kept, dropped = dedupe(txs)` — drops exact `(id, raw_hash)` duplicates and
+      cross-file overlaps via `(date, amount, description, occurrence)` using a per-source
+      occurrence counter on `(source, date, amount, description)`.
+
+      **Cautions:**
+
+      - Same-file duplicate charges with distinct `raw_hash` are intentionally kept
+      (occurrences 1, 2, …) for `bond.leaks.duplicates`; do not dedupe on `Transaction.id`
+      alone (`csv_parser.py` builds `id` without a line occurrence index).
+
+      - `.pdf` parsing dynamically imports `bond.ingest.pdf_parser.parse_pdf` via
+      `importlib`; until that module exists, `.pdf` inputs record a Spanish error
+      in `IngestResult.errors`.
+
+      - Tests: `pytest tests/test_ingest_pipeline.py tests/test_ingest_dedupe.py -q`.'
+  duration_min: 3.1
 - id: T017
   title: 'privacy/regex_redact.py: tachado determinista de tarjeta, CLABE, cuenta,
     teléfono, correo, RFC, CURP, IBAN'
@@ -8759,3 +8836,29 @@ memory:
   - backend
   source: T042
   at: '2026-12-11T06:01:31+00:00'
+- id: M102
+  text: '`csv_parser.py` currently builds `Transaction.id` without a line occurrence
+    index, so `dedupe` must distinguish same-file duplicate charges by `(id, raw_hash)`
+    and a per-source occurrence counter rather than dropping on `id` alone.'
+  paths:
+  - src/bond/ingest/pipeline.py
+  - tests/test_ingest_pipeline.py
+  - src/bond/ingest/dedupe.py
+  - tests/test_ingest_dedupe.py
+  kinds:
+  - backend
+  source: T016
+  at: '2026-12-11T06:01:47+00:00'
+- id: M103
+  text: '`load_files` dynamically imports `bond.ingest.pdf_parser.parse_pdf` via `importlib`
+    so PDF support plugs in automatically once implemented without breaking CSV-only
+    runs.'
+  paths:
+  - src/bond/ingest/pipeline.py
+  - tests/test_ingest_pipeline.py
+  - src/bond/ingest/dedupe.py
+  - tests/test_ingest_dedupe.py
+  kinds:
+  - backend
+  source: T016
+  at: '2026-12-11T06:01:47+00:00'
