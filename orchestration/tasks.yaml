@@ -1391,3 +1391,41 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T042
+  title: 'replace/nl_edit.py + migrate.py: instrucción en lenguaje natural → SpecDiff
+    → spec nueva y migración'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa propose_diff(spec, instruction, *, run_id) -> SpecDiff
+    vía llm.complete(tier=''standard'', json_schema=SpecDiff, already_redacted=True)
+    con prompt que incluye el spec actual en JSON; en dry: reglas simples para ''agrega
+    campo X [tipo] a TABLA'' (default text; ''descuento'' ⇒ money), ''quita campo
+    X'', ''renombra X a Y'', y SpecDiff vacío si no entiende con reason. apply_diff(spec,
+    diff) -> MiniAppSpec con version+1, sin eliminar campos físicamente (remove ⇒
+    campo hidden=True; añade ese flag opcional a Field si no existe en models: NO
+    modifiques models.py, usa Field.model_config extra=''allow'' y documenta). migrate.py:
+    plan_migration(old, new) -> list[str] de sentencias (ADD COLUMN) y apply_migration(appdb,
+    old, new) que llama a engine.materialize con la spec nueva. Valida con validator
+    antes de aplicar. (b) VERIFY — pytest tests/test_replace_nl_edit.py -q (escríbelo
+    en dry: ''agrega campo descuento a cotizaciones'' ⇒ version 2 y campo money; ''quita
+    campo notas'' ⇒ hidden; spec inválido tras diff ⇒ ValidationError y spec original
+    intacta). (c) DOCS — Docstring de nl_edit.py con ejemplos de instrucciones soportadas
+    en dry y live.'
+  scope:
+  - src/bond/replace/nl_edit.py
+  - src/bond/replace/migrate.py
+  - tests/test_replace_nl_edit.py
+  depends_on:
+  - T035
+  - T037
+  - T006
+  test_paths:
+  - tests/test_replace_nl_edit.py
+  suggested_model: ''
+  agents: []
+  tier: heavy
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
