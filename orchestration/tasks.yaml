@@ -478,3 +478,35 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T015
+  title: 'ingest/merchants.py: catálogo de ≥40 comercios MX → nombre canónico y categoría'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa MERCHANTS: lista de (regex compilado case-insensitive,
+    canonical, category) con al menos los 40 de SPEC 5.2 y las comisiones bancarias
+    (''COMISION'', ''ANUALIDAD'', ''MANEJO DE CUENTA'', ''INTERESES MORATORIOS'' ⇒
+    merchant ''Comisión bancaria'', category ''bank_fee''). Categorías permitidas:
+    streaming, telecom, gym, software, transport, delivery, utilities, marketplace,
+    bank_fee, payroll, groceries, fuel, other. Función classify(description_norm:
+    str) -> tuple[str | None, str]: (canonical, category) con ''other'' por defecto.
+    Marca cuáles son ''servicios de uso opcional'' con OPTIONAL_CATEGORIES = {streaming,
+    gym, software, delivery} y función is_optional(category). (b) VERIFY — pytest
+    tests/test_ingest_merchants.py -q pasa (ya existe). (c) DOCS — docs/comercios.md:
+    tabla canónico/categoría/patrón de ejemplo, para que el equipo agregue más sin
+    leer código.'
+  scope:
+  - src/bond/ingest/merchants.py
+  - docs/comercios.md
+  - tests/test_ingest_merchants.py
+  depends_on:
+  - T001
+  test_paths:
+  - tests/test_ingest_merchants.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
