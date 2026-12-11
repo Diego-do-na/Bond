@@ -51,6 +51,17 @@ def build_argv(agent: str, task: dict[str, Any], data: dict[str, Any],
     dotenv = dotenv if dotenv is not None else {}
     settings = launch_settings(agent, task, load_profiles(), dotenv)
     argv = [agent]
+    import os
+    # CAUCE_AUTO=1 (modo semi-automático): claude corre sin interfaz (-p), acepta
+    # ediciones de archivos y solo puede usar los comandos permitidos en
+    # .claude/settings.json del repo; todo lo demás queda denegado, nunca se salta.
+    if agent == "claude" and (os.environ.get("CAUCE_AUTO") or dotenv.get("CAUCE_AUTO")) == "1":
+        from agent_caps import headless_flag  # noqa: PLC0415
+        hl = headless_flag(agent) or "-p"
+        argv += [hl, "--permission-mode", "acceptEdits"]
+        settings_auto = True
+    else:
+        settings_auto = False
     resume_flag = ""
     if resume and not (task.get("checkpoint") or {}).get("text"):
         from agent_caps import resume_flag as detect  # noqa: PLC0415
@@ -58,6 +69,7 @@ def build_argv(agent: str, task: dict[str, Any], data: dict[str, Any],
     if resume_flag:
         argv.append(resume_flag)
     settings["resume"] = resume_flag
+    settings["auto"] = "1" if settings_auto else ""
     if settings["model"]:
         argv += ["--model", settings["model"]]
     flag = EFFORT_FLAG.get(agent)
@@ -104,6 +116,7 @@ def main() -> None:
     print(f"{args.task}: {s['tier']} tier -> model {s['model'] or 'agent default'}"
           f"{', effort ' + s['effort'] if s['effort'] else ''} ({s['source']})"
           f"{', resuming previous session (' + s['resume'] + ')' if s.get('resume') else ', fresh session'}"
+          f"{', AUTO' if s.get('auto') else ''}"
           f", prompt {len(argv[-1]) if len(argv) > 1 else 0} chars", file=sys.stderr)
     if args.print:
         print(" ".join(argv[:-1] + ["<prompt>"]))

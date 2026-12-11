@@ -26,6 +26,16 @@
 # the session (task_log.py, no model call) so you don't have to scroll
 # back through the whole conversation to decide.
 #
+# Semi-auto mode (CAUCE_AUTO=1, claude only): the agent runs headless with
+# acceptEdits and the repo's .claude/settings.json allow/deny list (nothing
+# is ever skipped: anything not allowed is denied). After the session, the
+# loop answers for you ONLY when it is safe:
+#   [f]inish  if the tier is not heavy, no OUTSIDE SCOPE, nothing UNCOMMITTED,
+#             a handoff exists and the helper review says VERDICT: OK (or no review);
+#   [r]eopen  (max CAUCE_AUTO_MAX_RETRIES, default 2) if work is uncommitted,
+#             the handoff is missing or finish failed (tests);
+#   otherwise it stops, rings, notifies and waits for you as usual.
+#
 # Usage:
 #   ./orchestration/scripts/autopilot.sh                # owner = `git config user.name`, agent = claude
 #   ./orchestration/scripts/autopilot.sh Paul            # explicit owner
@@ -40,6 +50,10 @@ AGENT="${2:-claude}"
 # shellcheck disable=SC1091
 source "$(dirname "${BASH_SOURCE[0]}")/_env.sh"   # sets MAIN_ROOT, CAUCE_HOME, CAUCE_EXTERNAL
 export CAUCE_SCRIPTS_DIR="$CAUCE_HOME/scripts"  # python helpers below import from here, whatever the cwd
+# Semi-auto mode switch: shell env wins, else orchestration/.env (per machine, git ignored).
+[ -z "${CAUCE_AUTO:-}" ] && CAUCE_AUTO="$(dotenv_get CAUCE_AUTO)"
+[ -z "${CAUCE_AUTO_MAX_RETRIES:-}" ] && CAUCE_AUTO_MAX_RETRIES="$(dotenv_get CAUCE_AUTO_MAX_RETRIES)"
+export CAUCE_AUTO CAUCE_AUTO_MAX_RETRIES
 cd "$CAUCE_HOME"
 
 if [ -d ".venv" ]; then
@@ -158,6 +172,7 @@ while true; do
     fi
   }
 
+  AUTO_TRIES=0
   while true; do
     echo ""
     echo "Syncing worktree with the latest main..."
@@ -183,7 +198,8 @@ while true; do
     echo "------------------------------------------------------------------"
     echo " ${AGENT_ARGS[0]} session for $TASK_ID ended. Session summary:"
     echo ""
-    python scripts/session.py summary "$TASK_ID" --after-session 2>&1 | sed 's/^/  /' || true
+    SUMMARY_OUT="$(python scripts/session.py summary "$TASK_ID" --after-session 2>&1 || true)"
+    echo "$SUMMARY_OUT" | sed 's/^/  /'
     echo ""
     echo " Before finishing: does the above stay inside this task's declared scope?"
     echo "   cd $WORKTREE && git status && git diff --stat"
@@ -191,7 +207,33 @@ while true; do
     echo " [f]inish & push   [r]eopen (same session)   [e]scalate (stronger model)"
     echo " [c]heckpoint & relay (fresh session from a summary, frees the context window)"
     echo " [l]et go (release to another agent)   [q]uit"
-    read -r -p "> " CHOICE
+    CHOICE=""
+    if [ "${CAUCE_AUTO:-}" = "1" ] && [ "$AGENT" = "claude" ]; then
+      AUTO_WHY=""
+      if echo "$LAUNCH_SUMMARY" | grep -q "heavy tier"; then
+        AUTO_WHY="tarea heavy: la revisa una persona"
+      elif echo "$SUMMARY_OUT" | grep -q "OUTSIDE SCOPE"; then
+        AUTO_WHY="tocó archivos fuera de su scope"
+      elif echo "$SUMMARY_OUT" | grep -q "VERDICT: ISSUES"; then
+        AUTO_WHY="la revisión automática encontró problemas"
+      elif echo "$SUMMARY_OUT" | grep -qE "UNCOMMITTED|MISSING|commits: 0 "; then
+        if [ "$AUTO_TRIES" -lt "${CAUCE_AUTO_MAX_RETRIES:-2}" ]; then
+          AUTO_TRIES=$((AUTO_TRIES + 1)); CHOICE="r"
+          echo " [auto] trabajo sin commit, sin handoff o sin commits: reabro ($AUTO_TRIES/${CAUCE_AUTO_MAX_RETRIES:-2})"
+        else
+          AUTO_WHY="sigue incompleta tras ${CAUCE_AUTO_MAX_RETRIES:-2} reintentos"
+        fi
+      else
+        CHOICE="f"
+        echo " [auto] todo en orden: finish"
+      fi
+      if [ -n "$AUTO_WHY" ]; then
+        printf '\a'
+        echo " [auto] me detengo: $AUTO_WHY"
+        command -v osascript >/dev/null 2>&1 && osascript -e "display notification \"$TASK_ID: $AUTO_WHY\" with title \"Cauce necesita revisión\"" >/dev/null 2>&1 || true
+      fi
+    fi
+    [ -z "$CHOICE" ] && read -r -p "> " CHOICE
 
     case "$CHOICE" in
       f|F)
@@ -201,6 +243,11 @@ while true; do
           echo "finish_task.py reported a problem (see above): $TASK_ID is left claimed, not finished."
           echo "The failure was recorded: the relaunch gets the failure output and a stronger tier."
           RESUME_ARG="--resume"
+          if [ "${CAUCE_AUTO:-}" = "1" ] && [ "$AGENT" = "claude" ] && [ "$AUTO_TRIES" -lt "${CAUCE_AUTO_MAX_RETRIES:-2}" ]; then
+            AUTO_TRIES=$((AUTO_TRIES + 1))
+            echo " [auto] finish falló (tests o merge): reabro con la falla en el prompt ($AUTO_TRIES/${CAUCE_AUTO_MAX_RETRIES:-2})"
+            continue
+          fi
         fi
         break
         ;;
