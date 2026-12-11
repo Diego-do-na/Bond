@@ -840,3 +840,31 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T024
+  title: 'leaks/duplicates.py: cargos duplicados por ventana de 3 días o doble cargo
+    mensual'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa detect_duplicates(transactions, recurring) -> list[Leak]:
+    (1) mismo merchant (o misma description si merchant None) y mismo monto con ≤3
+    días de diferencia y distinto id; (2) comercio recurrente con 2 cargos en el mismo
+    mes calendario. monthly_amount = annual_amount = monto repetido (no se anualiza);
+    confianza 0.9 para (1), 0.75 para (2); evidence ambos ids; details {''dates'':
+    [...], ''rule'': 1|2, ''category''}. summary: ''Cobro doble de {merchant} el {fecha}''.
+    No duplicar la misma pareja en ambas reglas. (b) VERIFY — pytest tests/test_leaks_duplicates.py
+    -q pasa (ya existe). (c) DOCS — Docstring con ambas reglas y la relación con ingest.dedupe.'
+  scope:
+  - src/bond/leaks/duplicates.py
+  - tests/test_leaks_duplicates.py
+  depends_on:
+  - T021
+  test_paths:
+  - tests/test_leaks_duplicates.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
