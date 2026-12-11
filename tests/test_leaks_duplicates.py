@@ -26,3 +26,23 @@ def test_no_false_positive_on_different_amounts_or_far_dates():
     txs = [tx("2026-10-03", 499, "TELCEL", "Telcel", "telecom"), tx("2026-10-20", 499, "TELCEL", "Telcel", "telecom"),
            tx("2026-10-03", 120, "OXXO", None, "other"), tx("2026-10-04", 125, "OXXO", None, "other")]
     assert detect_duplicates(txs, find_recurring(txs)) == []
+
+
+def test_pair_is_reported_once_and_extra_repeats_add_leaks():
+    txs = monthly("Telcel", "telecom", [499, 499, 499])
+    txs.append(tx("2026-08-06", 499, "TELCEL", "Telcel", "telecom", source="2026-08.csv"))
+    txs.append(tx("2026-08-25", 499, "TELCEL", "Telcel", "telecom", source="2026-08.csv"))
+    leaks = detect_duplicates(txs, find_recurring(txs))
+    assert [d.details["rule"] for d in leaks] == [1, 2]
+    assert leaks[0].summary == "Cobro doble de Telcel el 2026-08-06"
+
+
+def test_unknown_merchant_matches_by_description_and_same_id_is_ignored():
+    a, b = tx("2026-10-03", 120, "FARMACIA X"), tx("2026-10-06", 120, "FARMACIA X")
+    leaks = detect_duplicates([a, a, b], [])
+    assert len(leaks) == 1 and leaks[0].merchant == "FARMACIA X" and leaks[0].evidence == [a.id, b.id]
+
+
+def test_frequent_merchant_is_not_flagged_by_rule_2():
+    txs = monthly("Rappi", "delivery", [150, 150, 150]) + monthly("Rappi", "delivery", [150, 150, 150], start="2026-06-20")
+    assert detect_duplicates(txs, find_recurring(txs)) == []
