@@ -1,0 +1,72 @@
+@baseUrl = http://localhost:8000
+# Copia los valores dinámicos desde las respuestas antes de ejecutar las llamadas siguientes.
+@runId = PEGA_RUN_ID
+@leakId = PEGA_LEAK_ID
+@actionId = PEGA_ACTION_ID
+@confirmToken = PEGA_CONFIRM_TOKEN
+@specId = PEGA_SPEC_ID
+
+### 1. Comprobar que la API está disponible
+GET {{baseUrl}}/health
+
+### 2. Iniciar la demo con el corpus ficticio incluido
+# Responde 202; copia run_id en @runId.
+POST {{baseUrl}}/runs
+Content-Type: application/json
+
+{
+  "demo": true
+}
+
+### 3. Consultar el estado y los conteos de privacidad
+GET {{baseUrl}}/runs/{{runId}}
+
+### 4. Ver la muestra de tachado (máximo tres pares seguros)
+GET {{baseUrl}}/runs/{{runId}}/privacy/sample
+
+### 5. Seguir los eventos del análisis (SSE)
+GET {{baseUrl}}/runs/{{runId}}/events
+Accept: text/event-stream
+
+### 6. Obtener el reporte al terminar
+GET {{baseUrl}}/runs/{{runId}}/report
+
+### 7. Listar acciones propuestas
+# Copia id y confirm_token de la acción que quieras confirmar.
+GET {{baseUrl}}/runs/{{runId}}/actions
+
+### 8. Confirmar una acción elegida por la persona
+POST {{baseUrl}}/actions/{{actionId}}/confirm
+Content-Type: application/json
+
+{
+  "token": "{{confirmToken}}"
+}
+
+### 9. Pedir una propuesta de mini-app para una fuga del reporte
+# Copia spec_id si la respuesta es 200. La corrida sintética estándar puede
+# responder 422 not_replaceable si no incluye una familia de software compatible.
+POST {{baseUrl}}/apps/propose
+Content-Type: application/json
+
+{
+  "run_id": "{{runId}}",
+  "leak_id": "{{leakId}}"
+}
+
+### 10. Publicar una especificación ya guardada
+# En modo local devuelve una URL bajo /a/{id}; en remoto la URL viene de bond-host.
+POST {{baseUrl}}/apps/{{specId}}/publish
+Content-Type: application/json
+
+{
+  "run_id": "{{runId}}"
+}
+
+### 11. Editar la mini-app publicada
+POST {{baseUrl}}/apps/{{specId}}/edit
+Content-Type: application/json
+
+{
+  "instruction": "agrega campo descuento"
+}
