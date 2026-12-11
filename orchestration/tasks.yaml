@@ -5818,11 +5818,20 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-agy
+  branch: task/T066
+  claimed_at: '2026-12-11T05:45:55+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 9.622
+    tier: standard
+    kind: frontend
+    reasons:
+    - unlocks 6 (+8.4)
+    - frontend is a strength (+2.5)
 - id: T067
   title: 'web/ pantalla Acciones: una tarjeta por acción con confirmación de un clic
     y estado de envío'
