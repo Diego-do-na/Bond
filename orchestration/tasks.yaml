@@ -4478,11 +4478,20 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-agy
+  branch: task/T062
+  claimed_at: '2026-12-11T05:28:35+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 12.381
+    tier: standard
+    kind: frontend
+    reasons:
+    - unlocks 12 (+11.1)
+    - frontend is a strength (+2.5)
 - id: T063
   title: 'web/ pantalla Subir: arrastrar CSV, aviso de privacidad y botón ''Probar
     con datos de ejemplo'''
