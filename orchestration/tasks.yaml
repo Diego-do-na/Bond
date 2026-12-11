@@ -1697,3 +1697,35 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T054
+  title: 'host/web: vista detalle imprimible + barra de navegación + caja de edición
+    por lenguaje natural'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa src/views/DetailView.tsx (secciones campo/valor, tablas
+    hijas, botón Imprimir con CSS @media print limpio), src/components/Nav.tsx (vistas
+    de nav(spec), nombre de la app) y src/components/EditBox.tsx (input ''Pide un
+    cambio…'' que llama POST /edit, muestra ''Aplicando…'', recarga spec y muestra
+    ''Listo: versión N''). Integra todo en App.tsx según la ruta. (b) VERIFY — npm
+    run build pasa; flujo manual: abrir cotización → imprimir muestra solo el detalle;
+    EditBox con ''agrega campo descuento'' cambia el formulario. (c) DOCS — host/web/README.md
+    actualizado con el flujo completo.'
+  scope:
+  - host/web/src/views/DetailView.tsx
+  - host/web/src/views/DetailView.module.css
+  - host/web/src/components/Nav.tsx
+  - host/web/src/components/EditBox.tsx
+  - host/web/src/print.css
+  - host/web/README.md
+  depends_on:
+  - T052
+  - T053
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
