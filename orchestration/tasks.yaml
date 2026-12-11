@@ -10493,6 +10493,38 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T082
+  title: 'insights/anomalies.py y changepoints.py: z robusto y cambios de régimen'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — anomalies(transactions, by=''merchant''|''category'')
+    → cargos con z robusto = 0.6745*(x-mediana)/MAD > 3.5 (mínimo 4 observaciones;
+    si MAD=0 usa desviación relativa > 50 %), con ratio vs lo habitual y explain (''Este
+    cargo de CFE es 2.8× lo habitual''). changepoints(monthly_series) por categoría:
+    segmentación binaria con costo de varianza y penalización BIC, devuelve cambios
+    con fecha, nivel antes/después y frase humana (''Tu gasto en delivery subió 35
+    % desde agosto''). (b) VERIFY — pytest tests/test_insights_stats.py -q: detecta
+    la anomalía de CFE plantada, no marca la nómina, detecta un cambio de régimen
+    sintético y no inventa cambios en series planas. (c) DOCS — Docstrings con fórmulas.'
+  scope:
+  - src/bond/insights/anomalies.py
+  - src/bond/insights/changepoints.py
+  - tests/test_insights_stats.py
+  depends_on:
+  - T077
+  - T078
+  test_paths:
+  - tests/test_insights_stats.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
