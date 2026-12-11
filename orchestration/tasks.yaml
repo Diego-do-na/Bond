@@ -427,3 +427,27 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T013
+  title: 'scripts/gen_synthetic_pdf.py: estado de cuenta PDF sintético (COULD)'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Con reportlab genera data/synthetic/pdf/estado_2026-06.pdf a partir
+    del CSV del mismo mes: encabezado con titular ficticio y dirección, tabla de movimientos
+    (Fecha, Concepto, Cargo, Abono, Saldo), pie con totales. Determinista. (b) VERIFY
+    — El PDF se genera y pdfplumber extrae una tabla con el mismo número de filas
+    que el CSV de junio. (c) DOCS — Añade sección ''PDF'' a data/synthetic/README.md.'
+  scope:
+  - scripts/gen_synthetic_pdf.py
+  - data/synthetic/pdf/
+  - data/synthetic/README.md
+  depends_on:
+  - T011
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: data
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
