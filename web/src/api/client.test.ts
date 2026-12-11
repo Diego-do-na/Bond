@@ -79,7 +79,10 @@ describe("createApiClient", () => {
 
     const demoRes = await client.createRun("demo");
     expect(demoRes).toEqual({ run_id: "run-demo" });
-    expect(fetchMock.mock.calls[0][0]).toBe("/api/runs?demo=true");
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/runs");
+    const init = fetchMock.mock.calls[0][1];
+    expect(init?.method).toBe("POST");
+    expect(JSON.parse(init?.body as string)).toEqual({ demo: true });
 
     await expect(client.createRun([])).rejects.toMatchObject({
       name: "BondApiError",
