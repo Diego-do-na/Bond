@@ -1931,11 +1931,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T034
   claimed_at: '2026-12-11T04:59:11+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:00:49+00:00'
   agent: claude
   route:
     mode: router
@@ -1946,6 +1946,98 @@ tasks:
     - unlocks 20 (+13.2)
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - src/bond/replace/formulas.py
+    - tests/test_replace_formulas.py
+    commits:
+    - 'feat(replace): add safe arithmetic evaluator for computed fields'
+    notes: '# T034: replace/formulas.py
+
+
+      ## Public API (`bond.replace.formulas`)
+
+      - `parse(expr: str) -> Node`: raises `FormulaError` (subclass of `ValueError`).
+
+      - `evaluate(ast: Node, row: dict, children: dict[str, list[dict]] | None = None)
+      -> Decimal`
+
+      - `fields_referenced(expr: str) -> set[str]`: `"field"` or `"child_table.field"`;
+      raises on invalid formulas.
+
+
+      ## Decisions
+
+      - No implicit rounding: for money fields use `round(x, 2)` or quantize in the
+      caller.
+
+      - Missing field or child table raises `FormulaError`; `None`/`""` counts as
+      0; empty child list sums to 0.
+
+      - Division by zero is 0. `round` places must be an integer literal 0..10 (half
+      up).
+
+      - Limits: 500 characters, nesting depth 50.
+
+      - Only ASCII operators `+ - * /` (not `×`, `÷`, `−`).
+
+
+      ## Left for callers
+
+      - Evaluate computed child fields before `sum(...)`.
+
+      - Order same-row computed fields (and reject cycles) with `fields_referenced`.
+
+
+      ## Lessons
+
+      * Computed formulas: `evaluate` returns unrounded Decimal and does not resolve
+      computed-to-computed dependencies; the caller does that.'
+    card: '```
+
+      INTERFACE CARD: bond.replace.formulas (src/bond/replace/formulas.py, T034).
+      Safe arithmetic for computed fields; no eval/exec.
+
+      - `parse(expr: str) -> Node`: tokenizer + recursive-descent parser. Raises `FormulaError(ValueError)`.
+
+      - AST nodes: `Number`, `FieldRef`, `ChildSum`, `Negate`, `BinaryOp`, `Round`.
+
+      - `evaluate(ast: Node, row: dict, children: dict[str, list[dict]] | None = None)
+      -> Decimal`
+
+      - `fields_referenced(expr: str) -> set[str]`: returns `"field"` or `"child_table.field"`;
+      raises on invalid formulas. Use it to detect cycles.
+
+      - Grammar: ASCII `+ - * /`, parentheses, `round(x, n)`, `sum(child_table.field)`.
+      The EBNF lives in the module docstring.
+
+      - Limits: MAX_LENGTH=500 chars, MAX_DEPTH=50 nesting, MAX_ROUND_PLACES=10. `n`
+      must be an integer literal 0..10; rounding is half up.
+
+      - Behavior: division by zero gives Decimal(0). Unknown field or child table
+      raises FormulaError naming it. None/"" count as 0; an empty child list sums
+      to 0.
+
+      - Caution: evaluate returns unrounded Decimal. Round money in the caller (`round(x,
+      2)` or quantize).
+
+      - Caution: computed-to-computed dependencies are not resolved. Callers must
+      evaluate child computed fields before `sum(...)` and order same-row computed
+      fields, rejecting cycles, via `fields_referenced`.
+
+      - Caution: `×`, `÷`, `−` are not operators; use ASCII only.
+
+      - Tests: `pytest tests/test_replace_formulas.py -q`. Not run for this card;
+      confirm it passes before relying on it.
+
+      ```'
+  tokens:
+    input: 11
+    output: 7700
+    cache_read: 254068
+    cache_write: 47994
+    sessions: 1
+  duration_min: 1.6
 - id: T035
   title: 'replace/validator.py: reglas de validez de MiniAppSpec'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -3600,3 +3692,13 @@ memory:
   - backend
   source: T006
   at: '2026-12-11T04:58:40+00:00'
+- id: M022
+  text: 'Computed formulas: `evaluate` returns unrounded Decimal and does not resolve
+    computed-to-computed dependencies; the caller does that.'
+  paths:
+  - src/bond/replace/formulas.py
+  - tests/test_replace_formulas.py
+  kinds:
+  - backend
+  source: T034
+  at: '2026-12-11T05:00:49+00:00'
