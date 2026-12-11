@@ -1405,3 +1405,36 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T045
+  title: 'replace/evaluator.py: factibilidad de reemplazar un SaaS por mini-app'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa FAMILIES (cotizaciones, agenda, inventario, crm, facturacion_simple,
+    formularios) con palabras clave y comercios conocidos (Alegra, Bind, Zoho, HubSpot
+    free, Calendly, Jotform, Typeform, Google Workspace no, QuickBooks no, Contpaqi
+    no, Shopify no), NOT_REPLACEABLE (contabilidad fiscal, nómina, bancos, hosting,
+    correo, e-commerce con pagos). evaluate(leak) -> Feasibility(replaceable: bool,
+    family: str | None, reason_es: str, confidence: float) (modelo Pydantic definido
+    en este archivo): reglas primero; si category software y no está en ninguna lista,
+    pregunta a llm.complete(tier=''light'', json_schema=Feasibility, already_redacted=True)
+    con merchant y monto; en dry devuelve replaceable=False salvo que las reglas digan
+    lo contrario. (b) VERIFY — pytest tests/test_replace_evaluator.py -q pasa (escríbelo:
+    Alegra ⇒ replaceable cotizaciones; QuickBooks ⇒ no; Netflix (streaming) ⇒ no;
+    software desconocido en dry ⇒ no). (c) DOCS — Docstring del módulo con las dos
+    listas.'
+  scope:
+  - src/bond/replace/evaluator.py
+  - tests/test_replace_evaluator.py
+  depends_on:
+  - T007
+  - T004
+  test_paths:
+  - tests/test_replace_evaluator.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
