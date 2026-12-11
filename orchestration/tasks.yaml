@@ -4722,11 +4722,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: AaronHero03-agy
   branch: task/T062
   claimed_at: '2026-12-11T05:28:35+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:33:36+00:00'
   agent: agy
   route:
     mode: router
@@ -4736,6 +4736,106 @@ tasks:
     reasons:
     - unlocks 12 (+11.1)
     - frontend is a strength (+2.5)
+  handoff:
+    files:
+    - web/src/api/client.test.ts
+    - web/src/api/client.ts
+    - web/src/api/index.ts
+    - web/src/api/mock.ts
+    - web/src/api/types.ts
+    - web/src/store/index.ts
+    - web/src/store/run.test.ts
+    - web/src/store/run.ts
+    commits:
+    - 'feat(web-store): add Zustand run store with SSE transitions and selectors'
+    - 'feat(web-api): add typed API client, contracts mirror, and mock client'
+    notes: "# Handoff T062: `web/src/api/` + `web/src/store/`\n\n## What was built\n\
+      - **`web/src/api/types.ts`**: TypeScript mirrors of Bond's frozen backend contracts\
+      \ (`Transaction`, `Leak`, `LeakKind`, `Action`, `ActionKind`, `ActionStatus`,\
+      \ `Field`, `FieldType`, `Table`, `View`, `ViewKind`, `MiniAppSpec`, `SpecDiff`,\
+      \ `AgentEvent`, `AgentName`, `AgentEventType`, `Report`), plus API DTOs (`HealthResponse`,\
+      \ `CreateRunInput`, `CreateRunResponse`, `RunInfo`, `RunStatus`, `PrivacyCounts`,\
+      \ `PrivacySampleLine`, `PrivacySampleResponse`, `PublishAppResponse`, `EditAppResponse`,\
+      \ `BondApiError`, `SubscribeOptions`, `BondClient`).\n- **`web/src/api/client.ts`**:\
+      \ Typed HTTP + SSE client (`createApiClient(options?)`, default `apiClient`,\
+      \ and bound named exports) defaulting to `/api` (or `VITE_API_BASE_URL`):\n\
+      \  - `health(): Promise<HealthResponse>`\n  - `createRun(input: File[] | \"\
+      demo\" | { demo: true }): Promise<CreateRunResponse>`\n  - `getRun(runId: string):\
+      \ Promise<RunInfo>`\n  - `getPrivacySample(runId: string): Promise<PrivacySampleResponse>`\n\
+      \  - `getReport(runId: string): Promise<Report>`\n  - `getActions(runId: string):\
+      \ Promise<Action[]>`\n  - `confirmAction(actionId: string, payload?: Record<string,\
+      \ unknown>): Promise<Action>`\n  - `proposeApp(leakId: string): Promise<MiniAppSpec>`\n\
+      \  - `publishApp(specId: string): Promise<PublishAppResponse>`\n  - `editApp(specId:\
+      \ string, instruction: string): Promise<EditAppResponse>`\n  - `subscribeEvents(runId:\
+      \ string, onEvent: (event: AgentEvent) => void, options?: SubscribeOptions):\
+      \ () => void` (uses `EventSource` with exponential-backoff reconnection and\
+      \ auto-closes on `coordinator` `finished`).\n- **`web/src/api/mock.ts`**: Offline\
+      \ `BondClient` mock (`createMockClient(options?)`, default `mockClient`) aligned\
+      \ with `data/synthetic/README.md` (Sports World, Disney+, Canva, Telcel, Spotify\
+      \ + Cotizador `MiniAppSpec`), replaying timed `AgentEvent`s.\n- **`web/src/store/run.ts`**:\
+      \ Zustand run store (`createRunStore(initialClient?)`, default `useRunStore`)\
+      \ managing `step` (`StepId` from `web/src/theme.ts`), `runId`, `status`, `privacyCounts`,\
+      \ `privacySample`, `events`, `report`, `actions`, `spec`, `url`, `errors`, `loading`.\n\
+      \  - Actions: `setClient`, `goToStep`, `nextStep`, `prevStep`, `startRun`, `handleEvent`,\
+      \ `loadPrivacySample`, `refreshRun`, `loadReport`, `loadActions`, `confirmAction`,\
+      \ `proposeApp`, `publishApp`, `editApp`, `clearErrors`, `reset`.\n  - Selectors:\
+      \ `selectCoordinatorDecisions(state)`, `selectEventsByAgent(state, agent)`,\
+      \ `selectStepNumber(state)`, `selectExecutedActions(state)`.\n- **Tests**: `web/src/api/client.test.ts`\
+      \ (7 tests) and `web/src/store/run.test.ts` (3 tests).\n\n## Decisions & Notes\n\
+      - `StepId` is imported directly from `web/src/theme.ts` (`\"upload\" | \"privacy\"\
+      \ | \"agents\" | \"report\" | \"actions\" | \"miniapp\" | \"summary\"`) so `StepIndicator`\
+      \ and `useRunStore` stay in sync.\n- `createRun(\"demo\")` sends `POST /runs?demo=true`\
+      \ with a `FormData` containing `demo=true` so backend `routes_upload.py` can\
+      \ read either query param or form field.\n- `privacyCounts` is extracted from\
+      \ `privacy:finished` SSE `event.data.privacy_counts` (or `event.data.counts`)\
+      \ and also backfilled via `GET /runs/{id}`.\n- Left undone: none within T062\
+      \ scope. Downstream screens (T063–T069) can bind directly to `useRunStore` or\
+      \ inject `createMockClient()` via `useRunStore.getState().setClient(createMockClient())`\
+      \ for offline previews.\n\n## Verification\n- Ran: `npm --prefix web test --\
+      \ --run src/store src/api` (2 files, 10 tests passed), `npm --prefix web run\
+      \ lint` (`tsc --noEmit`), `npm --prefix web run build` (`vite build`).\n- Not\
+      \ run: full Python `pytest` suite or other unrelated web test files (`App.test.tsx`,\
+      \ `ui.test.tsx`).\n\n## Lessons\n- Use `StepId` from `web/src/theme.ts` (`\"\
+      upload\" | \"privacy\" | \"agents\" | \"report\" | \"actions\" | \"miniapp\"\
+      \ | \"summary\"`) across all frontend screens and store selectors so `StepIndicator`\
+      \ works without adapters.\n- `createRunStore(createMockClient({ eventIntervalMs:\
+      \ 10 }))` with `vi.useFakeTimers("
+    card: '**T062 Interface Card — `web/src/api/` + `web/src/store/`**
+
+      - **Provides:** Typed TS mirrors of backend contracts, HTTP+SSE API client,
+      offline mock client, and Zustand run store.
+
+      - **`web/src/api/types.ts`**: Mirrors `Transaction`, `Leak`, `LeakKind`, `Action`,
+      `ActionKind`, `ActionStatus`, `Field`, `FieldType`, `Table`, `View`, `ViewKind`,
+      `MiniAppSpec`, `SpecDiff`, `AgentEvent`, `AgentName`, `AgentEventType`, `Report`,
+      plus DTOs (`BondClient`, `BondApiError`, `CreateRunInput`, `CreateRunResponse`,
+      `RunInfo`, `PrivacyCounts`, `PrivacySampleResponse`, `PublishAppResponse`, `EditAppResponse`,
+      `SubscribeOptions`).
+
+      - **`web/src/api/client.ts`**: `createApiClient(options?: ApiClientOptions)`,
+      default `apiClient: BondClient`, and bound exports defaulting to `/api` (or
+      `VITE_API_BASE_URL`): `health()`, `createRun(input: File[] | "demo" | { demo:
+      true })`, `getRun(runId)`, `getPrivacySample(runId)`, `getReport(runId)`, `getActions(runId)`,
+      `confirmAction(actionId, payload?)`, `proposeApp(leakId)`, `publishApp(specId)`,
+      `editApp(specId, instruction)`, `subscribeEvents(runId, onEvent, options?):
+      () => void`.
+
+      - **`web/src/api/mock.ts`**: `createMockClient(options?: MockClientOptions)`,
+      `mockClient: BondClient`, plus `MOCK_PRIVACY_COUNTS`, `MOCK_PRIVACY_SAMPLE`,
+      `createMockReport(runId)`, `createMockActions()`, `createMockMiniAppSpec(specId)`,
+      `createMockEvents(runId)`.
+
+      - **`web/src/store/run.ts`**: `createRunStore(initialClient?)`, default `useRunStore`
+      (state: `step: StepId`, `runId`, `status`, `privacyCounts`, `privacySample`,
+      `events`, `report`, `actions`, `spec`, `url`, `errors`, `loading`).
+
+      - **Store actions**: `setClient`, `goToStep`, `nextStep`, `prevStep`, `startRun`,
+      `handleEvent`, `loadPrivacySample`, `refreshRun`, `loadReport`, `loadActions`,
+      `confirmAction`, `proposeApp`, `publishApp`, `editApp`, `clearErrors`, `reset`.
+
+      - **Selectors**: `selectCoordinatorDecisions(state)`, `selectEventsByAgent(state,
+      agent)`, `selectStepNumber(state)`, `selectExecutedActions(stat'
+  duration_min: 5.0
 - id: T063
   title: 'web/ pantalla Subir: arrastrar CSV, aviso de privacidad y botón ''Probar
     con datos de ejemplo'''
@@ -5876,3 +5976,23 @@ memory:
   - backend
   source: T026
   at: '2026-12-11T05:32:49+00:00'
+- id: M057
+  text: Use `StepId` from `web/src/theme.ts` (`"upload" | "privacy" | "agents" | "report"
+    | "actions" | "miniapp" | "summary"`) across all frontend screens and store selectors
+    so `StepIndicator` works without adapters.
+  paths:
+  - web/src/api/
+  - web/src/store/
+  kinds:
+  - frontend
+  source: T062
+  at: '2026-12-11T05:33:36+00:00'
+- id: M058
+  text: '`createRunStore(createMockClient({ eventIntervalMs: 10 }))` with `vi.useFakeTimers('
+  paths:
+  - web/src/api/
+  - web/src/store/
+  kinds:
+  - frontend
+  source: T062
+  at: '2026-12-11T05:33:36+00:00'
