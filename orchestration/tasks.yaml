@@ -299,3 +299,31 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T009
+  title: 'core/events.py: EventBus en memoria por run con suscripción async para SSE'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa EventBus: publish(event: AgentEvent) almacena en lista
+    por run_id y despierta suscriptores; subscribe(run_id, from_index=0) -> AsyncIterator[AgentEvent]
+    que primero reproduce lo acumulado y luego espera nuevos (asyncio.Condition);
+    history(run_id) -> list[AgentEvent]; close(run_id) envía un evento ''finished''
+    centinela y termina los iteradores. Singleton get_bus(). Limita historial a 2000
+    eventos por run. (b) VERIFY — pytest tests/test_core_events.py -q (escríbelo con
+    pytest-asyncio: publicar 3, suscribir y recibir 3 + los que lleguen después; close
+    termina el iterador). (c) DOCS — Docstring con el patrón de uso desde FastAPI
+    (sse-starlette).'
+  scope:
+  - src/bond/core/events.py
+  - tests/test_core_events.py
+  depends_on:
+  - T004
+  test_paths:
+  - tests/test_core_events.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
