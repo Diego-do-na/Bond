@@ -1202,3 +1202,36 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T036
+  title: 'replace/examples/cotizador.py: spec de referencia del cotizador con seed'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Define COTIZADOR: MiniAppSpec(id=''cotizador'', name=''Cotizador'',
+    version=1) con tablas clientes(nombre, correo, telefono), productos(nombre, precio
+    money, unidad select[pza, hr, kg, srv]), cotizaciones(cliente ref, fecha date,
+    notas text, subtotal computed=sum(partidas.total), iva computed=round(subtotal*0.16,2),
+    total computed=subtotal+iva, estado select[borrador, enviada, aceptada]), partidas(cotizacion
+    ref, producto ref, cantidad number, precio_unitario money, total computed=cantidad*precio_unitario);
+    vistas list/form/detail para cotizaciones, list/form para clientes y productos;
+    seed: 3 clientes, 5 productos, 2 cotizaciones con 2-3 partidas. Función get_example(family:
+    str) -> MiniAppSpec que devuelve COTIZADOR para ''cotizaciones'' y versiones mínimas
+    (1 tabla) para ''agenda'', ''inventario'', ''crm'', ''formularios''. (b) VERIFY
+    — pytest tests/test_replace_cotizador.py -q pasa (ya existe: validator sin errores;
+    totales del seed correctos vía formulas). (c) DOCS — docs/miniapps.md sección
+    ''Ejemplo: cotizador'' con el spec en JSON.'
+  scope:
+  - src/bond/replace/examples/cotizador.py
+  - docs/miniapps.md
+  - tests/test_replace_cotizador.py
+  depends_on:
+  - T035
+  test_paths:
+  - tests/test_replace_cotizador.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
