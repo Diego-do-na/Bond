@@ -11207,6 +11207,33 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T101
+  title: Pasada en vivo con Claude y Ollama (a mano, con claves locales)
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — Con ANTHROPIC_API_KEY y Ollama locales (nunca en
+    el repo): corre make demo-video en live, haz 10 preguntas al Consultor, crea un
+    agente desde texto, revisa el monitor de salida y confirma que solo salió texto
+    tachado. Anota latencias, costo del ledger, fallos y respuestas raras. (b) VERIFY
+    — docs/live-pass.md completo; cualquier bug encontrado queda como nota con archivo
+    y línea para el plan 3. (c) DOCS — docs/live-pass.md (sin claves, sin IPs, sin
+    datos reales).'
+  scope:
+  - docs/live-pass.md
+  depends_on:
+  - T100
+  test_paths: []
+  suggested_model: ''
+  agents:
+  - human
+  tier: heavy
+  kind: tests
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
