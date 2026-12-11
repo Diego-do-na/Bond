@@ -809,3 +809,27 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T025
+  title: 'scripts/privacy_bench.py: recall de tachado sobre el corpus sintético'
+  description: Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Script que carga data/synthetic/, corre privacy.pipeline con y sin
+    LLM, compara counts contra expected.json y escanea el resultado buscando los valores
+    de PII plantados (los lee de expected.json); imprime tabla tipo/plantados/tachados/recall
+    y sale 1 si recall de regex < 100 %. (b) VERIFY — python scripts/privacy_bench.py
+    sale 0 con recall 100 % en tipos de formato fijo e imprime el recall de nombres
+    con LLM si Ollama está disponible. (c) DOCS — Docstring del script con la última
+    tabla pegada como ejemplo.
+  scope:
+  - scripts/privacy_bench.py
+  depends_on:
+  - T024
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: tests
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
