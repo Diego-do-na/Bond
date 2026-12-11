@@ -59,3 +59,23 @@ def test_synthetic_corpus_totals():
     for name, n in per_file.items():
         txs, _ = parse_csv(Path("data/synthetic") / name, source=name)
         assert len(txs) == n, name
+
+
+@pytest.mark.parametrize(
+    "name, encoding, delimiter, n, charges, charge_total",
+    [
+        ("bbva", "utf-8-sig", ",", 10, 9, "3847.10"),
+        ("banorte", "latin-1", ",", 10, 8, "3791.15"),
+        ("santander", "latin-1", ";", 10, 8, "2995.14"),
+        ("nu", "utf-8", ",", 10, 8, "1579.50"),
+    ],
+)
+def test_bank_samples(name, encoding, delimiter, n, charges, charge_total):
+    path = Path("data/samples") / f"{name}.csv"
+    if not path.exists():
+        pytest.skip("muestras no disponibles")
+    txs, stats = parse_csv(path, source=name)
+    assert (stats.encoding, stats.delimiter, stats.rows_skipped) == (encoding, delimiter, 0)
+    debits = [t.amount for t in txs if t.amount > 0]
+    assert len(txs) == n and len(debits) == charges
+    assert sum(debits) == Decimal(charge_total)
