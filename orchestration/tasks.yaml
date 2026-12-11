@@ -10273,6 +10273,84 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T077
+  title: 'Contrato v2: modelos, tablas, config, routers stub /v2/*, cliente web v2
+    + mock + fixtures compartidas'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — Congela el contrato de toda la fase v2 para que
+    backend y frontend trabajen en paralelo. 1) docs/contratos-v2.md: cada endpoint
+    de la tabla 6 de spec-v2 con método, ruta, query, cuerpo, respuesta JSON de ejemplo
+    y errores (formato de error de v1). Define estos tipos: Period {kind: month|quarter|year,
+    ref: ''YYYY-MM''|''YYYY-Qn''|''YYYY''}; Explain {short, detail, method, trace:
+    [{step, tool, input, output_summary, ms}]}; Money (string decimal 2 lugares);
+    Overview {period, detected_annual, detected_monthly, confirmed_annual, achieved_annual,
+    leaks_open, actions_pending, next_avoidable {merchant, amount, date, leak_id}};
+    LeakV2 = Leak v1 + {status, status_changed_at, calibrated_confidence, explain,
+    timeline:[{date, amount, tx_id}], ease: 1-3}; AnswerBlock = {type: text|metric|chart|table|leak|suggestion,
+    ...} con un ejemplo de cada tipo (chart: {kind: bar|line|donut, series, x, unit});
+    Answer {conversation_id, turn_id, blocks, explain, pinnable: WidgetQuery|null,
+    tx_refs}; WidgetQuery {intent, slots{metric, category?, merchant?, period}}; Widget
+    {id, title, query, created_at}; Proposal {id, kind: upcoming_charge|anomaly|new_leak|create_agent|budget,
+    title, body, cta, payload, created_at}; AgentInfo {id, name, role, builtin, status:
+    idle|working|paused, tools, permissions, budget_tokens, used_tokens, metrics{decisions,
+    leaks_found, money_detected}, last_decisions[3]}; CustomAgentSpec {name, goal,
+    trigger: on_upload|weekly|on_leak, condition {metric: category_spend|merchant_spend|new_leak_kind|anomaly|subscription_price,
+    target?, op: gt|gte|lt, threshold?, window: month|quarter}, effect: notify|propose,
+    permissions: [read|propose]}; BacktestResult {hits:[{period, value, would_fire}],
+    fired_count}; AppCard, AppTemplate, AppVersion, SpecDiffText {from, to, unified};
+    Compare {saas, saas_annual, app_annual, covers[], missing[]}; OutboundEntry {ts,
+    agent, destination: claude|mcp_client, chars, redacted: true, preview}; PrivacySummary;
+    McpStatus. SSE de /v2/ask: eventos step {agent:''consultor'', tool, summary} y
+    answer {Answer} y done. 2) src/bond/core/models.py: añade LeakKind free_trial_converted,
+    fx_fee, overlapping_service y LeakStatus (sin romper v1). 3) src/bond/product/__init__.py
+    y src/bond/product/tables.py: TODAS las tablas ORM v2 sobre storage.Base (leak_state,
+    category_override, conversation, conversation_turn, widget, proposal, proposal_suppression,
+    agent_config, custom_agent, outbound_log, savings_verification); en core/storage.py
+    importa bond.product.tables antes de create_all. src/bond/insights/__init__.py
+    vacío. 4) core/config.py + .env.example: BOND_WATCH_DIR (./bandeja), BOND_REANALYZE_MINUTES
+    (30), BOND_AIRPLANE (0), BOND_DEMO (0), BOND_AGENT_BUDGET_TOKENS (200000). 5)
+    src/bond/api/v2/: schemas.py (pydantic de todo lo anterior) y un archivo por router:
+    routes_overview, routes_leaks, routes_money, routes_categories, routes_ask, routes_widgets,
+    routes_proposals, routes_agents, routes_apps, routes_privacy, routes_mcp, routes_demo;
+    cada endpoint existe y responde 501 {error:{code:''not_implemented''}}; regístralos
+    en api/app.py bajo /v2. 6) web/src/api/v2/: types.ts (espejo de schemas), client.ts
+    (fetch + SSE para /ask, mismo manejo de errores que v1), mock.ts (cliente falso
+    con latencias realistas y streaming de pasos en ask) e index.ts que elige mock
+    si import.meta.env.VITE_BOND_MOCK===''1''. Fixtures JSON en web/src/api/v2/fixtures/*.json,
+    ricas y coherentes con data/synthetic (6 meses, ~11 fugas, 3 widgets, 5 agentes
+    + 1 propio, 3 apps, 6 propuestas, 10 entradas de salida, 4 conversaciones de ejemplo
+    con respuestas de todos los tipos de bloque). El mock DEBE responder preguntas
+    encadenadas simples. (b) VERIFY — pytest tests/test_api_v2_contract.py -q: cada
+    fixture JSON valida contra su schema pydantic; cada ruta /v2 existe (501). Suite
+    completa sigue verde. npm --prefix web run build pasa. (c) DOCS — docs/contratos-v2.md
+    completo. En el handoff: lista de tipos y rutas, y la regla ''el contrato está
+    congelado: cambios solo por una tarea nueva''.'
+  scope:
+  - docs/contratos-v2.md
+  - src/bond/core/models.py
+  - src/bond/core/storage.py
+  - src/bond/core/config.py
+  - .env.example
+  - src/bond/product/
+  - src/bond/insights/__init__.py
+  - src/bond/api/v2/
+  - src/bond/api/app.py
+  - web/src/api/v2/
+  - tests/test_api_v2_contract.py
+  depends_on: []
+  test_paths:
+  - tests/test_api_v2_contract.py
+  suggested_model: ''
+  agents: []
+  tier: heavy
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
