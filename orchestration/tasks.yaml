@@ -891,3 +891,30 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T028
+  title: 'leaks/price_increase.py: aumentos de precio sostenidos en recurrentes'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa detect_price_increase(recurring) -> list[Leak]: para cada
+    Recurring monthly con ≥4 ocurrencias, compara la mediana de los primeros k montos
+    contra los últimos; fuga si el nuevo precio ≥ 5 % mayor y se mantuvo ≥2 periodos;
+    details {''old_price'',''new_price'',''since'' (fecha del primer cargo nuevo),''pct'',''category''};
+    monthly_amount = diferencia; annual = diferencia ×12; confianza 0.7 (+0.2 si ≥3
+    periodos nuevos). summary: ''{merchant} subió de {old} a {new} desde {mes}''.
+    (b) VERIFY — pytest tests/test_leaks_price.py -q pasa (ya existe). (c) DOCS —
+    Docstring con el método.'
+  scope:
+  - src/bond/leaks/price_increase.py
+  - tests/test_leaks_price.py
+  depends_on:
+  - T026
+  test_paths:
+  - tests/test_leaks_price.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
