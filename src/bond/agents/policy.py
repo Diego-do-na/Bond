@@ -122,14 +122,19 @@ def decide(leak: Leak, feasibility: Feasibility | None) -> Decision:
                 ),
                 confidence=confidence,
             )
-        shown_occurrences = occurrences if occurrences is not None else "no disponible"
+        if occurrences is None:
+            rationale = (
+                f"No hay un número de ocurrencias confirmado ({leak.annual_amount:.2f} "
+                "MXN al año); como no se confirmó que sea un cargo puntual, se ignora."
+            )
+        else:
+            rationale = (
+                f"La comisión tiene {occurrences} ocurrencias y suma "
+                f"{leak.annual_amount:.2f} MXN; al ser recurrente, se ignora y se reporta."
+            )
         return Decision(
             kind=ActionKind.ignore,
-            rationale_es=(
-                f"La comisión tiene {shown_occurrences} ocurrencias y suma "
-                f"{leak.annual_amount:.2f} MXN; al no ser un cargo puntual, "
-                "se ignora y se reporta como recurrente."
-            ),
+            rationale_es=rationale,
             confidence=confidence,
         )
 
