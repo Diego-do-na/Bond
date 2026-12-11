@@ -1640,3 +1640,30 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T052
+  title: 'host/web: vista lista genérica (búsqueda, columnas por tipo, botón nuevo)'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa src/views/ListView.tsx: recibe ViewConfig kind=list; tabla
+    responsiva (en móvil, tarjetas); formatea money con Intl es-MX, date dd/mm/yyyy,
+    bool ✓/—, ref muestra la etiqueta; buscador con debounce que llama listRows(q);
+    botón ''Nuevo'' navega al form; clic en fila navega a detail. Test con datos mock.
+    (b) VERIFY — npm test -- --run src/views/ListView.test.tsx pasa; en el navegador
+    la lista de productos del cotizador se ve bien a 375 px. (c) DOCS — Comentario
+    de cabecera con las props.'
+  scope:
+  - host/web/src/views/ListView.tsx
+  - host/web/src/views/ListView.module.css
+  - host/web/src/views/ListView.test.tsx
+  - host/web/src/format.ts
+  depends_on:
+  - T051
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
