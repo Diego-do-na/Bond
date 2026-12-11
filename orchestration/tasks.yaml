@@ -10992,6 +10992,36 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T095
+  title: 'Widgets fijados: respuestas del Consultor convertidas en tarjetas vivas'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — product/widgets.py: guarda WidgetQuery con título;
+    data(id) re-ejecuta la consulta con consultant_query sobre el workspace actual
+    (si el periodo era relativo, ''este mes'', se recalcula al periodo vigente) y
+    devuelve bloques + explain + updated_at. routes_widgets: GET/POST/DELETE /v2/widgets,
+    GET /v2/widgets/{id}/data, PATCH orden. (b) VERIFY — pytest tests/test_widgets.py
+    -q: fijar ''gasto en comida este mes'', subir un mes nuevo y ver el widget recalculado.
+    (c) DOCS — Docstring del router con ejemplos (docs/api-v2.md lo consolida otra
+    tarea).'
+  scope:
+  - src/bond/product/widgets.py
+  - src/bond/api/v2/routes_widgets.py
+  - tests/test_widgets.py
+  depends_on:
+  - T092
+  test_paths:
+  - tests/test_widgets.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
