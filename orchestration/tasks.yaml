@@ -2739,3 +2739,13 @@ memory:
   - infra
   source: T001
   at: '2026-12-11T04:32:30+00:00'
+- id: M004
+  text: 'Transaction.id debe incluir el número de ocurrencia de la línea dentro de
+    su archivo (fecha|monto|descripcion|source|n): dos cargos idénticos el mismo día
+    en el mismo archivo son un duplicado real y NO deben compartir id ni ser eliminados
+    por dedupe'
+  paths:
+  - src/bond/ingest/
+  kinds: []
+  source: human
+  at: '2026-12-11T04:35:30+00:00'
