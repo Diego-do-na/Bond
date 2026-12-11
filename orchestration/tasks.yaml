@@ -1667,3 +1667,33 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T053
+  title: 'host/web: formulario genérico con subformulario de tablas hijas y validación'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa src/views/FormView.tsx: genera inputs por widget (text,
+    number, money con 2 decimales, date, checkbox, select, ref-picker que carga opciones
+    de la tabla referida), required y mensajes en español; subformulario para hijas
+    (filas agregables/eliminables) que al guardar crea la fila padre y luego las hijas
+    con el ref; muestra campos computed en solo lectura recalculando en cliente con
+    una copia simple de las fórmulas del spec (o pidiendo al servidor tras guardar).
+    Modo crear y editar. (b) VERIFY — npm test -- --run src/views/FormView.test.tsx
+    pasa; crear una cotización con 2 partidas desde el navegador muestra el total
+    con IVA. (c) DOCS — Comentario de cabecera con las props y limitaciones.'
+  scope:
+  - host/web/src/views/FormView.tsx
+  - host/web/src/views/FormView.module.css
+  - host/web/src/views/FormView.test.tsx
+  - host/web/src/components/RefPicker.tsx
+  - host/web/src/components/SubForm.tsx
+  depends_on:
+  - T051
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: heavy
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
