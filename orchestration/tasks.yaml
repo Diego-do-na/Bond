@@ -2357,11 +2357,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T035
   claimed_at: '2026-12-11T05:12:19+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:13:52+00:00'
   agent: claude
   route:
     mode: router
@@ -2372,6 +2372,107 @@ tasks:
     - unlocks 19 (+13.0)
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - src/bond/replace/validator.py
+    commits:
+    - 'feat(replace): add MiniAppSpec validity rules'
+    notes: '# T035: bond.replace.validator
+
+
+      ## Public API (`src/bond/replace/validator.py`)
+
+      - `validate(spec: MiniAppSpec) -> list[ValidationError]` (empty list = valid)
+
+      - `assert_valid(spec: MiniAppSpec) -> None`, raises `SpecValidationError(ValueError)`
+      with `.errors`
+
+      - `ValidationError(path: str, message: str)`; `message` is Spanish (es-MX),
+      for the UI
+
+      - `MAX_TABLES = 8`, `MAX_FIELDS = 30`
+
+
+      ## Decisions (the numbered rules are in the module docstring)
+
+      - The attribute is `message`, not `message_es` as the task text said: the existing
+      tests use `message`.
+
+      - `sum(child.field)` requires `child` to have a `ref` field pointing back to
+      the summing table.
+
+      - Seed rows may carry an implicit `id`; seed values (including ref targets)
+      are not checked.
+
+      - Added beyond the task: at least 1 table and 1 field; unique view names; views
+      must point to existing tables and columns.
+
+      - list + form views are required only for the first table (SPEC 5.6 says a form
+      view per table; the task text won).
+
+      - A field named `id` is not rejected; the engine/crud task should decide whether
+      to reserve it.
+
+
+      ## Tests
+
+      - Ran `tests/test_replace_validator.py` and `tests/test_replace_formulas.py`:
+      33 passed.
+
+      - Not run: `tests/test_replace_cotizador.py` (needs `replace/examples/cotizador.py`,
+      not written yet) and the rest of the suite.
+
+
+      ## Lessons
+
+      - Run `assert_valid` on every generated or edited MiniAppSpec before materializing
+      it.'
+    card: '```
+
+      INTERFACE CARD: bond.replace.validator (T035)
+
+      Module: src/bond/replace/validator.py. Validity rules for MiniAppSpec. The UI
+      shows ValidationError messages (Spanish, es-MX).
+
+      - MAX_TABLES = 8; MAX_FIELDS = 30 (per table); _SNAKE_CASE (private regex)
+
+      - class ValidationError(path: str, message: str)
+
+      - class SpecValidationError(ValueError): __init__(self, errors: list[ValidationError]);
+      attribute .errors
+
+      - validate(spec: MiniAppSpec) -> list[ValidationError]  # [] means valid
+
+      - assert_valid(spec: MiniAppSpec) -> None  # raises SpecValidationError
+
+      Use: validate(spec) to show errors in the UI; run assert_valid(spec) on every
+      generated or edited spec before materializing it.
+
+      Rules: numbered list in the module docstring (source of truth; don''t duplicate).
+      Beyond the task: at least 1 table and 1 field, unique view names, views must
+      point to existing tables and columns.
+
+      Cautions: the attribute is `message`, not `message_es` (the task text is outdated).
+      Only the first table needs list+form views (SPEC 5.6 says a form view per table;
+      the task text won).
+
+      sum(child.field) needs child.ref pointing back to the summing table. Seed values
+      and ref targets are not checked; an implicit seed `id` is allowed. A field named
+      `id` is not rejected; the engine/crud task should decide whether to reserve
+      it.
+
+      Tests: test_replace_validator.py + test_replace_formulas.py: 33 passed. NOT
+      run: test_replace_cotizador.py (needs replace/examples/cotizador.py, not written
+      yet) or the rest of the suite.
+
+      ```'
+  tokens:
+    input: 17
+    output: 7556
+    cache_read: 409039
+    cache_write: 49520
+    sessions: 1
+  duration_min: 1.6
 - id: T036
   title: 'replace/examples/cotizador.py: spec de referencia del cotizador con seed'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -4086,3 +4187,13 @@ memory:
   - backend
   source: T012
   at: '2026-12-11T05:13:30+00:00'
+- id: M030
+  text: Run `assert_valid` on every generated or edited MiniAppSpec before materializing
+    it.
+  paths:
+  - src/bond/replace/validator.py
+  - tests/test_replace_validator.py
+  kinds:
+  - backend
+  source: T035
+  at: '2026-12-11T05:13:52+00:00'
