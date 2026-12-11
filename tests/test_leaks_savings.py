@@ -5,7 +5,7 @@ from bond.leaks.savings import compute_totals, rank
 
 
 def L(kind, merchant, monthly, annual, conf=0.8, **details):
-    return Leak(id=f"{kind}-{merchant}", kind=kind, merchant=merchant, monthly_amount=Decimal(str(monthly)),
+    return Leak(id=f"{kind.value}-{merchant}", kind=kind, merchant=merchant, monthly_amount=Decimal(str(monthly)),
                 annual_amount=Decimal(str(annual)), confidence=conf, evidence=[], summary="s", details=details)
 
 
