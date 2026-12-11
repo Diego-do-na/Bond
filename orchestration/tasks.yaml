@@ -197,11 +197,21 @@ tasks:
   agents: []
   tier: light
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-agy
+  branch: task/T002
+  claimed_at: '2026-12-11T05:06:12+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 13.201
+    tier: light
+    kind: frontend
+    reasons:
+    - unlocks 14 (+11.7)
+    - frontend is a strength (+2.5)
+    - light task for cost 3 agent (-1.0)
 - id: T003
   title: scripts/check_secrets.py + pre-commit + workflow de CI que corre tests
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
