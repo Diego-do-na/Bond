@@ -108,7 +108,7 @@ workspace.
   "achieved_annual": "499.00",
   "leaks_open": 8,
   "actions_pending": 3,
-  "next_avoidable": {"merchant": "Sports World", "amount": "1099.00", "date": "2026-12-02", "leak_id": "LK-001"}
+  "next_avoidable": {"merchant": "Canva", "amount": "149.00", "date": "2026-12-14", "leak_id": "LK-003"}
 }
 ```
 

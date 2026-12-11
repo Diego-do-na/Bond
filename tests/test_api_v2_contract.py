@@ -256,30 +256,65 @@ def test_v2_route_exists_and_is_stubbed(client, method, path, body):
         assert response.json()["error"]["message"]
 
 
+CONTRACT_ROUTES = {
+    ("GET", "/v2/overview"),
+    ("GET", "/v2/leaks"),
+    ("GET", "/v2/leaks/{leak_id}"),
+    ("PATCH", "/v2/leaks/{leak_id}"),
+    ("GET", "/v2/money/summary"),
+    ("GET", "/v2/money/trend"),
+    ("GET", "/v2/money/upcoming"),
+    ("GET", "/v2/money/forecast"),
+    ("GET", "/v2/money/anomalies"),
+    ("GET", "/v2/money/habits"),
+    ("GET", "/v2/money/sources"),
+    ("PATCH", "/v2/transactions/{tx_id}/category"),
+    ("GET", "/v2/categories"),
+    ("POST", "/v2/ask"),
+    ("GET", "/v2/conversations"),
+    ("GET", "/v2/conversations/{conversation_id}"),
+    ("GET", "/v2/widgets"),
+    ("POST", "/v2/widgets"),
+    ("DELETE", "/v2/widgets/{widget_id}"),
+    ("GET", "/v2/widgets/{widget_id}/data"),
+    ("GET", "/v2/proposals"),
+    ("POST", "/v2/proposals/{proposal_id}/accept"),
+    ("POST", "/v2/proposals/{proposal_id}/dismiss"),
+    ("GET", "/v2/agents"),
+    ("POST", "/v2/agents"),
+    ("PATCH", "/v2/agents/{agent_id}"),
+    ("DELETE", "/v2/agents/{agent_id}"),
+    ("POST", "/v2/agents/draft"),
+    ("POST", "/v2/agents/{agent_id}/backtest"),
+    ("GET", "/v2/agents/activity"),
+    ("GET", "/v2/apps"),
+    ("GET", "/v2/apps/templates"),
+    ("POST", "/v2/apps/from-template"),
+    ("GET", "/v2/apps/{app_id}/versions"),
+    ("GET", "/v2/apps/{app_id}/diff"),
+    ("GET", "/v2/apps/compare/{family}"),
+    ("GET", "/v2/privacy/summary"),
+    ("GET", "/v2/privacy/outbound"),
+    ("POST", "/v2/privacy/airplane"),
+    ("DELETE", "/v2/data"),
+    ("GET", "/v2/mcp/status"),
+    ("POST", "/v2/demo/reset"),
+}
+
+
 def test_v2_route_table_is_complete(client):
+    paths = client.app.openapi()["paths"]
     declared = {
-        (method, route.path)
-        for route in client.app.routes
-        if getattr(route, "path", "").startswith("/v2")
-        for method in route.methods
+        (method.upper(), path)
+        for path, operations in paths.items()
+        if path.startswith("/v2/")
+        for method in operations
+        if method.upper() in {"GET", "POST", "PATCH", "PUT", "DELETE"}
     }
-    expected = {(m, p.split("?")[0]) for m, p, _ in ROUTES}
-    normalized = set()
-    for method, path in declared:
-        for m, p in expected:
-            if m == method and _matches(path, p):
-                normalized.add((m, p))
-                break
-        else:
-            pytest.fail(f"route not in the contract test: {method} {path}")
-    assert normalized == expected
-
-
-def _matches(template: str, concrete: str) -> bool:
-    t_parts, c_parts = template.strip("/").split("/"), concrete.strip("/").split("/")
-    return len(t_parts) == len(c_parts) and all(
-        t == c or (t.startswith("{") and t.endswith("}")) for t, c in zip(t_parts, c_parts)
-    )
+    assert len(CONTRACT_ROUTES) == len(ROUTES)
+    missing = sorted(CONTRACT_ROUTES - declared)
+    extra = sorted(declared - CONTRACT_ROUTES)
+    assert not missing and not extra, f"missing={missing} extra={extra}"
 
 
 def test_v1_routes_still_work(client):
