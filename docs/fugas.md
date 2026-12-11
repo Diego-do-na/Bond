@@ -137,3 +137,32 @@ La regla de `ghost` (servicio opcional mensual con ≥ 3 meses) también marca l
 | `ghost_subscription` | HBO Max | 149.00 | 1,788.00 | `0.90` |
 | `ghost_subscription` | Microsoft 365 | 129.00 | 1,548.00 | `0.90` |
 | `ghost_subscription` | Spotify | 129.00 | 1,548.00 | `0.80` |
+
+---
+
+## Fugas v2
+
+Se detectan en `bond.agents.auditor` (`detect_with_v2`) además de las de v1; `build_report` no las incluye. Los ids son `sha1(kind|merchant|since)[:12]`.
+
+### `free_trial_converted` (prueba gratis convertida)
+
+- **Regla** (`bond.leaks.trials`): primer cargo de un comercio opcional de $0 a $10 y, de 6 a 31 días después, un cargo mayor a $10 del mismo comercio.
+- **Confianza**: `0.85`. **Mensual**: el cargo completo; **anual**: × 12.
+- **Ejemplo**: Duolingo, $1.00 el `2026-06-09` y $229.00 el `2026-06-23`: $229.00 al mes, $2,748.00 al año.
+
+### `fx_fee` (comisión por divisas)
+
+- **Regla** (`bond.leaks.fx_fees`): línea de comisión por conversión; se une al cargo en USD del mismo día (`currency == USD` o `USD` en la descripción) y se agrupa por su comercio. Sin cargo en USD ese día, el comercio es "Comisión por conversión de divisas".
+- **Confianza**: `0.8`. **Mensual**: suma de comisiones entre los meses observados; **anual**: × 12.
+- **Ejemplo**: AWS, comisión de $8.90 los días 12 de sep, oct y nov: $4.45 al mes, $53.40 al año.
+- La línea de comisión no se cuenta además como `avoidable_fee` de v1.
+
+### `overlapping_service` (servicios duplicados)
+
+- **Regla** (`bond.leaks.overlap`): 2 o más recurrentes mensuales activos (último cargo a ≤ 45 días de la última transacción) del mismo grupo: música (Spotify, Apple Music, ...), video (solo catálogos que se repiten: HBO Max/Max, Disney+/Star+) o nube (iCloud, Dropbox, Google One, OneDrive). La fuga es el más barato; en empate, el que empezó después.
+- **Confianza**: `0.75`.
+- **Ejemplo**: Spotify y Apple Music a $129.00: la fuga es Apple Music, $1,548.00 al año.
+
+### Sin doble conteo
+
+Si el comercio de una `free_trial_converted` u `overlapping_service` ya es `ghost_subscription`, esa fuga se queda en la lista con `details["superseded_by"]` y no suma a los totales.

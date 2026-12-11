@@ -50,12 +50,16 @@ from bond.agents.tools import Tool, ToolRegistry
 from bond.core import llm
 from bond.core.config import get_settings
 from bond.core.events import EventBus
-from bond.core.models import Leak, Transaction
+from bond.core.models import Leak, LeakKind, Transaction
 from bond.leaks.explain import explain
+from bond.leaks.fx_fees import detect_fx_fees, fx_fee_ids
+from bond.leaks.overlap import detect_overlaps
+from bond.leaks.recurrence import find_recurring
 from bond.leaks.report import detect_all
+from bond.leaks.trials import detect_free_trials
 from bond.leaks.savings import Totals, compute_totals, rank
 
-__all__ = ["SYSTEM_PROMPT_ES", "Auditor", "build_tools"]
+__all__ = ["SYSTEM_PROMPT_ES", "Auditor", "build_tools", "detect_with_v2"]
 
 SYSTEM_PROMPT_ES = """\
 Eres el auditor financiero de Bond. Tu trabajo es detectar fugas de dinero en
@@ -147,7 +151,7 @@ class Auditor(Agent):
 
     def _detect_leaks(self) -> dict[str, Any]:
         txs = self._require_transactions()
-        leaks = detect_all(txs)
+        leaks = detect_with_v2(txs)
         self._leaks = leaks
         return {
             "count": len(leaks),
@@ -157,7 +161,7 @@ class Auditor(Agent):
     def _estimate_savings(self) -> dict[str, Any]:
         if self._leaks is None:
             raise RuntimeError("primero ejecuta detect_leaks")
-        totals = compute_totals(self._leaks)
+        totals = _supersede_by_ghost(self._leaks, compute_totals(self._leaks))
         self._leaks = rank(self._leaks)
         self._totals = totals
         return {
@@ -211,7 +215,7 @@ def build_tools(auditor: Auditor) -> ToolRegistry:
     return ToolRegistry([
         Tool(
             name="detect_leaks",
-            description_es="Detecta suscripciones fantasma, aumentos de precio, cargos duplicados y comisiones evitables.",
+            description_es="Detecta suscripciones fantasma, aumentos de precio, cargos duplicados, comisiones evitables, pruebas gratis convertidas, comisiones por divisas y servicios duplicados.",
             schema={"type": "object", "properties": {}},
             fn=auditor._detect_leaks,
         ),
@@ -222,6 +226,52 @@ def build_tools(auditor: Auditor) -> ToolRegistry:
             fn=auditor._estimate_savings,
         ),
     ])
+
+
+# --- v2 detectors ------------------------------------------------------------
+
+_GHOST_SUPERSEDES = frozenset({LeakKind.free_trial_converted, LeakKind.overlapping_service})
+
+
+def detect_with_v2(txs: list[Transaction]) -> list[Leak]:
+    """v1 leaks plus ``free_trial_converted``, ``fx_fee`` and ``overlapping_service``.
+
+    A v1 ``avoidable_fee`` made only of conversion fee lines is dropped: the
+    ``fx_fee`` leak already covers that money.
+    """
+    leaks = detect_all(txs)
+    if not txs:
+        return leaks
+    fx = detect_fx_fees(txs)
+    fee_ids = fx_fee_ids(fx)
+    if fee_ids:
+        leaks = [
+            leak
+            for leak in leaks
+            if not (leak.kind == LeakKind.avoidable_fee and leak.evidence and set(leak.evidence) <= fee_ids)
+        ]
+    return [*leaks, *detect_free_trials(txs), *fx, *detect_overlaps(find_recurring(txs))]
+
+
+def _supersede_by_ghost(leaks: list[Leak], totals: Totals) -> Totals:
+    """Take trial/overlap leaks out of ``totals`` when their merchant is already a ghost.
+
+    ``compute_totals`` has already run; the leak stays in the list with
+    ``details["superseded_by"]`` set to the ghost leak id.
+    """
+    ghosts = {leak.merchant: leak.id for leak in leaks if leak.kind == LeakKind.ghost_subscription}
+    monthly, annual, by_kind = totals.monthly, totals.annual, dict(totals.by_kind)
+    for leak in leaks:
+        if leak.kind in _GHOST_SUPERSEDES and leak.merchant in ghosts:
+            leak.details["superseded_by"] = ghosts[leak.merchant]
+            monthly -= leak.monthly_amount
+            annual -= leak.annual_amount
+            remaining = by_kind[leak.kind.value] - leak.annual_amount
+            if remaining:
+                by_kind[leak.kind.value] = remaining
+            else:
+                del by_kind[leak.kind.value]
+    return Totals(monthly=monthly, annual=annual, by_kind=by_kind)
 
 
 # --- helpers -----------------------------------------------------------------
