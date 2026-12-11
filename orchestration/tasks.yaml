@@ -1226,3 +1226,29 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T039
+  title: 'replace/formulas.py: evaluador aritmético seguro para campos computed'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa parse(expr) -> AST propio (tokenizador + parser recursivo
+    descendente) con números, identificadores de campo, + - * /, paréntesis, round(x,
+    n), sum(child_table.field) y evaluate(ast, row: dict, children: dict[str, list[dict]]
+    = {}) -> Decimal; división entre cero ⇒ Decimal(0); identificador desconocido
+    ⇒ FormulaError con nombre. fields_referenced(expr) -> set[str] para que el validador
+    detecte ciclos. Prohibido usar eval/exec. (b) VERIFY — pytest tests/test_replace_formulas.py
+    -q pasa (ya existe). (c) DOCS — Docstring con la gramática EBNF.'
+  scope:
+  - src/bond/replace/formulas.py
+  - tests/test_replace_formulas.py
+  depends_on:
+  - T001
+  test_paths:
+  - tests/test_replace_formulas.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
