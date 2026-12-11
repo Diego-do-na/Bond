@@ -11096,6 +11096,42 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T098
+  title: Servidor MCP de solo lectura para conectar Bond a otros agentes
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — src/bond/mcp/server.py con el SDK oficial `mcp`
+    (añádelo a requirements.txt), transporte stdio, ejecutable con `python -m bond.mcp`.
+    Herramientas de solo lectura: resumen_dinero(periodo), gasto(categoria|comercio,
+    periodo), listar_fugas(estado?), proximos_cargos(dias), preguntar(pregunta) (usa
+    el Consultor y devuelve el texto de los bloques). Nada de acciones. Todo resultado
+    pasa por privacy.verify y se registra en el monitor de salida con destination
+    mcp_client. routes_mcp: GET /v2/mcp/status (comando, herramientas, si hay llamadas
+    recientes) y el JSON listo para claude_desktop_config. (b) VERIFY — pytest tests/test_mcp.py
+    -q: lista de herramientas, cada una responde con data/synthetic, ninguna expone
+    PII, no existe herramienta de escritura. (c) DOCS — docs/mcp.md: instalación en
+    Claude Desktop paso a paso y ejemplos de preguntas.'
+  scope:
+  - src/bond/mcp/
+  - requirements.txt
+  - src/bond/api/v2/routes_mcp.py
+  - docs/mcp.md
+  - tests/test_mcp.py
+  depends_on:
+  - T092
+  - T085
+  test_paths:
+  - tests/test_mcp.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
