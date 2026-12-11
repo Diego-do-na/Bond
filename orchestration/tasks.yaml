@@ -2203,3 +2203,34 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T070
+  title: 'web/ pantalla Subir: arrastrar CSV, aviso de privacidad y botón ''Probar
+    con datos de ejemplo'''
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa src/screens/Upload.tsx: zona drag&drop + input múltiple
+    (.csv,.pdf), lista de archivos con tamaño, campos opcionales nombre/correo (para
+    los correos de baja) y últimos 4 dígitos, aviso fijo ''Tus datos se tachan en
+    tu compu antes de salir a internet'' con icono, botón primario ''Analizar'' y
+    secundario ''Probar con datos de ejemplo'' (demo=true). Valida extensión y tamaño
+    en cliente con mensajes en español. Al enviar llama createRun y avanza el step.
+    (b) VERIFY — npm test -- --run src/screens/Upload.test.tsx pasa (archivo inválido
+    muestra error; demo llama al cliente); se ve bien a 375 px. (c) DOCS — Comentario
+    de cabecera con props y eventos del store que usa.'
+  scope:
+  - web/src/screens/Upload.tsx
+  - web/src/screens/Upload.module.css
+  - web/src/screens/Upload.test.tsx
+  - web/src/components/Dropzone.tsx
+  depends_on:
+  - T068
+  - T069
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
