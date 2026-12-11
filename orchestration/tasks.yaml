@@ -1994,11 +1994,21 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: Angel Landin-claude
+  branch: task/T015
+  claimed_at: '2026-12-11T06:05:30+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 1.617
+    tier: standard
+    kind: backend
+    reasons:
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
+    - history on backend (-0.1)
 - id: T016
   title: 'ingest/pipeline.py: load_files(paths) → transacciones + estadísticas, CSV
     y PDF + ingest/dedupe.py: elimina transacciones repetidas entre archivos traslapados'
