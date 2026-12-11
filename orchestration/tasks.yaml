@@ -10750,6 +10750,41 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T089
+  title: 'Fugas v2: estados, confianza calibrada, línea de tiempo y API'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — product/leak_state.py: transiciones válidas detected→proposed→sent→resolved|ignored
+    y resolved_verified (solo desde sent o resolved); al confirmar una acción v1 pasa
+    a sent. insights/calibration.py: calibración por 5 intervalos de confianza con
+    las decisiones del usuario (resolved/ignored) y prior suave hacia la confianza
+    original; explain dice con cuántas decisiones se calibró. routes_leaks: GET /v2/leaks?status=&kind=&sort=amount|ease,
+    GET /v2/leaks/{id} (LeakV2 con timeline de cargos, explain en 3 niveles, acción
+    asociada), PATCH /v2/leaks/{id} {status}. ease: 1 si hay email_contact en cancel_steps,
+    2 si hay pasos web, 3 si no hay. (b) VERIFY — pytest tests/test_leaks_api.py -q:
+    transiciones inválidas → 409; calibración baja la confianza si el usuario ignora
+    casos de ese intervalo; orden por facilidad. (c) DOCS — Docstring del router con
+    ejemplos (docs/api-v2.md lo consolida otra tarea).'
+  scope:
+  - src/bond/product/leak_state.py
+  - src/bond/insights/calibration.py
+  - src/bond/api/v2/routes_leaks.py
+  - tests/test_leaks_api.py
+  depends_on:
+  - T079
+  - T084
+  test_paths:
+  - tests/test_leaks_api.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
