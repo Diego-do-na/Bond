@@ -10785,6 +10785,44 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T090
+  title: 'Dinero v2: resumen, tendencia, próximos cargos, pronóstico, anomalías, hábitos
+    y fuentes'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — product/money.py arma las respuestas a partir de
+    workspace + insights. routes_money: summary (ingresos, gastos, balance, por categoría
+    con % y variación vs periodo anterior, top 5 comercios normalizados), trend (6
+    periodos + pronóstico del siguiente con intervalo), upcoming (45 días), forecast
+    (saldo proyectado 30 días y día de menor margen; saldo inicial = 0 si no se conoce,
+    dilo en explain), anomalies, habits (changepoints) y sources (archivos/corridas
+    con banco, periodo, movimientos, fecha y estado de la carpeta vigilada). Cada
+    respuesta con explain y tx_refs para ''¿De dónde sale?''. (b) VERIFY — pytest
+    tests/test_money_api.py -q contra data/synthetic: totales cuadran con una suma
+    independiente en el test; periodos mes/trimestre/año. (c) DOCS — Docstring del
+    router con ejemplos (docs/api-v2.md lo consolida otra tarea).'
+  scope:
+  - src/bond/product/money.py
+  - src/bond/api/v2/routes_money.py
+  - tests/test_money_api.py
+  depends_on:
+  - T079
+  - T080
+  - T081
+  - T082
+  - T083
+  test_paths:
+  - tests/test_money_api.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
