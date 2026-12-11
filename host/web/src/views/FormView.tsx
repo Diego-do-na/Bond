@@ -236,7 +236,7 @@ function evaluateNode(node: Node, row: FormulaRow, children: Record<string, Form
     case "sum": {
       const rows = children[node.table];
       if (!rows) throw new FormulaError(`unknown child table ${node.table}`);
-      return rows.reduce((total, child) => {
+      return rows.reduce<Q>((total, child) => {
         const value = lookup(child, node.field);
         return q(total.n * value.d + value.n * total.d, total.d * value.d);
       }, ZERO);
