@@ -1903,3 +1903,33 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T057
+  title: 'api/routes_upload.py: POST /runs con archivos → run_id y arranque del run
+    en segundo plano'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa POST /runs (multipart files[]): valida 1-12 archivos, extensión
+    .csv/.pdf, tamaño ≤10 MB cada uno; guarda en un directorio temporal del run (nunca
+    en el repo); crea Run en storage con status ''queued''; lanza agents.runs.execute_run
+    con BackgroundTasks (o asyncio.create_task) y responde 202 {''run_id''}. Acepta
+    también JSON {''demo'': true} que usa data/synthetic/*.csv (para el botón ''Probar
+    con datos de ejemplo''). user se toma de campos opcionales del form (name, email,
+    last4). (b) VERIFY — pytest tests/test_api_upload.py -q pasa (escríbelo: 202 con
+    run_id; extensión inválida ⇒ 422 con error JSON; demo true ⇒ 202). (c) DOCS —
+    Docstring del router con request/response de ejemplo (api_docs lo consolidará).'
+  scope:
+  - src/bond/api/routes_upload.py
+  - tests/test_api_upload.py
+  depends_on:
+  - T056
+  - T055
+  test_paths:
+  - tests/test_api_upload.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
