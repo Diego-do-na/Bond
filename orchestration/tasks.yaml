@@ -2175,3 +2175,31 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T069
+  title: 'web/src/api/ + store: cliente tipado de la API y store Zustand del run'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Crea src/api/types.ts (espejo TS de Transaction, Leak, Action, Report,
+    AgentEvent, MiniAppSpec según docs/contratos.md), src/api/client.ts (createRun(files|demo),
+    getRun, getReport, getActions, confirmAction, proposeApp, publishApp, editApp,
+    subscribeEvents(runId, onEvent) con EventSource y reconexión), src/store/run.ts
+    (Zustand: step, runId, status, privacyCounts, events[], report, actions, spec,
+    url, errors; acciones para cada transición; selector de decisiones del coordinador).
+    Mock del cliente para tests en src/api/mock.ts que reproduce un run de ejemplo
+    con eventos temporizados. (b) VERIFY — npm test -- --run src/store src/api pasa
+    (el store transita Subir→Tachado→Agentes→Reporte con el mock). (c) DOCS — Comentarios
+    de cabecera en client.ts y run.ts describiendo el estado y las transiciones.'
+  scope:
+  - web/src/api/
+  - web/src/store/
+  depends_on:
+  - T002
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
