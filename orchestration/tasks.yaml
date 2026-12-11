@@ -1194,3 +1194,35 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T038
+  title: 'actions/executor.py: confirmar → enviar → actualizar Action → publicar evento'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa confirm_and_execute(action_id, token, *, bus, store) ->
+    Action: carga la Action (storage), verifica token (HMAC de action_id con BOND_SECRET
+    o ''dev'' en dry), rechaza si status ∉ {proposed, confirmed}; según kind: cancel_email/claim_email
+    ⇒ sender.send(Email(**payload)) y status sent/failed con result; replace_with_miniapp
+    ⇒ status confirmed y result {''next'': ''publish''} (lo ejecuta replace.publish
+    desde la API); ignore ⇒ skipped. Publica AgentEvent(agent=''negotiator'', type=''tool_result''
+    o ''error''). Expone make_token(action_id). (b) VERIFY — pytest tests/test_actions_executor.py
+    -q (escríbelo con storage en memoria y provider dry: flujo completo deja status
+    sent y un .eml; token inválido ⇒ ValueError; segundo confirm ⇒ no reenvía). (c)
+    DOCS — Docstring con la máquina de estados de Action.'
+  scope:
+  - src/bond/actions/executor.py
+  - tests/test_actions_executor.py
+  depends_on:
+  - T037
+  - T010
+  - T009
+  - T036
+  test_paths:
+  - tests/test_actions_executor.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
