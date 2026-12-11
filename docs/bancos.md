@@ -33,3 +33,16 @@ Comparar sin acentos, sin distinguir mayúsculas y sin espacios sobrantes.
 | monto con signo | `monto`, `importe`, `amount` |
 | saldo (ignorar) | `saldo`, `balance` |
 | referencia (ignorar) | `referencia`, `folio` |
+
+## Compatibilidad del parser (`bond.ingest.csv_parser`)
+
+`parse_csv` carga las 4 muestras de `data/samples/` sin filas descartadas, con el número de transacciones, cargos y suma de cargos de `data/samples/README.md` (verificado en `tests/test_ingest_csv.py::test_bank_samples`).
+
+| Muestra | Pasa | Codificación detectada | Separador | Fila de encabezado | Esquema detectado |
+|---|---|---|---|---|---|
+| `bbva.csv` | sí | `utf-8-sig` | `,` | 3 | `Cargo` − `Abono` |
+| `banorte.csv` | sí | `latin-1` | `,` | 0 | `Retiros` − `Depósitos` |
+| `santander.csv` | sí | `latin-1` | `;` | 0 | `Importe` con signo invertido |
+| `nu.csv` | sí | `utf-8` | `,` | 0 | `Monto` con signo invertido |
+
+Los 6 CSV de `data/synthetic/` también dan exactamente las transacciones de `expected.json`.
