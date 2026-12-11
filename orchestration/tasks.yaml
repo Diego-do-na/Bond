@@ -2144,3 +2144,34 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T068
+  title: web/src/theme.ts + globals.css + componentes base (Button, Card, Badge, Progress,
+    Money)
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Define tokens: paleta (fondo claro, acento verde ''ahorro'' y ámbar
+    ''atención'', texto alto contraste AA), tipografía del sistema con escala 14/16/20/28/40,
+    radios 12 px, sombras suaves, espaciado 4-8-16-24-32; globals.css con reset, foco
+    visible, @media (prefers-reduced-motion). Componentes en src/components/ui/: Button
+    (primary/secondary/danger, loading), Card, Badge (kind de fuga con color), Progress
+    (determinada e indeterminada), Money (formatea MXN con Intl es-MX y signo), Step
+    indicator de 7 pasos. Tests de render básicos. (b) VERIFY — npm test -- --run
+    src/components/ui pasa; npm run build pasa; una página de muestra src/screens/Kitchen.tsx
+    (solo dev) muestra todos. (c) DOCS — Comentario de cabecera en theme.ts con los
+    tokens y cuándo usar cada componente.'
+  scope:
+  - web/src/theme.ts
+  - web/src/globals.css
+  - web/src/components/ui/
+  - web/src/screens/Kitchen.tsx
+  depends_on:
+  - T002
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
