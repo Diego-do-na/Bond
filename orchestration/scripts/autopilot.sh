@@ -106,7 +106,7 @@ PY
 # if one happens, this stops rather than launching on a half-rebased tree.
 sync_worktree_with_main() {
   local worktree="$1"
-  python scripts/locked_git.py -C "$worktree" fetch origin --quiet && python scripts/locked_git.py -C "$worktree" rebase origin/main --quiet
+  python scripts/locked_git.py -C "$worktree" fetch origin --quiet && python scripts/locked_git.py -C "$worktree" rebase --autostash origin/main --quiet
 }
 
 echo "Cauce autopilot started for '$OWNER' (agent: $AGENT)."
