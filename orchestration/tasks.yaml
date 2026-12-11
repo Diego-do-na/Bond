@@ -1759,3 +1759,48 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T056
+  title: 'agents/base.py + tools.py: clase Agent con bucle de herramientas, eventos
+    y modo dry'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa Tool(name, description_es, schema: dict, fn: callable)
+    y registro build_tools(ctx) con las 8 herramientas de SPEC 5.8 envolviendo los
+    módulos reales (detect_leaks→leaks.report.detect_all, estimate_savings→leaks.savings,
+    draft_cancel_email→actions.cancel_email.build_cancel, draft_claim_email→build_claim,
+    evaluate_replacement→replace.evaluator.evaluate, propose_miniapp→replace.generator.propose_spec,
+    publish_miniapp→replace.publish.publish, lookup_cancel_steps→actions.steps.lookup).
+    Agent(name, system_prompt_es, tools, bus, run_id) con async run(input: dict) ->
+    dict: emite started; en live usa llm.run_tool_loop (already_redacted=True) emitiendo
+    tool_call/tool_result por paso y decision al final; en dry ejecuta un plan fijo
+    definido por subclase (método dry_plan) para que la demo sea determinista sin
+    red; emite finished o error. Nunca pasa transacciones crudas: solo las ya tachadas
+    del run. (b) VERIFY — pytest tests/test_agents_base.py -q (escríbelo: un agente
+    de prueba con una tool en dry emite started, tool_call, tool_result, finished
+    en orden; una tool que lanza ⇒ evento error y la excepción se propaga controlada).
+    (c) DOCS — docs/agentes.md sección ''Base'': ciclo de vida, eventos emitidos y
+    cómo agregar una herramienta.'
+  scope:
+  - src/bond/agents/base.py
+  - src/bond/agents/tools.py
+  - docs/agentes.md
+  - tests/test_agents_base.py
+  depends_on:
+  - T007
+  - T009
+  - T032
+  - T036
+  - T045
+  - T046
+  - T050
+  - T035
+  test_paths:
+  - tests/test_agents_base.py
+  suggested_model: ''
+  agents: []
+  tier: heavy
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
