@@ -1,0 +1,186 @@
+# Pasos de cancelación por comercio canónico (es-MX).
+# Nota: email_contact se deja vacío cuando el comercio no tiene un correo
+# público oficial para bajas (la mayoría gestiona bajas por portal, app o teléfono).
+
+Netflix:
+  email_contact: ""
+  url_cancel: "https://www.netflix.com/cancelplan"
+  steps:
+    - "Inicia sesión en netflix.com desde un navegador."
+    - "Abre el menú de tu perfil y entra a Cuenta."
+    - "En la sección Membresía y facturación, selecciona Cancelar membresía."
+    - "Confirma haciendo clic en Completar cancelación."
+  notes: "Seguirás teniendo acceso hasta el final de tu periodo de facturación actual."
+
+Spotify:
+  email_contact: ""
+  url_cancel: "https://www.spotify.com/mx/account/subscription/"
+  steps:
+    - "Inicia sesión en spotify.com/mx/account desde un navegador."
+    - "En el menú izquierdo, entra a Tu plan."
+    - "Selecciona Cambiar de plan y baja hasta Spotify Free."
+    - "Haz clic en Cancelar Premium y confirma."
+  notes: "Si contrataste a través de Apple, Google o tu operador móvil, debes cancelar desde esa plataforma."
+
+Disney+:
+  email_contact: ""
+  url_cancel: "https://www.disneyplus.com/account"
+  steps:
+    - "Inicia sesión en disneyplus.com desde un navegador."
+    - "Selecciona tu perfil y entra a Cuenta."
+    - "En la sección Suscripción, elige tu plan activo."
+    - "Haz clic en Cancelar suscripción y confirma el motivo."
+  notes: "Si pagas mediante Mercado Libre, Apple o Google Play, cancela directamente en ese servicio."
+
+HBO Max:
+  email_contact: ""
+  url_cancel: "https://auth.max.com/subscription"
+  steps:
+    - "Inicia sesión en max.com desde un navegador."
+    - "Abre el ícono de tu perfil y entra a Suscripción."
+    - "Selecciona Administrar tu suscripción y luego Cancelar tu suscripción."
+    - "Confirma la cancelación y guarda el correo de confirmación."
+  notes: "Cancela al menos 24 horas antes de la fecha de renovación para evitar el siguiente cargo."
+
+Amazon Prime:
+  email_contact: ""
+  url_cancel: "https://www.amazon.com.mx/mc/manageprime"
+  steps:
+    - "Inicia sesión en amazon.com.mx y entra a Cuentas y listas."
+    - "Selecciona Membresía Prime."
+    - "Haz clic en Actualizar, cancelar y más y luego en Finalizar membresía."
+    - "Sigue las pantallas de confirmación hasta ver el mensaje de baja."
+  notes: "Si no has usado los beneficios en el periodo actual, Amazon puede ofrecer un reembolso."
+
+YouTube Premium:
+  email_contact: ""
+  url_cancel: "https://www.youtube.com/paid_memberships"
+  steps:
+    - "Inicia sesión en youtube.com/paid_memberships."
+    - "Selecciona Administrar membresía junto a YouTube Premium."
+    - "Haz clic en Desactivar y elige Continuar para cancelar."
+    - "Selecciona un motivo y confirma con Cancelar Premium."
+  notes: "Mantienes los beneficios hasta que termine el ciclo de facturación vigente."
+
+Apple:
+  email_contact: ""
+  url_cancel: "https://apps.apple.com/account/subscriptions"
+  steps:
+    - "Abre Configuración en tu iPhone o iPad (o entra a account.apple.com)."
+    - "Toca tu nombre en la parte superior y luego Suscripciones."
+    - "Selecciona la suscripción que deseas dar de baja."
+    - "Toca Cancelar suscripción y confirma."
+  notes: "Cancela al menos 24 horas antes de la fecha de renovación."
+
+Google:
+  email_contact: ""
+  url_cancel: "https://play.google.com/store/account/subscriptions"
+  steps:
+    - "Inicia sesión en play.google.com/store/account/subscriptions."
+    - "Localiza la suscripción activa en la lista."
+    - "Haz clic en Administrar y luego en Cancelar suscripción."
+    - "Elige un motivo y confirma la cancelación."
+  notes: "Desinstalar la aplicación no cancela la suscripción."
+
+Microsoft 365:
+  email_contact: ""
+  url_cancel: "https://account.microsoft.com/services"
+  steps:
+    - "Inicia sesión en account.microsoft.com/services con la cuenta asociada."
+    - "Busca Microsoft 365 y selecciona Administrar."
+    - "Haz clic en Cancelar suscripción (o Desactivar la facturación periódica)."
+    - "Sigue las instrucciones en pantalla para confirmar."
+  notes: "Si compraste la suscripción en una tienda externa, gestiona la baja con ese proveedor."
+
+Adobe:
+  email_contact: ""
+  url_cancel: "https://account.adobe.com/plans"
+  steps:
+    - "Inicia sesión en account.adobe.com/plans."
+    - "Selecciona Administrar plan en la suscripción que quieres cancelar."
+    - "Haz clic en Cancelar tu plan y elige el motivo."
+    - "Revisa las condiciones y confirma la cancelación."
+  notes: "Los planes anuales con pago mensual pueden cobrar una penalización por cancelación anticipada."
+
+Canva:
+  email_contact: ""
+  url_cancel: "https://www.canva.com/settings/billing-and-teams"
+  steps:
+    - "Inicia sesión en canva.com y abre Configuración de la cuenta."
+    - "Entra a Facturación y planes."
+    - "En tu suscripción de Canva Pro, haz clic en los tres puntos y elige Cancelar suscripción."
+    - "Confirma la cancelación."
+  notes: "Tus diseños permanecen en la cuenta, pero los elementos Pro requerirán pago al descargarlos."
+
+Dropbox:
+  email_contact: ""
+  url_cancel: "https://www.dropbox.com/account/plan"
+  steps:
+    - "Inicia sesión en dropbox.com desde un navegador."
+    - "Haz clic en tu avatar y selecciona Configuración."
+    - "Entra a la pestaña Plan y selecciona Cancelar plan en la parte inferior."
+    - "Elige el motivo y confirma el cambio a Dropbox Basic."
+  notes: "Si superas el espacio gratuito tras bajar de plan, se pausará la sincronización pero no se borran tus archivos."
+
+Smart Fit:
+  email_contact: ""
+  url_cancel: "https://www.smartfit.com.mx/"
+  steps:
+    - "Acude a la recepción de tu unidad Smart Fit o revisa el portal Tu Espacio en smartfit.com.mx."
+    - "Solicita el formato de cancelación de membresía con tu identificación oficial."
+    - "Firma la solicitud y pide una copia o comprobante con folio."
+  notes: "Requiere aviso con al menos 30 días de anticipación antes de la fecha de cobro; el plan Black puede tener permanencia mínima."
+
+Sports World:
+  email_contact: ""
+  url_cancel: "https://www.sportsworld.com.mx/"
+  steps:
+    - "Acude al área de atención a socios de tu club Sports World o comunícate a su línea de atención."
+    - "Presenta tu identificación oficial y solicita la baja definitiva de tu membresía."
+    - "Pide tu acuse de cancelación por escrito con número de folio y fecha efectiva."
+  notes: "Suele requerir aviso previo antes del corte mensual y estar al corriente en tus pagos."
+
+Uber One:
+  email_contact: ""
+  url_cancel: "https://help.uber.com/"
+  steps:
+    - "Abre la app de Uber y toca Cuenta en la esquina inferior derecha."
+    - "Entra a Uber One y selecciona Administrar membresía."
+    - "Toca Finalizar membresía y confirma la cancelación."
+  notes: "Cancela al menos 48 horas antes de la fecha de renovación para evitar el siguiente cobro."
+
+Rappi Pro:
+  email_contact: ""
+  url_cancel: "https://www.rappi.com.mx/"
+  steps:
+    - "Abre la app de Rappi y entra a tu Perfil."
+    - "Selecciona Rappi Pro y luego Administrar membresía."
+    - "Elige Cancelar membresía y sigue los pasos hasta confirmar."
+  notes: "Cancela antes de las 24 horas previas al corte mensual para evitar la renovación automática."
+
+Telcel:
+  email_contact: ""
+  url_cancel: "https://www.mitelcel.com/"
+  steps:
+    - "Comunícate al *264 desde tu línea Telcel o acude a un Centro de Atención a Clientes."
+    - "Indica que deseas cancelar tu plan de renta o servicio adicional y ten a la mano tu identificación oficial."
+    - "Solicita el número de folio de cancelación y confirma que no queden cargos pendientes."
+  notes: "Si tienes plazo forzoso activo, puede aplicar un cargo por terminación anticipada."
+
+Totalplay:
+  email_contact: ""
+  url_cancel: "https://www.totalplay.com.mx/"
+  steps:
+    - "Llama al centro de atención a clientes de Totalplay (800 510 0510) o inicia chat en la app Mi Totalplay."
+    - "Solicita la cancelación definitiva de tu servicio con tu número de cuenta y titularidad."
+    - "Anota el número de folio y coordina la devolución del módem y decodificadores."
+  notes: "La devolución de equipos es obligatoria para evitar cargos adicionales; verifica tu fecha de corte."
+
+Izzi:
+  email_contact: ""
+  url_cancel: "https://www.izzi.mx/"
+  steps:
+    - "Llama al 800 120 5000 o acude a una sucursal Izzi con tu identificación oficial."
+    - "Solicita la cancelación definitiva de tu cuenta y proporciona tu número de contrato."
+    - "Pide tu folio de baja y entrega los equipos (módem/decodificador) en sucursal para obtener el comprobante."
+  notes: "Verifica si tienes plazo forzoso vigente y conserva el recibo de entrega de equipos."
