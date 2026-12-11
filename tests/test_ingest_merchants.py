@@ -1,3 +1,6 @@
+import re
+from pathlib import Path
+
 import pytest
 
 from bond.ingest.merchants import MERCHANTS, OPTIONAL_CATEGORIES, classify, is_optional
@@ -30,3 +33,17 @@ def test_classify_unknown_is_other():
 def test_optional_categories():
     assert {"streaming", "gym", "software", "delivery"} <= set(OPTIONAL_CATEGORIES)
     assert is_optional("streaming") and not is_optional("telecom") and not is_optional("bank_fee")
+
+
+def test_docs_examples_match_catalog():
+    docs = Path(__file__).resolve().parents[1] / "docs" / "comercios.md"
+    documented = set()
+    for line in docs.read_text(encoding="utf-8").splitlines():
+        row = re.match(r"\| ([^|]+?) \| `(\w+)` \| (.+) \|$", line)
+        if not row:
+            continue
+        canonical, category, examples = row.groups()
+        documented.add(canonical)
+        for example in re.findall(r"`([^`]+)`", examples):
+            assert classify(example) == (canonical, category), example
+    assert documented == {canonical for _, canonical, _ in MERCHANTS}
