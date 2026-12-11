@@ -5652,11 +5652,11 @@ tasks:
   agents: []
   tier: light
   kind: frontend
-  status: claimed
+  status: done
   owner: AaronHero03-copilot
   branch: task/T046
   claimed_at: '2026-12-11T06:05:04+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:08:30+00:00'
   agent: copilot
   route:
     mode: router
@@ -5667,6 +5667,161 @@ tasks:
     - unlocks 2 (+4.8)
     - frontend is a strength (+2.5)
     - history on frontend (+0.6)
+  handoff:
+    files:
+    - host/web/.gitignore
+    - host/web/README.md
+    - host/web/index.html
+    - host/web/package-lock.json
+    - host/web/package.json
+    - host/web/src/App.test.tsx
+    - host/web/src/App.tsx
+    - host/web/src/api.ts
+    - host/web/src/main.tsx
+    - host/web/src/router.tsx
+    - host/web/src/theme.css
+    - host/web/tsconfig.json
+    - host/web/tsconfig.node.json
+    - host/web/vite.config.ts
+    - host/web/vitest.setup.ts
+    commits:
+    - 'feat(host-web): scaffold mini-app runtime'
+    notes: '# T019 handoff
+
+
+      ## Public functions
+
+
+      - `verify(text: str) -> tuple[bool, list[str]]`
+
+      - `enforce(text: str) -> str`
+
+      - `assert_clean(transactions: list[Transaction]) -> list[Transaction]`
+
+      - `strip_header_lines(lines: list[str]) -> tuple[list[str], int]`
+
+      - `strip_transactions(transactions: list[Transaction]) -> list[Transaction]`
+
+
+      ## Decisions
+
+
+      - `verify` reuses every compiled pattern from `regex_redact.PATTERNS` and also
+      checks contiguous runs of 10+ digits and `@`. Problems are represented by generic
+      labels, never matched PII.
+
+      - `assert_clean` replaces only violating descriptions and copies affected transactions
+      rather than mutating the caller''s objects.
+
+      - `strip_header_lines` recognizes a valid date at the start of a line using
+      `ingest.normalize.parse_date`; if no dated movement is found, it returns no
+      lines.
+
+      - `strip_transactions` matches header labels case- and accent-insensitively
+      and leaves retained transaction objects unchanged.
+
+
+      ## Remaining
+
+
+      - The privacy pipeline and audit modules are separate follow-on work.
+
+
+      ## Lessons
+
+
+      - Final verification must be independent of regex replacement: anything it cannot
+      confidently classify is safer to reject as a whole description.
+
+      - Keep header detection tied to the existing date parser so valid-date rules
+      stay consistent across ingestion and privacy.
+
+
+      # T046 handoff
+
+
+      ## Public functions
+
+
+      - `getSpec(appId: string): Promise<MiniAppSpec>`
+
+      - `getView(spec: MiniAppSpec, viewName: string): ViewConfig`
+
+      - `listRows(appId: string, table: string): Promise<Row[]>`
+
+      - `createRow(appId: string, table: string, values: Record<string, unknown>):
+      Promise<Row>`
+
+      - `updateRow(appId: string, table: string, rowId: string | number, values: Record<string,
+      unknown>): Promise<Row>`
+
+      - `deleteRow(appId: string, table: string, rowId: string | number): Promise<void>`
+
+      - `edit(appId: string, instruction: string): Promise<EditResult>`
+
+      - `parseHash(hash: string): RouteResult`
+
+
+      ## Decisions and remaining
+
+
+      - The runtime uses same-origin API URLs by default; `VITE_API_BASE_URL` overrides
+      the API origin and `VITE_BASE_PATH` sets Vite''s asset base at build time.
+
+      - List views load their configured table and columns. Form/detail CRUD interfaces
+      remain scaffolding; API functions are available for their implementation.
+
+      - Focused verification: `npm --prefix host/web run build` and `npm --prefix
+      host/web test -- --run`. No Python suite was run; this task changes only the
+      host runtime.
+
+
+      ## Lessons
+
+
+      - Hash routes use `#/apps/{id}/{view}` so the static host does not need per-view
+      rewrites.
+
+      - The backend contract returns JSON errors under `error.message`; preserve that
+      message for the user.'
+    card: '**Provides:** Vite + React-TS generic mini-app runtime scaffold in `host/web`
+      (mobile-first tokens in `src/theme.css`, Spanish loading/error UI, Vitest, `host/web/README.md`).
+
+      **Entry & Router (`host/web/src/App.tsx`, `host/web/src/router.tsx`):** `App()`,
+      `parseHash(hash: string): RouteResult`, `useHashRoute(): RouteResult`; types
+      `AppRoute`, `RouteResult`.
+
+      **API Types (`host/web/src/api.ts`):** `FieldConfig`, `TableConfig`, `ViewConfig`,
+      `MiniAppSpec`, `Row`, `EditResult`.
+
+      **API Spec & Read (`host/web/src/api.ts`):** `getSpec(appId: string): Promise<MiniAppSpec>`,
+      `getView(spec: MiniAppSpec, viewName: string): ViewConfig`, `listRows(appId:
+      string, table: string): Promise<Row[]>`.
+
+      **API Mutations (`host/web/src/api.ts`):** `createRow(appId: string, table:
+      string, values: Record<string, unknown>): Promise<Row>`, `updateRow(appId: string,
+      table: string, rowId: string | number, values: Record<string, unknown>): Promise<Row>`,
+      `deleteRow(appId: string, table: string, rowId: string | number): Promise<void>`.
+
+      **API Edit (`host/web/src/api.ts`):** `edit(appId: string, instruction: string):
+      Promise<EditResult>`.
+
+      **Routing:** Hash routes use `#/apps/{id}/{view}` so the static host needs no
+      per-view rewrites.
+
+      **Config:** Uses same-origin API URLs by default; set `VITE_API_BASE_URL` to
+      override API origin and `VITE_BASE_PATH` at build time for asset base (e.g.,
+      `/a/{id}`).
+
+      **Verify:** `npm --prefix host/web run build` and `npm --prefix host/web test
+      -- --run`.
+
+      **Cautions:** List views load configured tables/columns, while form/detail CRUD
+      UIs remain scaffolding (API helpers are ready to wire).
+
+      **Error Handling:** Backend returns JSON errors under `error.message`; preserve
+      that message for the user.'
+  duration_min: 3.4
 - id: T047
   title: 'host/web: formulario genérico con subformulario de tablas hijas y validación'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -9548,3 +9703,49 @@ memory:
   - backend
   source: T020
   at: '2026-12-11T06:08:09+00:00'
+- id: M118
+  text: Hash routes use `#/apps/{id}/{view}` so the static host does not need per-view
+    rewrites.
+  paths:
+  - host/web/package.json
+  - host/web/package-lock.json
+  - host/web/tsconfig.json
+  - host/web/tsconfig.node.json
+  - host/web/vite.config.ts
+  - host/web/index.html
+  - host/web/src/main.tsx
+  - host/web/src/App.tsx
+  - host/web/src/api.ts
+  - host/web/src/theme.css
+  - host/web/src/router.tsx
+  - host/web/README.md
+  - host/web/.gitignore
+  - host/web/vitest.setup.ts
+  - host/web/src/App.test.tsx
+  kinds:
+  - frontend
+  source: T046
+  at: '2026-12-11T06:08:30+00:00'
+- id: M119
+  text: The backend contract returns JSON errors under `error.message`; preserve that
+    message for the user.
+  paths:
+  - host/web/package.json
+  - host/web/package-lock.json
+  - host/web/tsconfig.json
+  - host/web/tsconfig.node.json
+  - host/web/vite.config.ts
+  - host/web/index.html
+  - host/web/src/main.tsx
+  - host/web/src/App.tsx
+  - host/web/src/api.ts
+  - host/web/src/theme.css
+  - host/web/src/router.tsx
+  - host/web/README.md
+  - host/web/.gitignore
+  - host/web/vitest.setup.ts
+  - host/web/src/App.test.tsx
+  kinds:
+  - frontend
+  source: T046
+  at: '2026-12-11T06:08:30+00:00'
