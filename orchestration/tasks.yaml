@@ -11086,11 +11086,22 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: Angel Landin-claude
+  branch: task/T084
+  claimed_at: '2026-12-11T19:18:49+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 11.554
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 13 (+11.4)
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
+    - history on backend (-0.2)
 - id: T085
   title: Monitor de salida, modo avión y borrar todo
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
