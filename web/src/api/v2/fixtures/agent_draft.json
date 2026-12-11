@@ -1,0 +1,18 @@
+{
+  "spec": {
+    "name": "Vigía de gasolina", "goal": "Avisarme si gasto más de $2,500 en transporte al mes", "trigger": "on_upload",
+    "condition": {"metric": "category_spend", "target": "Transporte", "op": "gt", "threshold": "2500.00", "window": "month"},
+    "effect": "notify", "permissions": ["read"]
+  },
+  "yaml": "name: Vigía de gasolina\ngoal: Avisarme si gasto más de $2,500 en transporte al mes\ntrigger: on_upload\ncondition:\n  metric: category_spend\n  target: Transporte\n  op: gt\n  threshold: \"2500.00\"\n  window: month\neffect: notify\npermissions:\n  - read\n",
+  "explain": {
+    "short": "Entendí: avisar cuando Transporte pase de $2,500.00 en un mes.",
+    "detail": "«Gasolina» se mapea a la categoría Transporte; «al mes» fija la ventana; sin verbo de acción el efecto es notify y el permiso solo lectura.",
+    "method": "Reglas de lenguaje natural → spec declarativa (dry) o Claude con salida validada (live).",
+    "trace": [
+      {"step": 1, "tool": "agents.draft.parse", "input": {"chars": 50}, "output_summary": "categoría=Transporte, umbral=2500.00", "ms": 4},
+      {"step": 2, "tool": "agents.draft.validate", "input": {}, "output_summary": "spec válida, permisos de solo lectura", "ms": 1}
+    ]
+  },
+  "warnings": []
+}

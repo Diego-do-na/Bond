@@ -55,6 +55,24 @@ class LeakKind(str, Enum):
     price_increase = "price_increase"
     duplicate_charge = "duplicate_charge"
     avoidable_fee = "avoidable_fee"
+    # v2 (docs/spec-v2.md section 4)
+    free_trial_converted = "free_trial_converted"
+    fx_fee = "fx_fee"
+    overlapping_service = "overlapping_service"
+
+
+class LeakStatus(str, Enum):
+    """Lifecycle of a leak in v2: detected → proposed → sent → resolved | ignored.
+
+    `resolved_verified` means a later statement confirmed the charge is gone.
+    """
+
+    detected = "detected"
+    proposed = "proposed"
+    sent = "sent"
+    resolved = "resolved"
+    resolved_verified = "resolved_verified"
+    ignored = "ignored"
 
 
 class Leak(BaseModel):

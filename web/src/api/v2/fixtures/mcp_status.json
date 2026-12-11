@@ -1,0 +1,11 @@
+{
+  "available": true,
+  "running": false,
+  "read_only": true,
+  "transport": "stdio",
+  "command": "python -m bond.mcp",
+  "tools": ["get_overview", "list_leaks", "get_leak", "money_summary", "ask"],
+  "clients_seen": 1,
+  "last_call_at": "2026-12-08T22:04:00-06:00",
+  "config_snippet": "{\n  \"mcpServers\": {\n    \"bond\": {\n      \"command\": \"python\",\n      \"args\": [\"-m\", \"bond.mcp\"]\n    }\n  }\n}\n"
+}

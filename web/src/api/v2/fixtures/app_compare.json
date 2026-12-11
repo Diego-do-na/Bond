@@ -1,0 +1,5 @@
+{
+  "cotizador": {"saas": "Alegra", "saas_annual": "5388.00", "app_annual": "0.00", "covers": ["Clientes y conceptos", "IVA y descuentos", "Folio y vigencia", "Exportar a PDF"], "missing": ["Facturación electrónica (CFDI)", "Conciliación bancaria", "Soporte en línea"]},
+  "presupuesto": {"saas": "YNAB", "saas_annual": "1980.00", "app_annual": "0.00", "covers": ["Topes por categoría", "Gasto real desde tus estados de cuenta", "Alertas con agentes propios"], "missing": ["Sincronización bancaria automática", "App móvil"]},
+  "suscripciones": {"saas": "Rocket Money", "saas_annual": "1440.00", "app_annual": "0.00", "covers": ["Lista de servicios y renovaciones", "Quién usa cada uno"], "missing": ["Cancelación automática por ellos", "Conexión con bancos de EE. UU."]}
+}

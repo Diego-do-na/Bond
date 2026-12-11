@@ -1,0 +1,169 @@
+{
+  "items": [
+    {
+      "id": "LK-001", "kind": "ghost_subscription", "merchant": "Sports World",
+      "monthly_amount": "1099.00", "annual_amount": "13188.00", "confidence": 0.93,
+      "evidence": ["t06-03", "t07-01", "t08-01", "t09-01", "t10-01", "t11-02"],
+      "summary": "Pagas Sports World cada mes y no vemos otros gastos de gimnasio que indiquen que lo usas.",
+      "details": {"category": "fitness", "months": 6},
+      "status": "sent", "status_changed_at": "2026-12-02T11:20:00-06:00", "calibrated_confidence": 0.9,
+      "explain": {"short": "Pagas Sports World cada mes y no vemos señales de uso.", "detail": "Encontré 6 cargos de $1,099.00 de Sports World, uno cada día 2 de junio a noviembre de 2026. Al año son $13,188.00.", "method": "Recurrencia mensual ≥ 3 meses de un servicio opcional sin señales de uso.", "trace": [
+        {"step": 1, "tool": "leaks.recurrence", "input": {"merchant": "Sports World"}, "output_summary": "6 cargos, periodo 30.5 días", "ms": 6},
+        {"step": 2, "tool": "leaks.ghost", "input": {"merchant": "Sports World"}, "output_summary": "mensual 1099.00, anual 13188.00", "ms": 3},
+        {"step": 3, "tool": "insights.calibration", "input": {"raw": 0.93}, "output_summary": "confianza calibrada 0.90", "ms": 2}]},
+      "timeline": [
+        {"date": "2026-06-02", "amount": "1099.00", "tx_id": "t06-03"}, {"date": "2026-07-02", "amount": "1099.00", "tx_id": "t07-01"},
+        {"date": "2026-08-02", "amount": "1099.00", "tx_id": "t08-01"}, {"date": "2026-09-02", "amount": "1099.00", "tx_id": "t09-01"},
+        {"date": "2026-10-02", "amount": "1099.00", "tx_id": "t10-01"}, {"date": "2026-11-02", "amount": "1099.00", "tx_id": "t11-02"}],
+      "ease": 1
+    },
+    {
+      "id": "LK-002", "kind": "ghost_subscription", "merchant": "Disney+",
+      "monthly_amount": "159.00", "annual_amount": "1908.00", "confidence": 0.82,
+      "evidence": ["t06-09", "t07-07", "t08-06", "t09-08", "t10-08", "t11-11"],
+      "summary": "Disney+ se cobra cada mes junto con Netflix y HBO Max.",
+      "details": {"category": "video", "months": 6},
+      "status": "detected", "status_changed_at": "2026-12-01T09:00:00-06:00", "calibrated_confidence": 0.78,
+      "explain": {"short": "Disney+ se cobra cada mes además de otros dos servicios de video.", "detail": "Encontré 6 cargos de $159.00 de Disney+ (cada día 8). Al año son $1,908.00.", "method": "Recurrencia mensual ≥ 3 meses de un servicio opcional sin señales de uso.", "trace": [
+        {"step": 1, "tool": "leaks.recurrence", "input": {"merchant": "Disney+"}, "output_summary": "6 cargos", "ms": 5},
+        {"step": 2, "tool": "leaks.ghost", "input": {"merchant": "Disney+"}, "output_summary": "mensual 159.00, anual 1908.00", "ms": 2}]},
+      "timeline": [
+        {"date": "2026-06-08", "amount": "159.00", "tx_id": "t06-09"}, {"date": "2026-07-08", "amount": "159.00", "tx_id": "t07-07"},
+        {"date": "2026-08-08", "amount": "159.00", "tx_id": "t08-06"}, {"date": "2026-09-08", "amount": "159.00", "tx_id": "t09-08"},
+        {"date": "2026-10-08", "amount": "159.00", "tx_id": "t10-08"}, {"date": "2026-11-08", "amount": "159.00", "tx_id": "t11-11"}],
+      "ease": 1
+    },
+    {
+      "id": "LK-003", "kind": "ghost_subscription", "merchant": "Canva",
+      "monthly_amount": "149.00", "annual_amount": "1788.00", "confidence": 0.8,
+      "evidence": ["t06-14", "t07-15", "t08-13", "t09-15", "t10-14", "t11-19"],
+      "summary": "Canva Pro se cobra cada mes; no hay señales de uso de diseño.",
+      "details": {"category": "software", "months": 6},
+      "status": "sent", "status_changed_at": "2026-12-02T11:18:00-06:00", "calibrated_confidence": 0.74,
+      "explain": {"short": "Canva Pro se cobra cada mes sin señales de uso.", "detail": "Encontré 6 cargos de $149.00 de Canva (cada día 14). Al año son $1,788.00.", "method": "Recurrencia mensual ≥ 3 meses de un servicio opcional sin señales de uso.", "trace": [
+        {"step": 1, "tool": "leaks.recurrence", "input": {"merchant": "Canva"}, "output_summary": "6 cargos", "ms": 5},
+        {"step": 2, "tool": "leaks.ghost", "input": {"merchant": "Canva"}, "output_summary": "mensual 149.00, anual 1788.00", "ms": 2}]},
+      "timeline": [
+        {"date": "2026-06-14", "amount": "149.00", "tx_id": "t06-14"}, {"date": "2026-07-14", "amount": "149.00", "tx_id": "t07-15"},
+        {"date": "2026-08-14", "amount": "149.00", "tx_id": "t08-13"}, {"date": "2026-09-14", "amount": "149.00", "tx_id": "t09-15"},
+        {"date": "2026-10-14", "amount": "149.00", "tx_id": "t10-14"}, {"date": "2026-11-14", "amount": "149.00", "tx_id": "t11-19"}],
+      "ease": 1
+    },
+    {
+      "id": "LK-004", "kind": "price_increase", "merchant": "Spotify",
+      "monthly_amount": "14.00", "annual_amount": "168.00", "confidence": 0.97,
+      "evidence": ["t06-06", "t07-05", "t08-04", "t09-05", "t10-04", "t11-05"],
+      "summary": "Spotify subió de $115.00 a $129.00 desde septiembre.",
+      "details": {"old_price": "115.00", "new_price": "129.00", "since": "2026-09-05"},
+      "status": "proposed", "status_changed_at": "2026-12-01T09:05:00-06:00", "calibrated_confidence": 0.95,
+      "explain": {"short": "Spotify subió $14.00 al mes desde septiembre.", "detail": "De junio a agosto pagaste $115.00; de septiembre a noviembre, $129.00. La diferencia al año es $168.00.", "method": "Mismo comercio recurrente con un cambio de monto sostenido.", "trace": [
+        {"step": 1, "tool": "leaks.recurrence", "input": {"merchant": "Spotify"}, "output_summary": "6 cargos", "ms": 5},
+        {"step": 2, "tool": "leaks.price_increase", "input": {"merchant": "Spotify"}, "output_summary": "115.00 → 129.00 desde 2026-09-05", "ms": 3}]},
+      "timeline": [
+        {"date": "2026-06-05", "amount": "115.00", "tx_id": "t06-06"}, {"date": "2026-07-05", "amount": "115.00", "tx_id": "t07-05"},
+        {"date": "2026-08-05", "amount": "115.00", "tx_id": "t08-04"}, {"date": "2026-09-05", "amount": "129.00", "tx_id": "t09-05"},
+        {"date": "2026-10-05", "amount": "129.00", "tx_id": "t10-04"}, {"date": "2026-11-05", "amount": "129.00", "tx_id": "t11-05"}],
+      "ease": 2
+    },
+    {
+      "id": "LK-005", "kind": "duplicate_charge", "merchant": "Telcel",
+      "monthly_amount": "499.00", "annual_amount": "499.00", "confidence": 0.95,
+      "evidence": ["t10-20", "t10-21"],
+      "summary": "Telcel cobró dos veces $499.00 el 20 de octubre.",
+      "details": {"date": "2026-10-20", "count": 2},
+      "status": "resolved_verified", "status_changed_at": "2026-12-01T09:02:00-06:00", "calibrated_confidence": 0.96,
+      "explain": {"short": "Telcel cobró dos veces el mismo día; el estado de noviembre confirma que no se repitió.", "detail": "El 20 de octubre hubo dos cargos de $499.00 con referencias distintas. En noviembre solo hubo uno, así que el ahorro quedó verificado.", "method": "Dos cargos idénticos del mismo comercio el mismo día.", "trace": [
+        {"step": 1, "tool": "leaks.duplicates", "input": {"merchant": "Telcel", "date": "2026-10-20"}, "output_summary": "2 cargos idénticos", "ms": 3},
+        {"step": 2, "tool": "product.verify_savings", "input": {"period": "2026-11"}, "output_summary": "1 cargo en noviembre: verificado", "ms": 2}]},
+      "timeline": [{"date": "2026-10-20", "amount": "499.00", "tx_id": "t10-20"}, {"date": "2026-10-20", "amount": "499.00", "tx_id": "t10-21"}],
+      "ease": 2
+    },
+    {
+      "id": "LK-006", "kind": "avoidable_fee", "merchant": "Comisión bancaria",
+      "monthly_amount": "120.00", "annual_amount": "1440.00", "confidence": 0.9,
+      "evidence": ["t06-22", "t07-29", "t08-25", "t09-28", "t10-28", "t11-29"],
+      "summary": "Te cobran $120.00 al mes por manejo de cuenta; se evita con saldo promedio o cambiando de cuenta.",
+      "details": {"fee_type": "account_maintenance"},
+      "status": "proposed", "status_changed_at": "2026-12-01T09:05:00-06:00", "calibrated_confidence": 0.88,
+      "explain": {"short": "Pagas $120.00 al mes de comisión por manejo de cuenta.", "detail": "6 cargos de $120.00 cada día 28. Tu saldo promedio supera el mínimo que suelen pedir para condonarla.", "method": "Comisión del catálogo de comisiones evitables.", "trace": [
+        {"step": 1, "tool": "leaks.fees", "input": {"fee_type": "account_maintenance"}, "output_summary": "6 cargos", "ms": 3}]},
+      "timeline": [
+        {"date": "2026-06-28", "amount": "120.00", "tx_id": "t06-22"}, {"date": "2026-07-28", "amount": "120.00", "tx_id": "t07-29"},
+        {"date": "2026-08-28", "amount": "120.00", "tx_id": "t08-25"}, {"date": "2026-09-28", "amount": "120.00", "tx_id": "t09-28"},
+        {"date": "2026-10-28", "amount": "120.00", "tx_id": "t10-28"}, {"date": "2026-11-28", "amount": "120.00", "tx_id": "t11-29"}],
+      "ease": 2
+    },
+    {
+      "id": "LK-007", "kind": "avoidable_fee", "merchant": "Comisión bancaria",
+      "monthly_amount": "79.17", "annual_amount": "950.00", "confidence": 0.85,
+      "evidence": ["t07-24"],
+      "summary": "La anualidad de tu tarjeta fue de $950.00; muchos bancos la condonan si la pides.",
+      "details": {"fee_type": "annual_fee"},
+      "status": "ignored", "status_changed_at": "2026-12-03T18:40:00-06:00", "calibrated_confidence": 0.7,
+      "explain": {"short": "Pagaste $950.00 de anualidad de tarjeta.", "detail": "Un cargo de anualidad el 21 de julio. Equivale a $79.17 al mes.", "method": "Comisión del catálogo de comisiones evitables.", "trace": [
+        {"step": 1, "tool": "leaks.fees", "input": {"fee_type": "annual_fee"}, "output_summary": "1 cargo", "ms": 2}]},
+      "timeline": [{"date": "2026-07-21", "amount": "950.00", "tx_id": "t07-24"}],
+      "ease": 3
+    },
+    {
+      "id": "LK-008", "kind": "ghost_subscription", "merchant": "Alegra",
+      "monthly_amount": "449.00", "annual_amount": "5388.00", "confidence": 0.88,
+      "evidence": ["t06-13", "t07-13", "t08-11", "t09-13", "t10-12", "t11-18"],
+      "summary": "Pagas Alegra solo para cotizar; una mini-app de cotizador hace lo mismo sin costo.",
+      "details": {"category": "software", "replaceable": true, "family": "cotizador", "app_id": "app-cotizador"},
+      "status": "resolved", "status_changed_at": "2026-12-05T10:00:00-06:00", "calibrated_confidence": 0.85,
+      "explain": {"short": "Alegra cuesta $5,388.00 al año y el cotizador de Bond lo reemplaza.", "detail": "6 cargos de $449.00 cada día 12. Ya publicaste la app del cotizador; falta que el siguiente estado confirme que Alegra dejó de cobrar.", "method": "Recurrencia mensual de software reemplazable por una mini-app.", "trace": [
+        {"step": 1, "tool": "leaks.recurrence", "input": {"merchant": "Alegra"}, "output_summary": "6 cargos", "ms": 5},
+        {"step": 2, "tool": "replace.feasibility", "input": {"family": "cotizador"}, "output_summary": "reemplazable", "ms": 4}]},
+      "timeline": [
+        {"date": "2026-06-12", "amount": "449.00", "tx_id": "t06-13"}, {"date": "2026-07-12", "amount": "449.00", "tx_id": "t07-13"},
+        {"date": "2026-08-12", "amount": "449.00", "tx_id": "t08-11"}, {"date": "2026-09-12", "amount": "449.00", "tx_id": "t09-13"},
+        {"date": "2026-10-12", "amount": "449.00", "tx_id": "t10-12"}, {"date": "2026-11-12", "amount": "449.00", "tx_id": "t11-18"}],
+      "ease": 1
+    },
+    {
+      "id": "LK-009", "kind": "free_trial_converted", "merchant": "Duolingo",
+      "monthly_amount": "229.00", "annual_amount": "2748.00", "confidence": 0.9,
+      "evidence": ["t09-20", "t10-07", "t11-06"],
+      "summary": "Tu prueba de Duolingo Super ($10.00 el 21 de septiembre) se convirtió en $229.00 al mes.",
+      "details": {"trial_date": "2026-09-21", "trial_amount": "10.00", "first_full_date": "2026-10-05", "days": 14},
+      "status": "detected", "status_changed_at": "2026-12-01T09:00:00-06:00", "calibrated_confidence": 0.87,
+      "explain": {"short": "Una prueba de $10.00 se volvió un cargo de $229.00 al mes.", "detail": "El 21 de septiembre pagaste $10.00 de prueba; 14 días después empezó el cargo completo de $229.00 (octubre y noviembre).", "method": "Cargo ≤ $10 seguido de cargo completo del mismo comercio a 6–31 días.", "trace": [
+        {"step": 1, "tool": "leaks.free_trial", "input": {"merchant": "Duolingo"}, "output_summary": "prueba 10.00 → 229.00 a 14 días", "ms": 3}]},
+      "timeline": [
+        {"date": "2026-09-21", "amount": "10.00", "tx_id": "t09-20"}, {"date": "2026-10-05", "amount": "229.00", "tx_id": "t10-07"},
+        {"date": "2026-11-05", "amount": "229.00", "tx_id": "t11-06"}],
+      "ease": 1
+    },
+    {
+      "id": "LK-010", "kind": "fx_fee", "merchant": "Comisión por tipo de cambio",
+      "monthly_amount": "30.75", "annual_amount": "369.00", "confidence": 0.86,
+      "evidence": ["t07-26", "t08-21", "t09-23", "t10-24", "t11-27"],
+      "summary": "Cada cargo de Adobe en dólares trae 3 % de comisión por conversión ($30.75 al mes).",
+      "details": {"related_merchant": "Adobe", "currency": "USD", "fee_rate": 0.03},
+      "status": "detected", "status_changed_at": "2026-12-01T09:00:00-06:00", "calibrated_confidence": 0.83,
+      "explain": {"short": "Pagas 3 % extra por convertir a pesos el cargo de Adobe.", "detail": "5 comisiones de $30.75, cada una el mismo día que el cargo de Adobe en USD. Una tarjeta sin comisión por moneda extranjera la evita.", "method": "Comisión por conversión ligada a un cargo en moneda extranjera.", "trace": [
+        {"step": 1, "tool": "leaks.fx_fee", "input": {"currency": "USD"}, "output_summary": "5 comisiones ligadas a Adobe", "ms": 4}]},
+      "timeline": [
+        {"date": "2026-07-22", "amount": "30.75", "tx_id": "t07-26"}, {"date": "2026-08-22", "amount": "30.75", "tx_id": "t08-21"},
+        {"date": "2026-09-22", "amount": "30.75", "tx_id": "t09-23"}, {"date": "2026-10-22", "amount": "30.75", "tx_id": "t10-24"},
+        {"date": "2026-11-22", "amount": "30.75", "tx_id": "t11-27"}],
+      "ease": 3
+    },
+    {
+      "id": "LK-011", "kind": "overlapping_service", "merchant": "Apple Music",
+      "monthly_amount": "129.00", "annual_amount": "1548.00", "confidence": 0.84,
+      "evidence": ["t08-03", "t09-04", "t10-03", "t11-04"],
+      "summary": "Pagas dos servicios de música: Spotify y Apple Music. Con uno basta.",
+      "details": {"subcategory": "música", "services": ["Spotify", "Apple Music"]},
+      "status": "proposed", "status_changed_at": "2026-12-01T09:05:00-06:00", "calibrated_confidence": 0.8,
+      "explain": {"short": "Tienes Spotify y Apple Music activos al mismo tiempo.", "detail": "Desde agosto pagas Apple Music ($129.00) además de Spotify ($129.00). Cancelar uno ahorra $1,548.00 al año.", "method": "2+ servicios activos de la misma subcategoría (música, video, nube).", "trace": [
+        {"step": 1, "tool": "leaks.overlap", "input": {"subcategory": "música"}, "output_summary": "2 servicios activos", "ms": 3}]},
+      "timeline": [
+        {"date": "2026-08-04", "amount": "129.00", "tx_id": "t08-03"}, {"date": "2026-09-04", "amount": "129.00", "tx_id": "t09-04"},
+        {"date": "2026-10-04", "amount": "129.00", "tx_id": "t10-03"}, {"date": "2026-11-04", "amount": "129.00", "tx_id": "t11-04"}],
+      "ease": 1
+    }
+  ],
+  "counts": {"detected": 3, "proposed": 3, "sent": 2, "resolved": 1, "resolved_verified": 1, "ignored": 1}
+}

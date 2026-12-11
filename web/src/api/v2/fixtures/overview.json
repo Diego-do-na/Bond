@@ -1,0 +1,10 @@
+{
+  "period": {"kind": "month", "ref": "2026-11"},
+  "detected_annual": "29044.00",
+  "detected_monthly": "2877.75",
+  "confirmed_annual": "20863.00",
+  "achieved_annual": "499.00",
+  "leaks_open": 8,
+  "actions_pending": 3,
+  "next_avoidable": {"merchant": "Canva", "amount": "149.00", "date": "2026-12-14", "leak_id": "LK-003"}
+}

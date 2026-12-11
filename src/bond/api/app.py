@@ -59,4 +59,15 @@ def create_app() -> FastAPI:
             continue
         app.include_router(module.router)
 
+    # v2 routers carry their own "/v2" prefix (docs/contratos-v2.md)
+    from bond.api.v2 import ROUTER_MODULES as v2_routers
+
+    for module_name in v2_routers:
+        try:
+            module = importlib.import_module(f"bond.api.v2.{module_name}")
+        except ImportError:
+            logger.warning("API router is unavailable: bond.api.v2.%s", module_name)
+            continue
+        app.include_router(module.router)
+
     return app

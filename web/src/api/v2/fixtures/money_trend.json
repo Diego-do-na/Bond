@@ -1,0 +1,20 @@
+{
+  "period": {"kind": "year", "ref": "2026"},
+  "points": [
+    {"period": "2026-06", "income": "25000.00", "expenses": "10341.64", "balance": "14658.36"},
+    {"period": "2026-07", "income": "25000.00", "expenses": "15120.22", "balance": "9879.78"},
+    {"period": "2026-08", "income": "25750.00", "expenses": "10134.82", "balance": "15615.18"},
+    {"period": "2026-09", "income": "31000.00", "expenses": "10334.37", "balance": "20665.63"},
+    {"period": "2026-10", "income": "25000.00", "expenses": "13444.59", "balance": "11555.41"},
+    {"period": "2026-11", "income": "30100.00", "expenses": "14328.97", "balance": "15771.03"}
+  ],
+  "explain": {
+    "short": "Tus gastos se mueven entre $10 mil y $15 mil al mes; tus ingresos son estables.",
+    "detail": "Ingresos y gastos de cada mes con datos (junio a noviembre de 2026). Septiembre y noviembre traen ingresos freelance.",
+    "method": "Suma mensual por signo sobre la unión deduplicada de corridas.",
+    "trace": [
+      {"step": 1, "tool": "workspace.transactions", "input": {"period": "year", "ref": "2026"}, "output_summary": "175 movimientos", "ms": 5},
+      {"step": 2, "tool": "money.trend", "input": {"bucket": "month"}, "output_summary": "6 puntos", "ms": 2}
+    ]
+  }
+}

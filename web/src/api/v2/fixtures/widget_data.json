@@ -1,0 +1,28 @@
+{
+  "wg-001": {
+    "widget_id": "wg-001", "computed_at": "2026-12-11T09:00:00-06:00",
+    "blocks": [
+      {"type": "metric", "label": "Comida · 4.º trimestre 2026", "value": "495.88", "unit": "MXN", "delta": "-720.32", "delta_label": "contra 3.er trimestre 2026", "tx_refs": ["t10-06", "t10-26", "t10-29", "t11-14", "t11-30"]},
+      {"type": "chart", "title": "Comida por mes", "kind": "bar", "unit": "MXN", "x": ["2026-10", "2026-11"], "series": [{"name": "Comida", "data": [186.13, 309.75]}]}
+    ],
+    "explain": {"short": "Sumé 5 cargos de Comida de octubre y noviembre.", "detail": "Categoría Comida del 1 de octubre al 30 de noviembre de 2026; se recalcula con cada estado nuevo.", "method": "Suma por categoría y periodo.", "trace": [
+      {"step": 1, "tool": "workspace.query", "input": {"category": "Comida", "period": "quarter:2026-Q4"}, "output_summary": "5 movimientos", "ms": 5}]}
+  },
+  "wg-002": {
+    "widget_id": "wg-002", "computed_at": "2026-12-11T09:00:00-06:00",
+    "blocks": [
+      {"type": "metric", "label": "Suscripciones · noviembre 2026", "value": "3109.00", "unit": "MXN", "delta": "0.00", "delta_label": "contra octubre 2026", "tx_refs": ["t11-02", "t11-04", "t11-05", "t11-18", "t11-19", "t11-21", "t11-26"]}
+    ],
+    "explain": {"short": "Sumé 7 cargos de Suscripciones de noviembre.", "detail": "Categoría Suscripciones, noviembre de 2026: Sports World, Adobe, Alegra, Canva, Spotify, Apple Music y Microsoft 365.", "method": "Suma por categoría y periodo.", "trace": [
+      {"step": 1, "tool": "workspace.query", "input": {"category": "Suscripciones", "period": "month:2026-11"}, "output_summary": "7 movimientos", "ms": 4}]}
+  },
+  "wg-003": {
+    "widget_id": "wg-003", "computed_at": "2026-12-11T09:00:00-06:00",
+    "blocks": [
+      {"type": "metric", "label": "Balance 2026", "value": "88145.39", "unit": "MXN", "delta": null, "delta_label": "ingresos − gastos, junio a noviembre", "tx_refs": []},
+      {"type": "chart", "title": "Balance por mes", "kind": "bar", "unit": "MXN", "x": ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"], "series": [{"name": "Balance", "data": [14658.36, 9879.78, 15615.18, 20665.63, 11555.41, 15771.03]}]}
+    ],
+    "explain": {"short": "Ingresos menos gastos de cada mes de 2026.", "detail": "Entraron $161,850.00 y salieron $73,704.61 de junio a noviembre.", "method": "Abonos menos cargos por mes.", "trace": [
+      {"step": 1, "tool": "workspace.query", "input": {"period": "year:2026"}, "output_summary": "175 movimientos", "ms": 7}]}
+  }
+}

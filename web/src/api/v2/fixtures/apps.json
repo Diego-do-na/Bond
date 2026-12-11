@@ -1,0 +1,7 @@
+{
+  "items": [
+    {"id": "app-cotizador", "name": "Cotizador", "description": "Cotizaciones con clientes, conceptos, IVA y descuento por cliente.", "family": "cotizador", "version": 3, "url": "http://localhost:8001/a/app-cotizador", "source_leak_id": "LK-008", "saas_replaced": "Alegra", "saas_annual": "5388.00", "created_at": "2026-12-03T12:05:00-06:00", "updated_at": "2026-12-05T10:00:00-06:00"},
+    {"id": "app-suscripciones", "name": "Suscripciones de la familia", "description": "Quién usa cada servicio, cuánto cuesta y cuándo se renueva.", "family": "suscripciones", "version": 1, "url": "http://localhost:8001/a/app-suscripciones", "source_leak_id": null, "saas_replaced": null, "saas_annual": null, "created_at": "2026-12-04T17:40:00-06:00", "updated_at": "2026-12-04T17:40:00-06:00"},
+    {"id": "app-presupuesto", "name": "Presupuesto mensual", "description": "Topes por categoría alimentados con tus categorías reales de Bond.", "family": "presupuesto", "version": 2, "url": null, "source_leak_id": null, "saas_replaced": "YNAB", "saas_annual": "1980.00", "created_at": "2026-12-06T09:00:00-06:00", "updated_at": "2026-12-07T21:15:00-06:00"}
+  ]
+}

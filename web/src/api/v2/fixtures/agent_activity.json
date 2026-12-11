@@ -1,0 +1,16 @@
+{
+  "items": [
+    {"ts": "2026-12-10T08:15:12-06:00", "agent": "consultor", "type": "finished", "message": "Respondió en 1.2 s con 4 bloques", "run_id": null},
+    {"ts": "2026-12-10T08:15:11-06:00", "agent": "consultor", "type": "tool_call", "message": "workspace.query spend_by_category 2026", "run_id": null},
+    {"ts": "2026-12-09T09:01:10-06:00", "agent": "ag-001", "type": "decision", "message": "Se activó: Súper $4,014.48 > $4,000.00", "run_id": "run-202611"},
+    {"ts": "2026-12-09T09:01:00-06:00", "agent": "coordinator", "type": "finished", "message": "Análisis de noviembre listo: 11 fugas", "run_id": "run-202611"},
+    {"ts": "2026-12-09T09:00:58-06:00", "agent": "negotiator", "type": "decision", "message": "Propuso 3 acciones nuevas", "run_id": "run-202611"},
+    {"ts": "2026-12-09T09:00:52-06:00", "agent": "auditor", "type": "decision", "message": "Fuga nueva: prueba convertida (Duolingo)", "run_id": "run-202611"},
+    {"ts": "2026-12-09T09:00:50-06:00", "agent": "auditor", "type": "decision", "message": "Fuga nueva: comisión por tipo de cambio", "run_id": "run-202611"},
+    {"ts": "2026-12-09T09:00:49-06:00", "agent": "auditor", "type": "decision", "message": "Ahorro verificado: Telcel ya no duplicó el cargo", "run_id": "run-202611"},
+    {"ts": "2026-12-09T09:00:20-06:00", "agent": "auditor", "type": "tool_call", "message": "leaks.recurrence sobre 175 movimientos", "run_id": "run-202611"},
+    {"ts": "2026-12-09T09:00:05-06:00", "agent": "coordinator", "type": "started", "message": "Llegó 2026-11.csv a la carpeta vigilada", "run_id": "run-202611"},
+    {"ts": "2026-12-08T18:00:00-06:00", "agent": "consultor", "type": "budget", "message": "Usó 82 % del presupuesto del mes", "run_id": null},
+    {"ts": "2026-12-05T10:00:00-06:00", "agent": "builder", "type": "finished", "message": "Publicó el cotizador v3", "run_id": null}
+  ]
+}

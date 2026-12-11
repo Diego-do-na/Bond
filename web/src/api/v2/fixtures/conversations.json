@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "id": "cv-001", "title": "Gasto en comida", "created_at": "2026-12-09T20:10:00-06:00", "updated_at": "2026-12-09T20:11:30-06:00",
+      "turns": [
+        {
+          "turn_id": "cv-001-t1", "question": "¿Cuánto gasté en comida este trimestre?", "created_at": "2026-12-09T20:10:05-06:00",
+          "answer": {
+            "conversation_id": "cv-001", "turn_id": "cv-001-t1",
+            "blocks": [
+              {"type": "metric", "label": "Comida · 4.º trimestre 2026", "value": "495.88", "unit": "MXN", "delta": "-720.32", "delta_label": "contra 3.er trimestre 2026", "tx_refs": ["t10-06", "t10-26", "t10-29", "t11-14", "t11-30"]},
+              {"type": "chart", "title": "Comida por mes", "kind": "bar", "unit": "MXN", "x": ["2026-10", "2026-11"], "series": [{"name": "Comida", "data": [186.13, 309.75]}]},
+              {"type": "text", "text": "Llevas $495.88 en comida este trimestre en 5 compras, todas en OXXO. Diciembre todavía no tiene estado de cuenta.", "tx_refs": ["t10-06", "t10-26", "t10-29", "t11-14", "t11-30"]},
+              {"type": "suggestion", "text": "¿Y el trimestre pasado?", "action": "ask", "value": "¿y el trimestre pasado?"}
+            ],
+            "explain": {"short": "Sumé 5 cargos de Comida de octubre y noviembre.", "detail": "Tomé los cargos con categoría Comida (corregida o del clasificador) del 1 de octubre al 30 de noviembre de 2026.", "method": "Interpreté la pregunta con reglas (intención + categoría + periodo) y sumé los movimientos.", "trace": [
+              {"step": 1, "tool": "consultor.parse", "input": {"chained": false}, "output_summary": "intent=spend_total categoría=Comida periodo=2026-Q4", "ms": 3},
+              {"step": 2, "tool": "workspace.query", "input": {"category": "Comida", "period": "quarter:2026-Q4"}, "output_summary": "5 movimientos", "ms": 6},
+              {"step": 3, "tool": "consultor.compose", "input": {}, "output_summary": "4 bloques", "ms": 2}]},
+            "pinnable": {"intent": "spend_total", "slots": {"metric": "spend", "category": "Comida", "merchant": null, "period": {"kind": "quarter", "ref": "2026-Q4"}}},
+            "tx_refs": ["t10-06", "t10-26", "t10-29", "t11-14", "t11-30"]
+          }
+        },
+        {
+          "turn_id": "cv-001-t2", "question": "¿y el trimestre pasado?", "created_at": "2026-12-09T20:11:30-06:00",
+          "answer": {
+            "conversation_id": "cv-001", "turn_id": "cv-001-t2",
+            "blocks": [
+              {"type": "metric", "label": "Comida · 3.er trimestre 2026", "value": "1216.20", "unit": "MXN", "delta": null, "delta_label": null, "tx_refs": ["t07-23", "t07-27", "t07-28", "t07-30", "t08-05", "t08-10", "t09-03", "t09-14", "t09-17"]},
+              {"type": "text", "text": "En el tercer trimestre gastaste $1,216.20 en comida, $720.32 más que en lo que va del cuarto.", "tx_refs": ["t07-23", "t07-27", "t07-28", "t07-30", "t08-05", "t08-10", "t09-03", "t09-14", "t09-17"]},
+              {"type": "table", "title": "Comida por mes (3.er trimestre)", "columns": [{"key": "mes", "label": "Mes", "format": "text"}, {"key": "monto", "label": "Monto", "format": "money"}, {"key": "compras", "label": "Compras", "format": "count"}],
+               "rows": [{"mes": "2026-07", "monto": "394.50", "compras": 4}, {"mes": "2026-08", "monto": "310.84", "compras": 2}, {"mes": "2026-09", "monto": "510.86", "compras": 3}],
+               "tx_refs": ["t07-23", "t07-27", "t07-28", "t07-30", "t08-05", "t08-10", "t09-03", "t09-14", "t09-17"]}
+            ],
+            "explain": {"short": "Reutilicé «Comida» de la pregunta anterior y cambié el periodo al 3.er trimestre.", "detail": "La pregunta no nombra categoría, así que tomé el contexto del turno anterior (Comida, 4.º trimestre) y moví el periodo un trimestre atrás.", "method": "Preguntas encadenadas: lo que falta se hereda del turno anterior; «pasado» mueve el periodo uno atrás.", "trace": [
+              {"step": 1, "tool": "consultor.parse", "input": {"chained": true}, "output_summary": "intent=spend_total categoría=Comida periodo=2026-Q3", "ms": 2},
+              {"step": 2, "tool": "workspace.query", "input": {"category": "Comida", "period": "quarter:2026-Q3"}, "output_summary": "9 movimientos", "ms": 5},
+              {"step": 3, "tool": "consultor.compose", "input": {}, "output_summary": "3 bloques", "ms": 2}]},
+            "pinnable": {"intent": "spend_total", "slots": {"metric": "spend", "category": "Comida", "merchant": null, "period": {"kind": "quarter", "ref": "2026-Q3"}}},
+            "tx_refs": ["t07-23", "t07-27", "t07-28", "t07-30", "t08-05", "t08-10", "t09-03", "t09-14", "t09-17"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cv-002", "title": "Mis suscripciones", "created_at": "2026-12-08T09:30:00-06:00", "updated_at": "2026-12-08T09:30:10-06:00",
+      "turns": [
+        {
+          "turn_id": "cv-002-t1", "question": "¿Qué suscripciones tengo?", "created_at": "2026-12-08T09:30:10-06:00",
+          "answer": {
+            "conversation_id": "cv-002", "turn_id": "cv-002-t1",
+            "blocks": [
+              {"type": "metric", "label": "Cargos recurrentes en noviembre", "value": "3865.00", "unit": "MXN", "delta": null, "delta_label": "suscripciones, entretenimiento y educación", "tx_refs": ["t11-02", "t11-26", "t11-18", "t11-06", "t11-03", "t11-11", "t11-19", "t11-16", "t11-05", "t11-04", "t11-21"]},
+              {"type": "table", "title": "Suscripciones activas", "columns": [{"key": "comercio", "label": "Comercio", "format": "text"}, {"key": "monto", "label": "Mensual", "format": "money"}, {"key": "fecha", "label": "Último cargo", "format": "date"}],
+               "rows": [
+                 {"comercio": "Sports World", "monto": "1099.00", "fecha": "2026-11-02"},
+                 {"comercio": "Adobe", "monto": "1025.00", "fecha": "2026-11-22"},
+                 {"comercio": "Alegra", "monto": "449.00", "fecha": "2026-11-12"},
+                 {"comercio": "Duolingo", "monto": "229.00", "fecha": "2026-11-05"},
+                 {"comercio": "Netflix", "monto": "219.00", "fecha": "2026-11-03"},
+                 {"comercio": "Disney+", "monto": "159.00", "fecha": "2026-11-08"},
+                 {"comercio": "Canva", "monto": "149.00", "fecha": "2026-11-14"},
+                 {"comercio": "HBO Max", "monto": "149.00", "fecha": "2026-11-11"},
+                 {"comercio": "Spotify", "monto": "129.00", "fecha": "2026-11-05"},
+                 {"comercio": "Apple Music", "monto": "129.00", "fecha": "2026-11-04"},
+                 {"comercio": "Microsoft 365", "monto": "129.00", "fecha": "2026-11-17"}],
+               "tx_refs": ["t11-02", "t11-26", "t11-18", "t11-06", "t11-03", "t11-11", "t11-19", "t11-16", "t11-05", "t11-04", "t11-21"]},
+              {"type": "leak", "leak_id": "LK-001", "kind": "ghost_subscription", "merchant": "Sports World", "annual_amount": "13188.00", "status": "sent", "summary": "Pagas Sports World cada mes y no vemos otros gastos de gimnasio que indiquen que lo usas."},
+              {"type": "leak", "leak_id": "LK-011", "kind": "overlapping_service", "merchant": "Apple Music", "annual_amount": "1548.00", "status": "proposed", "summary": "Pagas dos servicios de música: Spotify y Apple Music. Con uno basta."},
+              {"type": "suggestion", "text": "Ver todas las fugas", "action": "open", "value": "#/fugas"}
+            ],
+            "explain": {"short": "Encontré 11 cargos recurrentes en noviembre por $3,865.00.", "detail": "Listé los comercios con cargos mensuales repetidos (≥ 3 meses o recién convertidos) y los crucé con las fugas detectadas.", "method": "Recurrencia mensual por comercio + cruce con fugas abiertas.", "trace": [
+              {"step": 1, "tool": "consultor.parse", "input": {"chained": false}, "output_summary": "intent=spend_total categoría=Suscripciones periodo=2026-11", "ms": 3},
+              {"step": 2, "tool": "leaks.recurrence", "input": {"period": "month:2026-11"}, "output_summary": "11 servicios recurrentes", "ms": 8},
+              {"step": 3, "tool": "consultor.compose", "input": {}, "output_summary": "5 bloques", "ms": 2}]},
+            "pinnable": {"intent": "spend_total", "slots": {"metric": "spend", "category": "Suscripciones", "merchant": null, "period": {"kind": "month", "ref": "2026-11"}}},
+            "tx_refs": ["t11-02", "t11-26", "t11-18", "t11-06", "t11-03", "t11-11", "t11-19", "t11-16", "t11-05", "t11-04", "t11-21"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cv-003", "title": "Súper por mes", "created_at": "2026-12-05T13:00:00-06:00", "updated_at": "2026-12-05T13:01:00-06:00",
+      "turns": [
+        {
+          "turn_id": "cv-003-t1", "question": "¿Cómo va mi gasto en súper?", "created_at": "2026-12-05T13:00:20-06:00",
+          "answer": {
+            "conversation_id": "cv-003", "turn_id": "cv-003-t1",
+            "blocks": [
+              {"type": "chart", "title": "Súper por mes", "kind": "line", "unit": "MXN", "x": ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"], "series": [{"name": "Súper", "data": [3252.1, 5275.74, 3813.46, 3958.08, 4961.1, 4014.48]}]},
+              {"type": "metric", "label": "Súper · noviembre 2026", "value": "4014.48", "unit": "MXN", "delta": "-946.62", "delta_label": "contra octubre 2026", "tx_refs": ["t11-01", "t11-07", "t11-10", "t11-13", "t11-17", "t11-22"]},
+              {"type": "text", "text": "Tu gasto en súper va de $3,252.10 a $5,275.74 al mes, repartido entre Walmart y Soriana.", "tx_refs": []}
+            ],
+            "explain": {"short": "Sumé tus compras de Walmart y Soriana mes por mes.", "detail": "Categoría Súper, junio a noviembre de 2026 (38 compras).", "method": "Suma mensual por categoría.", "trace": [
+              {"step": 1, "tool": "consultor.parse", "input": {"chained": false}, "output_summary": "intent=spend_trend categoría=Súper periodo=2026", "ms": 3},
+              {"step": 2, "tool": "workspace.query", "input": {"category": "Súper", "period": "year:2026"}, "output_summary": "38 movimientos", "ms": 6}]},
+            "pinnable": {"intent": "spend_trend", "slots": {"metric": "spend", "category": "Súper", "merchant": null, "period": {"kind": "year", "ref": "2026"}}},
+            "tx_refs": ["t11-01", "t11-07", "t11-10", "t11-13", "t11-17", "t11-22"]
+          }
+        },
+        {
+          "turn_id": "cv-003-t2", "question": "¿y en gasolina?", "created_at": "2026-12-05T13:01:00-06:00",
+          "answer": {
+            "conversation_id": "cv-003", "turn_id": "cv-003-t2",
+            "blocks": [
+              {"type": "chart", "title": "Transporte por mes", "kind": "line", "unit": "MXN", "x": ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"], "series": [{"name": "Transporte", "data": [1975.61, 1572.23, 1398.77, 857.68, 2123.61, 4103.99]}]},
+              {"type": "text", "text": "Desde octubre cargas gasolina más seguido; noviembre fue el mes más alto con $4,103.99 en 5 cargas.", "tx_refs": ["t11-08", "t11-09", "t11-23", "t11-28", "t11-32"]}
+            ],
+            "explain": {"short": "Cambié la categoría a Transporte y mantuve el periodo.", "detail": "«Gasolina» corresponde a la categoría Transporte (Pemex). Reutilicé la intención y el periodo anual del turno anterior.", "method": "Preguntas encadenadas: lo que falta se hereda del turno anterior.", "trace": [
+              {"step": 1, "tool": "consultor.parse", "input": {"chained": true}, "output_summary": "intent=spend_trend categoría=Transporte periodo=2026", "ms": 2},
+              {"step": 2, "tool": "workspace.query", "input": {"category": "Transporte", "period": "year:2026"}, "output_summary": "18 movimientos", "ms": 5}]},
+            "pinnable": {"intent": "spend_trend", "slots": {"metric": "spend", "category": "Transporte", "merchant": null, "period": {"kind": "year", "ref": "2026"}}},
+            "tx_refs": ["t11-08", "t11-09", "t11-23", "t11-28", "t11-32"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cv-004", "title": "¿En qué se me va el dinero?", "created_at": "2026-12-10T08:15:00-06:00", "updated_at": "2026-12-10T08:15:12-06:00",
+      "turns": [
+        {
+          "turn_id": "cv-004-t1", "question": "¿En qué se me va el dinero?", "created_at": "2026-12-10T08:15:12-06:00",
+          "answer": {
+            "conversation_id": "cv-004", "turn_id": "cv-004-t1",
+            "blocks": [
+              {"type": "chart", "title": "Gasto por categoría · 2026", "kind": "donut", "unit": "MXN", "x": ["Súper", "Suscripciones", "Transporte", "Servicios", "Transferencias", "Entretenimiento"], "series": [{"name": "2026", "data": [25274.96, 17329.0, 12031.89, 6076.0, 4150.0, 3162.0]}]},
+              {"type": "table", "title": "Top comercios", "columns": [{"key": "comercio", "label": "Comercio", "format": "text"}, {"key": "monto", "label": "Total", "format": "money"}, {"key": "movs", "label": "Mov.", "format": "count"}],
+               "rows": [
+                 {"comercio": "Walmart", "monto": "14353.60", "movs": 18},
+                 {"comercio": "Pemex", "monto": "12031.89", "movs": 18},
+                 {"comercio": "Soriana", "monto": "10921.36", "movs": 20},
+                 {"comercio": "Sports World", "monto": "6594.00", "movs": 6},
+                 {"comercio": "Adobe", "monto": "5125.00", "movs": 5}],
+               "tx_refs": []},
+              {"type": "text", "text": "Tu categoría más grande es Súper (34 % del gasto); le siguen las suscripciones (24 %).", "tx_refs": []},
+              {"type": "suggestion", "text": "¿Creo un agente que te avise si el súper pasa de $4,000 al mes?", "action": "create_agent", "value": "Avísame si gasto más de 4000 en súper al mes"}
+            ],
+            "explain": {"short": "Agrupé todo tu gasto de 2026 por categoría y comercio.", "detail": "159 cargos de junio a noviembre de 2026; las transferencias entre cuentas no entran al top de comercios.", "method": "Suma por categoría y por comercio normalizado.", "trace": [
+              {"step": 1, "tool": "consultor.parse", "input": {"chained": false}, "output_summary": "intent=spend_by_category periodo=2026", "ms": 3},
+              {"step": 2, "tool": "workspace.query", "input": {"period": "year:2026"}, "output_summary": "159 cargos", "ms": 7},
+              {"step": 3, "tool": "insights.merchants_norm", "input": {}, "output_summary": "top 5 comercios", "ms": 4}]},
+            "pinnable": {"intent": "spend_by_category", "slots": {"metric": "spend", "category": null, "merchant": null, "period": {"kind": "year", "ref": "2026"}}},
+            "tx_refs": []
+          }
+        }
+      ]
+    }
+  ]
+}

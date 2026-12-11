@@ -1,0 +1,23 @@
+{
+  "metric": "expenses",
+  "category": null,
+  "points": [
+    {"period": "2026-06", "actual": "10341.64", "forecast": null, "low": null, "high": null},
+    {"period": "2026-07", "actual": "15120.22", "forecast": null, "low": null, "high": null},
+    {"period": "2026-08", "actual": "10134.82", "forecast": null, "low": null, "high": null},
+    {"period": "2026-09", "actual": "10334.37", "forecast": null, "low": null, "high": null},
+    {"period": "2026-10", "actual": "13444.59", "forecast": null, "low": null, "high": null},
+    {"period": "2026-11", "actual": "14328.97", "forecast": null, "low": null, "high": null},
+    {"period": "2026-12", "actual": null, "forecast": "14050.00", "low": "12650.00", "high": "15450.00"},
+    {"period": "2027-01", "actual": null, "forecast": "14380.00", "low": "12400.00", "high": "16360.00"},
+    {"period": "2027-02", "actual": null, "forecast": "14710.00", "low": "12285.00", "high": "17135.00"}
+  ],
+  "explain": {
+    "short": "Si sigues igual, en diciembre gastarías alrededor de $14,050.00.",
+    "detail": "Ajusté nivel y tendencia (Holt) a 6 meses de gasto; el intervalo cubre el 80 % de los errores de ajuste y se abre con el horizonte.",
+    "method": "Holt (suavizamiento exponencial doble) con intervalo del 80 %.",
+    "trace": [
+      {"step": 1, "tool": "insights.forecast", "input": {"metric": "expenses", "horizon": 3, "alpha": 0.5, "beta": 0.3}, "output_summary": "3 puntos con intervalo", "ms": 12}
+    ]
+  }
+}

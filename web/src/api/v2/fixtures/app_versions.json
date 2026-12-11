@@ -1,0 +1,11 @@
+{
+  "app-cotizador": {"items": [
+    {"version": 1, "created_at": "2026-12-03T12:05:00-06:00", "summary": "Primera versión desde la fuga de Alegra", "author": "builder"},
+    {"version": 2, "created_at": "2026-12-04T10:30:00-06:00", "summary": "Agregó vigencia de la cotización", "author": "user"},
+    {"version": 3, "created_at": "2026-12-05T10:00:00-06:00", "summary": "Agregó descuento por cliente", "author": "user"}]},
+  "app-suscripciones": {"items": [
+    {"version": 1, "created_at": "2026-12-04T17:40:00-06:00", "summary": "Creada desde la plantilla", "author": "builder"}]},
+  "app-presupuesto": {"items": [
+    {"version": 1, "created_at": "2026-12-06T09:00:00-06:00", "summary": "Creada desde la plantilla con 13 categorías", "author": "builder"},
+    {"version": 2, "created_at": "2026-12-07T21:15:00-06:00", "summary": "Quitó el tope de Educación", "author": "user"}]}
+}
