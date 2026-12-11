@@ -1313,3 +1313,34 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T042
+  title: 'replace/engine.py: materializar MiniAppSpec en tablas SQLAlchemy dinámicas'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa materialize(spec, engine) -> AppDB(spec, metadata, tables:
+    dict[str, Table]) creando tablas app_{spec.id}_{table} con columnas por FieldType
+    (text→String, number→Numeric(18,4), money→Numeric(18,2), date→Date, bool→Boolean,
+    select→String, ref→Integer FK a la tabla referida, computed→no se persiste); id
+    autoincremental; created_at/updated_at. Idempotente: si la tabla existe, no la
+    recrea; si faltan columnas (spec nueva), las agrega con ALTER TABLE ADD COLUMN
+    (SQLite y Postgres). Función load_seed(appdb, seed) respetando el orden de dependencias
+    por ref. drop_app(appdb) solo para tests. (b) VERIFY — pytest tests/test_replace_engine.py
+    -q (escríbelo con sqlite in-memory: materializar COTIZADOR crea 4 tablas; load_seed
+    inserta las filas; materializar de nuevo con un campo extra agrega la columna).
+    (c) DOCS — Docstring del módulo con el mapeo de tipos y nombres de tablas.'
+  scope:
+  - src/bond/replace/engine.py
+  - tests/test_replace_engine.py
+  depends_on:
+  - T041
+  - T010
+  test_paths:
+  - tests/test_replace_engine.py
+  suggested_model: ''
+  agents: []
+  tier: heavy
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
