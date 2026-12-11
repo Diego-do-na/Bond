@@ -7174,11 +7174,11 @@ tasks:
   agents: []
   tier: heavy
   kind: backend
-  status: claimed
+  status: done
   owner: AaronHero03-agy
   branch: task/T054
   claimed_at: '2026-12-11T06:16:35+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:31:53+00:00'
   agent: agy
   route:
     mode: router
@@ -7189,6 +7189,91 @@ tasks:
     - unlocks 7 (+9.0)
     - heavy task for cost 3 agent (-1.0)
     - history on backend (+0.1)
+  handoff:
+    files:
+    - src/bond/agents/coordinator.py
+    - tests/test_agents_coordinator.py
+    commits:
+    - 'feat(agents): add coordinator orchestrating auditor, negotiator and builder'
+    notes: "# T054 handoff: `src/bond/agents/coordinator.py`\n\n## Public API\n- `CoordinatorResult(report:\
+      \ Report, actions: list[Action], specs: list[MiniAppSpec])` (dataclass)\n- `async\
+      \ def run_coordinator(run_id: str, transactions_redacted: Sequence[Transaction\
+      \ | dict[str, Any]], user: UserProfile | dict[str, Any] | None = None, *, bus:\
+      \ EventBus | None = None, store: Any = storage) -> CoordinatorResult`\n- `PLAN_MESSAGE_ES\
+      \ = \"1) auditar 2) decidir por fuga 3) construir reemplazos\"`\n- `CONCURRENCY_LIMIT\
+      \ = 3`\n\n## Sequence Diagram & Live-Panel Event Contract (copied from module\
+      \ docstring)\n\n```text\nCaller / runs.py      Coordinator          Auditor\
+      \          Evaluator / Negotiator       Builder          Storage + EventBus\n\
+      \       |                   |                  |                       |   \
+      \                  |                     |\n       |--run_coordinator->|   \
+      \               |                       |                     |            \
+      \         |\n       |                   |--started-------->|-----------------------|---------------------|-------------------->|\
+      \ (SSE + DB)\n       |                   |--decision(plan)->|-----------------------|---------------------|-------------------->|\
+      \ (SSE + DB)\n       |                   |                  |              \
+      \         |                     |                     |\n       |          \
+      \         |--run(txs)------->|                       |                     |\
+      \                     |\n       |                   |                  |--started/tools------->|---------------------|-------------------->|\n\
+      \       |                   |                  |--decision (per leak)->|---------------------|-------------------->|\n\
+      \       |                   |                  |--finished------------>|---------------------|-------------------->|\n\
+      \       |                   |<--leaks, totals--|                       |   \
+      \                  |                     |\n       |                   |--save_leaks------------------------------------------------------------------------->|\n\
+      \       |                   |                                          |   \
+      \                  |                     |\n       |                   |====\
+      \ asyncio.gather (Semaphore = 3) per leak ========================================|\n\
+      \       |                   |--[if software] evaluate(leak)----------->|   \
+      \                  |                     |\n       |                   |--Negotiator.run(leak,\
+      \ feasibility, user)>|                     |                     |\n       |\
+      \                   |                                          |--started/tools----->|-------------------->|\n\
+      \       |                   |                                          |--save_action------->|-------------------->|\n\
+      \       |                   |                                          |--decision/finished->|-------------------->|\n\
+      \       |                   |<--Action(status=\"proposed\")--------------| \
+      \                    |                     |\n       |                   | \
+      \                                         |                     |          \
+      \           |\n       |                   |--[if kind == replace_with_miniapp]---------------------------->|\
+      \                     |\n       |                   |   Builder.run(leak, user,\
+      \ business_context) [propose only]     |--started/tools----->|\n       |   \
+      \                |                                                         \
+      \       |--save_spec--------->|\n       |                   |              \
+      \                                                  |--decision/finished->|\n\
+      \       |                   |<--spec_id (updates Action.payload[\"app_spec_id\"\
+      ])--------------|                     |\n       |                   |--decision(\"\
+      {merchant}: {kind} porque {rationale}\")--------------------------------->|\n\
+      \       |                   |=====================================================================================|\n\
+      \       |                   |                                              \
+      \                                        |\n       |            "
+    card: '**INTERFACE CARD — T054 (`src/bond/agents/coordinator.py`)**
+
+      - **Provides**: Async orchestration of Auditor → parallel (Evaluator + Negotiator
+      + optional Builder) with live EventBus/SSE events and storage persistence.
+
+      - **Files**: `src/bond/agents/coordinator.py` (tests: `tests/test_agents_coordinator.py`)
+
+      - **Entrypoint**: `async def run_coordinator(run_id: str, transactions_redacted:
+      Sequence[Transaction | dict[str, Any]], user: UserProfile | dict[str, Any] |
+      None = None, *, bus: EventBus | None = None, store: Any = storage) -> CoordinatorResult`
+
+      - **Return type**: `CoordinatorResult(report: Report, actions: list[Action],
+      specs: list[MiniAppSpec])` (dataclass)
+
+      - **Constants**: `CONCURRENCY_LIMIT = 3`, `PLAN_MESSAGE_ES = "1) auditar 2)
+      decidir por fuga 3) construir reemplazos"`
+
+      - **How to call**: `result = await run_coordinator(run_id, transactions_redacted,
+      user, bus=bus, store=storage)`
+
+      - **Event contract**: Emits `started`, `decision` (plan), specialist events,
+      per-leak summary `decision` (`"{merchant}: {kind} porque {rationale}"`), and
+      `finished` (annual savings, actions by kind, ledger token cost).
+
+      - **Builder behavior**: Invoked only when `kind == "replace_with_miniapp"` in
+      propose-only mode (does not publish); writes `spec_id` to `Action.payload["app_spec_id"]`.
+
+      - **Cautions**: Evaluator runs only for `category == "software"`; per-leak fan-out
+      is bounded by `Semaphore(3)`; specialist errors emit an `error` event without
+      aborting the run, and `Run.status` is still marked `''done''`.
+
+      - **Verify**: `pytest tests/test_agents_coordinator.py -q`'
+  duration_min: 15.3
 - id: T055
   title: 'agents/runs.py: pipeline completo de un run (ingest → privacy → coordinador)
     y reproducción'
