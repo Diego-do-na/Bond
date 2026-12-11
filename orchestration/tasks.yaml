@@ -1868,3 +1868,38 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T056
+  title: 'api/app.py: FastAPI factory, CORS, /health, manejador de errores JSON, montaje
+    de routers'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa create_app() -> FastAPI con CORS para http://localhost:5173,
+    GET /health ⇒ {''status'':''ok'',''mode'': settings.llm_mode,''ollama'': ollama.is_available()},
+    exception handlers que devuelven {''error'': {''code'',''message''}} (422 ⇒ ''validation_error''
+    con detalle en español, 404, 500 sin traza); include_router de routes_upload,
+    routes_runs, routes_report, routes_actions, routes_apps bajo prefijo '''' (se
+    crean en otras tareas: importa con try/except ImportError para que la app arranque
+    aunque falten y registra en log cuáles faltan). src/bond/api/__main__.py que corre
+    uvicorn en 8000. init_db() en startup. (b) VERIFY — pytest tests/test_api_health.py
+    -q pasa (ya existe). python -m bond.api arranca. (c) DOCS — docs/api.md sección
+    ''Arranque'' y formato de error.'
+  scope:
+  - src/bond/api/app.py
+  - src/bond/api/__main__.py
+  - src/bond/api/errors.py
+  - docs/api.md
+  - tests/test_api_health.py
+  depends_on:
+  - T005
+  - T007
+  - T009
+  test_paths:
+  - tests/test_api_health.py
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
