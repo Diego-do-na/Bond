@@ -8461,11 +8461,11 @@ tasks:
   agents: []
   tier: light
   kind: frontend
-  status: claimed
+  status: done
   owner: AaronHero03-copilot
   branch: task/T070
   claimed_at: '2026-12-11T06:11:38+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:15:05+00:00'
   agent: copilot
   route:
     mode: router
@@ -8476,6 +8476,39 @@ tasks:
     - unlocks 1 (+3.0)
     - frontend is a strength (+2.5)
     - history on frontend (+0.6)
+  handoff:
+    files:
+    - docs/ux-checklist.md
+    - web/src/a11y.test.tsx
+    - web/src/i18n/es.ts
+    commits:
+    - 'test(web): add mobile and accessibility QA'
+    notes: "# Cauce handoff\n\n## Built\n\n- Added `web/src/i18n/es.ts`:\n  - `export\
+      \ const es`\n  - `export default es`\n- Added `web/src/a11y.test.tsx` for contrast\
+      \ ratios, keyboard tab-order guards, icon-button names, and the seven app steps.\n\
+      - Added `docs/ux-checklist.md` with completed and pending QA items.\n\n## Decisions\n\
+      \n- Used a dependency-free structural accessibility test because axe-core is\
+      \ not in the web dependencies.\n- The test suite checks existing app behavior\
+      \ without changing screen components.\n\n## Left undone\n\n- Replace literals\
+      \ in the screen/component files outside this task's scope.\n- Run real browser\
+      \ verification at 375x667 and 1280px.\n- Run axe-core or Playwright/axe if those\
+      \ tools are added.\n- Fix any real overflow or <44 px controls found outside\
+      \ this scope.\n\n## Lessons\n\n- For accessibility checks in this project, run\
+      \ `npm --prefix web test -- --run src/a11y.test.tsx` first and then the web\
+      \ suite."
+    card: "INTERFACE CARD — T070 (web/ mobile & a11y QA)\n- Provides: es-MX string\
+      \ catalog, dependency-free accessibility test suite, and UX QA checklist.\n\
+      - Files & exports:\n  - `web/src/i18n/es.ts`: `export const es`, `export default\
+      \ es`\n  - `web/src/a11y.test.tsx`: checks contrast ratios, keyboard tab-order\
+      \ guards, icon-button names, and the 7 app steps\n  - `docs/ux-checklist.md`:\
+      \ completed and pending QA items\n- How to call / verify:\n  - Import es-MX\
+      \ strings via `es` (named or default export) from `web/src/i18n/es.ts`\n  -\
+      \ Run `npm --prefix web test -- --run src/a11y.test.tsx` first, then the full\
+      \ web test suite\n- Cautions:\n  - Screen/component files were not modified;\
+      \ hardcoded literals still need to be replaced with `es` strings.\n  - `axe-core`\
+      \ is not in web dependencies; real browser checks (375x667, 1280px), axe/Playwright\
+      \ runs, and overflow/<44 px fixes remain pending."
+  duration_min: 3.5
 - id: T071
   title: 'tests/test_e2e_core.py: CSV sintético → run completo en dry → reporte, acciones
     y spec'
@@ -10193,3 +10226,14 @@ memory:
   - backend
   source: T060
   at: '2026-12-11T06:13:02+00:00'
+- id: M126
+  text: For accessibility checks in this project, run `npm --prefix web test -- --run
+    src/a11y.test.tsx` first and then the web suite.
+  paths:
+  - web/src/i18n/
+  - docs/ux-checklist.md
+  - web/src/a11y.test.tsx
+  kinds:
+  - frontend
+  source: T070
+  at: '2026-12-11T06:15:05+00:00'
