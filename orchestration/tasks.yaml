@@ -1174,3 +1174,31 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T035
+  title: 'replace/validator.py: reglas de validez de MiniAppSpec'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa validate(spec) -> list[ValidationError(path, message_es)]
+    y assert_valid(spec): nombres snake_case únicos por tabla y entre tablas; ref_table
+    existente; computed con formula parseable (formulas.parse) y sin ciclos (grafo
+    por fields_referenced); select con options no vacías; al menos una vista form
+    y una list por tabla principal (la primera); ≤8 tablas; ≤30 campos por tabla;
+    seed con claves de tablas existentes y filas con campos existentes. Mensajes en
+    español. (b) VERIFY — pytest tests/test_replace_validator.py -q pasa (ya existe).
+    (c) DOCS — Docstring con la lista numerada de reglas (la UI muestra los mensajes).'
+  scope:
+  - src/bond/replace/validator.py
+  - tests/test_replace_validator.py
+  depends_on:
+  - T004
+  - T034
+  test_paths:
+  - tests/test_replace_validator.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
