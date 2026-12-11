@@ -14,4 +14,4 @@ check:
 	bash scripts/check_all.sh
 
 demo:
-	@echo "pendiente"
+	@bash scripts/demo.sh
