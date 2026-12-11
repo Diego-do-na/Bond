@@ -2667,11 +2667,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T026
   claimed_at: '2026-12-11T05:29:26+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:32:49+00:00'
   agent: claude
   route:
     mode: router
@@ -2700,6 +2700,78 @@ tasks:
     E         ? +++++++++\n\ntests/test_leaks_savings.py:24: AssertionError\n===========================\
     \ short test summary info ============================\nFAILED tests/test_leaks_savings.py::test_ghost_supersedes_price_increase_same_merchant\n\
     ========================= 1 failed, 2 passed in 0.05s =========================="
+  handoff:
+    files:
+    - src/bond/leaks/savings.py
+    - tests/test_leaks_savings.py
+    commits:
+    - 'fix(leaks): build test leak ids from enum value so they match on Python 3.12+'
+    - 'feat(leaks): compute savings totals without double counting and rank leaks'
+    notes: "## T026: leaks/savings.py (done; tests/test_leaks_savings.py 3 passed)\n\
+      \n### Public API (`bond.leaks.savings`)\n- `compute_totals(leaks: list[Leak])\
+      \ -> Totals`: mutates `leak.details[\"superseded_by\"]` in place.\n- `rank(leaks:\
+      \ list[Leak]) -> list[Leak]`: new list, annual desc, then confidence desc; stable\
+      \ on full ties; keeps superseded leaks.\n- `Totals(monthly: Decimal, annual:\
+      \ Decimal, by_kind: dict[str, Decimal])` (frozen dataclass): `by_kind` maps\
+      \ `LeakKind.value` to annual amount and sums to `annual`.\n\n### Decisions\n\
+      - Double counting rule (in the module docstring, for the UI): a price_increase\
+      \ whose merchant also has a ghost_subscription\n  is left out of monthly, annual\
+      \ and by_kind and gets `details[\"superseded_by\"] = <ghost leak id>`; it stays\
+      \ in the list.\n- Duplicates add their amount once to annual and once to monthly\
+      \ (detector already sets both to the repeated amount).\n- No annualization here:\
+      \ each leak's own monthly/annual amounts are summed as the detectors report\
+      \ them.\n- Fits T023: price_increase leaks use `rec.merchant`, monthly = diff,\
+      \ annual = diff x 12.\n\n### Test change (attempt 2)\n- `tests/test_leaks_savings.py:8`\
+      \ helper built ids with `f\"{kind}-...\"`, which on Python 3.12+ yields `LeakKind.ghost_subscription-...`\n\
+      \  while the assertion expects `ghost_subscription-...`. Changed to `{kind.value}`;\
+      \ no assertion was touched.\n\n### Pending\n- Nothing in scope. `report.build_report`\
+      \ should call `compute_totals` and `rank`.\n\n## Lessons\n- On Python 3.12+,\
+      \ f-strings of `str, Enum` members (LeakKind etc.) render as `LeakKind.x`; use\
+      \ `.value` when building ids or keys.\n- Mutable `details` dicts on Leak are\
+      \ shared references: `compute_totals` writing `superseded_by` is visible to\
+      \ callers."
+    card: '- **Provides:** `src/bond/leaks/savings.py`: `_ZERO`, frozen dataclass
+      `Totals(monthly: Decimal, annual: Decimal, by_kind: dict[str, Decimal])`, `compute_totals(leaks:
+      list[Leak]) -> Totals`, and `rank(leaks: list[Leak]) -> list[Leak]`.
+
+      - **compute_totals:** sums each leak''s own `monthly_amount` and `annual_amount`
+      as the detectors report them (no annualization here). `by_kind` is keyed by
+      `LeakKind.value` and sums to `annual`.
+
+      - **rank:** returns a new list sorted by annual desc, then confidence desc.
+      It is stable on full ties and keeps superseded leaks.
+
+      - **Double counting:** a `price_increase` whose merchant also has a `ghost_subscription`
+      is excluded from monthly, annual, and by_kind. It gets `details["superseded_by"]
+      = <ghost leak id>` and stays in the list. The module docstring holds this rule
+      for the UI.
+
+      - **Duplicates:** each adds its amount once to annual and once to monthly, since
+      the detector already sets both to the repeated amount.
+
+      - **price_increase (T023):** `merchant=rec.merchant`, `monthly=diff`, `annual=diff
+      × 12`.
+
+      - **Caution:** `compute_totals` writes `details["superseded_by"]` in place,
+      and `details` dicts are shared references, so callers see the change.
+
+      - **Caution:** on Python 3.12+, f-strings of `str, Enum` members render as `LeakKind.x`.
+      Use `.value` when building ids or keys.
+
+      - **Tests:** `tests/test_leaks_savings.py` has helper `L(kind, merchant, monthly,
+      annual, conf=0.8, **details)` and tests `test_totals_sum_and_by_kind`, `test_ghost_supersedes_price_increase_same_merchant`,
+      `test_rank_by_annual_then_confidence`. Run `pytest tests/test_leaks_savings.py
+      -q` (3 passed).
+
+      - **Not yet wired:** `report.build_report` should call `compute_totals` and
+      `rank`.'
+  tokens:
+    input: 38
+    output: 10327
+    cache_read: 1180166
+    cache_write: 142241
+    sessions: 1
+  duration_min: 3.4
 - id: T027
   title: 'leaks/report.py: build_report(transactions) → Report con todas las fugas
     rankeadas'
@@ -5784,3 +5856,23 @@ memory:
   - backend
   source: T023
   at: '2026-12-11T05:29:49+00:00'
+- id: M055
+  text: On Python 3.12+, f-strings of `str, Enum` members (LeakKind etc.) render as
+    `LeakKind.x`; use `.value` when building ids or keys.
+  paths:
+  - src/bond/leaks/savings.py
+  - tests/test_leaks_savings.py
+  kinds:
+  - backend
+  source: T026
+  at: '2026-12-11T05:32:49+00:00'
+- id: M056
+  text: 'Mutable `details` dicts on Leak are shared references: `compute_totals` writing
+    `superseded_by` is visible to callers.'
+  paths:
+  - src/bond/leaks/savings.py
+  - tests/test_leaks_savings.py
+  kinds:
+  - backend
+  source: T026
+  at: '2026-12-11T05:32:49+00:00'
