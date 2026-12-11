@@ -56,11 +56,20 @@ tasks:
   agents: []
   tier: standard
   kind: infra
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T001
+  claimed_at: '2026-12-11T04:25:09+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 17.5
+    tier: standard
+    kind: infra
+    reasons:
+    - unlocks 63 (+18.0)
+    - standard task for cost 4 agent (-0.5)
 - id: T002
   title: 'Scaffold frontend web/: Vite + React 18 + TypeScript + vitest + proxy a
     la API'
