@@ -1,0 +1,9 @@
+{
+  "app-cotizador": [
+    {"from": 1, "to": 2, "unified": "--- cotizador v1\n+++ cotizador v2\n@@ tables.cotizaciones.fields @@\n   - name: fecha\n     type: date\n+  - name: vigencia\n+    label: Vigencia\n+    type: date\n"},
+    {"from": 2, "to": 3, "unified": "--- cotizador v2\n+++ cotizador v3\n@@ tables.clientes.fields @@\n   - name: rfc\n     type: text\n+  - name: descuento\n+    label: Descuento (%)\n+    type: number\n@@ tables.cotizaciones.fields @@\n-  - name: total\n-    formula: subtotal * 1.16\n+  - name: total\n+    formula: subtotal * (1 - cliente.descuento / 100) * 1.16\n"}
+  ],
+  "app-presupuesto": [
+    {"from": 1, "to": 2, "unified": "--- presupuesto v1\n+++ presupuesto v2\n@@ seed.topes @@\n-  - categoria: Educación\n-    tope: \"500.00\"\n"}
+  ]
+}

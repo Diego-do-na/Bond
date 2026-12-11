@@ -1,0 +1,245 @@
+{
+  "month:2026-06": {
+    "period": {"kind": "month", "ref": "2026-06"},
+    "income": "25000.00", "expenses": "10341.64", "balance": "14658.36", "savings_rate": 0.5863,
+    "by_category": [
+      {"category": "Súper", "amount": "3252.10", "share": 0.3145, "tx_count": 5, "delta_pct": null},
+      {"category": "Transporte", "amount": "1975.61", "share": 0.191, "tx_count": 3, "delta_pct": null},
+      {"category": "Suscripciones", "amount": "1941.00", "share": 0.1877, "tx_count": 5, "delta_pct": null},
+      {"category": "Transferencias", "amount": "1850.00", "share": 0.1789, "tx_count": 1, "delta_pct": null},
+      {"category": "Entretenimiento", "amount": "527.00", "share": 0.051, "tx_count": 3, "delta_pct": null},
+      {"category": "Servicios", "amount": "499.00", "share": 0.0483, "tx_count": 1, "delta_pct": null},
+      {"category": "Comida", "amount": "176.93", "share": 0.0171, "tx_count": 2, "delta_pct": null},
+      {"category": "Comisiones", "amount": "120.00", "share": 0.0116, "tx_count": 1, "delta_pct": null}
+    ],
+    "top_merchants": [
+      {"merchant": "Walmart", "amount": "2042.94", "tx_count": 3, "variants": ["WALMART SUPERCENTER"]},
+      {"merchant": "Pemex", "amount": "1975.61", "tx_count": 3, "variants": ["GASOLINERA PEMEX"]},
+      {"merchant": "Soriana", "amount": "1209.16", "tx_count": 2, "variants": ["SORIANA HIPER"]},
+      {"merchant": "Sports World", "amount": "1099.00", "tx_count": 1, "variants": ["SPORTS WORLD MENSUALIDAD"]}
+    ],
+    "explain": {"short": "Entraron $25,000.00 y salieron $10,341.64.", "detail": "Sumé 23 movimientos de junio de 2026: abonos como ingresos y cargos como gastos, agrupados por categoría.", "method": "Suma directa por signo; categorías por reglas del catálogo + Naive Bayes.", "trace": [
+      {"step": 1, "tool": "workspace.transactions", "input": {"period": "month", "ref": "2026-06"}, "output_summary": "23 movimientos", "ms": 4},
+      {"step": 2, "tool": "insights.categorize", "input": {"n": 23}, "output_summary": "8 categorías", "ms": 7}]}
+  },
+  "month:2026-07": {
+    "period": {"kind": "month", "ref": "2026-07"},
+    "income": "25000.00", "expenses": "15120.22", "balance": "9879.78", "savings_rate": 0.3952,
+    "by_category": [
+      {"category": "Súper", "amount": "5275.74", "share": 0.3489, "tx_count": 7, "delta_pct": 0.6223},
+      {"category": "Suscripciones", "amount": "2966.00", "share": 0.1962, "tx_count": 6, "delta_pct": 0.5281},
+      {"category": "Transferencias", "amount": "2300.00", "share": 0.1521, "tx_count": 1, "delta_pct": 0.2432},
+      {"category": "Transporte", "amount": "1572.23", "share": 0.104, "tx_count": 3, "delta_pct": -0.2042},
+      {"category": "Comisiones", "amount": "1100.75", "share": 0.0728, "tx_count": 3, "delta_pct": 8.1729},
+      {"category": "Servicios", "amount": "984.00", "share": 0.0651, "tx_count": 2, "delta_pct": 0.972},
+      {"category": "Entretenimiento", "amount": "527.00", "share": 0.0349, "tx_count": 3, "delta_pct": 0.0},
+      {"category": "Comida", "amount": "394.50", "share": 0.0261, "tx_count": 4, "delta_pct": 1.2297}
+    ],
+    "top_merchants": [
+      {"merchant": "Walmart", "amount": "2834.60", "tx_count": 3, "variants": ["WALMART SUPERCENTER"]},
+      {"merchant": "Soriana", "amount": "2441.14", "tx_count": 4, "variants": ["SORIANA HIPER"]},
+      {"merchant": "Pemex", "amount": "1572.23", "tx_count": 3, "variants": ["GASOLINERA PEMEX"]},
+      {"merchant": "Sports World", "amount": "1099.00", "tx_count": 1, "variants": ["SPORTS WORLD MENSUALIDAD"]},
+      {"merchant": "Adobe", "amount": "1025.00", "tx_count": 1, "variants": ["ADOBE CREATIVE CLOUD USD 54.99"]}
+    ],
+    "explain": {"short": "Entraron $25,000.00 y salieron $15,120.22.", "detail": "Sumé 31 movimientos de julio de 2026. Julio incluye la anualidad de la tarjeta ($950.00) y el primer cargo de Adobe.", "method": "Suma directa por signo; categorías por reglas del catálogo + Naive Bayes.", "trace": [
+      {"step": 1, "tool": "workspace.transactions", "input": {"period": "month", "ref": "2026-07"}, "output_summary": "31 movimientos", "ms": 4},
+      {"step": 2, "tool": "insights.categorize", "input": {"n": 31}, "output_summary": "8 categorías", "ms": 8}]}
+  },
+  "month:2026-08": {
+    "period": {"kind": "month", "ref": "2026-08"},
+    "income": "25750.00", "expenses": "10134.82", "balance": "15615.18", "savings_rate": 0.6064,
+    "by_category": [
+      {"category": "Súper", "amount": "3813.46", "share": 0.3763, "tx_count": 7, "delta_pct": -0.2772},
+      {"category": "Suscripciones", "amount": "3095.00", "share": 0.3054, "tx_count": 7, "delta_pct": 0.0435},
+      {"category": "Transporte", "amount": "1398.77", "share": 0.138, "tx_count": 2, "delta_pct": -0.1103},
+      {"category": "Entretenimiento", "amount": "527.00", "share": 0.052, "tx_count": 3, "delta_pct": 0.0},
+      {"category": "Servicios", "amount": "499.00", "share": 0.0492, "tx_count": 1, "delta_pct": -0.4929},
+      {"category": "Otros", "amount": "340.00", "share": 0.0335, "tx_count": 1, "delta_pct": null},
+      {"category": "Comida", "amount": "310.84", "share": 0.0307, "tx_count": 2, "delta_pct": -0.2121},
+      {"category": "Comisiones", "amount": "150.75", "share": 0.0149, "tx_count": 2, "delta_pct": -0.863}
+    ],
+    "top_merchants": [
+      {"merchant": "Walmart", "amount": "2742.38", "tx_count": 4, "variants": ["WALMART SUPERCENTER"]},
+      {"merchant": "Pemex", "amount": "1398.77", "tx_count": 2, "variants": ["GASOLINERA PEMEX"]},
+      {"merchant": "Sports World", "amount": "1099.00", "tx_count": 1, "variants": ["SPORTS WORLD MENSUALIDAD"]},
+      {"merchant": "Soriana", "amount": "1071.08", "tx_count": 3, "variants": ["SORIANA HIPER"]},
+      {"merchant": "Adobe", "amount": "1025.00", "tx_count": 1, "variants": ["ADOBE CREATIVE CLOUD USD 54.99"]}
+    ],
+    "explain": {"short": "Entraron $25,750.00 y salieron $10,134.82.", "detail": "Sumé 28 movimientos de agosto de 2026. En agosto empezó Apple Music.", "method": "Suma directa por signo; categorías por reglas del catálogo + Naive Bayes.", "trace": [
+      {"step": 1, "tool": "workspace.transactions", "input": {"period": "month", "ref": "2026-08"}, "output_summary": "28 movimientos", "ms": 4},
+      {"step": 2, "tool": "insights.categorize", "input": {"n": 28}, "output_summary": "8 categorías", "ms": 7}]}
+  },
+  "month:2026-09": {
+    "period": {"kind": "month", "ref": "2026-09"},
+    "income": "31000.00", "expenses": "10334.37", "balance": "20665.63", "savings_rate": 0.6666,
+    "by_category": [
+      {"category": "Súper", "amount": "3958.08", "share": 0.383, "tx_count": 6, "delta_pct": 0.0379},
+      {"category": "Suscripciones", "amount": "3109.00", "share": 0.3008, "tx_count": 7, "delta_pct": 0.0045},
+      {"category": "Servicios", "amount": "1211.00", "share": 0.1172, "tx_count": 3, "delta_pct": 1.4269},
+      {"category": "Transporte", "amount": "857.68", "share": 0.083, "tx_count": 2, "delta_pct": -0.3868},
+      {"category": "Entretenimiento", "amount": "527.00", "share": 0.051, "tx_count": 3, "delta_pct": 0.0},
+      {"category": "Comida", "amount": "510.86", "share": 0.0494, "tx_count": 3, "delta_pct": 0.6435},
+      {"category": "Comisiones", "amount": "150.75", "share": 0.0146, "tx_count": 2, "delta_pct": 0.0},
+      {"category": "Educación", "amount": "10.00", "share": 0.001, "tx_count": 1, "delta_pct": null}
+    ],
+    "top_merchants": [
+      {"merchant": "Soriana", "amount": "2121.87", "tx_count": 4, "variants": ["SORIANA HIPER"]},
+      {"merchant": "Walmart", "amount": "1836.21", "tx_count": 2, "variants": ["WALMART SUPERCENTER"]},
+      {"merchant": "Sports World", "amount": "1099.00", "tx_count": 1, "variants": ["SPORTS WORLD MENSUALIDAD"]},
+      {"merchant": "Adobe", "amount": "1025.00", "tx_count": 1, "variants": ["ADOBE CREATIVE CLOUD USD 54.99"]},
+      {"merchant": "Pemex", "amount": "857.68", "tx_count": 2, "variants": ["GASOLINERA PEMEX"]}
+    ],
+    "explain": {"short": "Entraron $31,000.00 y salieron $10,334.37.", "detail": "Sumé 30 movimientos de septiembre de 2026, incluido un ingreso freelance de $6,000.00.", "method": "Suma directa por signo; categorías por reglas del catálogo + Naive Bayes.", "trace": [
+      {"step": 1, "tool": "workspace.transactions", "input": {"period": "month", "ref": "2026-09"}, "output_summary": "30 movimientos", "ms": 4},
+      {"step": 2, "tool": "insights.categorize", "input": {"n": 30}, "output_summary": "8 categorías", "ms": 7}]}
+  },
+  "month:2026-10": {
+    "period": {"kind": "month", "ref": "2026-10"},
+    "income": "25000.00", "expenses": "13444.59", "balance": "11555.41", "savings_rate": 0.4622,
+    "by_category": [
+      {"category": "Súper", "amount": "4961.10", "share": 0.369, "tx_count": 7, "delta_pct": 0.2534},
+      {"category": "Suscripciones", "amount": "3109.00", "share": 0.2312, "tx_count": 7, "delta_pct": 0.0},
+      {"category": "Transporte", "amount": "2123.61", "share": 0.158, "tx_count": 3, "delta_pct": 1.476},
+      {"category": "Otros", "amount": "1160.00", "share": 0.0863, "tx_count": 1, "delta_pct": null},
+      {"category": "Servicios", "amount": "998.00", "share": 0.0742, "tx_count": 2, "delta_pct": -0.1759},
+      {"category": "Entretenimiento", "amount": "527.00", "share": 0.0392, "tx_count": 3, "delta_pct": 0.0},
+      {"category": "Educación", "amount": "229.00", "share": 0.017, "tx_count": 1, "delta_pct": 21.9},
+      {"category": "Comida", "amount": "186.13", "share": 0.0138, "tx_count": 3, "delta_pct": -0.6357},
+      {"category": "Comisiones", "amount": "150.75", "share": 0.0112, "tx_count": 2, "delta_pct": 0.0}
+    ],
+    "top_merchants": [
+      {"merchant": "Soriana", "amount": "2778.19", "tx_count": 5, "variants": ["SORIANA HIPER"]},
+      {"merchant": "Walmart", "amount": "2182.91", "tx_count": 2, "variants": ["WALMART SUPERCENTER"]},
+      {"merchant": "Pemex", "amount": "2123.61", "tx_count": 3, "variants": ["GASOLINERA PEMEX"]},
+      {"merchant": "Pago a proveedor", "amount": "1160.00", "tx_count": 1, "variants": ["RFC [RFC]"]},
+      {"merchant": "Sports World", "amount": "1099.00", "tx_count": 1, "variants": ["SPORTS WORLD MENSUALIDAD"]}
+    ],
+    "explain": {"short": "Entraron $25,000.00 y salieron $13,444.59.", "detail": "Sumé 31 movimientos de octubre de 2026. Telcel cobró dos veces el día 20.", "method": "Suma directa por signo; categorías por reglas del catálogo + Naive Bayes.", "trace": [
+      {"step": 1, "tool": "workspace.transactions", "input": {"period": "month", "ref": "2026-10"}, "output_summary": "31 movimientos", "ms": 4},
+      {"step": 2, "tool": "insights.categorize", "input": {"n": 31}, "output_summary": "9 categorías", "ms": 8}]}
+  },
+  "month:2026-11": {
+    "period": {"kind": "month", "ref": "2026-11"},
+    "income": "30100.00", "expenses": "14328.97", "balance": "15771.03", "savings_rate": 0.524,
+    "by_category": [
+      {"category": "Transporte", "amount": "4103.99", "share": 0.2864, "tx_count": 5, "delta_pct": 0.9325},
+      {"category": "Súper", "amount": "4014.48", "share": 0.2802, "tx_count": 6, "delta_pct": -0.1908},
+      {"category": "Suscripciones", "amount": "3109.00", "share": 0.217, "tx_count": 7, "delta_pct": 0.0},
+      {"category": "Servicios", "amount": "1885.00", "share": 0.1316, "tx_count": 2, "delta_pct": 0.8888},
+      {"category": "Entretenimiento", "amount": "527.00", "share": 0.0368, "tx_count": 3, "delta_pct": 0.0},
+      {"category": "Comida", "amount": "309.75", "share": 0.0216, "tx_count": 2, "delta_pct": 0.6642},
+      {"category": "Educación", "amount": "229.00", "share": 0.016, "tx_count": 1, "delta_pct": 0.0},
+      {"category": "Comisiones", "amount": "150.75", "share": 0.0105, "tx_count": 2, "delta_pct": 0.0}
+    ],
+    "top_merchants": [
+      {"merchant": "Pemex", "amount": "4103.99", "tx_count": 5, "variants": ["GASOLINERA PEMEX"]},
+      {"merchant": "Walmart", "amount": "2714.56", "tx_count": 4, "variants": ["WALMART SUPERCENTER"]},
+      {"merchant": "CFE", "amount": "1386.00", "tx_count": 1, "variants": ["CFE SUMINISTRO"]},
+      {"merchant": "Soriana", "amount": "1299.92", "tx_count": 2, "variants": ["SORIANA HIPER"]},
+      {"merchant": "Sports World", "amount": "1099.00", "tx_count": 1, "variants": ["SPORTS WORLD MENSUALIDAD"]}
+    ],
+    "explain": {"short": "Entraron $30,100.00 y salieron $14,328.97.", "detail": "Sumé 32 movimientos de noviembre de 2026. El recibo de CFE ($1,386.00) y la gasolina subieron el gasto.", "method": "Suma directa por signo; categorías por reglas del catálogo + Naive Bayes.", "trace": [
+      {"step": 1, "tool": "workspace.transactions", "input": {"period": "month", "ref": "2026-11"}, "output_summary": "32 movimientos", "ms": 4},
+      {"step": 2, "tool": "insights.categorize", "input": {"n": 32}, "output_summary": "8 categorías", "ms": 8}]}
+  },
+  "quarter:2026-Q2": {
+    "period": {"kind": "quarter", "ref": "2026-Q2"},
+    "income": "25000.00", "expenses": "10341.64", "balance": "14658.36", "savings_rate": 0.5863,
+    "by_category": [
+      {"category": "Súper", "amount": "3252.10", "share": 0.3145, "tx_count": 5, "delta_pct": null},
+      {"category": "Transporte", "amount": "1975.61", "share": 0.191, "tx_count": 3, "delta_pct": null},
+      {"category": "Suscripciones", "amount": "1941.00", "share": 0.1877, "tx_count": 5, "delta_pct": null},
+      {"category": "Transferencias", "amount": "1850.00", "share": 0.1789, "tx_count": 1, "delta_pct": null},
+      {"category": "Entretenimiento", "amount": "527.00", "share": 0.051, "tx_count": 3, "delta_pct": null},
+      {"category": "Servicios", "amount": "499.00", "share": 0.0483, "tx_count": 1, "delta_pct": null},
+      {"category": "Comida", "amount": "176.93", "share": 0.0171, "tx_count": 2, "delta_pct": null},
+      {"category": "Comisiones", "amount": "120.00", "share": 0.0116, "tx_count": 1, "delta_pct": null}
+    ],
+    "top_merchants": [
+      {"merchant": "Walmart", "amount": "2042.94", "tx_count": 3, "variants": ["WALMART SUPERCENTER"]},
+      {"merchant": "Pemex", "amount": "1975.61", "tx_count": 3, "variants": ["GASOLINERA PEMEX"]},
+      {"merchant": "Soriana", "amount": "1209.16", "tx_count": 2, "variants": ["SORIANA HIPER"]}
+    ],
+    "explain": {"short": "Del 2.º trimestre solo hay datos de junio.", "detail": "Los estados cargados empiezan en junio de 2026; abril y mayo no tienen movimientos.", "method": "Suma directa por signo sobre los meses con datos del trimestre.", "trace": [
+      {"step": 1, "tool": "workspace.transactions", "input": {"period": "quarter", "ref": "2026-Q2"}, "output_summary": "23 movimientos (1 de 3 meses)", "ms": 4}]}
+  },
+  "quarter:2026-Q3": {
+    "period": {"kind": "quarter", "ref": "2026-Q3"},
+    "income": "81750.00", "expenses": "35589.41", "balance": "46160.59", "savings_rate": 0.5647,
+    "by_category": [
+      {"category": "Súper", "amount": "13047.28", "share": 0.3666, "tx_count": 20, "delta_pct": null},
+      {"category": "Suscripciones", "amount": "9170.00", "share": 0.2577, "tx_count": 20, "delta_pct": null},
+      {"category": "Transporte", "amount": "3828.68", "share": 0.1076, "tx_count": 7, "delta_pct": null},
+      {"category": "Servicios", "amount": "2694.00", "share": 0.0757, "tx_count": 6, "delta_pct": null},
+      {"category": "Transferencias", "amount": "2300.00", "share": 0.0646, "tx_count": 1, "delta_pct": null},
+      {"category": "Entretenimiento", "amount": "1581.00", "share": 0.0444, "tx_count": 9, "delta_pct": null},
+      {"category": "Comisiones", "amount": "1402.25", "share": 0.0394, "tx_count": 7, "delta_pct": null},
+      {"category": "Comida", "amount": "1216.20", "share": 0.0342, "tx_count": 9, "delta_pct": null},
+      {"category": "Otros", "amount": "340.00", "share": 0.0096, "tx_count": 1, "delta_pct": null},
+      {"category": "Educación", "amount": "10.00", "share": 0.0003, "tx_count": 1, "delta_pct": null}
+    ],
+    "top_merchants": [
+      {"merchant": "Walmart", "amount": "7413.19", "tx_count": 9, "variants": ["WALMART SUPERCENTER"]},
+      {"merchant": "Soriana", "amount": "5634.09", "tx_count": 11, "variants": ["SORIANA HIPER"]},
+      {"merchant": "Pemex", "amount": "3828.68", "tx_count": 7, "variants": ["GASOLINERA PEMEX"]},
+      {"merchant": "Sports World", "amount": "3297.00", "tx_count": 3, "variants": ["SPORTS WORLD MENSUALIDAD"]},
+      {"merchant": "Adobe", "amount": "3075.00", "tx_count": 3, "variants": ["ADOBE CREATIVE CLOUD USD 54.99"]}
+    ],
+    "explain": {"short": "Entraron $81,750.00 y salieron $35,589.41 entre julio y septiembre.", "detail": "Sumé 89 movimientos del 3.er trimestre de 2026.", "method": "Suma directa por signo; categorías por reglas del catálogo + Naive Bayes.", "trace": [
+      {"step": 1, "tool": "workspace.transactions", "input": {"period": "quarter", "ref": "2026-Q3"}, "output_summary": "89 movimientos", "ms": 6},
+      {"step": 2, "tool": "insights.categorize", "input": {"n": 89}, "output_summary": "10 categorías", "ms": 12}]}
+  },
+  "quarter:2026-Q4": {
+    "period": {"kind": "quarter", "ref": "2026-Q4"},
+    "income": "55100.00", "expenses": "27773.56", "balance": "27326.44", "savings_rate": 0.4959,
+    "by_category": [
+      {"category": "Súper", "amount": "8975.58", "share": 0.3232, "tx_count": 13, "delta_pct": -0.3121},
+      {"category": "Transporte", "amount": "6227.60", "share": 0.2242, "tx_count": 8, "delta_pct": 0.6266},
+      {"category": "Suscripciones", "amount": "6218.00", "share": 0.2239, "tx_count": 14, "delta_pct": -0.3219},
+      {"category": "Servicios", "amount": "2883.00", "share": 0.1038, "tx_count": 4, "delta_pct": 0.0702},
+      {"category": "Otros", "amount": "1160.00", "share": 0.0418, "tx_count": 1, "delta_pct": 2.4118},
+      {"category": "Entretenimiento", "amount": "1054.00", "share": 0.0379, "tx_count": 6, "delta_pct": -0.3333},
+      {"category": "Comida", "amount": "495.88", "share": 0.0179, "tx_count": 5, "delta_pct": -0.5923},
+      {"category": "Educación", "amount": "458.00", "share": 0.0165, "tx_count": 2, "delta_pct": 44.8},
+      {"category": "Comisiones", "amount": "301.50", "share": 0.0109, "tx_count": 4, "delta_pct": -0.785}
+    ],
+    "top_merchants": [
+      {"merchant": "Pemex", "amount": "6227.60", "tx_count": 8, "variants": ["GASOLINERA PEMEX"]},
+      {"merchant": "Walmart", "amount": "4897.47", "tx_count": 6, "variants": ["WALMART SUPERCENTER"]},
+      {"merchant": "Soriana", "amount": "4078.11", "tx_count": 7, "variants": ["SORIANA HIPER"]},
+      {"merchant": "Sports World", "amount": "2198.00", "tx_count": 2, "variants": ["SPORTS WORLD MENSUALIDAD"]},
+      {"merchant": "Adobe", "amount": "2050.00", "tx_count": 2, "variants": ["ADOBE CREATIVE CLOUD USD 54.99"]}
+    ],
+    "explain": {"short": "Entraron $55,100.00 y salieron $27,773.56 en octubre y noviembre.", "detail": "Sumé 63 movimientos del 4.º trimestre de 2026; diciembre todavía no tiene estado de cuenta.", "method": "Suma directa por signo; categorías por reglas del catálogo + Naive Bayes.", "trace": [
+      {"step": 1, "tool": "workspace.transactions", "input": {"period": "quarter", "ref": "2026-Q4"}, "output_summary": "63 movimientos (2 de 3 meses)", "ms": 5},
+      {"step": 2, "tool": "insights.categorize", "input": {"n": 63}, "output_summary": "9 categorías", "ms": 10}]}
+  },
+  "year:2026": {
+    "period": {"kind": "year", "ref": "2026"},
+    "income": "161850.00", "expenses": "73704.61", "balance": "88145.39", "savings_rate": 0.5446,
+    "by_category": [
+      {"category": "Súper", "amount": "25274.96", "share": 0.3429, "tx_count": 38, "delta_pct": null},
+      {"category": "Suscripciones", "amount": "17329.00", "share": 0.2351, "tx_count": 39, "delta_pct": null},
+      {"category": "Transporte", "amount": "12031.89", "share": 0.1632, "tx_count": 18, "delta_pct": null},
+      {"category": "Servicios", "amount": "6076.00", "share": 0.0824, "tx_count": 11, "delta_pct": null},
+      {"category": "Transferencias", "amount": "4150.00", "share": 0.0563, "tx_count": 2, "delta_pct": null},
+      {"category": "Entretenimiento", "amount": "3162.00", "share": 0.0429, "tx_count": 18, "delta_pct": null},
+      {"category": "Comida", "amount": "1889.01", "share": 0.0256, "tx_count": 16, "delta_pct": null},
+      {"category": "Comisiones", "amount": "1823.75", "share": 0.0247, "tx_count": 12, "delta_pct": null},
+      {"category": "Otros", "amount": "1500.00", "share": 0.0204, "tx_count": 2, "delta_pct": null},
+      {"category": "Educación", "amount": "468.00", "share": 0.0063, "tx_count": 3, "delta_pct": null}
+    ],
+    "top_merchants": [
+      {"merchant": "Walmart", "amount": "14353.60", "tx_count": 18, "variants": ["WALMART SUPERCENTER"]},
+      {"merchant": "Pemex", "amount": "12031.89", "tx_count": 18, "variants": ["GASOLINERA PEMEX"]},
+      {"merchant": "Soriana", "amount": "10921.36", "tx_count": 20, "variants": ["SORIANA HIPER"]},
+      {"merchant": "Sports World", "amount": "6594.00", "tx_count": 6, "variants": ["SPORTS WORLD MENSUALIDAD"]},
+      {"merchant": "Adobe", "amount": "5125.00", "tx_count": 5, "variants": ["ADOBE CREATIVE CLOUD USD 54.99"]},
+      {"merchant": "Alegra", "amount": "2694.00", "tx_count": 6, "variants": ["ALEGRA COTIZACIONES"]}
+    ],
+    "explain": {"short": "En 2026 (junio a noviembre) entraron $161,850.00 y salieron $73,704.61.", "detail": "Sumé los 175 movimientos de los 6 estados de cuenta cargados.", "method": "Suma directa por signo; categorías por reglas del catálogo + Naive Bayes.", "trace": [
+      {"step": 1, "tool": "workspace.transactions", "input": {"period": "year", "ref": "2026"}, "output_summary": "175 movimientos", "ms": 8},
+      {"step": 2, "tool": "insights.categorize", "input": {"n": 175}, "output_summary": "10 categorías", "ms": 18}]}
+  }
+}

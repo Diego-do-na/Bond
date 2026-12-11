@@ -1,0 +1,42 @@
+{
+  "items": [
+    {"date": "2026-12-12", "merchant": "Alegra", "amount": "449.00", "category": "Suscripciones", "leak_id": "LK-008", "confidence": 0.95},
+    {"date": "2026-12-14", "merchant": "Canva", "amount": "149.00", "category": "Suscripciones", "leak_id": "LK-003", "confidence": 0.97},
+    {"date": "2026-12-15", "merchant": "Nómina", "amount": "-12500.00", "category": "Ingresos", "leak_id": null, "confidence": 0.98},
+    {"date": "2026-12-17", "merchant": "Microsoft 365", "amount": "129.00", "category": "Suscripciones", "leak_id": null, "confidence": 0.97},
+    {"date": "2026-12-20", "merchant": "Telcel", "amount": "499.00", "category": "Servicios", "leak_id": null, "confidence": 0.96},
+    {"date": "2026-12-22", "merchant": "Adobe", "amount": "1025.00", "category": "Suscripciones", "leak_id": null, "confidence": 0.9},
+    {"date": "2026-12-22", "merchant": "Comisión por tipo de cambio", "amount": "30.75", "category": "Comisiones", "leak_id": "LK-010", "confidence": 0.88},
+    {"date": "2026-12-28", "merchant": "Comisión bancaria", "amount": "120.00", "category": "Comisiones", "leak_id": "LK-006", "confidence": 0.97},
+    {"date": "2026-12-31", "merchant": "Nómina", "amount": "-12500.00", "category": "Ingresos", "leak_id": null, "confidence": 0.98},
+    {"date": "2027-01-02", "merchant": "Sports World", "amount": "1099.00", "category": "Suscripciones", "leak_id": "LK-001", "confidence": 0.97},
+    {"date": "2027-01-03", "merchant": "Netflix", "amount": "219.00", "category": "Entretenimiento", "leak_id": null, "confidence": 0.97},
+    {"date": "2027-01-04", "merchant": "Apple Music", "amount": "129.00", "category": "Suscripciones", "leak_id": "LK-011", "confidence": 0.93},
+    {"date": "2027-01-05", "merchant": "Spotify", "amount": "129.00", "category": "Suscripciones", "leak_id": "LK-004", "confidence": 0.97},
+    {"date": "2027-01-05", "merchant": "Duolingo", "amount": "229.00", "category": "Educación", "leak_id": "LK-009", "confidence": 0.9},
+    {"date": "2027-01-08", "merchant": "Disney+", "amount": "159.00", "category": "Entretenimiento", "leak_id": "LK-002", "confidence": 0.97},
+    {"date": "2027-01-10", "merchant": "CFE", "amount": "620.00", "category": "Servicios", "leak_id": null, "confidence": 0.7}
+  ],
+  "projected_balance": [
+    {"date": "2026-12-11", "balance": "88145.39"},
+    {"date": "2026-12-14", "balance": "87007.39"},
+    {"date": "2026-12-17", "balance": "98838.39"},
+    {"date": "2026-12-20", "balance": "97799.39"},
+    {"date": "2026-12-23", "balance": "96203.64"},
+    {"date": "2026-12-26", "balance": "95663.64"},
+    {"date": "2026-12-29", "balance": "95003.64"},
+    {"date": "2027-01-01", "balance": "106963.64"},
+    {"date": "2027-01-04", "balance": "104976.64"},
+    {"date": "2027-01-07", "balance": "104078.64"},
+    {"date": "2027-01-10", "balance": "102759.64"}
+  ],
+  "explain": {
+    "short": "En los próximos 30 días vienen 14 cargos recurrentes por $4,985.75.",
+    "detail": "Proyecté la próxima fecha de cada cargo recurrente con su periodicidad observada; el saldo proyectado parte del balance acumulado, resta esos cargos y un gasto variable promedio de $180.00 al día, y suma la nómina.",
+    "method": "Próxima fecha = última fecha + periodo mediano; saldo = saldo actual − cargos − gasto diario + ingresos recurrentes.",
+    "trace": [
+      {"step": 1, "tool": "insights.upcoming", "input": {"days": 30}, "output_summary": "16 movimientos esperados", "ms": 9},
+      {"step": 2, "tool": "insights.forecast.balance", "input": {"daily_variable": "180.00"}, "output_summary": "11 puntos", "ms": 4}
+    ]
+  }
+}

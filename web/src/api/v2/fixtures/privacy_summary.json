@@ -1,0 +1,18 @@
+{
+  "mode": "dry",
+  "airplane": false,
+  "local_model": "qwen3.5:9b",
+  "local_model_available": false,
+  "redacted": {"names": 3, "clabes": 1, "cards": 1, "emails": 1, "phones": 1, "rfcs": 1},
+  "redacted_total": 8,
+  "outbound_count": 10,
+  "outbound_chars": 10696,
+  "last_outbound_at": "2026-12-10T08:15:11-06:00",
+  "stored_runs": 6,
+  "stored_transactions": 175,
+  "sample": [
+    {"before": "SPEI A M**** G**** R*** CLABE 0121**********7897", "after": "SPEI A [NOMBRE] CLABE [CLABE]"},
+    {"before": "PAGO TDC 4152********5678", "after": "PAGO TDC [TARJETA]"},
+    {"before": "REF m****.g****@e******.com", "after": "REF [EMAIL]"}
+  ]
+}

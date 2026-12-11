@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "id": "AN-001", "date": "2026-11-10", "merchant": "CFE", "category": "Servicios",
+      "amount": "1386.00", "expected": "498.50", "z": 44.3, "tx_id": "t11-15",
+      "explain": {
+        "short": "Tu recibo de luz de noviembre ($1,386.00) es casi 3 veces lo normal.",
+        "detail": "Los dos recibos anteriores fueron $485.00 y $512.00 (mediana $498.50, MAD $13.50); este cargo está 44 desviaciones robustas arriba de la mediana.",
+        "method": "z robusto = (monto − mediana) / (1.4826 × MAD) por comercio.",
+        "trace": [{"step": 1, "tool": "insights.anomalies", "input": {"merchant": "CFE"}, "output_summary": "z = 44.3", "ms": 3}]
+      }
+    },
+    {
+      "id": "AN-002", "date": "2026-11-06", "merchant": "Pemex", "category": "Transporte",
+      "amount": "899.71", "expected": "648.07", "z": 2.6, "tx_id": "t11-09",
+      "explain": {
+        "short": "Cargaste gasolina dos veces el 6 de noviembre por casi $900.00 cada una.",
+        "detail": "Tu carga típica en Pemex es de $648.07 (mediana de 18 cargas); dos cargas grandes el mismo día no habían pasado antes.",
+        "method": "z robusto por comercio con mediana/MAD.",
+        "trace": [{"step": 1, "tool": "insights.anomalies", "input": {"merchant": "Pemex"}, "output_summary": "z = 2.6", "ms": 3}]
+      }
+    }
+  ]
+}

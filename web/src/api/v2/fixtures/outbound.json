@@ -1,0 +1,14 @@
+{
+  "items": [
+    {"ts": "2026-12-10T08:15:11-06:00", "agent": "consultor", "destination": "claude", "chars": 412, "redacted": true, "preview": "Pregunta: ¿En qué se me va el dinero? Agregados 2026: Súper 25274.96, Suscripciones 17329.00…"},
+    {"ts": "2026-12-09T20:11:29-06:00", "agent": "consultor", "destination": "claude", "chars": 298, "redacted": true, "preview": "Contexto previo: intent=spend_total categoría=Comida periodo=2026-Q4 → 2026-Q3…"},
+    {"ts": "2026-12-09T20:10:04-06:00", "agent": "consultor", "destination": "claude", "chars": 356, "redacted": true, "preview": "Pregunta: ¿Cuánto gasté en comida este trimestre? Totales: 2026-10 186.13, 2026-11 309.75…"},
+    {"ts": "2026-12-09T09:00:57-06:00", "agent": "negotiator", "destination": "claude", "chars": 1180, "redacted": true, "preview": "Redacta baja para Sports World, monto mensual 1099.00, titular [NOMBRE]…"},
+    {"ts": "2026-12-09T09:00:45-06:00", "agent": "auditor", "destination": "claude", "chars": 2240, "redacted": true, "preview": "Movimientos tachados (32): 2026-11-02 SPORTS WORLD MENSUALIDAD 1099.00; 2026-11-03 NETFLIX.COM 219.00…"},
+    {"ts": "2026-12-09T09:00:44-06:00", "agent": "auditor", "destination": "claude", "chars": 1960, "redacted": true, "preview": "Movimientos tachados: 2026-11-10 DEPOSITO [NOMBRE] -600.00; 2026-11-10 CFE SUMINISTRO 1386.00…"},
+    {"ts": "2026-12-08T22:04:00-06:00", "agent": "mcp", "destination": "mcp_client", "chars": 640, "redacted": true, "preview": "get_overview → detected_annual 29044.00, leaks_open 8…"},
+    {"ts": "2026-12-08T22:03:51-06:00", "agent": "mcp", "destination": "mcp_client", "chars": 1210, "redacted": true, "preview": "list_leaks → LK-001 Sports World 13188.00; LK-008 Alegra 5388.00; LK-009 Duolingo 2748.00…"},
+    {"ts": "2026-12-05T09:59:40-06:00", "agent": "builder", "destination": "claude", "chars": 870, "redacted": true, "preview": "Edita spec cotizador v2: «agrega descuento por cliente»…"},
+    {"ts": "2026-12-03T12:04:30-06:00", "agent": "builder", "destination": "claude", "chars": 1530, "redacted": true, "preview": "Genera spec familia=cotizador a partir de la fuga Alegra 449.00/mes…"}
+  ]
+}

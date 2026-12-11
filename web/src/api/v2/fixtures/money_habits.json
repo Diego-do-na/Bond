@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "category": "Suscripciones", "changed_at": "2026-08", "before_monthly": "2453.50", "after_monthly": "3105.50", "direction": "up",
+      "explain": {
+        "short": "Desde agosto pagas $652.00 más al mes en suscripciones.",
+        "detail": "Adobe entró en julio y Apple Music en agosto. El gasto mensual de la categoría pasó de $2,453.50 (junio–julio) a $3,105.50 (agosto–noviembre).",
+        "method": "Segmentación binaria sobre el gasto mensual por categoría (mínimo 2 meses por segmento).",
+        "trace": [{"step": 1, "tool": "insights.changepoints", "input": {"category": "Suscripciones"}, "output_summary": "1 cambio en 2026-08", "ms": 5}]
+      }
+    },
+    {
+      "category": "Transporte", "changed_at": "2026-10", "before_monthly": "1451.07", "after_monthly": "3113.80", "direction": "up",
+      "explain": {
+        "short": "Desde octubre gastas el doble en gasolina.",
+        "detail": "De junio a septiembre el promedio fue $1,451.07 al mes; en octubre y noviembre, $3,113.80 (noviembre tuvo 5 cargas).",
+        "method": "Segmentación binaria sobre el gasto mensual por categoría (mínimo 2 meses por segmento).",
+        "trace": [{"step": 1, "tool": "insights.changepoints", "input": {"category": "Transporte"}, "output_summary": "1 cambio en 2026-10", "ms": 4}]
+      }
+    }
+  ]
+}

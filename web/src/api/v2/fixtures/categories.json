@@ -1,0 +1,17 @@
+{
+  "items": [
+    {"name": "Súper", "tx_count": 38, "amount": "25274.96"},
+    {"name": "Suscripciones", "tx_count": 39, "amount": "17329.00"},
+    {"name": "Transporte", "tx_count": 18, "amount": "12031.89"},
+    {"name": "Servicios", "tx_count": 11, "amount": "6076.00"},
+    {"name": "Transferencias", "tx_count": 2, "amount": "4150.00"},
+    {"name": "Entretenimiento", "tx_count": 18, "amount": "3162.00"},
+    {"name": "Comida", "tx_count": 16, "amount": "1889.01"},
+    {"name": "Comisiones", "tx_count": 12, "amount": "1823.75"},
+    {"name": "Otros", "tx_count": 2, "amount": "1500.00"},
+    {"name": "Educación", "tx_count": 3, "amount": "468.00"},
+    {"name": "Salud", "tx_count": 0, "amount": "0.00"},
+    {"name": "Compras", "tx_count": 0, "amount": "0.00"},
+    {"name": "Ingresos", "tx_count": 16, "amount": "-161850.00"}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "items": [
+    {"family": "cotizador", "name": "Cotizador", "description": "Clientes, conceptos, IVA, descuentos y PDF de la cotización.", "fields_preview": ["cliente", "concepto", "cantidad", "precio", "iva", "total"], "saas_examples": ["Alegra", "Bind ERP"], "uses_categories": false},
+    {"family": "inventario", "name": "Inventario", "description": "Productos, existencias, entradas y salidas.", "fields_preview": ["producto", "sku", "existencia", "mínimo", "costo"], "saas_examples": ["Sortly", "Zoho Inventory"], "uses_categories": false},
+    {"family": "agenda", "name": "Agenda de citas", "description": "Clientes, servicios y citas con recordatorio.", "fields_preview": ["cliente", "servicio", "fecha", "hora", "estado"], "saas_examples": ["Calendly", "AgendaPro"], "uses_categories": false},
+    {"family": "gastos_compartidos", "name": "Gastos compartidos", "description": "Quién pagó qué y quién le debe a quién.", "fields_preview": ["concepto", "monto", "pagó", "participantes", "saldo"], "saas_examples": ["Splitwise"], "uses_categories": false},
+    {"family": "suscripciones", "name": "Suscripciones de la familia", "description": "Servicios, costo, renovación y quién los usa.", "fields_preview": ["servicio", "costo", "renovación", "usuario", "compartido"], "saas_examples": ["Bobby", "Rocket Money"], "uses_categories": false},
+    {"family": "presupuesto", "name": "Presupuesto", "description": "Topes por categoría con tu gasto real de Bond.", "fields_preview": ["categoría", "tope", "gastado", "disponible"], "saas_examples": ["YNAB", "Fintonic"], "uses_categories": true}
+  ]
+}

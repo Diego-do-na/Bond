@@ -1,0 +1,74 @@
+{
+  "items": [
+    {
+      "id": "coordinator", "name": "Coordinador", "role": "Reparte el trabajo y decide qué se propone", "builtin": true, "status": "idle",
+      "tools": ["agents.dispatch", "leaks.report", "policy.decide"], "permissions": ["read", "propose"],
+      "budget_tokens": 200000, "used_tokens": 41200,
+      "metrics": {"decisions": 34, "leaks_found": 0, "money_detected": "0.00"},
+      "last_decisions": [
+        {"ts": "2026-12-09T09:01:00-06:00", "summary": "Mandó 4 fugas nuevas al Negociador", "ref": "run-202611"},
+        {"ts": "2026-12-09T09:00:40-06:00", "summary": "Pidió al Auditor revisar noviembre", "ref": "run-202611"},
+        {"ts": "2026-12-09T09:00:05-06:00", "summary": "Inició el análisis de la carpeta vigilada", "ref": "run-202611"}],
+      "spec": null
+    },
+    {
+      "id": "auditor", "name": "Auditor", "role": "Detecta fugas en tus movimientos", "builtin": true, "status": "idle",
+      "tools": ["leaks.recurrence", "leaks.ghost", "leaks.price_increase", "leaks.duplicates", "leaks.fees", "leaks.free_trial", "leaks.fx_fee", "leaks.overlap"], "permissions": ["read"],
+      "budget_tokens": 200000, "used_tokens": 58900,
+      "metrics": {"decisions": 61, "leaks_found": 11, "money_detected": "29994.00"},
+      "last_decisions": [
+        {"ts": "2026-12-09T09:00:52-06:00", "summary": "Detectó prueba convertida de Duolingo", "ref": "LK-009"},
+        {"ts": "2026-12-09T09:00:50-06:00", "summary": "Detectó comisión por tipo de cambio en Adobe", "ref": "LK-010"},
+        {"ts": "2026-12-09T09:00:49-06:00", "summary": "Confirmó que el cargo doble de Telcel no se repitió", "ref": "LK-005"}],
+      "spec": null
+    },
+    {
+      "id": "negotiator", "name": "Negociador", "role": "Redacta bajas y reclamos; nunca envía sin tu confirmación", "builtin": true, "status": "idle",
+      "tools": ["actions.cancel_email", "actions.claim_email", "actions.profeco_letter"], "permissions": ["read", "propose"],
+      "budget_tokens": 200000, "used_tokens": 22300,
+      "metrics": {"decisions": 18, "leaks_found": 0, "money_detected": "0.00"},
+      "last_decisions": [
+        {"ts": "2026-12-02T11:20:00-06:00", "summary": "Enviaste la baja de Sports World", "ref": "LK-001"},
+        {"ts": "2026-12-02T11:18:00-06:00", "summary": "Enviaste la baja de Canva", "ref": "LK-003"},
+        {"ts": "2026-12-01T09:05:00-06:00", "summary": "Propuso pedir la condonación de la comisión de manejo", "ref": "LK-006"}],
+      "spec": null
+    },
+    {
+      "id": "builder", "name": "Constructor", "role": "Construye mini-apps que reemplazan software", "builtin": true, "status": "idle",
+      "tools": ["replace.generator", "replace.nl_edit", "replace.publish"], "permissions": ["read", "propose"],
+      "budget_tokens": 200000, "used_tokens": 30500,
+      "metrics": {"decisions": 7, "leaks_found": 0, "money_detected": "5388.00"},
+      "last_decisions": [
+        {"ts": "2026-12-05T10:00:00-06:00", "summary": "Publicó el cotizador v3 (descuento por cliente)", "ref": "app-cotizador"},
+        {"ts": "2026-12-04T17:40:00-06:00", "summary": "Creó Suscripciones de la familia", "ref": "app-suscripciones"},
+        {"ts": "2026-12-03T12:00:00-06:00", "summary": "Propuso reemplazar Alegra con un cotizador", "ref": "LK-008"}],
+      "spec": null
+    },
+    {
+      "id": "consultor", "name": "Consultor", "role": "Responde tus preguntas con cifras y la traza del cálculo", "builtin": true, "status": "working",
+      "tools": ["workspace.query", "insights.forecast", "insights.anomalies", "insights.categorize"], "permissions": ["read"],
+      "budget_tokens": 200000, "used_tokens": 164000,
+      "metrics": {"decisions": 23, "leaks_found": 0, "money_detected": "0.00"},
+      "last_decisions": [
+        {"ts": "2026-12-10T08:15:12-06:00", "summary": "Respondió «¿En qué se me va el dinero?»", "ref": "cv-004"},
+        {"ts": "2026-12-09T20:11:30-06:00", "summary": "Reutilizó el contexto para «¿y el trimestre pasado?»", "ref": "cv-001"},
+        {"ts": "2026-12-09T20:10:05-06:00", "summary": "Respondió el gasto en comida del trimestre", "ref": "cv-001"}],
+      "spec": null
+    },
+    {
+      "id": "ag-001", "name": "Vigía del súper", "role": "Agente propio: avisa si el súper pasa de $4,000.00 al mes", "builtin": false, "status": "idle",
+      "tools": ["workspace.query"], "permissions": ["read"],
+      "budget_tokens": 20000, "used_tokens": 1200,
+      "metrics": {"decisions": 6, "leaks_found": 0, "money_detected": "0.00"},
+      "last_decisions": [
+        {"ts": "2026-12-09T09:01:10-06:00", "summary": "Se activó: noviembre $4,014.48 en súper", "ref": "run-202611"},
+        {"ts": "2026-11-02T09:00:00-06:00", "summary": "Se activó: octubre $4,961.10 en súper", "ref": "run-202610"},
+        {"ts": "2026-10-01T09:00:00-06:00", "summary": "No se activó: septiembre $3,958.08 en súper", "ref": "run-202609"}],
+      "spec": {
+        "name": "Vigía del súper", "goal": "Avisarme si el súper pasa de $4,000 al mes", "trigger": "on_upload",
+        "condition": {"metric": "category_spend", "target": "Súper", "op": "gt", "threshold": "4000.00", "window": "month"},
+        "effect": "notify", "permissions": ["read"]
+      }
+    }
+  ]
+}
