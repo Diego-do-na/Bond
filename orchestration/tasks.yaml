@@ -4890,11 +4890,11 @@ tasks:
   agents: []
   tier: light
   kind: backend
-  status: claimed
+  status: done
   owner: AaronHero03-copilot
   branch: task/T049
   claimed_at: '2026-12-11T05:50:56+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:53:22+00:00'
   agent: copilot
   route:
     mode: router
@@ -4904,6 +4904,88 @@ tasks:
     reasons:
     - unlocks 9 (+10.0)
     - history on backend (-0.5)
+  handoff:
+    files:
+    - src/bond/agents/policy.py
+    commits:
+    - 'fix(agents): clarify missing fee occurrences'
+    - 'feat(agents): add deterministic leak policy'
+    notes: '# T049 handoff
+
+
+      ## What changed
+
+
+      Added model-free hard rules for choosing a leak action. Each decision includes
+      a rationale with the relevant amounts, confidence, category, feasibility, or
+      occurrence count.
+
+
+      ## Public functions
+
+
+      - `decide(leak: Leak, feasibility: Feasibility | None) -> Decision`
+
+
+      `Decision` is a frozen dataclass with `kind: ActionKind`, `rationale_es: str`,
+      and `confidence: float`.
+
+
+      ## Decisions
+
+
+      - Applied the SPEC 5.8 rules without calling an LLM; ghost-subscription category
+      comes from `leak.details["category"]`.
+
+      - Kept `Feasibility` as a type-checking-only import so importing the policy
+      does not load the evaluator and its LLM dependencies.
+
+
+      ## Remaining
+
+
+      - Nothing for this task.
+
+
+      ## Lessons
+
+
+      - The declared test imports `bond.replace.evaluator.Feasibility`, which imports
+      `anthropic` even though policy decisions themselves do not use an LLM.'
+    card: '**Provides:** Deterministic, LLM-free leak action policy implementing SPEC
+      5.8 hard rules.
+
+      **File:** `src/bond/agents/policy.py`
+
+      **API:**
+
+      - `Decision` — frozen dataclass `(kind: ActionKind, rationale_es: str, confidence:
+      float)`
+
+      - `decide(leak: Leak, feasibility: Feasibility | None) -> Decision`
+
+      **Usage:** Call `decide(leak, feasibility)` (pass `None` when feasibility is
+      not applicable); `rationale_es` explains the applied rule with the relevant
+      numbers (amounts, confidence, category, feasibility, or occurrences).
+
+      **Rules:**
+
+      - `duplicate_charge` → `claim_email`
+
+      - `price_increase` → `ignore` if `annual_amount < 300`, else `cancel_email`
+
+      - `ghost_subscription` → `ignore` if `confidence < 0.6`; `replace_with_miniapp`
+      if `leak.details["category"] == "software"` and `feasibility.replaceable`; else
+      `cancel_email`
+
+      - `avoidable_fee` → `claim_email` if `leak.details["occurrences"] == 1`, else
+      `ignore`
+
+      **Cautions:** Reads `leak.details["category"]` and `leak.details["occurrences"]`.
+      `Feasibility` is a `TYPE_CHECKING`-only import in `policy.py` to avoid loading
+      LLM deps; importing `bond.replace.evaluator.Feasibility` at runtime pulls in
+      `anthropic`. Verify with `pytest tests/test_agents_policy.py -q`.'
+  duration_min: 2.4
 - id: T050
   title: 'agents/base.py + tools.py: clase Agent con bucle de herramientas, eventos
     y modo dry'
@@ -7617,3 +7699,13 @@ memory:
   - backend
   source: T038
   at: '2026-12-11T05:51:01+00:00'
+- id: M086
+  text: The declared test imports `bond.replace.evaluator.Feasibility`, which imports
+    `anthropic` even though policy decisions themselves do not use an LLM.
+  paths:
+  - src/bond/agents/policy.py
+  - tests/test_agents_policy.py
+  kinds:
+  - backend
+  source: T049
+  at: '2026-12-11T05:53:22+00:00'
