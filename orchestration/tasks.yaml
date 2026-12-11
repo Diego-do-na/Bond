@@ -925,3 +925,37 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T027
+  title: 'leaks/report.py: build_report(transactions) → Report con todas las fugas
+    rankeadas'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa build_report(run_id, transactions) -> Report: find_recurring
+    → ghost, price_increase, duplicates, fees → savings.rank y compute_totals → Report
+    con period desde las transacciones. Asigna Leak.id = sha1(kind|merchant|since)[:12]
+    estable entre corridas. Expone también detect_all(transactions) -> list[Leak]
+    para los agentes. (b) VERIFY — pytest tests/test_leaks_report.py -q (escríbelo:
+    sobre data/synthetic cargado y tachado, las fugas detectadas coinciden exactamente
+    en kind+merchant con expected.json y no hay extras). (c) DOCS — docs/fugas.md:
+    cada detector, su umbral y cómo ajustarlo; la lista de fugas esperadas del corpus.'
+  scope:
+  - src/bond/leaks/report.py
+  - docs/fugas.md
+  - tests/test_leaks_report.py
+  depends_on:
+  - T022
+  - T023
+  - T024
+  - T025
+  - T026
+  - T020
+  test_paths:
+  - tests/test_leaks_report.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
