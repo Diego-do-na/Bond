@@ -214,7 +214,7 @@ while true; do
         AUTO_WHY="tarea heavy: la revisa una persona"
       elif echo "$SUMMARY_OUT" | grep -q "OUTSIDE SCOPE"; then
         AUTO_WHY="tocó archivos fuera de su scope"
-      elif echo "$SUMMARY_OUT" | grep -q "VERDICT: ISSUES"; then
+      elif echo "$SUMMARY_OUT" | sed -n "/VERDICT: ISSUES/,\$p" | grep -iqE "secret|credential|api.?key|password|private|personal|clave|contrase"; then
         AUTO_WHY="la revisión automática encontró problemas"
       elif echo "$SUMMARY_OUT" | grep -qE "UNCOMMITTED|MISSING|commits: 0 "; then
         if [ "$AUTO_TRIES" -lt "${CAUCE_AUTO_MAX_RETRIES:-2}" ]; then
