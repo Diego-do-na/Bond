@@ -6695,11 +6695,21 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-copilot
+  branch: task/T058
+  claimed_at: '2026-12-11T06:08:35+00:00'
   done_at: null
+  agent: copilot
+  route:
+    mode: router
+    score: 5.306
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 4 (+7.0)
+    - standard task for cost 1 agent (-1.0)
+    - history on backend (+0.5)
 - id: T059
   title: 'api/routes_report.py + routes_actions.py: reporte, lista de acciones y confirmación'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
