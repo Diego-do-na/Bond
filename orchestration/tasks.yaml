@@ -2308,3 +2308,30 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T070
+  title: 'web/ QA móvil y accesibilidad: 375 px, foco, contraste, textos'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Revisa todas las pantallas a 375×667 y 1280 px: sin scroll horizontal,
+    botones ≥44 px, orden de foco lógico, aria-labels en iconos, contraste AA (usa
+    un script con axe-core en vitest o Playwright si ya está); corrige textos para
+    que sean es-MX naturales y consistentes (mismo término siempre: ''fuga'', ''baja'',
+    ''reclamo'', ''mini-app''). Añade src/i18n/es.ts con TODAS las cadenas y reemplaza
+    literales. (b) VERIFY — npm test -- --run pasa; el test de axe no reporta violaciones
+    serias; lista de verificación en docs/ux-checklist.md marcada. (c) DOCS — docs/ux-checklist.md
+    con lo revisado y lo pendiente.'
+  scope:
+  - web/src/i18n/
+  - docs/ux-checklist.md
+  - web/src/a11y.test.tsx
+  depends_on:
+  - T069
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
