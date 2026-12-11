@@ -2182,3 +2182,32 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T066
+  title: 'web/ pantalla Reporte: total ahorrado, tarjetas de fuga con evidencia'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa src/screens/Report.tsx: encabezado con ahorro anual y mensual
+    (Money grande), subtítulo con periodo analizado; lista de LeakCard (Badge por
+    kind, merchant, monto/mes y /año, confianza como barra, summary, botón ''Ver evidencia''
+    que despliega las transacciones por id con fecha, descripción tachada y monto);
+    nota cuando una fuga fue ''superseded_by'' otra; vacío amable si no hay fugas.
+    Botón ''Ver acciones''. (b) VERIFY — npm test -- --run src/screens/Report.test.tsx
+    pasa con el mock (3 tarjetas, total correcto, evidencia despliega). (c) DOCS —
+    Comentario de cabecera.'
+  scope:
+  - web/src/screens/Report.tsx
+  - web/src/screens/Report.module.css
+  - web/src/screens/Report.test.tsx
+  - web/src/components/LeakCard.tsx
+  depends_on:
+  - T061
+  - T062
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
