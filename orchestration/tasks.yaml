@@ -10525,6 +10525,41 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T083
+  title: 'insights/forecast.py, income.py y upcoming.py: pronóstico, ingresos recurrentes
+    y próximos cargos'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — income.detect(transactions) → fuentes de ingreso
+    recurrentes (quincenal/mensual/irregular) con monto típico y próxima fecha. upcoming.charges(transactions,
+    days=45) → próximos cargos recurrentes con fecha estimada (de leaks/recurrence),
+    monto y si son fuga. forecast.monthly(series) con Holt lineal (alpha, beta por
+    búsqueda en rejilla minimizando SSE) y intervalo 80 % por residuales; forecast.balance(start_balance,
+    days=30) suma ingresos y cargos esperados día a día y marca el día de menor margen.
+    Todo con explain. (b) VERIFY — pytest tests/test_forecast_income.py -q: detecta
+    la nómina quincenal, próximos cargos coherentes con data/synthetic, el intervalo
+    contiene el valor real en un backtest simple. (c) DOCS — Docstrings con método
+    y supuestos.'
+  scope:
+  - src/bond/insights/forecast.py
+  - src/bond/insights/income.py
+  - src/bond/insights/upcoming.py
+  - tests/test_forecast_income.py
+  depends_on:
+  - T077
+  - T078
+  test_paths:
+  - tests/test_forecast_income.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
