@@ -6708,11 +6708,21 @@ tasks:
   agents: []
   tier: heavy
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-agy
+  branch: task/T054
+  claimed_at: '2026-12-11T06:16:35+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 7.046
+    tier: heavy
+    kind: backend
+    reasons:
+    - unlocks 7 (+9.0)
+    - heavy task for cost 3 agent (-1.0)
+    - history on backend (+0.1)
 - id: T055
   title: 'agents/runs.py: pipeline completo de un run (ingest → privacy → coordinador)
     y reproducción'
