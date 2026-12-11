@@ -137,3 +137,42 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T004
+  title: 'core/models.py: contratos Pydantic congelados (Transaction, Leak, Action,
+    MiniAppSpec, AgentEvent)'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa en src/bond/core/models.py EXACTAMENTE los modelos de SPEC
+    sección 4: Transaction, LeakKind, Leak, ActionKind, Action, FieldType, Field,
+    Table, ViewKind, View, MiniAppSpec, SpecDiff, AgentEvent, más Report(run_id, period_start,
+    period_end, leaks: list[Leak], total_monthly: Decimal, total_annual: Decimal,
+    transactions_count: int). Decimal con 2 decimales (validador que cuantiza), fechas
+    date/datetime, Enums str. Añade helpers: Transaction.make_id(date, amount, description_norm,
+    source) -> str (sha1[:16]) y Transaction.hash_raw(line: str) -> str (sha256).
+    SpecDiff: add_fields: list[tuple[str, Field]] como lista de modelos AddField(table,
+    field), remove_fields: list[RemoveField(table, field_name)], add_tables: list[Table],
+    rename: list[Rename(table, old, new)], change_views: list[View]. Exporta en src/bond/core/schemas.py
+    una función export_json_schemas(dir) que escribe un JSON Schema por modelo en
+    docs/schemas/. (b) VERIFY — pytest tests/test_core_models.py -q pasa (el archivo
+    ya existe, no lo modifiques). python -c ''from bond.core.schemas import export_json_schemas;
+    export_json_schemas("docs/schemas")'' genera los archivos. (c) DOCS — docs/contratos.md:
+    tabla de cada modelo, campo, tipo y significado, en español. Es lo que leerán
+    los demás módulos.'
+  scope:
+  - src/bond/core/models.py
+  - src/bond/core/schemas.py
+  - docs/contratos.md
+  - docs/schemas/
+  - tests/test_core_models.py
+  depends_on:
+  - T001
+  test_paths:
+  - tests/test_core_models.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
