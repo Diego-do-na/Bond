@@ -1,0 +1,26 @@
+flowchart LR
+    User[Persona usuaria] --> Web[React web local]
+    subgraph Local["Equipo de la persona · frontera local"]
+        Web --> Core[bond-core · FastAPI]
+        Core --> Ingest[Ingesta CSV/PDF]
+        Ingest --> Privacy[Privacy pipeline]
+        Privacy --> Leaks[Detección de fugas]
+        Leaks --> Coordinator[Coordinador]
+        Coordinator --> Agents[Auditor · Negociador · Constructor]
+        Agents --> Actions[Acciones con confirmación]
+        Coordinator --> Specs[MiniAppSpec]
+        Core --> RuntimeLocal[Runtime React local]
+        Core --> DB[(SQLite local)]
+    end
+    Ollama[Ollama por Tailscale]
+    Claude[Claude API]
+    subgraph Cloud["Infraestructura de hosting · fuera de frontera local"]
+        Host[bond-host]
+        Host --> Postgres[(Postgres)]
+        Host --> RuntimeCloud[Runtime React]
+    end
+    Privacy -. solo texto post-regex · opcional .-> Ollama
+    Privacy -. texto ya tachado .-> Claude
+    Specs -. spec + seed · sin transacciones .-> Host
+    RuntimeLocal --> Web
+    RuntimeCloud --> User
