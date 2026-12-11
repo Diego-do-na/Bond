@@ -2534,3 +2534,32 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T081
+  title: 'docs/arquitectura.md + diagrama: componentes, frontera de privacidad y flujo
+    de un run'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Escribe docs/arquitectura.md con: diagrama Mermaid de componentes
+    (bond-core local, Ollama vía Tailscale, Claude API, bond-host + Postgres, runtime
+    React), diagrama de secuencia de un run (ingest → privacy → coordinador → especialistas
+    → acciones → publish), la frontera de privacidad marcada, y decisiones D1-D17
+    resumidas con su porqué. Exporta el diagrama de componentes a docs/arquitectura.png
+    (mermaid-cli si está disponible; si no, deja el .mmd y una nota). (b) VERIFY —
+    Los bloques Mermaid renderizan sin error en GitHub (valida con mermaid-cli o un
+    visor). (c) DOCS — El propio documento.'
+  scope:
+  - docs/arquitectura.md
+  - docs/arquitectura.mmd
+  - docs/arquitectura.png
+  depends_on:
+  - T060
+  - T062
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: docs
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
