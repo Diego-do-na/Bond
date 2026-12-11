@@ -273,11 +273,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T004
   claimed_at: '2026-12-11T04:32:34+00:00'
-  done_at: null
+  done_at: '2026-12-11T04:36:17+00:00'
   agent: claude
   route:
     mode: router
@@ -288,6 +288,121 @@ tasks:
     - unlocks 45 (+16.6)
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - docs/contratos.md
+    - docs/schemas/Action.json
+    - docs/schemas/AddField.json
+    - docs/schemas/AgentEvent.json
+    - docs/schemas/Field.json
+    - docs/schemas/Leak.json
+    - docs/schemas/MiniAppSpec.json
+    - docs/schemas/RemoveField.json
+    - docs/schemas/Rename.json
+    - docs/schemas/Report.json
+    - docs/schemas/SpecDiff.json
+    - docs/schemas/Table.json
+    - docs/schemas/Transaction.json
+    - docs/schemas/View.json
+    - src/bond/core/models.py
+    - src/bond/core/schemas.py
+    commits:
+    - 'feat(core): add frozen data contracts and JSON schema export'
+    notes: '# T004: data contracts
+
+
+      ## Built
+
+      - `bond.core.models`: Transaction, LeakKind, Leak, ActionKind, Action, FieldType,
+      Field, Table, ViewKind, View, MiniAppSpec, AddField, RemoveField, Rename, SpecDiff,
+      AgentEvent, Report.
+
+      - `Transaction.make_id(date, amount, description_norm, source) -> str` (sha1[:16])
+
+      - `Transaction.hash_raw(line: str) -> str` (sha256 hex)
+
+      - `bond.core.schemas.export_json_schemas(dir: str | Path) -> list[Path]`; output
+      committed in `docs/schemas/<Model>.json`.
+
+      - Field-by-field reference (Spanish): `docs/contratos.md`.
+
+
+      ## Decisions
+
+      - Money fields are quantized to 2 decimals (ROUND_HALF_UP); `-0.00` becomes
+      `0.00`.
+
+      - `Leak.confidence` is constrained to 0..1.
+
+      - SpecDiff lists default to empty: `add_fields: list[AddField(table, field)]`,
+      `remove_fields: list[RemoveField(table, field_name)]`, `add_tables: list[Table]`,
+      `rename: list[Rename(table, old, new)]`, `change_views: list[View]`.
+
+      - Cross-field mini-app rules (snake_case, ref_table, formulas) are NOT checked
+      here; that belongs to `replace.validator`.
+
+
+      ## Tests
+
+      - Ran `pytest tests/test_core_models.py -q`: 7 passed. Full suite not run.
+
+
+      ## Lessons
+
+      - `Transaction.merchant/category`, `Action.executed_at/result` and `View.columns`
+      are nullable but have no default: always pass them, even as `None`.
+
+      - `description_norm` passed to `Transaction.make_id` must be normalized the
+      same way everywhere; identical date/amount/description/source gives the same
+      id.
+
+      - Decimals inside free dicts (`details`, `payload`, `data`, `seed`) come back
+      as strings after a JSON round trip.
+
+      - `bond.core.models.Field` collides with `pydantic.Field`; import pydantic''s
+      as `PydanticField` when both are needed.'
+    card: '**INTERFACE CARD: T004 `bond.core.models` / `bond.core.schemas`**
+
+      - Frozen Pydantic contracts: Transaction, Leak, Action, Field, Table, View,
+      MiniAppSpec, SpecDiff, AgentEvent, Report; enums LeakKind, ActionKind, FieldType,
+      ViewKind.
+
+      - Import from `bond.core.models`. If you also need pydantic''s `Field`, import
+      it as `PydanticField` (name collision).
+
+      - `Transaction.make_id(date, amount, description_norm, source) -> str` (sha1[:16]).
+      Normalize `description_norm` the same way everywhere.
+
+      - `Transaction.hash_raw(line: str) -> str` (sha256 hex).
+
+      - `bond.core.schemas.export_json_schemas(dir: str | Path) -> list[Path]` writes
+      `<Model>.json` to `docs/schemas/`, which is committed.
+
+      - SpecDiff: `add_fields: list[AddField(table, field)]`, `remove_fields: list[RemoveField(table,
+      field_name)]`, `add_tables: list[Table]`, `rename: list[Rename(table, old, new)]`,
+      `change_views: list[View]`. All default to empty.
+
+      - Field-by-field meaning (Spanish): `docs/contratos.md`.
+
+      - Money is quantized to 2 decimals (ROUND_HALF_UP; `-0.00` becomes `0.00`).
+      `Leak.confidence` is limited to 0..1.
+
+      - Nullable fields with no default must always be passed, even as `None`: `Transaction.merchant/category`,
+      `Action.executed_at/result`, `View.columns`.
+
+      - Decimals inside free dicts (`details`, `payload`, `data`, `seed`) come back
+      as strings after a JSON round trip.
+
+      - Not checked here (snake_case, ref_table, formulas): belongs to `replace.validator`.
+
+      - Verified: `tests/test_core_models.py` 7 passed. Full suite not run.'
+  tokens:
+    input: 16
+    output: 10273
+    cache_read: 380670
+    cache_write: 61927
+    sessions: 1
+  duration_min: 3.7
 - id: T005
   title: 'core/config.py: carga de .env y modo dry/live + core/ledger.py: registro
     de tokens y costo por llamada, agente y run'
@@ -2749,3 +2864,55 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T04:35:30+00:00'
+- id: M005
+  text: '`Transaction.merchant/category`, `Action.executed_at/result` and `View.columns`
+    are nullable but have no default: always pass them, even as `None`.'
+  paths:
+  - src/bond/core/models.py
+  - src/bond/core/schemas.py
+  - docs/contratos.md
+  - docs/schemas/
+  - tests/test_core_models.py
+  kinds:
+  - backend
+  source: T004
+  at: '2026-12-11T04:36:17+00:00'
+- id: M006
+  text: '`description_norm` passed to `Transaction.make_id` must be normalized the
+    same way everywhere; identical date/amount/description/source gives the same id.'
+  paths:
+  - src/bond/core/models.py
+  - src/bond/core/schemas.py
+  - docs/contratos.md
+  - docs/schemas/
+  - tests/test_core_models.py
+  kinds:
+  - backend
+  source: T004
+  at: '2026-12-11T04:36:17+00:00'
+- id: M007
+  text: Decimals inside free dicts (`details`, `payload`, `data`, `seed`) come back
+    as strings after a JSON round trip.
+  paths:
+  - src/bond/core/models.py
+  - src/bond/core/schemas.py
+  - docs/contratos.md
+  - docs/schemas/
+  - tests/test_core_models.py
+  kinds:
+  - backend
+  source: T004
+  at: '2026-12-11T04:36:17+00:00'
+- id: M008
+  text: '`bond.core.models.Field` collides with `pydantic.Field`; import pydantic''s
+    as `PydanticField` when both are needed.'
+  paths:
+  - src/bond/core/models.py
+  - src/bond/core/schemas.py
+  - docs/contratos.md
+  - docs/schemas/
+  - tests/test_core_models.py
+  kinds:
+  - backend
+  source: T004
+  at: '2026-12-11T04:36:17+00:00'
