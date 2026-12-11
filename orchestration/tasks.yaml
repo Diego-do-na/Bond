@@ -1944,11 +1944,20 @@ tasks:
   agents: []
   tier: light
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-agy
+  branch: task/T016
+  claimed_at: '2026-12-11T05:58:40+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 10.122
+    tier: light
+    kind: backend
+    reasons:
+    - unlocks 13 (+11.4)
+    - light task for cost 3 agent (-1.0)
 - id: T017
   title: 'privacy/regex_redact.py: tachado determinista de tarjeta, CLABE, cuenta,
     teléfono, correo, RFC, CURP, IBAN'
