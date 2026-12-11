@@ -2365,3 +2365,33 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T072
+  title: 'scripts/demo.sh + make demo: genera datos, arranca core, web y host local,
+    abre el navegador'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — scripts/demo.sh: comprueba .env (si falta, copia .env.example y avisa
+    que correrá en dry), genera data/synthetic si no existe, arranca uvicorn bond.api
+    en 8000, npm run dev en web (5173) y, si BOND_HOST_URL está vacío, nada más (modo
+    local); abre http://localhost:5173; Ctrl-C mata todo (trap). Makefile demo llama
+    al script. scripts/demo_reset.sh borra bond.db y outbox/. (b) VERIFY — make demo
+    levanta todo en una Mac limpia con Python 3.11 y Node 20; el flujo ''Probar con
+    datos de ejemplo'' llega al resumen. (c) DOCS — README sección ''Correr la demo''
+    (la completa la tarea de README; aquí deja docs/demo.md con los pasos y los puertos).'
+  scope:
+  - scripts/demo.sh
+  - scripts/demo_reset.sh
+  - docs/demo.md
+  - Makefile
+  depends_on:
+  - T057
+  - T069
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: infra
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
