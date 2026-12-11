@@ -1018,3 +1018,35 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T030
+  title: 'actions/steps.py + data/cancel_steps.yaml: pasos de baja por comercio (≥15)
+    y genérico'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Crea data/cancel_steps.yaml con, por comercio canónico (Netflix, Spotify,
+    Disney+, HBO Max, Amazon Prime, YouTube Premium, Apple, Google, Microsoft 365,
+    Adobe, Canva, Dropbox, Smart Fit, Sports World, Uber One, Rappi Pro, Telcel, Totalplay,
+    Izzi): email_contact (si público), url_cancel, steps (3-6 pasos en español), notes
+    (p.ej. ''requiere 30 días de aviso''). Implementa steps.py: lookup(merchant) ->
+    CancelSteps con fallback genérico (''Entra a tu cuenta → Suscripción → Cancelar;
+    si no hay opción, envía el correo generado''). No inventes correos de empresas:
+    si no estás seguro, deja email_contact vacío. (b) VERIFY — pytest tests/test_actions_steps.py
+    -q (escríbelo: lookup(''Netflix'') tiene ≥3 pasos; lookup(''Desconocido'') devuelve
+    el genérico; el YAML carga y todos los pasos son str). (c) DOCS — Docstring de
+    steps.py con la lista de comercios cubiertos.'
+  scope:
+  - src/bond/actions/steps.py
+  - data/cancel_steps.yaml
+  - tests/test_actions_steps.py
+  depends_on:
+  - T001
+  test_paths:
+  - tests/test_actions_steps.py
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: data
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
