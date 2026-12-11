@@ -5363,11 +5363,20 @@ tasks:
   agents: []
   tier: light
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-copilot
+  branch: task/T056
+  claimed_at: '2026-12-11T05:53:26+00:00'
   done_at: null
+  agent: copilot
+  route:
+    mode: router
+    score: 8.588
+    tier: light
+    kind: backend
+    reasons:
+    - unlocks 9 (+10.0)
+    - history on backend (-0.3)
 - id: T057
   title: 'api/routes_upload.py: POST /runs con archivos → run_id y arranque del run
     en segundo plano'
