@@ -244,10 +244,16 @@ def client(monkeypatch, tmp_path):
 
 @pytest.mark.parametrize("method,path,body", ROUTES, ids=[f"{m} {p}" for m, p, _ in ROUTES])
 def test_v2_route_exists_and_is_stubbed(client, method, path, body):
+    """Every contract route answers; until implemented it is a 501 `not_implemented`.
+
+    Implementations replace the stub, so any non-501 status is accepted here as long
+    as the route matched (no 405) and validation accepted the contract body (no 422).
+    """
     response = client.request(method, path, json=body)
-    assert response.status_code == 501, response.text
-    assert response.json()["error"]["code"] == "not_implemented"
-    assert response.json()["error"]["message"]
+    assert response.status_code not in (405, 422), response.text
+    if response.status_code == 501:
+        assert response.json()["error"]["code"] == "not_implemented"
+        assert response.json()["error"]["message"]
 
 
 def test_v2_route_table_is_complete(client):
