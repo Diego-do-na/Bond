@@ -232,3 +232,40 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T007
+  title: 'core/llm.py: adaptador Claude con tool-use, json_schema, modo dry y guardia
+    anti-PII'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa LLMResult(text, json, tool_calls, usage) y complete(prompt,
+    *, system=None, tools=None, json_schema=None, tier=''standard'', already_redacted=False,
+    run_id=None, agent=''system'', max_tokens=2048). Guardia: si already_redacted
+    es False y el prompt contiene 10+ dígitos seguidos, un ''@'' o patrón RFC/CURP
+    ⇒ lanza PIIGuardError (nunca llama a la red). Modo live: SDK anthropic, modelo
+    por tier (light/standard/heavy desde config: BOND_LLM_MODEL_LIGHT/STANDARD/HEAVY
+    con defaults haiku/sonnet/opus de la familia 5.5), reintentos ×3 con backoff,
+    timeout 60 s, registra uso en ledger. Modo dry: respuesta determinista: si hay
+    json_schema devuelve un objeto que cumpla el schema con valores de ejemplo y ''stub'':
+    true; si hay tools devuelve cero tool_calls y texto ''[dry]''; si no, el prompt
+    truncado. Helper run_tool_loop(prompt, tools: dict[str, callable], max_steps=8)
+    que ejecuta tool-use hasta respuesta final, emitiendo callbacks on_step(step_dict).
+    (b) VERIFY — pytest tests/test_core_llm.py -q pasa (ya existe: guardia PII, dry
+    con schema, dry sin schema). No requiere red. (c) DOCS — Docstring del módulo
+    con ejemplos de complete y run_tool_loop y una sección ''Guardia anti-PII'' que
+    explique already_redacted; repítelo en el handoff.'
+  scope:
+  - src/bond/core/llm.py
+  - tests/test_core_llm.py
+  depends_on:
+  - T005
+  - T006
+  test_paths:
+  - tests/test_core_llm.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
