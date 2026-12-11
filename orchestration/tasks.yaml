@@ -176,3 +176,44 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T005
+  title: 'core/config.py: carga de .env y modo dry/live + core/ledger.py: registro
+    de tokens y costo por llamada, agente y run'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    Esta tarea agrupa 2 partes; termina TODAS antes de cerrar. PARTE 1: (a) BUILD
+    — Implementa Settings (pydantic-settings o dataclass + os.environ) con todas las
+    variables de SPEC 5.1 y defaults: BOND_DB_URL=''sqlite:///bond.db'', EMAIL_PROVIDER=''dry'',
+    OLLAMA_MODEL=''qwen3.5:9b'', BOND_LLM_MODEL=''claude-sonnet-5-5'', EMAIL_ALLOWLIST=''''
+    (vacío = nada permitido). Propiedad llm_mode -> ''live'' si ANTHROPIC_API_KEY
+    está presente, si no ''dry''. Función get_settings() cacheada con lru_cache y
+    reset_settings() para tests. Nunca imprime valores de claves. (b) VERIFY — pytest
+    tests/test_core_config.py -q pasa (escríbelo: sin variables ⇒ dry y defaults;
+    con ANTHROPIC_API_KEY=x ⇒ live; allowlist ''a.com, b.com'' ⇒ [''a.com'',''b.com'']).
+    (c) DOCS — Docstring del módulo con la tabla variable/default/efecto (la tarea
+    de README la copiará). PARTE 2: (a) BUILD — Implementa Ledger (singleton por proceso,
+    thread-safe) con record(run_id, agent, model, input_tokens, output_tokens, cached_tokens=0)
+    y summary(run_id) -> {''by_agent'': {...}, ''total_tokens'', ''estimated_usd''};
+    tabla de precios por modelo en un dict editable (valores aproximados, marcados
+    como estimación). Exporta to_json(run_id). (b) VERIFY — pytest tests/test_core_ledger.py
+    -q (escríbelo: dos registros se suman por agente; costo > 0; run desconocido ⇒
+    ceros). (c) DOCS — Docstring del módulo con el formato del summary; se mostrará
+    en el panel de agentes.'
+  scope:
+  - src/bond/core/config.py
+  - tests/test_core_config.py
+  - src/bond/core/ledger.py
+  - tests/test_core_ledger.py
+  depends_on:
+  - T001
+  test_paths:
+  - tests/test_core_config.py
+  - tests/test_core_ledger.py
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
