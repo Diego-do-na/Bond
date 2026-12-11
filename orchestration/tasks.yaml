@@ -10346,11 +10346,11 @@ tasks:
   agents: []
   tier: heavy
   kind: backend
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T077
   claimed_at: '2026-12-11T17:55:58+00:00'
-  done_at: null
+  done_at: '2026-12-11T18:49:05+00:00'
   agent: claude
   route:
     mode: router
@@ -10400,6 +10400,198 @@ tasks:
     FAILED tests/test_api_v2_contract.py::test_v2_route_table_is_complete - Asser...
 
     31 failed, 47 passed in 3.04s'
+  handoff:
+    files:
+    - .cauce-handoff.md
+    - .env.example
+    - docs/contratos-v2.md
+    - src/bond/api/app.py
+    - src/bond/api/v2/__init__.py
+    - src/bond/api/v2/routes_agents.py
+    - src/bond/api/v2/routes_apps.py
+    - src/bond/api/v2/routes_ask.py
+    - src/bond/api/v2/routes_categories.py
+    - src/bond/api/v2/routes_demo.py
+    - src/bond/api/v2/routes_leaks.py
+    - src/bond/api/v2/routes_mcp.py
+    - src/bond/api/v2/routes_money.py
+    - src/bond/api/v2/routes_overview.py
+    - src/bond/api/v2/routes_privacy.py
+    - src/bond/api/v2/routes_proposals.py
+    - src/bond/api/v2/routes_widgets.py
+    - src/bond/api/v2/schemas.py
+    - src/bond/core/config.py
+    - src/bond/core/models.py
+    - src/bond/core/storage.py
+    - src/bond/insights/__init__.py
+    - src/bond/product/__init__.py
+    - src/bond/product/tables.py
+    - tests/test_api_v2_contract.py
+    - web/src/api/v2/client.ts
+    - web/src/api/v2/fixtures/agent_activity.json
+    - web/src/api/v2/fixtures/agent_draft.json
+    - web/src/api/v2/fixtures/agents.json
+    - web/src/api/v2/fixtures/app_compare.json
+    - web/src/api/v2/fixtures/app_diffs.json
+    - web/src/api/v2/fixtures/app_templates.json
+    - web/src/api/v2/fixtures/app_versions.json
+    - web/src/api/v2/fixtures/apps.json
+    - web/src/api/v2/fixtures/backtest.json
+    - web/src/api/v2/fixtures/categories.json
+    - web/src/api/v2/fixtures/conversations.json
+    - web/src/api/v2/fixtures/leaks.json
+    - web/src/api/v2/fixtures/mcp_status.json
+    - web/src/api/v2/fixtures/money_anomalies.json
+    - web/src/api/v2/fixtures/money_forecast.json
+    - web/src/api/v2/fixtures/money_habits.json
+    - web/src/api/v2/fixtures/money_sources.json
+    - web/src/api/v2/fixtures/money_summary.json
+    - web/src/api/v2/fixtures/money_trend.json
+    - web/src/api/v2/fixtures/money_upcoming.json
+    - web/src/api/v2/fixtures/outbound.json
+    - web/src/api/v2/fixtures/overview.json
+    - web/src/api/v2/fixtures/privacy_summary.json
+    - web/src/api/v2/fixtures/proposals.json
+    - web/src/api/v2/fixtures/transactions.json
+    - web/src/api/v2/fixtures/widget_data.json
+    - web/src/api/v2/fixtures/widgets.json
+    - web/src/api/v2/index.ts
+    - web/src/api/v2/mock.test.ts
+    - web/src/api/v2/mock.ts
+    - web/src/api/v2/types.ts
+    commits:
+    - 'test(api): check v2 route table via OpenAPI paths; align overview example'
+    - 'feat(web): add v2 fixtures built from data/synthetic'
+    - 'test(api): keep v2 contract test valid once routes are implemented'
+    - 'feat(web): add v2 client, mock, contract doc and contract test'
+    - 'feat(api): add v2 schemas and 501 stub routers under /v2'
+    - 'feat(core): add v2 leak kinds, LeakStatus, v2 settings and product tables'
+    notes: '# T077 handoff: Contrato v2
+
+
+      **El contrato está congelado: cambios solo por una tarea nueva.** Normative
+      doc: `docs/contratos-v2.md`.
+
+
+      ## Built
+
+      - `core/models.py`: `LeakKind` + `free_trial_converted`, `fx_fee`, `overlapping_service`;
+      new `LeakStatus` (detected, proposed, sent, resolved, resolved_verified, ignored).
+      v1 untouched otherwise.
+
+      - `core/config.py` / `.env.example`: `bond_watch_dir` (./bandeja), `bond_reanalyze_minutes`
+      (30, ≥1), `bond_airplane` (bool; forces `llm_mode == "dry"`), `bond_demo` (bool),
+      `bond_agent_budget_tokens` (200000).
+
+      - `product/tables.py`: ORM on `storage.Base`: leak_state, category_override,
+      conversation, conversation_turn, widget, proposal, proposal_suppression, agent_config,
+      custom_agent, outbound_log, savings_verification (`V2_TABLES`). `storage.init_db()`
+      imports it lazily before `create_all`.
+
+      - `insights/__init__.py` (empty).
+
+      - `api/v2/schemas.py`: every type (Period, Explain, Money, Overview, LeakV2,
+      LeakList, LeakPatch, AnswerBlock union [text|metric|chart|table|leak|suggestion],
+      Answer, AskRequest, AskStep, Conversation*, WidgetQuery, Widget*, Proposal*,
+      AgentInfo, CustomAgentSpec, AgentDraft, BacktestResult, ActivityList, AppCard,
+      AppTemplate, AppVersion, SpecDiffText, Compare, Money*, Anomaly, Habit, Source,
+      Category*, OutboundEntry, PrivacySummary, AirplaneState, DataDeleted, McpStatus,
+      DemoResetResult).
+
+      - `api/v2/routes_*.py` (12 modules, `ROUTER_MODULES` in `api/v2/__init__.py`),
+      registered in `create_app()`; all return `bond.api.v2.not_implemented()` → 501
+      `{error:{code:''not_implemented''}}`.
+
+      - Web: `web/src/api/v2/{types,client,mock,index}.ts`, `mock.test.ts`, `fixtures/*.json`.
+      `import { api } from "../api/v2"` → mock when `VITE_BOND_MOCK=1`.
+
+
+      ## Routes (all under /v2)
+
+      GET overview · GET leaks, GET/PATCH leaks/{id} · GET money/{summary,trend,upcoming,forecast,anomalies,habits,sources}
+      · GET categories, PATCH transactions/{id}/category · POST ask (SSE step/answer/done,
+      error) · GET conversations, conversations/{id} · GET/POST widgets, DELETE widgets/{id},
+      GET widgets/{id}/data · GET proposals, POST proposals/{id}/accept|dismiss ·
+      GET/POST agents, GET agents/activity, POST agents/draft, PATCH/DELETE agents/{id},
+      POST agents/{id}/backtest · GET apps, apps/templates, POST apps/from-template,
+      GET apps/{id}/versions, apps/{id}/diff?from=&to=, apps/compare/{family} · GET
+      privacy/summary, privacy/outbound, POST privacy/airplane, DELETE data?confirm=BORRAR
+      · GET mcp/status · POST demo/reset.
+
+
+      ## How to implement an area
+
+      Replace `return not_implemented()` in the route with real logic; keep path,
+      params and `response_model`. Return errors with `JSONResponse(status, error_body(code,
+      msg))` (v1 format). `tests/test_api_v2_contract.py` keeps passing after implementation:
+      it checks the route table and, only for 501 answers, the `not_implemented` body.
+      The contract bodies in its `ROUTES` list must stay valid (no 422).
+
+
+      ## Fixtures (web/src/api/v2/fixtures, 27 files)
+
+      Hand-written from the 6 CSVs in `data/synthetic` plus the spec-v2 §7 extras;
+      monthly charge totals match `expected.json` + extras exactly (e.g. 2026-11 expenses
+      14328.97, year 73704.61). Transaction ids are readable (`t11-02` = 2nd movement
+      of Nov), not sha1: every `evidence`, `timeline.tx_id` and `tx_refs` points into
+      `transactions.json`. 11 leaks (all 7 kinds, one `resolved_verified`), 3 widgets,
+      5 built-in agents + `ag-001`, 3 apps, 6 proposals (all kinds), 10 outbound entries,
+      4 conversations (cv-001 and cv-003 are chained) covering all 6 block types.
+
+
+      ## Verification status
+
+      - Attempt 1 failed because the fixtures did not exist and the route-table test
+      walked `app.routes`; this attempt adds the fixtures and checks routes via `app.openapi()["paths"]`.
+
+      - In this session I could not run pytest, npm or Python scripts (every command
+      needed approval), so `tests/test_api_v2_contract.py`, `npm --prefix web run
+      build` and `web/src/api/v2/mock.test.ts` were NOT run by me. Fixtures were cross-checked
+      by hand against the schemas.
+
+
+      ## Left undon'
+    card: '1. **Provides:** frozen v2 contract. Normative doc `docs/contratos-v2.md`;
+      schemas in `api/v2/schemas.py`; ORM in `product/tables.py`; `LeakKind`/`LeakStatus`
+      in `core/models.py`; web client in `web/src/api/v2/`.
+
+      2. **Routes (all under `/v2`, all 501 `{error:{code:''not_implemented''}}` today):**
+      GET `overview`; GET `leaks`, GET/PATCH `leaks/{id}`; GET `money/{summary,trend,upcoming,forecast,anomalies,habits,sources}`;
+      GET `categories`, PATCH `transactions/{id}/category`; POST `ask` (SSE); GET
+      `conversations[/{id}]`; GET/POST `widgets`, DELETE `widgets/{id}`, GET `widgets/{id}/data`;
+      GET `proposals`, POST `proposals/{id}/accept|dismiss`; GET/POST `agents`, GET
+      `agents/activity`, POST `agents/draft`, PATCH/DELETE `agents/{id}`, POST `agents/{id}/backtest`;
+      GET `apps`, GET `apps/templates`, POST `apps/from-template`, GET `apps/{id}/versions`,
+      GET `apps/{id}/diff?from=&to=`, GET `apps/compare/{family}`; GET `privacy/summary|outbound`,
+      POST `privacy/airplane`, DELETE `data?confirm=BORRAR`; GET `mcp/status`; POST
+      `demo/reset`.
+
+      3. **Signatures:** `create_app() -> FastAPI` (`api/app.py`, registers `_ROUTERS`
+      under `/v2`); `ROUTER_MODULES`, `NOT_IMPLEMENTED`, `not_implemented() -> JSONResponse`
+      (`api/v2/__init__.py`).
+
+      4. **Router functions:** one `routes_<area>.py` per area (12 modules), e.g.
+      `routes_leaks.list_leaks(status, kind, sort: Literal[''amount'',''easy''])`,
+      `routes_ask.ask(body: AskRequest)`, `routes_agents.backtest_agent(agent_id,
+      body: BacktestRequest|None)`, `routes_apps.app_diff(app_id, from_, to)`.
+
+      5. **Implementing:** replace `return not_implemented()` and keep path, params
+      and `response_model`. Errors: `JSONResponse(status, error_body(code, msg))`
+      (v1 format).
+
+      6. **Contract test:** `tests/test_api_v2_contract.py` checks routes via `app.openapi()["paths"]`,
+      checks the 501 body only for 501 answers, and requires its `ROUTES` bodies to
+      stay valid (no 422).
+
+      7. **Web:** `import { api } from "../api/v2"` gives the mock when `VITE_BOND_MOCK=1`.
+      `client.ts` handles SSE '
+  tokens:
+    input: 126
+    output: 229281
+    cache_read: 10217515
+    cache_write: 307516
+    sessions: 1
+  duration_min: 53.1
 - id: T078
   title: 'Datos sintéticos v2: Alegra, prueba gratis, USD con comisión, música duplicada,
     ingresos y anomalía'
