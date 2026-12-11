@@ -3493,11 +3493,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: AaronHero03-agy
   branch: task/T027
   claimed_at: '2026-12-11T06:08:17+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:12:34+00:00'
   agent: agy
   route:
     mode: router
@@ -3507,6 +3507,114 @@ tasks:
     reasons:
     - unlocks 10 (+10.4)
     - history on backend (+0.1)
+  handoff:
+    files:
+    - docs/fugas.md
+    - src/bond/leaks/report.py
+    - tests/test_leaks_report.py
+    commits:
+    - 'feat(leaks): assemble ranked leak report with stable ids'
+    notes: '# T027 handoff: leaks/report.py
+
+
+      ## What was built
+
+      - `src/bond/leaks/report.py`: orchestrates `find_recurring` -> `detect_ghost`,
+      `detect_price_increase`, `detect_duplicates`, `detect_fees` -> stable 12-char
+      `Leak.id` -> `savings.compute_totals` -> `savings.rank` -> `Report`.
+
+      - `tests/test_leaks_report.py`: verifies exact `kind+merchant` match against
+      `data/synthetic/expected.json` (`leaks` + `rule_candidates`) over loaded and
+      redacted synthetic CSVs, ranking, non-double-counted totals (`superseded_by`),
+      12-char `sha1` id stability across runs/permutations, `detect_all`, and empty-input
+      handling.
+
+      - `docs/fugas.md`: documents every detector, its thresholds, how to tune them,
+      the double-counting rule, and the expected leaks of the synthetic corpus.
+
+
+      ## Public API
+
+      - `detect_all(transactions: list[Transaction]) -> list[Leak]`: runs all 4 detectors
+      and assigns stable 12-char `Leak.id = sha1(f"{kind}|{merchant}|{since}")[:12]`.
+      Ready for agents to call directly.
+
+      - `build_report(run_id: str, transactions: list[Transaction]) -> Report`: calls
+      `detect_all`, `compute_totals`, `rank`, derives `period_start`/`period_end`
+      from `transactions` (defaults to `date.today()` when empty), and returns `Report`.
+
+
+      ## Decisions
+
+      - `Leak.id` is assigned in `detect_all` *before* `compute_totals` so `details["superseded_by"]`
+      points to the final 12-char ghost leak id instead of the detector''s 16-char
+      id.
+
+      - `since` anchor for `Leak.id`: `details["since"]` for `price_increase`, `details["dates"][-1]`
+      for `duplicate_charge`, and earliest `evidence` transaction ISO date for `ghost_subscription`
+      and `avoidable_fee`.
+
+      - Over `data/synthetic/`, `detect_all` produces 11 leaks matching `expected.json["leaks"]
+      + expected.json["rule_candidates"]` with 0 false positives (and Spotify''s `price_increase`
+      is marked `superseded_by` Spotify''s `ghost_subscription`).
+
+      - Did not alter `detect_fees` merchant labels (`"Comisión bancaria: Anualidad"`,
+      `"Comisión bancaria: Manejo de cuenta"`); tests normalize the prefix when comparing
+      against `expected.json` and assert both `fee_type`s.
+
+
+      ## Left undone
+
+      - None within T027 scope. Note for team: `detect_fees` averages a one-off annual
+      fee (`$950`) across the 6 observed months (`$158.33/mo`, `$1,899.96/yr`), whereas
+      `expected.json` lists `$79.17/mo` (`$950.00/yr`). Documented in `docs/fugas.md`.
+
+
+      ## Lessons
+
+      - Assign final `Leak.id` before calling `savings.compute_totals`, otherwise
+      `details["superseded_by"]` stores the pre-normalization detector id.
+
+      - In `data/synthetic/expected.json`, `ghost_subscription` entries under SPEC
+      5.4 rules are split across `leaks` (3) and `rule_candidates` (4); both together
+      match `detect_ghost` with 0 extras.'
+    card: '**Provides**: End-to-end leak detection and ranked `Report` assembly with
+      stable 12-char `sha1` `Leak.id`s and non-double-counted totals.
+
+      **Files**: `src/bond/leaks/report.py` | Docs: `docs/fugas.md` | Tests: `tests/test_leaks_report.py`
+      (`pytest tests/test_leaks_report.py -q`).
+
+      **API**:
+
+      - `detect_all(transactions: list[Transaction]) -> list[Leak]`: runs `find_recurring`
+      -> `detect_ghost`, `detect_price_increase`, `detect_duplicates`, `detect_fees`,
+      and assigns `Leak.id = sha1(f"{kind}|{merchant}|{since}")[:12]`.
+
+      - `build_report(run_id: str, transactions: list[Transaction]) -> Report`: runs
+      `detect_all` -> `savings.compute_totals` -> `savings.rank`, deriving `period_start`/`period_end`
+      from `transactions` (defaults to `date.today()` when empty).
+
+      **How to call**: Use `detect_all(txs)` in agents needing the detected `list[Leak]`
+      with stable IDs; use `build_report(run_id, txs)` for the full ranked `Report`.
+
+      **ID anchor (`since`)**: `details["since"]` (`price_increase`), `details["dates"][-1]`
+      (`duplicate_charge`), or earliest `evidence` transaction ISO date (`ghost_subscription`,
+      `avoidable_fee`).
+
+      **Cautions**:
+
+      - `Leak.id` must be assigned before `savings.compute_totals`, otherwise `details["superseded_by"]`
+      stores the pre-normalization 16-char detector ID.
+
+      - `detect_fees` keeps prefixed merchant labels (`"Comisión bancaria: Anualidad"`,
+      `"Comisión bancaria: Manejo de cuenta"`) and averages a one-off `$950` annual
+      fee across 6 observed months (`$158.33/mo`, `$1,899.96/yr` vs `$79.17/mo` in
+      `expected.json`).
+
+      - Over `data/synthetic/`, `detect_all` returns 11 leaks matching `expected.json["leaks"]
+      + expected.json["rule_candidates"]` (0 false positives), with Spotify''s `price_increase`
+      marked `superseded_by` its `ghost_subscription`.'
+  duration_min: 4.3
 - id: T028
   title: 'leaks/explain.py: una frase clara por fuga con LLM (entrada tachada) y plantilla
     de respaldo'
@@ -9967,3 +10075,26 @@ memory:
   - backend
   source: T015
   at: '2026-12-11T06:11:21+00:00'
+- id: M123
+  text: Assign final `Leak.id` before calling `savings.compute_totals`, otherwise
+    `details["superseded_by"]` stores the pre-normalization detector id.
+  paths:
+  - src/bond/leaks/report.py
+  - docs/fugas.md
+  - tests/test_leaks_report.py
+  kinds:
+  - backend
+  source: T027
+  at: '2026-12-11T06:12:34+00:00'
+- id: M124
+  text: In `data/synthetic/expected.json`, `ghost_subscription` entries under SPEC
+    5.4 rules are split across `leaks` (3) and `rule_candidates` (4); both together
+    match `detect_ghost` with 0 extras.
+  paths:
+  - src/bond/leaks/report.py
+  - docs/fugas.md
+  - tests/test_leaks_report.py
+  kinds:
+  - backend
+  source: T027
+  at: '2026-12-11T06:12:34+00:00'
