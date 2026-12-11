@@ -9929,11 +9929,11 @@ tasks:
   agents: []
   tier: standard
   kind: docs
-  status: claimed
+  status: done
   owner: AaronHero03-copilot
   branch: task/T074
   claimed_at: '2026-12-11T06:39:55+00:00'
-  done_at: null
+  done_at: '2026-12-11T07:40:44+00:00'
   agent: copilot
   route:
     mode: router
@@ -9944,6 +9944,162 @@ tasks:
     - unlocks 1 (+3.0)
     - docs is a strength (+2.5)
     - standard task for cost 1 agent (-1.0)
+  handoff:
+    files:
+    - README.md
+    - docs/api.md
+    - docs/arquitectura.md
+    - docs/arquitectura.mmd
+    - docs/bond.http
+    - docs/entrega.md
+    commits:
+    - 'docs(T074): document product, API, and architecture'
+    notes: '# T019 handoff
+
+
+      ## Public functions
+
+
+      - `verify(text: str) -> tuple[bool, list[str]]`
+
+      - `enforce(text: str) -> str`
+
+      - `assert_clean(transactions: list[Transaction]) -> list[Transaction]`
+
+      - `strip_header_lines(lines: list[str]) -> tuple[list[str], int]`
+
+      - `strip_transactions(transactions: list[Transaction]) -> list[Transaction]`
+
+
+      ## Decisions
+
+
+      - `verify` reuses every compiled pattern from `regex_redact.PATTERNS` and also
+      checks contiguous runs of 10+ digits and `@`. Problems are represented by generic
+      labels, never matched PII.
+
+      - `assert_clean` replaces only violating descriptions and copies affected transactions
+      rather than mutating the caller''s objects.
+
+      - `strip_header_lines` recognizes a valid date at the start of a line using
+      `ingest.normalize.parse_date`; if no dated movement is found, it returns no
+      lines.
+
+      - `strip_transactions` matches header labels case- and accent-insensitively
+      and leaves retained transaction objects unchanged.
+
+
+      ## Remaining
+
+
+      - The privacy pipeline and audit modules are separate follow-on work.
+
+
+      ## Lessons
+
+
+      - Final verification must be independent of regex replacement: anything it cannot
+      confidently classify is safer to reject as a whole description.
+
+      - Keep header detection tied to the existing date parser so valid-date rules
+      stay consistent across ingestion and privacy.
+
+
+      # T074 handoff
+
+
+      Built the product README, Deskathon submission text, OpenAPI documentation and
+      REST Client collection, plus Mermaid architecture diagrams and D1–D17 summaries.
+
+
+      ## Public interfaces
+
+
+      - HTTP routes are documented in `docs/api.md`; calls are collected in `docs/bond.http`.
+
+      - No code interfaces changed.
+
+
+      ## Decisions
+
+
+      - Documented the 11 OpenAPI route-method pairs; local mini-app runtime routes
+      are mentioned separately because they are excluded from OpenAPI.
+
+      - Mermaid parser accepted both diagrams; CLI image export is blocked by missing
+      `chrome-headless-shell`, so `docs/arquitectura.mmd` is the source and no PNG
+      was generated.
+
+      - Kept dry-run limitations explicit: Canva proposal returned `422 not_replaceable`;
+      cancel confirmation returned HTTP 200 with a failed Action because user_name/last4/email
+      were absent.
+
+
+      ## Remaining
+
+
+      - Record and add the real demo GIF/capture; replace the team-member placeholder.
+
+      - Generate `docs/arquitectura.png` when a compatible headless browser is available.
+      The task allowed the `.mmd` plus a note when rendering is unavailable.
+
+
+      ## Lessons
+
+
+      - From the repository root, use `PYTHONPATH=src` for Python imports unless the
+      package is installed in the venv.
+
+      - The generated OpenAPI currently exposes 11 method/path pairs; local `/a/{app_id}`
+      runtime paths are intentionally excluded.
+
+      - Dry mode may reject a SaaS outside its fixed replaceable families; incomplete
+      user profile data can make a confirmed email action fail in-band.
+
+      - Mermaid''s sequence parser treats semicolons as statement delimiters; use
+      commas in message text.
+
+      - Validation completed: 11 OpenAPI paths match the docs table, README local
+      links exist, JSON examples parse, submission sections are each under 300 words,
+      and both Mermaid sources pass the Mermaid parser.
+
+      - Documentation commit: `9f37344`; keep `.cauce-handoff.md` out of the task
+      commit.'
+    card: '**T074 Interface Card — Product, API & Architecture Docs**
+
+      **Provides:** Documentation suite (commit `9f37344`); no code or public function
+      signatures changed.
+
+      **Files:**
+
+      - `README.md` — 5-command runbook (`make install`, `cp .env.example .env`, `make
+      demo`), privacy, agents, limitations, local links.
+
+      - `docs/entrega.md` — 3 Deskathon submission sections (≤300 words each) + Cauce
+      non-product note.
+
+      - `docs/api.md` & `docs/bond.http` — All 11 OpenAPI method/path pairs (matching
+      `/openapi.json`), dry-run examples, REST Client demo flow.
+
+      - `docs/arquitectura.md` & `docs/arquitectura.mmd` — Component/sequence Mermaid
+      diagrams, privacy boundary, D1–D17 decisions.
+
+      **How to use:** Execute `docs/bond.http` in demo order; validate `/openapi.json`
+      via `TestClient` from repo root using `PYTHONPATH=src`.
+
+      **Cautions:**
+
+      - `docs/arquitectura.png` was not generated (missing `chrome-headless-shell`);
+      `README.md` still has demo GIF/capture and team placeholders.
+
+      - Local `/a/{app_id}` runtime routes are intentionally excluded from OpenAPI
+      (documented separately in `docs/api.md`).
+
+      - Dry-run: Canva proposal returns `422 not_replaceable`; cancel confirmation
+      returns HTTP 200 with a failed Action if `user_name`/`last4`/`email` are absent.
+      Avoid `;` in Mermaid sequence messages (use commas); keep `.cauce-handoff.md`
+      out of commits.'
+  duration_min: 60.8
 - id: T075
   title: Auditoría final de privacidad y secretos antes de congelar
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -12042,3 +12198,94 @@ memory:
   - tests
   source: T075
   at: '2026-12-11T06:47:35+00:00'
+- id: M161
+  text: From the repository root, use `PYTHONPATH=src` for Python imports unless the
+    package is installed in the venv.
+  paths:
+  - README.md
+  - docs/entrega.md
+  - docs/bond.http
+  - docs/api.md
+  - docs/arquitectura.md
+  - docs/arquitectura.mmd
+  - docs/arquitectura.png
+  kinds:
+  - docs
+  source: T074
+  at: '2026-12-11T07:40:44+00:00'
+- id: M162
+  text: The generated OpenAPI currently exposes 11 method/path pairs; local `/a/{app_id}`
+    runtime paths are intentionally excluded.
+  paths:
+  - README.md
+  - docs/entrega.md
+  - docs/bond.http
+  - docs/api.md
+  - docs/arquitectura.md
+  - docs/arquitectura.mmd
+  - docs/arquitectura.png
+  kinds:
+  - docs
+  source: T074
+  at: '2026-12-11T07:40:44+00:00'
+- id: M163
+  text: Dry mode may reject a SaaS outside its fixed replaceable families; incomplete
+    user profile data can make a confirmed email action fail in-band.
+  paths:
+  - README.md
+  - docs/entrega.md
+  - docs/bond.http
+  - docs/api.md
+  - docs/arquitectura.md
+  - docs/arquitectura.mmd
+  - docs/arquitectura.png
+  kinds:
+  - docs
+  source: T074
+  at: '2026-12-11T07:40:44+00:00'
+- id: M164
+  text: Mermaid's sequence parser treats semicolons as statement delimiters; use commas
+    in message text.
+  paths:
+  - README.md
+  - docs/entrega.md
+  - docs/bond.http
+  - docs/api.md
+  - docs/arquitectura.md
+  - docs/arquitectura.mmd
+  - docs/arquitectura.png
+  kinds:
+  - docs
+  source: T074
+  at: '2026-12-11T07:40:44+00:00'
+- id: M165
+  text: 'Validation completed: 11 OpenAPI paths match the docs table, README local
+    links exist, JSON examples parse, submission sections are each under 300 words,
+    and both Mermaid sources pass the Mermaid parser.'
+  paths:
+  - README.md
+  - docs/entrega.md
+  - docs/bond.http
+  - docs/api.md
+  - docs/arquitectura.md
+  - docs/arquitectura.mmd
+  - docs/arquitectura.png
+  kinds:
+  - docs
+  source: T074
+  at: '2026-12-11T07:40:44+00:00'
+- id: M166
+  text: 'Documentation commit: `9f37344`; keep `.cauce-handoff.md` out of the task
+    commit.'
+  paths:
+  - README.md
+  - docs/entrega.md
+  - docs/bond.http
+  - docs/api.md
+  - docs/arquitectura.md
+  - docs/arquitectura.mmd
+  - docs/arquitectura.png
+  kinds:
+  - docs
+  source: T074
+  at: '2026-12-11T07:40:44+00:00'
