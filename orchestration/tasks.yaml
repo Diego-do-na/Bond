@@ -269,3 +269,33 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T008
+  title: 'core/ollama.py: cliente Ollama con think:false, temperature 0 y None ante
+    cualquier fallo'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa generate(prompt, *, model=None, timeout=20.0, seed=42)
+    -> str | None con httpx POST {OLLAMA_URL}/api/generate, body {model, prompt, think:
+    False, stream: False, options: {temperature: 0, seed}}; devuelve response[''response''].strip();
+    ante timeout, conexión rechazada, HTTP≠200 o JSON inválido devuelve None y loguea
+    warning sin incluir el prompt. is_available() -> bool con GET {OLLAMA_URL} timeout
+    2 s. Un lock global para serializar peticiones (D4: una a la vez). (b) VERIFY
+    — pytest tests/test_core_ollama.py -q (escríbelo con httpx.MockTransport: éxito
+    devuelve texto; 500 ⇒ None; timeout ⇒ None; body enviado incluye think False y
+    temperature 0). (c) DOCS — Docstring con la URL por defecto y la regla de una
+    petición a la vez.'
+  scope:
+  - src/bond/core/ollama.py
+  - tests/test_core_ollama.py
+  depends_on:
+  - T005
+  test_paths:
+  - tests/test_core_ollama.py
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
