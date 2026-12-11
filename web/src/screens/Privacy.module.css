@@ -19,12 +19,12 @@
   margin: 0;
   font-size: 28px;
   line-height: 1.2;
-  color: #0f172a;
+  color: var(--bond-text);
 }
 
 .eyebrow {
   margin: 0 0 4px;
-  color: #64748b;
+  color: var(--bond-text-muted);
   font-size: 14px;
   font-weight: 600;
 }
@@ -49,7 +49,7 @@
 }
 
 .countValue {
-  color: #047857;
+  color: var(--bond-savings);
   font-size: 28px;
   line-height: 1;
   font-weight: 700;
@@ -58,7 +58,7 @@
 
 .countLabel {
   margin-top: 8px;
-  color: #475569;
+  color: var(--bond-text-secondary);
   font-size: 14px;
   font-weight: 600;
 }
@@ -81,14 +81,14 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 8px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--bond-border);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--bond-surface);
   padding: 16px;
 }
 
 .sampleLabel {
-  color: #64748b;
+  color: var(--bond-text-muted);
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
@@ -97,7 +97,7 @@
 
 .sampleText {
   margin: 4px 0 0;
-  color: #0f172a;
+  color: var(--bond-text);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 14px;
   line-height: 1.5;
@@ -106,8 +106,8 @@
 
 .redacted {
   border-radius: 4px;
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--bond-danger-soft);
+  color: var(--bond-danger-text);
   padding: 1px 3px;
   font-weight: 700;
 }

@@ -1,8 +1,10 @@
 .card {
-  background-color: var(--bond-surface, #FFFFFF);
+  background: linear-gradient(145deg, var(--bond-glass-a), var(--bond-glass-b));
+  -webkit-backdrop-filter: blur(var(--bond-blur-md));
+  backdrop-filter: blur(var(--bond-blur-md));
   border: 1px solid var(--bond-border, #E2E8F0);
   border-radius: var(--bond-radius, 12px);
-  box-shadow: var(--bond-shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.06));
+  box-shadow: var(--bond-shadow-md);
   color: var(--bond-text, #0F172A);
   display: flex;
   flex-direction: column;
