@@ -3191,11 +3191,19 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-agy
+  branch: task/T031
+  claimed_at: '2026-12-11T05:39:08+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 10.155
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 11 (+10.8)
 - id: T032
   title: 'actions/sender.py: envío por dry (archivo .eml), SMTP o Resend, con lista
     blanca de dominios'
