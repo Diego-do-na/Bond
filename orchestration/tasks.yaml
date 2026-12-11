@@ -879,11 +879,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T013
   claimed_at: '2026-12-11T04:38:20+00:00'
-  done_at: null
+  done_at: '2026-12-11T04:46:51+00:00'
   agent: claude
   route:
     mode: router
@@ -894,6 +894,97 @@ tasks:
     - unlocks 22 (+13.6)
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - docs/comercios.md
+    - src/bond/ingest/merchants.py
+    - tests/test_ingest_merchants.py
+    commits:
+    - 'test(ingest): check docs merchant examples against the catalog'
+    - 'feat(ingest): add Mexican merchant catalog and classifier'
+    notes: '# T013: merchant catalog
+
+
+      ## Public API (`bond.ingest.merchants`)
+
+      - `MERCHANTS: list[tuple[re.Pattern[str], str, str]]` — (pattern, canonical,
+      category); first match wins.
+
+      - `classify(description_norm: str) -> tuple[str | None, str]` — `(None, "other")`
+      if unknown.
+
+      - `is_optional(category: str) -> bool`; `OPTIONAL_CATEGORIES = {streaming, gym,
+      software, delivery}`.
+
+      - Docs: `docs/comercios.md`.
+
+
+      ## Decisions
+
+      - Bank fees return merchant `Comisión bancaria`. Generic COMISION/ANUALIDAD
+      match last, so `SMART FIT ANUALIDAD` stays a gym charge; card annuity, account
+      handling and late interest match first.
+
+      - Added fuel, groceries and payroll entries for the synthetic data.
+
+
+      ## Left undone
+
+      - No per-bank fee patterns (only the generic ones).
+
+      - Ran only `tests/test_ingest_merchants.py` (13 passed), not the full suite.
+
+
+      ## Lessons
+
+      - A new merchant in `MERCHANTS` also needs a row in `docs/comercios.md`; a test
+      in `tests/test_ingest_merchants.py` fails otherwise.
+
+      - Shell heredocs containing braces and quotes are rejected in agent sessions:
+      create files with the Write tool.'
+    card: '- **Provides:** `src/bond/ingest/merchants.py`, a catalog of ≥40 MX merchants
+      plus bank fees that maps a normalized description to a canonical name and category.
+
+      - **Catalog:** `MERCHANTS: list[tuple[re.Pattern[str], str, str]]` holds (compiled
+      case-insensitive regex, canonical, category). First match wins.
+
+      - **Classify:** `classify(description_norm: str) -> tuple[str | None, str]`
+      returns `(canonical, category)`, or `(None, "other")` if unknown.
+
+      - **Optional:** `is_optional(category: str) -> bool`, backed by `OPTIONAL_CATEGORIES
+      = {streaming, gym, software, delivery}`.
+
+      - **Categories:** streaming, telecom, gym, software, transport, delivery, utilities,
+      marketplace, bank_fee, payroll, groceries, fuel, other.
+
+      - **Bank fees:** patterns `COMISION`, `ANUALIDAD`, `MANEJO DE CUENTA`, `INTERESES
+      MORATORIOS` map to `Comisión bancaria` / `bank_fee`. Card annuity, account handling
+      and late interest are listed before the generic COMISION/ANUALIDAD, so `SMART
+      FIT ANUALIDAD` stays a gym charge. Keep that order when adding entries.
+
+      - **Adding a merchant:** add it to `MERCHANTS` and add a row (canonical, category,
+      example pattern) to `docs/comercios.md`. Otherwise `test_docs_examples_match_catalog`
+      fails.
+
+      - **Tests:** `pytest tests/test_ingest_merchants.py -q` (last run: 13 passed).
+      Tests: `test_catalog_size`, `test_classify_known`, `test_classify_unknown_is_other`,
+      `test_optional_categories`, `test_docs_examples_match_catalog`.
+
+      - **Not verified:** only that test file was run, not the full suite. Bank fees
+      use only the generic patterns; there are no per-bank patterns yet.
+
+      - **Data:** fuel, groceries and payroll entries were added for the synthetic
+      data.
+
+      - **Caution:** create files with the Write tool. Shell heredocs containing braces
+      and quotes are rejected in agent sessions.'
+  tokens:
+    input: 23
+    output: 14407
+    cache_read: 676609
+    cache_write: 62512
+    sessions: 1
+  duration_min: 8.5
 - id: T014
   title: 'ingest/csv_parser.py: CSV bancario → list[Transaction] con detección de
     encabezado y columnas'
@@ -3162,3 +3253,25 @@ memory:
   - backend
   source: T005
   at: '2026-12-11T04:38:17+00:00'
+- id: M014
+  text: A new merchant in `MERCHANTS` also needs a row in `docs/comercios.md`; a test
+    in `tests/test_ingest_merchants.py` fails otherwise.
+  paths:
+  - src/bond/ingest/merchants.py
+  - docs/comercios.md
+  - tests/test_ingest_merchants.py
+  kinds:
+  - backend
+  source: T013
+  at: '2026-12-11T04:46:51+00:00'
+- id: M015
+  text: 'Shell heredocs containing braces and quotes are rejected in agent sessions:
+    create files with the Write tool.'
+  paths:
+  - src/bond/ingest/merchants.py
+  - docs/comercios.md
+  - tests/test_ingest_merchants.py
+  kinds:
+  - backend
+  source: T013
+  at: '2026-12-11T04:46:51+00:00'
