@@ -1148,11 +1148,21 @@ tasks:
   agents: []
   tier: standard
   kind: data
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T010
+  claimed_at: '2026-12-11T05:02:27+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 14.33
+    tier: standard
+    kind: data
+    reasons:
+    - unlocks 17 (+12.5)
+    - data is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
 - id: T011
   title: 'scripts/gen_synthetic_pdf.py: estado de cuenta PDF sintético (COULD)'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
