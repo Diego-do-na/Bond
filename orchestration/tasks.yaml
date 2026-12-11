@@ -844,11 +844,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T008
   claimed_at: '2026-12-11T05:00:52+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:02:24+00:00'
   agent: claude
   route:
     mode: router
@@ -859,6 +859,92 @@ tasks:
     - unlocks 17 (+12.5)
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - src/bond/core/events.py
+    - tests/test_core_events.py
+    commits:
+    - 'feat(core): add in-memory event bus for run streaming'
+    notes: '**T008: `bond.core.events`**
+
+      - `get_bus() -> EventBus` (process singleton).
+
+      - `async EventBus.publish(event: AgentEvent) -> None` (ignored after close).
+
+      - `EventBus.subscribe(run_id: str, from_index: int = 0) -> AsyncIterator[AgentEvent]`
+
+      - `EventBus.history(run_id: str) -> list[AgentEvent]` (sync, copy, last 2000).
+
+      - `async EventBus.close(run_id: str) -> None` (idempotent).
+
+
+      Decisions
+
+      - `publish` and `close` are coroutines (asyncio.Condition). Not thread-safe:
+      from a thread use `asyncio.run_coroutine_threadsafe`.
+
+      - `close` stores and yields a sentinel: `type="finished"`, `agent="coordinator"`,
+      `data={"closed": True}`. Agents'' own `finished` events do not end the stream.
+
+      - `from_index` is absolute, even after old events are discarded.
+
+      - The bus does not persist; use `storage` for the `events` table.
+
+
+      Left undone
+
+      - Closed runs are never evicted from memory.
+
+      - `subscribe` on an unknown run id waits until it publishes or closes: the SSE
+      endpoint should return 404 for unknown ids.
+
+
+      ## Lessons
+
+      * `await` `bus.publish(...)` and `bus.close(...)`; without it nothing is published.
+
+      * An SSE client must stop on `data.closed == true`, not on `type == "finished"`.'
+    card: '**INTERFACE CARD: T008 `bond.core.events`**
+
+      1. `src/bond/core/events.py`: `MAX_HISTORY = 2000` events per run; `get_bus()
+      -> EventBus` returns the process singleton.
+
+      2. `async publish(self, event: AgentEvent) -> None`: appends to the per-`run_id`
+      list and wakes subscribers. Ignored after close. Always `await` it.
+
+      3. `subscribe(self, run_id: str, from_index: int = 0) -> AsyncIterator[AgentEvent]`:
+      use `async for`. Replays stored events, then waits for new ones. `from_index`
+      is absolute, even after older events are discarded.
+
+      4. `history(self, run_id: str) -> list[AgentEvent]`: sync, returns a copy of
+      the last 2000 events.
+
+      5. `async close(self, run_id: str) -> None`: idempotent. Emits the sentinel
+      `type="finished"`, `agent="coordinator"`, `data={"closed": True}` and ends all
+      iterators. Always `await` it.
+
+      6. Test helpers in `tests/test_core_events.py`: `make_event(message, run_id=''r1'',
+      type=''decision'')`, `async collect(bus, run_id=''r1'', from_index=0) -> list[str]`,
+      `async finish(*tasks)`, `CLOSED`.
+
+      7. Not thread-safe. From a thread, use `asyncio.run_coroutine_threadsafe`.
+
+      8. SSE clients must stop on `data.closed == true`, not on `type == "finished"`.
+      Agents'' own finished events do not end the stream.
+
+      9. The SSE endpoint should return 404 for unknown run ids. Subscribing to an
+      unknown id waits until a publish or close.
+
+      10. No persistence here. Write the `events` table through `storage`.
+
+      11. Closed runs are never evicted from memory.'
+  tokens:
+    input: 16
+    output: 6634
+    cache_read: 322035
+    cache_write: 45586
+    sessions: 1
+  duration_min: 1.5
 - id: T009
   title: 'core/storage.py: SQLAlchemy con tablas runs, transactions, leaks, actions,
     app_specs, events'
@@ -3712,3 +3798,21 @@ memory:
   - backend
   source: T034
   at: '2026-12-11T05:00:49+00:00'
+- id: M023
+  text: '`await` `bus.publish(...)` and `bus.close(...)`; without it nothing is published.'
+  paths:
+  - src/bond/core/events.py
+  - tests/test_core_events.py
+  kinds:
+  - backend
+  source: T008
+  at: '2026-12-11T05:02:24+00:00'
+- id: M024
+  text: An SSE client must stop on `data.closed == true`, not on `type == "finished"`.
+  paths:
+  - src/bond/core/events.py
+  - tests/test_core_events.py
+  kinds:
+  - backend
+  source: T008
+  at: '2026-12-11T05:02:24+00:00'
