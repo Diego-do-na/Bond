@@ -5447,11 +5447,11 @@ tasks:
   agents: []
   tier: light
   kind: backend
-  status: claimed
+  status: done
   owner: AaronHero03-copilot
   branch: task/T056
   claimed_at: '2026-12-11T05:53:26+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:56:04+00:00'
   agent: copilot
   route:
     mode: router
@@ -5461,6 +5461,144 @@ tasks:
     reasons:
     - unlocks 9 (+10.0)
     - history on backend (-0.3)
+  handoff:
+    files:
+    - docs/api.md
+    - src/bond/api/__main__.py
+    - src/bond/api/app.py
+    - src/bond/api/errors.py
+    - tests/test_api_health.py
+    commits:
+    - 'feat(api): add FastAPI app factory'
+    notes: '# T019 handoff
+
+
+      ## Public functions
+
+
+      - `verify(text: str) -> tuple[bool, list[str]]`
+
+      - `enforce(text: str) -> str`
+
+      - `assert_clean(transactions: list[Transaction]) -> list[Transaction]`
+
+      - `strip_header_lines(lines: list[str]) -> tuple[list[str], int]`
+
+      - `strip_transactions(transactions: list[Transaction]) -> list[Transaction]`
+
+
+      ## Decisions
+
+
+      - `verify` reuses every compiled pattern from `regex_redact.PATTERNS` and also
+      checks contiguous runs of 10+ digits and `@`. Problems are represented by generic
+      labels, never matched PII.
+
+      - `assert_clean` replaces only violating descriptions and copies affected transactions
+      rather than mutating the caller''s objects.
+
+      - `strip_header_lines` recognizes a valid date at the start of a line using
+      `ingest.normalize.parse_date`; if no dated movement is found, it returns no
+      lines.
+
+      - `strip_transactions` matches header labels case- and accent-insensitively
+      and leaves retained transaction objects unchanged.
+
+
+      ## Remaining
+
+
+      - The privacy pipeline and audit modules are separate follow-on work.
+
+
+      ## Lessons
+
+
+      - Final verification must be independent of regex replacement: anything it cannot
+      confidently classify is safer to reject as a whole description.
+
+      - Keep header detection tied to the existing date parser so valid-date rules
+      stay consistent across ingestion and privacy.
+
+
+      # T056 handoff
+
+
+      ## Public functions
+
+
+      - `bond.api.app.create_app() -> FastAPI`: creates the app, `GET /health`, CORS
+      and available routers.
+
+      - `bond.api.errors.error_body(code: str, message: str) -> dict[str, dict[str,
+      str]]`
+
+      - `bond.api.errors.http_exception_handler(request: Request, exc: StarletteHTTPException)
+      -> JSONResponse`
+
+      - `bond.api.errors.validation_exception_handler(request: Request, exc: RequestValidationError)
+      -> JSONResponse`
+
+      - `bond.api.errors.internal_exception_handler(request: Request, exc: Exception)
+      -> JSONResponse`
+
+      - `bond.api.__main__.main() -> None`: runs Uvicorn on port 8000.
+
+
+      ## Decisions
+
+
+      - Database initialization runs in the FastAPI lifespan startup.
+
+      - Missing route modules are logged and skipped; available module routers are
+      included with the empty prefix.
+
+      - Validation messages are localized and omit submitted values; internal errors
+      return a generic message and log only the exception type.
+
+
+      ## Remaining
+
+
+      - The declared API test passes. The full suite was not run per task policy.
+
+      - `python -m bond.api` reached application startup, but could not bind port
+      8000 because another process already owns it.
+
+
+      ## Lessons
+
+
+      - Keep API error messages in Spanish and never return request input or exception
+      details in error responses.
+
+      - Use `TestClient(..., raise_server_exceptions=False)` when asserting a generated
+      500 response.
+
+      - Avoid stopping a process that already owns port 8000; verify local server
+      startup on an available port when possible.'
+    card: "**T056 Interface Card — FastAPI App & Error Handling**\n- **Provides**:\
+      \ FastAPI factory (CORS for `http://localhost:5173`), `GET /health`, JSON error\
+      \ handlers, lifespan `init_db()`, and optional router mounting.\n- **Files &\
+      \ Signatures**:\n  - `src/bond/api/app.py`: `create_app() -> FastAPI`\n  - `src/bond/api/__main__.py`:\
+      \ `main() -> None` (runs Uvicorn on port 8000 via `python -m bond.api`)\n  -\
+      \ `src/bond/api/errors.py`: `error_body(code: str, message: str) -> dict[str,\
+      \ dict[str, str]]`, `http_exception_handler(request: Request, exc: StarletteHTTPException)\
+      \ -> JSONResponse`, `validation_exception_handler(request: Request, exc: RequestValidationError)\
+      \ -> JSONResponse`, `internal_exception_handler(request: Request, exc: Exception)\
+      \ -> JSONResponse`\n- **Endpoints & Formats**:\n  - `GET /health` -> `{'status':\
+      \ 'ok', 'mode': settings.llm_mode, 'ollama': ollama.is_available()}`\n  - Errors\
+      \ -> `{'error': {'code': ..., 'message': ...}}` (422 -> `'validation_error'`\
+      \ in Spanish; 404/500 omit stack traces; 500 logs exception type only)\n- **How\
+      \ to use/extend**: Call `create_app()` for ASGI/tests; add `routes_upload`,\
+      \ `routes_runs`, `routes_report`, `routes_actions`, or `routes_apps` (imported\
+      \ via `try/except ImportError`, missing ones logged/skipped, available ones\
+      \ mounted with prefix `\"\"`).\n- **Cautions**: Keep API error messages in Spanish\
+      \ and never return submitted input or exception details; use `TestClient(...,\
+      \ raise_server_exceptions=False)` when testing 500 responses.\n- **Runtime note**:\
+      \ Port 8000 may already be owned by another process—do not stop it; verify local\
+      \ server startup on an available port when possible."
+  duration_min: 2.6
 - id: T057
   title: 'api/routes_upload.py: POST /runs con archivos → run_id y arranque del run
     en segundo plano'
@@ -7911,3 +8049,42 @@ memory:
   - frontend
   source: T068
   at: '2026-12-11T05:54:16+00:00'
+- id: M089
+  text: Keep API error messages in Spanish and never return request input or exception
+    details in error responses.
+  paths:
+  - src/bond/api/app.py
+  - src/bond/api/__main__.py
+  - src/bond/api/errors.py
+  - docs/api.md
+  - tests/test_api_health.py
+  kinds:
+  - backend
+  source: T056
+  at: '2026-12-11T05:56:04+00:00'
+- id: M090
+  text: Use `TestClient(..., raise_server_exceptions=False)` when asserting a generated
+    500 response.
+  paths:
+  - src/bond/api/app.py
+  - src/bond/api/__main__.py
+  - src/bond/api/errors.py
+  - docs/api.md
+  - tests/test_api_health.py
+  kinds:
+  - backend
+  source: T056
+  at: '2026-12-11T05:56:04+00:00'
+- id: M091
+  text: Avoid stopping a process that already owns port 8000; verify local server
+    startup on an available port when possible.
+  paths:
+  - src/bond/api/app.py
+  - src/bond/api/__main__.py
+  - src/bond/api/errors.py
+  - docs/api.md
+  - tests/test_api_health.py
+  kinds:
+  - backend
+  source: T056
+  at: '2026-12-11T05:56:04+00:00'
