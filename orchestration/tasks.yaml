@@ -11132,6 +11132,47 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T099
+  title: 'Demo viva: historial sembrado, bandeja para el video y reinicio en un clic'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — scripts/seed_demo.py: limpia y carga 2026-06..2026-10
+    como corridas de historial, deja 2026-11.csv en data/demo_drop/ para soltarlo
+    en la bandeja durante el video, fija 3 widgets (gasto en comida este mes, suscripciones
+    del trimestre, ingresos vs gastos), crea el agente propio ''Uber > $1,500'', publica
+    el cotizador, marca Sports World como resolved_verified con su verificación, genera
+    propuestas y 2 conversaciones de ejemplo. routes_demo: POST /v2/demo/reset (solo
+    si BOND_DEMO=1) ejecuta el seed. Makefile: objetivo demo-video (BOND_DEMO=1, seed,
+    demo). scripts/demo.sh: crea la bandeja y exporta BOND_WATCH_DIR. (b) VERIFY —
+    pytest tests/test_seed_demo.py -q: tras el seed, overview, widgets, agentes y
+    apps no están vacíos; reset es idempotente. (c) DOCS — docs/demo.md: guion de
+    la demo en vivo paso a paso (qué soltar, qué preguntar, qué mostrar).'
+  scope:
+  - scripts/seed_demo.py
+  - docs/demo.md
+  - src/bond/api/v2/routes_demo.py
+  - Makefile
+  - scripts/demo.sh
+  - tests/test_seed_demo.py
+  depends_on:
+  - T087
+  - T095
+  - T094
+  - T088
+  - T097
+  - T096
+  test_paths:
+  - tests/test_seed_demo.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
