@@ -6368,11 +6368,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: AaronHero03-agy
   branch: task/T051
   claimed_at: '2026-12-11T06:12:38+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:16:31+00:00'
   agent: agy
   route:
     mode: router
@@ -6382,6 +6382,85 @@ tasks:
     reasons:
     - unlocks 8 (+9.5)
     - history on backend (+0.1)
+  handoff:
+    files:
+    - src/bond/agents/auditor.py
+    - tests/test_agents_auditor.py
+    commits:
+    - 'feat(agents): add Auditor specialist for leak detection and explanations'
+    notes: "# T051 handoff: agents/auditor.py\n\n## What was built\n- `src/bond/agents/auditor.py`:\
+      \ `Auditor(Agent)` specialist that detects money leaks, estimates non-double-counted\
+      \ savings, explains each leak via `bond.leaks.explain.explain`, and emits one\
+      \ `decision` event per leak (`\"Detecté {kind} en {merchant}: ${monto}/año\"\
+      `).\n- `tests/test_agents_auditor.py`: covers dry mode on the redacted synthetic\
+      \ corpus (matches `data/synthetic/expected.json` leaks + `rule_candidates`,\
+      \ verifies ranking, `superseded_by`, totals, and per-leak `decision` events),\
+      \ live mode with mocked `llm.run_tool_loop` and `explain`, empty transactions,\
+      \ missing `transactions`, and tool registration/order guard.\n\n## Public API\n\
+      - `Auditor(bus: EventBus, run_id: str)` (`name = \"auditor\"`):\n  - `async\
+      \ run(input: dict) -> dict`:\n    - Input: `{\"run_id\": str (optional), \"\
+      transactions\": list[Transaction | dict]}` (already redacted).\n    - Output:\
+      \ `{\"leaks\": list[Leak], \"totals\": Totals}` (leaks ranked by `annual_amount`\
+      \ desc then `confidence` desc, with `summary` updated from `leaks.explain` and\
+      \ `details[\"superseded_by\"]` set where applicable).\n    - Events: `started`,\
+      \ `tool_call`/`tool_result` for `detect_leaks` and `estimate_savings`, one `decision`\
+      \ event per leak (`\"Detecté {kind} en {merchant}: ${monto}/año\"`), `finished`\
+      \ (or `error` + `AgentError`).\n- `build_tools(auditor: Auditor) -> ToolRegistry`:\
+      \ registers `detect_leaks` (`leaks.report.detect_all`) and `estimate_savings`\
+      \ (`leaks.savings.compute_totals` + `rank`).\n- `SYSTEM_PROMPT_ES: str`.\n\n\
+      ## Decisions\n- Overrode `run()` so `Auditor` emits exactly one `decision` event\
+      \ per leak (instead of a single summary `decision` event from `Agent.run`),\
+      \ keeping the `started` -> tools -> `decision`* -> `finished` lifecycle and\
+      \ `AgentError` semantics.\n- `build_prompt` sends only the transaction count\
+      \ and `run_id` (never transaction descriptions); tools read the run's redacted\
+      \ `self._transactions` in memory.\n- `explain` is called via `asyncio.to_thread`\
+      \ so live LLM calls do not block the event loop.\n\n## Left undone\n- Nothing\
+      \ within T051 scope.\n\n## Lessons\n- Resolve `data/synthetic` relative to `Path(__file__).resolve().parents[1]`\
+      \ in agent tests, because `monkeypatch.chdir(tmp_path)` (used to isolate `.env`\
+      \ for dry/live fixtures) changes the working directory.\n- `Agent.run` emits\
+      \ a single `decision` event by default; specialists that need one `decision`\
+      \ event per item (like `Auditor` per leak) should override `run()` while preserving\
+      \ `started`, `error`/`AgentError`, and `finished` semantics."
+    card: 'INTERFACE CARD — T051: `bond.agents.auditor`
+
+      Provides: `Auditor(Agent)` specialist that detects money leaks, computes non-double-counted
+      savings, explains each leak via `bond.leaks.explain.explain`, and emits one
+      `decision` event per leak.
+
+      Files: `src/bond/agents/auditor.py`, `tests/test_agents_auditor.py`
+
+      Exports:
+
+      - `Auditor(bus: EventBus, run_id: str)` (`name = "auditor"`): `async run(input:
+      dict) -> dict`, `dry_plan(input: dict) -> list[DryStep]`, `dry_output(input:
+      dict, results: dict[str, Any]) -> dict`, `build_prompt(input: dict) -> str`,
+      `parse_output(result: llm.LLMResult) -> dict`, `decision_message(output: dict)
+      -> str`
+
+      - `build_tools(auditor: Auditor) -> ToolRegistry`: registers `detect_leaks`
+      (`leaks.report.detect_all`) and `estimate_savings` (`leaks.savings.compute_totals`
+      + `rank`)
+
+      - `SYSTEM_PROMPT_ES: str`
+
+      How to call: `out = await Auditor(bus, run_id).run({"run_id": run_id, "transactions":
+      txs})` (`run_id` optional in input; `txs` is `list[Transaction | dict]`).
+
+      Returns: `{"leaks": list[Leak], "totals": Totals}` (leaks ranked by `annual_amount`
+      desc then `confidence` desc, with `summary` from `explain` and `details["superseded_by"]`
+      set where applicable).
+
+      Events: `started` → `tool_call`/`tool_result` (`detect_leaks`, `estimate_savings`)
+      → one `decision` per leak (`"Detecté {kind} en {merchant}: ${monto}/año"`) →
+      `finished` (or `error` + raises `AgentError`).
+
+      Cautions: Pass pre-redacted `transactions` (missing `transactions` emits `error`
+      and raises `AgentError`); tools enforce call order (`detect_leaks` before `estimate_savings`)
+      and read in-memory `self._transactions` (`build_prompt` never sends descriptions).
+
+      Modes: Dry mode runs without LLM (template explanations); live mode runs `explain`
+      via `asyncio.to_thread`.'
+  duration_min: 3.9
 - id: T052
   title: 'agents/negotiator.py: especialista que decide y redacta la acción por fuga'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -10318,3 +10397,25 @@ memory:
   - backend
   source: T059
   at: '2026-12-11T06:16:19+00:00'
+- id: M128
+  text: Resolve `data/synthetic` relative to `Path(__file__).resolve().parents[1]`
+    in agent tests, because `monkeypatch.chdir(tmp_path)` (used to isolate `.env`
+    for dry/live fixtures) changes the working directory.
+  paths:
+  - src/bond/agents/auditor.py
+  - tests/test_agents_auditor.py
+  kinds:
+  - backend
+  source: T051
+  at: '2026-12-11T06:16:31+00:00'
+- id: M129
+  text: '`Agent.run` emits a single `decision` event by default; specialists that
+    need one `decision` event per item (like `Auditor` per leak) should override `run()`
+    while preserving `started`, `error`/`AgentError`, and `finished` semantics.'
+  paths:
+  - src/bond/agents/auditor.py
+  - tests/test_agents_auditor.py
+  kinds:
+  - backend
+  source: T051
+  at: '2026-12-11T06:16:31+00:00'
