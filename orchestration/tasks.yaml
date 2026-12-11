@@ -768,3 +768,44 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T024
+  title: 'privacy/pipeline.py + audit.py: cadena header_strip → regex → llm → verify
+    con auditoría de conteos'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa redact_transactions(transactions, *, use_llm=True) -> PrivacyResult(transactions:
+    list[Transaction], counts: dict[str, int], sample: list[tuple[str, str]], llm_used:
+    bool): aplica header_strip.strip_transactions, regex_redact.redact a cada description,
+    luego llm_redact.redact_batch solo a las que needs_llm, luego verify.assert_clean;
+    counts agrega por tipo ([TARJETA], [CLABE], ..., [NOMBRE], [DESCRIPCION_TACHADA]);
+    sample son hasta 3 pares (después_de_regex, final) para la UI: el ''antes'' NUNCA
+    es la línea cruda. audit.py: AuditLog que guarda counts por run_id y expone to_dict();
+    jamás guarda valores tachados. Marca en cada Transaction devuelta un atributo
+    privado _redacted=True (usa model_config extra o un set de ids) para que llm.py
+    pueda recibir already_redacted=True desde quien llama. (b) VERIFY — pytest tests/test_privacy_pipeline.py
+    -q (escríbelo: sobre data/synthetic cargado con ingest.pipeline, counts coincide
+    con expected.json en tipos de regex; con use_llm=False y Ollama no disponible
+    no hay excepción; ninguna description final viola verify). (c) DOCS — docs/privacidad.md
+    sección ''Cadena completa'' con diagrama ASCII y la garantía exacta que ofrece
+    Bond.'
+  scope:
+  - src/bond/privacy/pipeline.py
+  - src/bond/privacy/audit.py
+  - tests/test_privacy_pipeline.py
+  - docs/privacidad.md
+  depends_on:
+  - T021
+  - T020
+  - T022
+  - T023
+  - T019
+  test_paths:
+  - tests/test_privacy_pipeline.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
