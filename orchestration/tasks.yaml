@@ -6091,11 +6091,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: AaronHero03-copilot
   branch: task/T067
   claimed_at: '2026-12-11T05:48:02+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:50:52+00:00'
   agent: copilot
   route:
     mode: router
@@ -6106,6 +6106,101 @@ tasks:
     - unlocks 6 (+8.4)
     - frontend is a strength (+2.5)
     - standard task for cost 1 agent (-1.0)
+  handoff:
+    files:
+    - web/src/components/ActionCard.tsx
+    - web/src/components/EmailPreview.tsx
+    - web/src/screens/Actions.module.css
+    - web/src/screens/Actions.test.tsx
+    - web/src/screens/Actions.tsx
+    commits:
+    - 'feat(actions): implement action confirmation screen'
+    notes: '# T067 handoff
+
+
+      ## Construido
+
+
+      Pantalla de Acciones con resumen de propuestas y enviadas, tarjetas por acción,
+      vista previa plegable de correo, campo de últimos cuatro dígitos cuando `missing_fields`
+      lo solicita, avisos de destinatario y confirmación/error. Reemplazar por mini-app
+      invoca `proposeApp` para avanzar al paso correspondiente.
+
+
+      ## Funciones públicas
+
+
+      - `Actions({ store? }: ActionsProps): JSX.Element`; acepta store Zustand opcional.
+
+      - `ActionCard(props: ActionCardProps): JSX.Element`; muestra una acción con
+      callback de confirmación o apertura de mini-app.
+
+      - `EmailPreview({ subject?, body? }: EmailPreviewProps): JSX.Element`; muestra
+      asunto y cuerpo plegable.
+
+
+      ## Decisiones y pendientes
+
+
+      - El comercio se obtiene del leak enlazado por `action.leak_id`; usa “Servicio”
+      cuando el reporte no lo encuentra.
+
+      - Las pruebas y el build web están verdes. No se ejecutó el conjunto completo
+      de tests por la política de T067.
+
+      - Sin pendientes dentro del alcance; la pantalla aún requiere que quien integra
+      la navegación la monte para el paso `actions`.
+
+
+      ## Lessons
+
+
+      - Inyectar un store con la prop `store` mantiene las pruebas de pantallas aisladas
+      con `createRunStore(createMockClient())`.
+
+      - Los payloads de email usan `body_text`, `to_is_user` y `missing_fields`; pasar
+      `last4` en el payload de confirmación solo después de validar cuatro dígitos.
+
+      - Mantener la validación final de privacidad independiente del reemplazo regex:
+      si no puede clasificar un valor con confianza, es más seguro rechazar la descripción
+      completa.
+
+      - La detección de encabezados de estado de cuenta debe reutilizar `ingest.normalize.parse_date`
+      para conservar reglas de fechas consistentes.'
+    card: '**Provides:** `Actions` screen with proposal/sent summary, per-action cards
+      (`Enviar baja`, `Enviar reclamo`, `Reemplazar por mini-app`, `Ignorar`), collapsible
+      email preview, `missing_fields` 4-digit input, `to_is_user` recipient warning,
+      and sent/error state.
+
+      **Files & Exports:**
+
+      - `web/src/screens/Actions.tsx`: `export interface ActionsProps`, `export function
+      Actions({ store? }: ActionsProps): JSX.Element`
+
+      - `web/src/components/ActionCard.tsx`: `export interface ActionCardProps`, `export
+      function ActionCard(props: ActionCardProps): JSX.Element`
+
+      - `web/src/components/EmailPreview.tsx`: `export interface EmailPreviewProps`,
+      `export function EmailPreview({ subject?, body? }: EmailPreviewProps): JSX.Element`
+
+      **Usage:** Render `<Actions />` for the `actions` step; pass optional Zustand
+      `store` prop for isolated testing (e.g., `createRunStore(createMockClient())`).
+
+      **Flow:** Confirm calls `confirmAction` (passing `last4` only after validating
+      4 digits when `missing_fields` requires it) and displays `''Enviado a … a las
+      …''` or the error; `replace` actions call `proposeApp` to advance to the Mini-app
+      step.
+
+      **Data:** Merchant is looked up via `action.leak_id` (falls back to `"Servicio"`
+      if missing); email payloads use `body_text`, `to_is_user`, and `missing_fields`.
+
+      **Cautions:**
+
+      - Not yet mounted in app navigation for the `actions` step.
+
+      - Verified with `npm test -- --run src/screens/Actions.test.tsx` and web build
+      only; full test suite was not run.'
+  duration_min: 2.8
 - id: T068
   title: 'web/ pantalla Mini-app: propuesta del constructor, publicar, abrir y editar
     por lenguaje natural'
@@ -7360,3 +7455,56 @@ memory:
   - frontend
   source: T066
   at: '2026-12-11T05:50:09+00:00'
+- id: M080
+  text: Inyectar un store con la prop `store` mantiene las pruebas de pantallas aisladas
+    con `createRunStore(createMockClient())`.
+  paths:
+  - web/src/screens/Actions.tsx
+  - web/src/screens/Actions.module.css
+  - web/src/screens/Actions.test.tsx
+  - web/src/components/ActionCard.tsx
+  - web/src/components/EmailPreview.tsx
+  kinds:
+  - frontend
+  source: T067
+  at: '2026-12-11T05:50:52+00:00'
+- id: M081
+  text: Los payloads de email usan `body_text`, `to_is_user` y `missing_fields`; pasar
+    `last4` en el payload de confirmación solo después de validar cuatro dígitos.
+  paths:
+  - web/src/screens/Actions.tsx
+  - web/src/screens/Actions.module.css
+  - web/src/screens/Actions.test.tsx
+  - web/src/components/ActionCard.tsx
+  - web/src/components/EmailPreview.tsx
+  kinds:
+  - frontend
+  source: T067
+  at: '2026-12-11T05:50:52+00:00'
+- id: M082
+  text: 'Mantener la validación final de privacidad independiente del reemplazo regex:
+    si no puede clasificar un valor con confianza, es más seguro rechazar la descripción
+    completa.'
+  paths:
+  - web/src/screens/Actions.tsx
+  - web/src/screens/Actions.module.css
+  - web/src/screens/Actions.test.tsx
+  - web/src/components/ActionCard.tsx
+  - web/src/components/EmailPreview.tsx
+  kinds:
+  - frontend
+  source: T067
+  at: '2026-12-11T05:50:52+00:00'
+- id: M083
+  text: La detección de encabezados de estado de cuenta debe reutilizar `ingest.normalize.parse_date`
+    para conservar reglas de fechas consistentes.
+  paths:
+  - web/src/screens/Actions.tsx
+  - web/src/screens/Actions.module.css
+  - web/src/screens/Actions.test.tsx
+  - web/src/components/ActionCard.tsx
+  - web/src/components/EmailPreview.tsx
+  kinds:
+  - frontend
+  source: T067
+  at: '2026-12-11T05:50:52+00:00'
