@@ -100,3 +100,40 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T003
+  title: scripts/check_secrets.py + pre-commit + workflow de CI que corre tests
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Escribe scripts/check_secrets.py: recorre los archivos staged (git
+    diff --cached --name-only) o los pasados por argumento; falla (exit 1) si encuentra
+    patrones: ''sk-ant-'', ''re_[A-Za-z0-9]{20,}'', ''AKIA[0-9A-Z]{16}'', ''password\s*=\s*["\''][^"\'']{6,}'',
+    un archivo llamado .env (no .env.example), CLABE de 18 dígitos o tarjeta de 16
+    dígitos con Luhn válido fuera de tests/ y data/synthetic/. Crea .pre-commit-config.yaml
+    con ese script como hook local y ruff. Crea .github/workflows/ci.yml: en push
+    y PR, Python 3.11, pip install -e . -r requirements-dev.txt, python scripts/check_secrets.py
+    --all, pytest -q; job aparte de Node 20 que corre npm ci + build en web/ si existe.
+    (b) VERIFY — python scripts/check_secrets.py tests/fixtures_secrets/bad.txt sale
+    1 y con good.txt sale 0 (crea esos dos fixtures con una clave falsa ''sk-ant-FAKE...''
+    y texto limpio). pre-commit run --all-files corre. (c) DOCS — docs/seguridad.md:
+    qué revisa el hook, cómo instalarlo (pre-commit install) y qué hacer si bloquea
+    un commit legítimo.'
+  scope:
+  - scripts/check_secrets.py
+  - .pre-commit-config.yaml
+  - .github/workflows/ci.yml
+  - docs/seguridad.md
+  - tests/fixtures_secrets/bad.txt
+  - tests/fixtures_secrets/good.txt
+  - tests/test_check_secrets.py
+  depends_on:
+  - T001
+  test_paths:
+  - tests/test_check_secrets.py
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: infra
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
