@@ -2453,11 +2453,20 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-agy
+  branch: task/T020
+  claimed_at: '2026-12-11T06:01:51+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 11.218
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 12 (+11.1)
+    - history on backend (+0.5)
 - id: T021
   title: 'leaks/recurrence.py: detección de cargos recurrentes mensuales y anuales
     por comercio'
