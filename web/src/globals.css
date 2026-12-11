@@ -1,0 +1,188 @@
+/* Bond global styles, design tokens, reset, focus visibility, and reduced motion. */
+
+:root {
+  /* Palette */
+  --bond-bg: #F8FAFC;
+  --bond-surface: #FFFFFF;
+  --bond-surface-muted: #F1F5F9;
+  --bond-border: #E2E8F0;
+  --bond-border-strong: #CBD5E1;
+
+  --bond-text: #0F172A;
+  --bond-text-secondary: #475569;
+  --bond-text-muted: #64748B;
+  --bond-text-inverse: #FFFFFF;
+
+  /* Savings (green) */
+  --bond-savings: #047857;
+  --bond-savings-hover: #065F46;
+  --bond-savings-soft: #ECFDF5;
+  --bond-savings-border: #A7F3D0;
+  --bond-savings-text: #065F46;
+
+  /* Attention (amber) */
+  --bond-attention: #B45309;
+  --bond-attention-hover: #92400E;
+  --bond-attention-soft: #FFFBEB;
+  --bond-attention-border: #FDE68A;
+  --bond-attention-text: #92400E;
+
+  /* Danger (red) */
+  --bond-danger: #B91C1C;
+  --bond-danger-hover: #991B1B;
+  --bond-danger-soft: #FEF2F2;
+  --bond-danger-border: #FECACA;
+  --bond-danger-text: #991B1B;
+
+  /* Info (blue) */
+  --bond-info: #1D4ED8;
+  --bond-info-soft: #EFF6FF;
+  --bond-info-border: #BFDBFE;
+  --bond-info-text: #1E40AF;
+
+  --bond-focus-ring: #047857;
+
+  /* Typography */
+  --bond-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bond-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --bond-text-sm: 14px;
+  --bond-text-base: 16px;
+  --bond-text-lg: 20px;
+  --bond-text-xl: 28px;
+  --bond-text-xxl: 40px;
+
+  /* Radii */
+  --bond-radius-sm: 8px;
+  --bond-radius: 12px;
+  --bond-radius-lg: 16px;
+  --bond-radius-pill: 9999px;
+
+  /* Shadows */
+  --bond-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --bond-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --bond-shadow-lg: 0 10px 24px rgba(15, 23, 42, 0.12);
+
+  /* Spacing: 4-8-16-24-32 */
+  --bond-space-4: 4px;
+  --bond-space-8: 8px;
+  --bond-space-16: 16px;
+  --bond-space-24: 24px;
+  --bond-space-32: 32px;
+}
+
+/* Modern reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  font-family: var(--bond-font-sans);
+  font-size: var(--bond-text-base);
+  line-height: 1.5;
+  color: var(--bond-text);
+  background-color: var(--bond-bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bond-bg);
+  color: var(--bond-text);
+  font-family: var(--bond-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: var(--bond-savings);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--bond-savings-hover);
+}
+
+/* Accessible visible focus */
+:focus-visible {
+  outline: 2px solid var(--bond-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Screen-reader only utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Keyframes shared by base UI components */
+@keyframes bond-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bond-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+/* Respect user motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

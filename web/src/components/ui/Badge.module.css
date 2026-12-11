@@ -1,0 +1,76 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bond-space-4, 4px);
+  padding: 3px 10px;
+  border-radius: var(--bond-radius-pill, 9999px);
+  border: 1px solid transparent;
+  font-size: var(--bond-text-sm, 14px);
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+/* Generic tones */
+.neutral {
+  background-color: var(--bond-surface-muted, #F1F5F9);
+  color: var(--bond-text-secondary, #334155);
+  border-color: var(--bond-border-strong, #CBD5E1);
+}
+
+.savings {
+  background-color: var(--bond-savings-soft, #ECFDF5);
+  color: var(--bond-savings-text, #065F46);
+  border-color: var(--bond-savings-border, #A7F3D0);
+}
+
+.attention {
+  background-color: var(--bond-attention-soft, #FFFBEB);
+  color: var(--bond-attention-text, #92400E);
+  border-color: var(--bond-attention-border, #FDE68A);
+}
+
+.danger {
+  background-color: var(--bond-danger-soft, #FEF2F2);
+  color: var(--bond-danger-text, #991B1B);
+  border-color: var(--bond-danger-border, #FECACA);
+}
+
+.info {
+  background-color: var(--bond-info-soft, #EFF6FF);
+  color: var(--bond-info-text, #1E40AF);
+  border-color: var(--bond-info-border, #BFDBFE);
+}
+
+/* LeakKind mappings */
+.ghost_subscription {
+  background-color: var(--bond-attention-soft, #FFFBEB);
+  color: var(--bond-attention-text, #92400E);
+  border-color: var(--bond-attention-border, #FDE68A);
+}
+
+.price_increase {
+  background-color: var(--bond-info-soft, #EFF6FF);
+  color: var(--bond-info-text, #1E40AF);
+  border-color: var(--bond-info-border, #BFDBFE);
+}
+
+.duplicate_charge {
+  background-color: var(--bond-danger-soft, #FEF2F2);
+  color: var(--bond-danger-text, #991B1B);
+  border-color: var(--bond-danger-border, #FECACA);
+}
+
+.avoidable_fee {
+  background-color: var(--bond-surface-muted, #F1F5F9);
+  color: #334155;
+  border-color: var(--bond-border-strong, #CBD5E1);
+}

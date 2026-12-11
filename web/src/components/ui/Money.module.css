@@ -1,0 +1,56 @@
+.money {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sm {
+  font-size: var(--bond-text-sm, 14px);
+}
+
+.base {
+  font-size: var(--bond-text-base, 16px);
+}
+
+.lg {
+  font-size: var(--bond-text-lg, 20px);
+}
+
+.xl {
+  font-size: var(--bond-text-xl, 28px);
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.xxl {
+  font-size: var(--bond-text-xxl, 40px);
+  line-height: 1.1;
+  font-weight: 700;
+}
+
+.default {
+  color: var(--bond-text, #0F172A);
+}
+
+.savings {
+  color: var(--bond-savings, #047857);
+}
+
+.attention {
+  color: var(--bond-attention, #B45309);
+}
+
+.danger {
+  color: var(--bond-danger, #B91C1C);
+}
+
+.muted {
+  color: var(--bond-text-secondary, #475569);
+}
+
+.suffix {
+  font-size: 0.7em;
+  font-weight: 500;
+  color: var(--bond-text-secondary, #475569);
+  margin-left: 2px;
+}
