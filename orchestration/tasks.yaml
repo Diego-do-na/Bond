@@ -398,3 +398,32 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T012
+  title: 'docs/bancos.md + data/samples/: 4 formatos CSV de bancos MX (ficticios)
+    para probar el parser'
+  description: Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Documenta en docs/bancos.md los formatos de exportación CSV de BBVA,
+    Banorte, Santander y Nu tal como los conoces (columnas, separador, codificación,
+    formato de fecha y monto, si usan una columna con signo o dos columnas). Crea
+    data/samples/{bbva,banorte,santander,nu}.csv con 10 filas ficticias cada uno siguiendo
+    ese formato (sin PII real; nombres inventados), más data/samples/README.md con
+    el número de transacciones y la suma de cargos esperada por archivo. (b) VERIFY
+    — Cada CSV abre con csv.reader sin error; los totales del README cuadran con una
+    suma manual (incluye el comando python de una línea que lo comprueba). (c) DOCS
+    — El propio docs/bancos.md; incluye una tabla de sinónimos de columnas que usará
+    el parser.
+  scope:
+  - docs/bancos.md
+  - data/samples/
+  depends_on:
+  - T001
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: docs
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
