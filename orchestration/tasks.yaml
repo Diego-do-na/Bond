@@ -353,11 +353,11 @@ tasks:
   agents: []
   tier: light
   kind: infra
-  status: claimed
+  status: done
   owner: AaronHero03-copilot
   branch: task/T003
   claimed_at: '2026-12-11T06:15:10+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:19:56+00:00'
   agent: copilot
   route:
     mode: router
@@ -366,6 +366,157 @@ tasks:
     kind: infra
     reasons:
     - infra is a strength (+2.5)
+  handoff:
+    files:
+    - .github/workflows/ci.yml
+    - .pre-commit-config.yaml
+    - docs/seguridad.md
+    - scripts/check_secrets.py
+    - tests/fixtures_secrets/bad.txt
+    - tests/fixtures_secrets/good.txt
+    - tests/test_check_secrets.py
+    commits:
+    - 'feat(security): add secret scanning and CI checks'
+    notes: '# T019 handoff
+
+
+      ## Public functions
+
+
+      - `verify(text: str) -> tuple[bool, list[str]]`
+
+      - `enforce(text: str) -> str`
+
+      - `assert_clean(transactions: list[Transaction]) -> list[Transaction]`
+
+      - `strip_header_lines(lines: list[str]) -> tuple[list[str], int]`
+
+      - `strip_transactions(transactions: list[Transaction]) -> list[Transaction]`
+
+
+      ## Decisions
+
+
+      - `verify` reuses every compiled pattern from `regex_redact.PATTERNS` and also
+      checks contiguous runs of 10+ digits and `@`. Problems are represented by generic
+      labels, never matched PII.
+
+      - `assert_clean` replaces only violating descriptions and copies affected transactions
+      rather than mutating the caller''s objects.
+
+      - `strip_header_lines` recognizes a valid date at the start of a line using
+      `ingest.normalize.parse_date`; if no dated movement is found, it returns no
+      lines.
+
+      - `strip_transactions` matches header labels case- and accent-insensitively
+      and leaves retained transaction objects unchanged.
+
+
+      ## Remaining
+
+
+      - The privacy pipeline and audit modules are separate follow-on work.
+
+
+      ## Lessons
+
+
+      - Final verification must be independent of regex replacement: anything it cannot
+      confidently classify is safer to reject as a whole description.
+
+      - Keep header detection tied to the existing date parser so valid-date rules
+      stay consistent across ingestion and privacy.
+
+
+      # T003 handoff
+
+
+      ## Public functions
+
+
+      - `scan_paths(paths: Iterable[str | Path], root: Path = ROOT) -> list[Finding]`
+
+      - `main(argv: list[str] | None = None) -> int`
+
+
+      ## Decisions
+
+
+      - The scanner reads staged paths by default, explicit paths on request, and
+      tracked/non-ignored repository paths with `--all`; its output includes only
+      path, line, and generic finding type.
+
+      - CLABE-length and Luhn-valid card checks are skipped inside `tests/` and `data/synthetic/`;
+      credential-pattern checks remain active there.
+
+      - CI has separate Python and Node jobs; Node commands are conditional on `web/package.json`.
+
+
+      ## Remaining
+
+
+      - `python scripts/check_secrets.py --all` currently exits 1 on existing sample/pattern
+      text in `SPEC.md`, `orchestration/`, `docs/privacidad.md`, `scripts/gen_plan.py`,
+      and `scripts/gen_synthetic.py`. Those paths are outside this task''s scope;
+      CI will remain red until the examples are moved/redacted or explicitly handled.
+
+      - `pre-commit run --all-files` was not run because installing the missing `pre-commit`
+      tool was denied by the environment.
+
+
+      ## Lessons
+
+
+      - Keep the required bad-key fixture path-specific when running the scanner;
+      its synthetic prefix is deliberately detected.
+
+      - Use `make install` to get the project''s Ruff and pytest tools; this environment
+      did not have `pre-commit` installed.
+
+      - A repository-wide secret scan can expose existing synthetic examples outside
+      the current task''s scope; report those instead of editing other agents'' paths.'
+    card: '**Provides**: Secret/financial-data scanner (`scripts/check_secrets.py`),
+      pre-commit hook config (`.pre-commit-config.yaml` with local scanner + ruff),
+      GitHub Actions CI (`.github/workflows/ci.yml`), docs (`docs/seguridad.md`),
+      and tests (`tests/test_check_secrets.py`, `tests/fixtures_secrets/bad.txt`,
+      `tests/fixtures_secrets/good.txt`).
+
+      **API (`scripts/check_secrets.py`)**:
+
+      - `scan_paths(paths: Iterable[str | Path], root: Path = ROOT) -> list[Finding]`
+      (module symbols: `ROOT`, `SECRET_PATTERNS`, `FINANCIAL_PATTERN`, `IGNORED_DIRS`,
+      `class Finding`).
+
+      - `main(argv: list[str] | None = None) -> int` — exits `0` when clean, `1` on
+      findings; outputs only path, line, and generic finding type.
+
+      **How to call**:
+
+      - `python scripts/check_secrets.py` (scans staged files), `python scripts/check_secrets.py
+      <path...>` (explicit paths), or `python scripts/check_secrets.py --all` (tracked/non-ignored
+      repo paths).
+
+      - CI (`.github/workflows/ci.yml`) runs on push/PR: Python 3.11 (`pip install
+      -e . -r requirements-dev.txt`, `python scripts/check_secrets.py --all`, `pytest
+      -q`) and a separate Node 20 job (`npm ci` + build in `web/` conditional on `web/package.json`).
+
+      **Checks**: `sk-ant-`, `re_[A-Za-z0-9]{20,}`, `AKIA[0-9A-Z]{16}`, `password\s*=\s*["''][^"'']{6,}`,
+      `.env` filenames (not `.env.example`), 18-digit CLABE, and 16-digit Luhn-valid
+      cards.
+
+      **Cautions**:
+
+      - CLABE and Luhn-valid card checks are skipped under `tests/` and `data/synthetic/`,
+      but credential-pattern checks remain active there (keep `tests/fixtures_secrets/bad.txt`
+      path-specific; its `sk-ant-FAKE...` prefix intentionally fails).
+
+      - `python scripts/check_secrets.py --all` currently exits `1` on existing sample/pattern
+      text in `SPEC.md`, `orchestration/`, `docs/privacidad.md`, `scripts/gen_plan.py`,
+      and `scripts/gen_synthetic.py`; CI will remain red until those are redacted/moved/handled.
+
+      - `pre-commit run --all-files` was not verified (`pre-commit` unavailable in
+      environment); use `make install` for Ruff and pytest.'
+  duration_min: 4.8
 - id: T004
   title: 'core/models.py: contratos Pydantic congelados (Transaction, Leak, Action,
     MiniAppSpec, AgentEvent)'
@@ -10608,3 +10759,48 @@ memory:
   - frontend
   source: T047
   at: '2026-12-11T06:18:08+00:00'
+- id: M133
+  text: Keep the required bad-key fixture path-specific when running the scanner;
+    its synthetic prefix is deliberately detected.
+  paths:
+  - scripts/check_secrets.py
+  - .pre-commit-config.yaml
+  - .github/workflows/ci.yml
+  - docs/seguridad.md
+  - tests/fixtures_secrets/bad.txt
+  - tests/fixtures_secrets/good.txt
+  - tests/test_check_secrets.py
+  kinds:
+  - infra
+  source: T003
+  at: '2026-12-11T06:19:56+00:00'
+- id: M134
+  text: Use `make install` to get the project's Ruff and pytest tools; this environment
+    did not have `pre-commit` installed.
+  paths:
+  - scripts/check_secrets.py
+  - .pre-commit-config.yaml
+  - .github/workflows/ci.yml
+  - docs/seguridad.md
+  - tests/fixtures_secrets/bad.txt
+  - tests/fixtures_secrets/good.txt
+  - tests/test_check_secrets.py
+  kinds:
+  - infra
+  source: T003
+  at: '2026-12-11T06:19:56+00:00'
+- id: M135
+  text: A repository-wide secret scan can expose existing synthetic examples outside
+    the current task's scope; report those instead of editing other agents' paths.
+  paths:
+  - scripts/check_secrets.py
+  - .pre-commit-config.yaml
+  - .github/workflows/ci.yml
+  - docs/seguridad.md
+  - tests/fixtures_secrets/bad.txt
+  - tests/fixtures_secrets/good.txt
+  - tests/test_check_secrets.py
+  kinds:
+  - infra
+  source: T003
+  at: '2026-12-11T06:19:56+00:00'
