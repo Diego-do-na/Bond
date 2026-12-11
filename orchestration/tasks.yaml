@@ -4271,11 +4271,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: genaro-claude
   branch: task/T039
   claimed_at: '2026-12-11T05:51:22+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:54:57+00:00'
   agent: claude
   route:
     mode: router
@@ -4287,6 +4287,71 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (+0.1)
+  handoff:
+    files:
+    - src/bond/replace/views.py
+    - tests/test_replace_views.py
+    commits:
+    - 'feat(replace): resolve mini-app views into renderer-ready configs'
+    notes: "# T039 handoff: replace/views.py\n\n## Public API\n- `resolve_view(spec:\
+      \ MiniAppSpec, view_name: str) -> dict`: the ViewConfig (plain JSON) for the\
+      \ runtime. `LookupError` for an unknown view.\n- `nav(spec: MiniAppSpec) ->\
+      \ list[dict]`: `{view, title, table}` per list view, in spec order.\n- `DEFAULT_LIST_COLUMNS\
+      \ = 5`.\n\n## Decisions\n- ViewConfigs are plain dicts (no new Pydantic model):\
+      \ the contract is the JSON below, and `models.py` is frozen.\n- Default list\
+      \ columns: first 5 non-computed fields + every computed field. Computed fields\
+      \ are typed `\"money\"` (crud serializes them with 2 decimals).\n- `ver` opens\
+      \ the detail view, or the form when the table has no detail view (productos/clientes\
+      \ in the cotizador). `view: null` means \"use a generic fallback\".\n- Subforms\
+      \ and detail children are tables with a `ref` to this table (self-refs excluded).\
+      \ The back-ref field is left out of the subform (the runtime fills it with the\
+      \ parent id).\n- `ref_label_field`: first required text field of the target,\
+      \ else first text field, else `id`.\n- The JSON in the module docstring is checked\
+      \ by `test_docstring_json_matches_real_output`: if you change the output, regenerate\
+      \ that block.\n\n## Contract with host/web: cotizador example (`nav` + the three\
+      \ `cotizaciones` views)\n\n```json\n{\n  \"nav\": [\n    {\"view\": \"cotizaciones_list\"\
+      , \"title\": \"Cotizaciones\", \"table\": \"cotizaciones\"},\n    {\"view\"\
+      : \"clientes_list\", \"title\": \"Clientes\", \"table\": \"clientes\"},\n  \
+      \  {\"view\": \"productos_list\", \"title\": \"Productos\", \"table\": \"productos\"\
+      }\n  ],\n  \"cotizaciones_list\": {\n    \"name\": \"cotizaciones_list\",\n\
+      \    \"kind\": \"list\",\n    \"title\": \"Cotizaciones\",\n    \"table\": \"\
+      cotizaciones\",\n    \"table_label\": \"Cotizaciones\",\n    \"columns\": [\n\
+      \      {\"name\": \"cliente\", \"label\": \"Cliente\", \"type\": \"ref\", \"\
+      ref_table\": \"clientes\", \"ref_label_field\": \"nombre\"},\n      {\"name\"\
+      : \"fecha\", \"label\": \"Fecha\", \"type\": \"date\"},\n      {\"name\": \"\
+      total\", \"label\": \"Total\", \"type\": \"money\"},\n      {\"name\": \"estado\"\
+      , \"label\": \"Estado\", \"type\": \"select\"}\n    ],\n    \"search\": true,\n\
+      \    \"actions\": [\n      {\"id\": \"nuevo\", \"label\": \"Nuevo\", \"view\"\
+      : \"cotizaciones_form\"},\n      {\"id\": \"ver\", \"label\": \"Ver\", \"view\"\
+      : \"cotizaciones_detail\"}\n    ]\n  },\n  \"cotizaciones_form\": {\n    \"\
+      name\": \"cotizaciones_form\",\n    \"kind\": \"form\",\n    \"title\": \"Nueva\
+      \ cotización\",\n    \"table\": \"cotizaciones\",\n    \"table_label\": \"Cotizaciones\"\
+      ,\n    \"fields\": [\n      {\"name\": \"cliente\", \"label\": \"Cliente\",\
+      \ \"type\": \"ref\", \"widget\": \"ref-picker\", \"required\": true, \"ref_table\"\
+      : \"clientes\", \"ref_label_field\": \"nombre\"},\n      {\"name\": \"fecha\"\
+      , \"label\": \"Fecha\", \"type\": \"date\", \"widget\": \"date\", \"required\"\
+      : true},\n      {\"name\": \"notas\", \"label\": \"Notas\", \"type\": \"text\"\
+      , \"widget\": \"text\", \"required\": false},\n      {\"name\": \"estado\",\
+      \ \"label\": \"Estado\", \"type\": \"select\", \"widget\": \"select\", \"required\"\
+      : true, \"options\": [\"borrador\", \"enviada\", \"aceptada\"]}\n    ],\n  \
+      \  \"totals\": [\n      {\"name\": \"subtotal\", \"label\": \"Subtotal\", \"\
+      type\": \"money\"},\n      {\"name\": \"iva\", \"label\": \"IVA (16 %)\", \"\
+      type\": \"money\"},\n      {\"name\": \"total\", \"label\": \"Total\", \"type\"\
+      : \"money\"}\n    ],\n    \"subforms\": [\n      {\n        \"table\": \"partidas\"\
+      ,\n        \"label\": \"Partidas\",\n        \"ref_field\": \"cotizacion\",\n\
+      \        \"fields\": [\n          {\"name\": \"producto\", \"label\": \"Producto\"\
+      , \"type\": \"ref\", \"widget\": \"ref-picker\", \"required\": true, \"ref_table\"\
+      : \"productos\", \"ref_label_field\": \"nombre\"},\n          {\"name\": \"\
+      cantidad\", \"label\": \"Cantidad\", \"type\": \"number\", \"widget\": \"number\"\
+      , \"required\": true},\n          {\"name\": \"precio_unitario\", \"label\"\
+      : \"Precio unitario\", \"type\": \"money\", \"widget\": \"money\", \"required\"\
+      : true}\n        ],\n        \"totals\": [\n          {\"name\": \"total\",\
+      \ \"label\": \"Importe\", \"type\": \"money\"}\n        ]\n      }\n    ],\n\
+      \    \"submit_label\": \"Guardar\"\n  },\n  \"cotizaciones_detail\": {\n   \
+      \ \"name\": \"cotizaciones_detail\",\n    \"kind\": \"detail\",\n    \"title\"\
+      : \"Detalle de cotización\",\n    \"table\": \"cotizaciones\",\n    \"table_label\"\
+      : \"Cotizaciones\",\n    \"sections\": [\n     "
+  duration_min: 3.6
 - id: T040
   title: 'replace/evaluator.py: factibilidad de reemplazar un SaaS por mini-app'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
