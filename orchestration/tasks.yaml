@@ -4630,11 +4630,22 @@ tasks:
   agents: []
   tier: heavy
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: genaro-claude
+  branch: task/T042
+  claimed_at: '2026-12-11T05:55:19+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 10.218
+    tier: heavy
+    kind: backend
+    reasons:
+    - unlocks 7 (+9.0)
+    - backend is a strength (+2.5)
+    - heavy task for cost 4 agent (-0.5)
+    - history on backend (+0.0)
 - id: T043
   title: 'host/app.py: bond-host, API que aloja mini-apps (spec, CRUD, edit) con token
     de servicio'
