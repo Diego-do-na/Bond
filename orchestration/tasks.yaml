@@ -11234,6 +11234,70 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T102
+  title: 'Shell v2: barra lateral estrecha, 5 secciones, ruteo por hash, periodo global,
+    bordes rectos'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. Frontend: React 18 + TS + CSS Modules, tokens de web/src/globals.css,
+    componentes de web/src/components/ui y web/src/components/charts. Bordes rectos
+    (radius 0; solo orbes y puntos de estado son círculos). Modo oscuro por defecto
+    y claro, contraste AA. Texto en español de México. Datos SOLO vía web/src/api/v2
+    (con VITE_BOND_MOCK=1 usa el mock; la pantalla debe verse completa con el mock).
+    Cada pantalla implementa sus 5 estados: vacío útil, cargando (con presencia del
+    agente), con datos, error con reintento y éxito. Respeta prefers-reduced-motion.
+    (a) BUILD — Rehaz App.tsx/App.module.css sobre lo que ya hay en main (rama feat/web-redesign
+    fusionada): barra lateral 200 px / 56 px colapsada (botón y auto bajo 1024 px;
+    preferencia guardada con try/catch), secciones Inicio · Fugas · Dinero · Apps
+    · Agentes con contador en Fugas, logo reservado arriba (BondMark), pie con estado
+    ''Esta compu: local · dry · N tachados'', Buscar ⌘K (abre un evento que otra tarea
+    atiende) y modo noche/claro (oscuro por defecto). Barra superior: selector de
+    periodo Mes/Trimestre/Año con flechas ← → y etiqueta (''T4 2026''), campana con
+    contador de propuestas, indicador IA local / modo avión, hueco para controles
+    de presentación. web/src/router.ts (hash, con parámetros: #/fugas/:id, #/apps/:id,
+    #/agentes/:tab, #/dinero/:tab, #/inicio/c/:conversationId). web/src/store/period.ts
+    (zustand). globals.css y theme.ts: tokens v2 (radius 0 global, verdes y grises
+    para oscuro y claro, degradado de fondo, vidrio con borde 1 px, sombras mínimas,
+    escala de espacio y tipografía). Crea los puntos de entrada de cada pantalla como
+    stubs que otras tareas reemplazan (NO los implementes): screens/home/HomeScreen.tsx,
+    screens/fugas/FugasScreen.tsx, screens/dinero/DineroScreen.tsx, screens/apps/AppsScreen.tsx,
+    screens/agentes/index.tsx (con pestañas Equipo, Actividad, Crear agente, Permisos
+    y privacidad, Conectar que importan stubs team/TeamTab.tsx, activity/ActivityTab.tsx,
+    create/CreateTab.tsx, privacy/PrivacyTab.tsx, connect/ConnectTab.tsx). El flujo
+    viejo de 7 pasos deja de ser la navegación; mantén store/run.ts para lanzar análisis.
+    Actualiza App.test.tsx (navegación, colapso, periodo, tema). (b) VERIFY — npm
+    --prefix web run test -- <tus archivos de prueba> pasa; npm --prefix web run build
+    pasa (tsc sin errores); revisa con VITE_BOND_MOCK=1 npm --prefix web run dev en
+    modo oscuro y claro, a 1440 px y a 900 px. App.test.tsx y a11y.test.tsx pasan.
+    (c) DOCS — web/README.md: estructura v2 de carpetas, ruteo y cómo usar el mock.'
+  scope:
+  - web/src/App.tsx
+  - web/src/App.module.css
+  - web/src/App.test.tsx
+  - web/src/main.tsx
+  - web/src/globals.css
+  - web/src/theme.ts
+  - web/src/router.ts
+  - web/src/store/period.ts
+  - web/src/screens/home/
+  - web/src/screens/fugas/
+  - web/src/screens/dinero/
+  - web/src/screens/apps/
+  - web/src/screens/agentes/
+  - web/README.md
+  depends_on:
+  - T077
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
