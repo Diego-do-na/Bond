@@ -1,0 +1,82 @@
+.screen {
+  box-sizing: border-box;
+  margin: 0 auto;
+  max-width: 960px;
+  padding: 8px 20px 32px;
+  width: 100%;
+}
+
+.header {
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  color: #047857;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin: 0 0 8px;
+  text-transform: uppercase;
+}
+
+.header h2 {
+  color: #0f172a;
+  font-size: clamp(28px, 6vw, 40px);
+  line-height: 1.2;
+  margin: 0;
+}
+
+.description {
+  color: #475569;
+  font-size: 16px;
+  margin: 12px 0 0;
+}
+
+.metrics {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 132px;
+}
+
+.metricLabel {
+  color: #475569;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.metricValue {
+  color: #0f172a;
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.metricDetail {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.privacyNote {
+  color: #475569;
+  margin-top: 20px;
+}
+
+.actions {
+  margin-top: 24px;
+}
+
+@media (min-width: 640px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .actions button {
+    width: auto;
+  }
+}
