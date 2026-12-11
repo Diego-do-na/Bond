@@ -1037,3 +1037,31 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T033
+  title: 'leaks/explain.py: una frase clara por fuga con LLM (entrada tachada) y plantilla
+    de respaldo'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa explain(leak, *, run_id) -> str: en live llama llm.complete(tier=''light'',
+    already_redacted=True) con prompt en español que pide UNA frase de ≤25 palabras,
+    sin cifras inventadas (solo las que van en el prompt), tono directo; en dry o
+    error devuelve la plantilla por kind (reutiliza leak.summary). Nunca manda transacciones
+    completas, solo merchant, montos y fechas. (b) VERIFY — pytest tests/test_leaks_explain.py
+    -q (escríbelo: en dry devuelve summary; prompt construido no contiene descripciones
+    de transacciones). (c) DOCS — Docstring con el prompt exacto.'
+  scope:
+  - src/bond/leaks/explain.py
+  - tests/test_leaks_explain.py
+  depends_on:
+  - T007
+  - T004
+  test_paths:
+  - tests/test_leaks_explain.py
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
