@@ -11411,6 +11411,43 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T106
+  title: '''¿Cómo lo calculé?'' y ''¿De dónde sale?'': explicaciones en 3 niveles
+    y traza'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. Frontend: React 18 + TS + CSS Modules, tokens de web/src/globals.css,
+    componentes de web/src/components/ui y web/src/components/charts. Bordes rectos
+    (radius 0; solo orbes y puntos de estado son círculos). Modo oscuro por defecto
+    y claro, contraste AA. Texto en español de México. Datos SOLO vía web/src/api/v2
+    (con VITE_BOND_MOCK=1 usa el mock; la pantalla debe verse completa con el mock).
+    Cada pantalla implementa sus 5 estados: vacío útil, cargando (con presencia del
+    agente), con datos, error con reintento y éxito. Respeta prefers-reduced-motion.
+    (a) BUILD — web/src/components/Explain/: <Explain explain /> plegable (línea corta
+    siempre visible, detalle al abrir, ''Ver traza'' muestra los pasos con herramienta,
+    entrada, resultado y ms y abre la traza como JSON en CodePanel); <TraceLink txRefs>
+    que convierte una cifra en enlace con popover de los movimientos que la forman
+    ([N mov.]); <AgentSteps steps live /> lista de pasos en vivo con presencia del
+    agente para usar mientras llega un SSE. (b) VERIFY — npm --prefix web run test
+    -- <tus archivos de prueba> pasa; npm --prefix web run build pasa (tsc sin errores);
+    revisa con VITE_BOND_MOCK=1 npm --prefix web run dev en modo oscuro y claro, a
+    1440 px y a 900 px. Explain.test.tsx. (c) DOCS — Comentario de cabecera.'
+  scope:
+  - web/src/components/Explain/
+  depends_on:
+  - T103
+  - T105
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
