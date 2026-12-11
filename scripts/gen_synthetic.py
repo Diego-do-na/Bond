@@ -51,6 +51,33 @@ VARIABLE = [
     ("OXXO", 35, 260),
 ]
 
+# --- v2 additions (docs/spec-v2.md section 7). They use their own RNG so the v1 stream is untouched.
+V2_SEED_SALT = "v2"
+ALEGRA = ("ALEGRA SUSCRIPCION", 6, "699.00")  # concept, day, monthly amount
+APPLE_MUSIC = ("APPLE MUSIC", 10, "129.00")
+DUOLINGO_TRIAL = ("DUOLINGO PLUS", 9, "1.00")  # trial charge in month 1, day 9
+DUOLINGO_PRICE = "229.00"  # 14 days later, then monthly on that day
+DUOLINGO_TRIAL_DAYS = 14
+AWS_MONTHS = (4, 5, 6)  # 1-based
+AWS_DAY = 12
+AWS_USD = "12.40"
+AWS_CHARGES = {4: "214.52", 5: "216.38", 6: "218.24"}  # MXN for USD 12.40 at a drifting rate
+FX_FEE = "8.90"
+PAYROLL_V2 = ("NOMINA ACME SA", "18500.00")  # days 15 and last of every month
+FREELANCE = {2: (10, "8500.00"), 5: (21, "12300.00")}  # 1-based month -> (day, amount)
+FREELANCE_CONCEPT = "SPEI RECIBIDO CLIENTE"
+CFE_BILLS = {2: "478.20", 4: "484.70", 6: "1350.00"}  # bimonthly receipt; month 6 is the anomaly
+CFE_DAY = 18
+# (concept, how many per month, min, max)
+V2_VARIABLE = [
+    ("STARBUCKS", 2, 45, 140),
+    ("DOMINOS PIZZA", 1, 180, 420),
+    ("FARMACIA GUADALAJARA", 2, 90, 650),
+    ("UBER TRIP", 2, 60, 220),
+    ("CHEDRAUI", 1, 300, 1100),
+    ("LA COMER", 1, 250, 900),
+]
+
 # (month index, day, concept, charge, credit, {pii type: value})
 PII_ROWS = [
     (0, 9, "SPEI A MARIA GOMEZ RUIZ CLABE 012180001234567897", "1850.00", None,
@@ -93,7 +120,35 @@ def variable_rows(rng: random.Random, last_day: int, used: set[Decimal]) -> list
     return rows
 
 
-def month_rows(index: int, months: int, last_day: int, rng: random.Random, used: set[Decimal]) -> list[tuple]:
+def v2_rows(number: int, last_day: int, rng: random.Random, used: set[Decimal]) -> list[tuple]:
+    """v2 rows of one month (1-based `number`) as (day, concept, charge, credit)."""
+    rows: list[tuple] = [(day, PAYROLL_V2[0], None, Decimal(PAYROLL_V2[1])) for day in (15, last_day)]
+    rows.append((ALEGRA[1], ALEGRA[0], Decimal(ALEGRA[2]), None))
+    rows.append((APPLE_MUSIC[1], APPLE_MUSIC[0], Decimal(APPLE_MUSIC[2]), None))
+    if number == 1:
+        rows.append((DUOLINGO_TRIAL[1], DUOLINGO_TRIAL[0], Decimal(DUOLINGO_TRIAL[2]), None))
+    rows.append((DUOLINGO_TRIAL[1] + DUOLINGO_TRIAL_DAYS, DUOLINGO_TRIAL[0], Decimal(DUOLINGO_PRICE), None))
+    if number in AWS_MONTHS:
+        rows.append((AWS_DAY, f"AWS EMEA USD {AWS_USD}", Decimal(AWS_CHARGES[number]), None))
+        rows.append((AWS_DAY, "COMISION POR CONVERSION DIVISAS", Decimal(FX_FEE), None))
+    if number in FREELANCE:
+        day, amount = FREELANCE[number]
+        rows.append((day, FREELANCE_CONCEPT, None, Decimal(amount)))
+    if number in CFE_BILLS:
+        rows.append((CFE_DAY, "CFE SUMINISTRADOR", Decimal(CFE_BILLS[number]), None))
+    for concept, times, low, high in V2_VARIABLE:
+        for _ in range(times):
+            while True:  # unique amounts with cents, so no accidental duplicates
+                amount = Decimal(rng.randint(low * 100, high * 100)) / 100
+                if amount not in used and amount % 1 != 0:
+                    break
+            used.add(amount)
+            rows.append((rng.randint(1, last_day), concept, amount, None))
+    return rows
+
+
+def month_rows(index: int, months: int, last_day: int, rng: random.Random, used: set[Decimal],
+               rng_v2: random.Random | None = None) -> list[tuple]:
     """Rows of one month as (day, concept, charge, credit)."""
     number = index + 1
     rows: list[tuple] = [(day, "NOMINA QUINCENAL", None, PAYROLL) for day in (15, last_day)]
@@ -114,6 +169,8 @@ def month_rows(index: int, months: int, last_day: int, rng: random.Random, used:
         if pii_month % months == index:
             rows.append((day, concept, Decimal(charge) if charge else None, Decimal(credit) if credit else None))
     rows += variable_rows(rng, last_day, used)
+    if rng_v2 is not None:
+        rows += v2_rows(number, last_day, rng_v2, used)
     return sorted(rows, key=lambda row: row[0])  # stable: ties keep insertion order
 
 
@@ -148,6 +205,64 @@ def expected_leaks(months: int) -> list[dict]:
     return leaks
 
 
+def expected_v2(months: int, start: str, rows_by_file: dict[str, list[tuple]]) -> dict:
+    """Expectations for the v2 plants, derived from the same constants that generate the rows."""
+    cents = Decimal("0.01")
+    ym = {n: f"{y}-{m:02d}" for n, (y, m) in enumerate(month_list(start, months), start=1)}
+
+    def day(n: int, d: int) -> str:
+        return f"{ym[n]}-{d:02d}"
+
+    leaks = [
+        leak("ghost_subscription", "Alegra", ALEGRA[2], category="software", replaceable_family="cotizaciones"),
+        leak("free_trial_converted", "Duolingo", DUOLINGO_PRICE, trial_amount=DUOLINGO_TRIAL[2],
+             trial_date=day(1, DUOLINGO_TRIAL[1]), converted_date=day(1, DUOLINGO_TRIAL[1] + DUOLINGO_TRIAL_DAYS)),
+        leak("overlapping_service", "Apple Music", APPLE_MUSIC[2], category="music",
+             overlaps_with=["Spotify", "Apple Music"]),
+    ]
+    aws = [n for n in AWS_MONTHS if n in ym]
+    if aws:
+        total = Decimal(FX_FEE) * len(aws)
+        leaks.append(leak("fx_fee", "AWS", str((total / months).quantize(cents, ROUND_HALF_UP)),
+                          str((total * 12 / months).quantize(cents, ROUND_HALF_UP)),
+                          fee_each=FX_FEE, occurrences=len(aws), usd_amount=AWS_USD,
+                          dates=[day(n, AWS_DAY) for n in aws]))
+
+    def total_of(rows: list[tuple], concept: str | None = None) -> str:
+        return f"{sum((r[3] for r in rows if r[3] and (concept is None or r[1] == concept)), Decimal('0.00')):.2f}"
+
+    income = {
+        name[:7]: {
+            "nomina_acme": total_of(rows, PAYROLL_V2[0]),
+            "nomina_quincenal": total_of(rows, "NOMINA QUINCENAL"),
+            "freelance": total_of(rows, FREELANCE_CONCEPT),
+            "total_credits": total_of(rows),
+        }
+        for name, rows in rows_by_file.items()
+    }
+    out = {
+        "leaks": leaks,
+        "rule_candidates": [
+            leak("ghost_subscription", "Duolingo", DUOLINGO_PRICE),
+            leak("ghost_subscription", "Apple Music", APPLE_MUSIC[2]),
+        ] if months >= 3 else [],
+        "income_per_month": income,
+        "freelance": [{"date": day(n, d), "amount": a} for n, (d, a) in sorted(FREELANCE.items()) if n in ym],
+        "payroll": {"concept": PAYROLL_V2[0], "amount": PAYROLL_V2[1], "days": "15 and last day of the month"},
+        "music_services": {"active": ["Spotify", "Apple Music"], "duplicate": "Apple Music"},
+    }
+    bills = [n for n in sorted(CFE_BILLS) if n in ym]
+    if len(bills) == len(CFE_BILLS):
+        normal = [Decimal(CFE_BILLS[n]) for n in bills[:-1]]
+        out["anomaly"] = {
+            "merchant": "CFE", "kind": "spike", "date": day(bills[-1], CFE_DAY),
+            "amount": CFE_BILLS[bills[-1]],
+            "typical": str((sum(normal) / len(normal)).quantize(cents, ROUND_HALF_UP)),
+            "previous": [{"date": day(n, CFE_DAY), "amount": CFE_BILLS[n]} for n in bills[:-1]],
+        }
+    return out
+
+
 def rule_candidates(months: int) -> list[dict]:
     """Optional services not planted as ghosts that the SPEC 5.4 rule also matches."""
     if months < 3:
@@ -169,14 +284,17 @@ def generate(out: Path, months: int = 6, seed: int = 42, start: str = "2026-06")
     if months < 1:
         raise ValueError("months must be at least 1")
     rng = random.Random(seed)
+    rng_v2 = random.Random(f"{seed}:{V2_SEED_SALT}")
+    rows_by_file: dict[str, list[tuple]] = {}
     out.mkdir(parents=True, exist_ok=True)
     balance = OPENING_BALANCE
     used: set[Decimal] = set()
     counts, charges, credits = {}, {}, {}
     for index, (year, month) in enumerate(month_list(start, months)):
         last_day = calendar.monthrange(year, month)[1]
-        rows = month_rows(index, months, last_day, rng, used)
+        rows = month_rows(index, months, last_day, rng, used, rng_v2)
         name = f"{year}-{month:02d}.csv"
+        rows_by_file[name] = rows
         with (out / name).open("w", encoding="utf-8", newline="") as handle:
             writer = csv.writer(handle, lineterminator="\n")
             writer.writerows(HEADER_ROWS)
@@ -211,6 +329,7 @@ def generate(out: Path, months: int = 6, seed: int = 42, start: str = "2026-06")
         "rule_candidates": rule_candidates(months),
         "pii": {kind: len(values) for kind, values in pii_values.items()},
         "pii_values": pii_values,
+        "expected_v2": expected_v2(months, start, rows_by_file),
     }
     text = json.dumps(expected, indent=2, ensure_ascii=False) + "\n"
     (out / "expected.json").write_text(text, encoding="utf-8", newline="\n")

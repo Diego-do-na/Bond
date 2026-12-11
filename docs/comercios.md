@@ -10,6 +10,7 @@ Catálogo de `src/bond/ingest/merchants.py`. No distingue mayúsculas y gana el 
 | HBO Max | `streaming` | `HBO MAX` |
 | Amazon Prime | `streaming` | `AMAZON PRIME` |
 | YouTube Premium | `streaming` | `GOOGLE *YOUTUBEPREMIUM` |
+| Apple Music | `streaming` | `APPLE MUSIC` |
 | iCloud | `software` | `APPLE.COM/BILL ICLOUD` |
 | Apple | `software` | `APPLE.COM/BILL` |
 | Microsoft 365 | `software` | `MICROSOFT*365 PERSONAL` |
@@ -31,13 +32,15 @@ Catálogo de `src/bond/ingest/merchants.py`. No distingue mayúsculas y gana el 
 | Alegra | `software` | `ALEGRA SUSCRIPCION` |
 | Bind | `software` | `BIND ERP` |
 | Contpaqi | `software` | `CONTPAQI NUBE` |
+| Duolingo | `software` | `DUOLINGO PLUS` |
+| AWS | `software` | `AWS EMEA USD 12.40` |
 | Telcel | `telecom` | `TELCEL RECARGA` |
 | AT&T | `telecom` | `AT&T PAGO` |
 | Telmex | `telecom` | `TELMEX RECIBO` |
 | Totalplay | `telecom` | `TOTALPLAY` |
 | Izzi | `telecom` | `IZZI TELECOM` |
 | Megacable | `telecom` | `MEGACABLE` |
-| CFE | `utilities` | `CFE SUMINISTRO` |
+| CFE | `utilities` | `CFE SUMINISTRO`, `CFE SUMINISTRADOR` |
 | Smart Fit | `gym` | `SMART FIT ANUALIDAD` |
 | Sports World | `gym` | `SPORTS WORLD MENSUALIDAD` |
 | Uber One | `delivery` | `UBER ONE` |
@@ -59,14 +62,18 @@ Catálogo de `src/bond/ingest/merchants.py`. No distingue mayúsculas y gana el 
 | La Comer | `groceries` | `LA COMER` |
 | Costco | `groceries` | `COSTCO` |
 | OXXO | `groceries` | `OXXO TIENDA` |
-| Nómina | `payroll` | `PAGO DE NOMINA` |
+| Starbucks | `food` | `STARBUCKS` |
+| Domino's | `food` | `DOMINOS PIZZA` |
+| Farmacia | `health` | `FARMACIA GUADALAJARA` |
+| Nómina | `payroll` | `PAGO DE NOMINA`, `NOMINA ACME SA` |
+| SPEI recibido | `income` | `SPEI RECIBIDO CLIENTE` |
 | Comisión bancaria | `bank_fee` | `COMISION MANEJO DE CUENTA`, `ANUALIDAD TARJETA ORO`, `INTERESES MORATORIOS`, `COMISION POR DISPOSICION` |
 
 Lo que no coincide queda sin comercio y con categoría `other`.
 
 ## Categorías
 
-`streaming`, `telecom`, `gym`, `software`, `transport`, `delivery`, `utilities`, `marketplace`, `bank_fee`, `payroll`, `groceries`, `fuel`, `other`.
+`streaming`, `telecom`, `gym`, `software`, `transport`, `delivery`, `utilities`, `marketplace`, `bank_fee`, `payroll`, `groceries`, `fuel`, `food`, `health`, `income`, `other`.
 
 Son servicios de uso opcional (`OPTIONAL_CATEGORIES`): `streaming`, `gym`, `software`, `delivery`.
 
