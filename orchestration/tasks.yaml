@@ -3481,11 +3481,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T040
   claimed_at: '2026-12-11T05:25:27+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:27:47+00:00'
   agent: claude
   route:
     mode: router
@@ -3496,6 +3496,100 @@ tasks:
     - unlocks 12 (+11.1)
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - src/bond/replace/evaluator.py
+    - tests/test_replace_evaluator.py
+    commits:
+    - 'feat(replace): add SaaS replacement feasibility evaluator'
+    notes: '# T040: replace/evaluator.py
+
+
+      ## Built (`bond.replace.evaluator`)
+
+      - `Feasibility(replaceable: bool, family: str | None, reason_es: str, confidence:
+      float 0..1)`; all four fields required.
+
+      - `evaluate(leak: Leak, *, run_id: str | None = None) -> Feasibility` (sync;
+      use `asyncio.to_thread` from async code).
+
+      - `FAMILIES` and `NOT_REPLACEABLE`: dict of name -> compiled regex. Family keys:
+      cotizaciones, agenda, inventario, crm, facturacion_simple, formularios.
+
+
+      ## Decisions
+
+      - Category = `leak.details["category"]`, falling back to `merchants.classify(leak.merchant)`.
+
+      - NOT_REPLACEABLE wins; then any category other than software/other is a no;
+      then FAMILIES.
+
+      - Only unknown merchants with category `software` reach the LLM; dry, `LLMError`
+      or invalid answer -> not replaceable.
+
+
+      ## Pending
+
+      - `leaks/ghost.py` (T022) should set `details["category"]`; `agents/policy.py`
+      expects it too.
+
+      - `tests/test_agents_policy.py` not run: `bond.agents.policy` does not exist
+      yet.
+
+      - Live LLM path tested only with a fake.
+
+
+      ## Lessons
+
+      - There is no `.venv` inside task worktrees; `python3 -m pytest <file> -q` works
+      from the worktree root.
+
+      - The Bash permission check rejects heredocs containing braces and quotes; create
+      files with the Write tool.'
+    card: '```
+
+      INTERFACE CARD: T040 `bond.replace.evaluator` (src/bond/replace/evaluator.py)
+
+      Model: `Feasibility(replaceable: bool, family: str | None, reason_es: str, confidence:
+      float 0..1)`; all four fields required.
+
+      Entry: `evaluate(leak: Leak, *, run_id: str | None = None) -> Feasibility`.
+      Sync; from async code use `asyncio.to_thread`.
+
+      Data: `FAMILIES` and `NOT_REPLACEABLE` are dicts of name -> compiled regex.
+      Family keys: cotizaciones, agenda, inventario, crm, facturacion_simple, formularios.
+
+      Category: `leak.details["category"]`, falling back to `merchants.classify(leak.merchant)`.
+
+      Order: NOT_REPLACEABLE wins; then any category other than software/other is
+      not replaceable; then FAMILIES. Rule matches never call the model.
+
+      LLM: only unknown merchants with category `software` call `llm.complete(tier=''light'',
+      json_schema=Feasibility, already_redacted=True)`. Dry mode, `LLMError`, or an
+      invalid answer -> replaceable=False.
+
+      Examples: Alegra -> cotizaciones; QuickBooks, Contpaqi, Shopify, Google Workspace,
+      Netflix (streaming) -> not replaceable.
+
+      Tests: `python3 -m pytest tests/test_replace_evaluator.py -q` from the worktree
+      root (there is no .venv in worktrees).
+
+      Caution: `leaks/ghost.py` (T022) must set `details["category"]`; `agents/policy.py`
+      expects it.
+
+      Caution: `bond.agents.policy` does not exist yet, so `tests/test_agents_policy.py`
+      was not run.
+
+      Caution: the live LLM path has only been tested with a fake.
+
+      ```'
+  tokens:
+    input: 20
+    output: 14821
+    cache_read: 566364
+    cache_write: 64984
+    sessions: 1
+  duration_min: 2.3
 - id: T041
   title: 'replace/generator.py: proponer MiniAppSpec con LLM (json_schema) partiendo
     del ejemplo de la familia'
@@ -5286,3 +5380,23 @@ memory:
   - backend
   source: T022
   at: '2026-12-11T05:26:59+00:00'
+- id: M049
+  text: There is no `.venv` inside task worktrees; `python3 -m pytest <file> -q` works
+    from the worktree root.
+  paths:
+  - src/bond/replace/evaluator.py
+  - tests/test_replace_evaluator.py
+  kinds:
+  - backend
+  source: T040
+  at: '2026-12-11T05:27:47+00:00'
+- id: M050
+  text: The Bash permission check rejects heredocs containing braces and quotes; create
+    files with the Write tool.
+  paths:
+  - src/bond/replace/evaluator.py
+  - tests/test_replace_evaluator.py
+  kinds:
+  - backend
+  source: T040
+  at: '2026-12-11T05:27:47+00:00'
