@@ -13,21 +13,21 @@
 
 .header h1 {
   margin: 0;
-  color: #0f172a;
+  color: var(--bond-text);
   font-size: 28px;
   line-height: 1.2;
 }
 
 .eyebrow {
   margin: 0 0 4px;
-  color: #64748b;
+  color: var(--bond-text-muted);
   font-size: 14px;
   font-weight: 600;
 }
 
 .description {
   margin: 8px 0 0;
-  color: #475569;
+  color: var(--bond-text-secondary);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -44,7 +44,7 @@
 }
 
 .summaryValue {
-  color: #047857;
+  color: var(--bond-savings);
   font-size: 28px;
   line-height: 1;
   font-weight: 700;
@@ -53,7 +53,7 @@
 
 .summaryLabel {
   margin-top: 8px;
-  color: #475569;
+  color: var(--bond-text-secondary);
   font-size: 14px;
   font-weight: 600;
 }
@@ -66,7 +66,7 @@
 
 .empty {
   margin: 0;
-  color: #475569;
+  color: var(--bond-text-secondary);
 }
 
 .card {
@@ -84,14 +84,14 @@
 
 .heading h2 {
   margin: 0;
-  color: #0f172a;
+  color: var(--bond-text);
   font-size: 20px;
   line-height: 1.25;
 }
 
 .actionKind {
   margin: 0 0 4px;
-  color: #0369a1;
+  color: var(--bond-savings);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -101,8 +101,8 @@
 .status {
   flex: 0 0 auto;
   border-radius: 9999px;
-  background: #ecfdf5;
-  color: #047857;
+  background: var(--bond-savings-soft);
+  color: var(--bond-savings);
   padding: 5px 9px;
   font-size: 12px;
   font-weight: 700;
@@ -110,7 +110,7 @@
 
 .rationale {
   margin: 0;
-  color: #475569;
+  color: var(--bond-text-secondary);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -119,13 +119,13 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  color: #334155;
+  color: var(--bond-text-secondary);
   font-size: 14px;
   overflow-wrap: anywhere;
 }
 
 .fieldLabel {
-  color: #64748b;
+  color: var(--bond-text-muted);
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
@@ -134,8 +134,8 @@
 
 .notice {
   margin: 4px 0 0;
-  border-left: 3px solid #0284c7;
-  color: #334155;
+  border-left: 3px solid var(--bond-savings);
+  color: var(--bond-text-secondary);
   padding-left: 10px;
   line-height: 1.5;
 }
@@ -144,7 +144,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  color: #334155;
+  color: var(--bond-text-secondary);
   font-size: 14px;
   font-weight: 600;
 }
@@ -153,17 +153,17 @@
   width: 100%;
   max-width: 180px;
   min-height: 44px;
-  border: 1px solid #94a3b8;
+  border: 1px solid var(--bond-border-strong);
   border-radius: 8px;
-  background: #ffffff;
-  color: #0f172a;
+  background: var(--bond-surface);
+  color: var(--bond-text);
   padding: 8px 12px;
   font: inherit;
   letter-spacing: 0.16em;
 }
 
 .last4Label input:focus-visible {
-  outline: 3px solid #38bdf8;
+  outline: 3px solid var(--bond-focus-ring);
   outline-offset: 2px;
 }
 
@@ -175,20 +175,20 @@
 }
 
 .success {
-  color: #047857;
+  color: var(--bond-savings);
   font-weight: 600;
 }
 
 .error {
-  color: #b91c1c;
+  color: var(--bond-danger);
   font-weight: 600;
 }
 
 .emailPreview {
   min-width: 0;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--bond-border);
   border-radius: 10px;
-  background: #f8fafc;
+  background: var(--bond-surface-muted);
   padding: 12px;
 }
 
@@ -196,7 +196,7 @@
 .emailBody,
 .emailEmpty {
   margin: 0;
-  color: #334155;
+  color: var(--bond-text-secondary);
   font-size: 14px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -207,7 +207,7 @@
 }
 
 .emailDetails summary {
-  color: #0369a1;
+  color: var(--bond-savings);
   cursor: pointer;
   font-size: 14px;
   font-weight: 600;
@@ -220,7 +220,7 @@
 
 .emailEmpty {
   margin-top: 8px;
-  color: #64748b;
+  color: var(--bond-text-muted);
 }
 
 @media (min-width: 640px) {

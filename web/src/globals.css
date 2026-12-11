@@ -1,66 +1,117 @@
-/* Bond global styles, design tokens, reset, focus visibility, and reduced motion. */
+/* Bond global styles: design tokens (forest greens and grays, day and night), fonts, reset, focus and reduced motion. */
 
-:root {
-  /* Palette */
-  --bond-bg: #F8FAFC;
+@font-face {
+  font-family: "Geist";
+  src: url("./assets/fonts/geist-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./assets/fonts/GeistMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./assets/fonts/GeistMono-Medium.woff2") format("woff2");
+  font-weight: 500 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lora";
+  src: url("./assets/fonts/lora-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root,
+[data-theme="claro"] {
+  color-scheme: light;
+
+  /* Background: neutral grays with a hint of forest */
+  --bond-bg: #EDEFEE;
+  --bond-bg-2: #E7EAE8;
+  --bond-bg-3: #E1E5E3;
+  --bond-blob-1: #2B4A3C;
+  --bond-blob-2: #C9CFCC;
+
+  /* Sidebar and dark surfaces */
+  --bond-side-a: #0D1713;
+  --bond-side-b: #15261E;
+  --bond-side-c: #22382D;
+  --bond-on-dark: #EDF1EF;
+  --bond-on-dark-2: #B6C1BC;
+
+  /* Glass */
+  --bond-glass-a: rgba(255, 255, 255, 0.91);
+  --bond-glass-b: rgba(255, 255, 255, 0.77);
+  --bond-glass-hi: rgba(255, 255, 255, 1);
+
   --bond-surface: #FFFFFF;
-  --bond-surface-muted: #F1F5F9;
-  --bond-border: #E2E8F0;
-  --bond-border-strong: #CBD5E1;
+  --bond-surface-muted: #F2F4F3;
+  --bond-border: #DFE3E1;
+  --bond-border-strong: #C9CFCC;
 
-  --bond-text: #0F172A;
-  --bond-text-secondary: #475569;
-  --bond-text-muted: #64748B;
+  --bond-text: #111815;
+  --bond-text-secondary: #3B4540;
+  --bond-text-muted: #58625D;
   --bond-text-inverse: #FFFFFF;
 
-  /* Savings (green) */
-  --bond-savings: #047857;
-  --bond-savings-hover: #065F46;
-  --bond-savings-soft: #ECFDF5;
-  --bond-savings-border: #A7F3D0;
-  --bond-savings-text: #065F46;
+  /* Forest: savings and the primary action */
+  --bond-savings: #234A39;
+  --bond-savings-hover: #1A3A2C;
+  --bond-savings-soft: #E6EDEA;
+  --bond-savings-border: #B9CBC2;
+  --bond-savings-text: #1F4233;
 
-  /* Attention (amber) */
-  --bond-attention: #B45309;
-  --bond-attention-hover: #92400E;
-  --bond-attention-soft: #FFFBEB;
-  --bond-attention-border: #FDE68A;
-  --bond-attention-text: #92400E;
+  /* Attention: ghost subscriptions, waiting for approval */
+  --bond-attention: #7A5410;
+  --bond-attention-hover: #5F410C;
+  --bond-attention-soft: #F7F0E1;
+  --bond-attention-border: #E3CFA2;
+  --bond-attention-text: #6A490E;
 
-  /* Danger (red) */
-  --bond-danger: #B91C1C;
-  --bond-danger-hover: #991B1B;
-  --bond-danger-soft: #FEF2F2;
-  --bond-danger-border: #FECACA;
-  --bond-danger-text: #991B1B;
+  /* Danger: duplicate charges, errors */
+  --bond-danger: #8F2F27;
+  --bond-danger-hover: #74251F;
+  --bond-danger-soft: #F6E6E4;
+  --bond-danger-border: #E2B8B3;
+  --bond-danger-text: #7A271F;
 
-  /* Info (blue) */
-  --bond-info: #1D4ED8;
-  --bond-info-soft: #EFF6FF;
-  --bond-info-border: #BFDBFE;
-  --bond-info-text: #1E40AF;
+  /* Info: price increases */
+  --bond-info: #2D5670;
+  --bond-info-soft: #E5EDF2;
+  --bond-info-border: #B5C9D6;
+  --bond-info-text: #284C63;
 
-  --bond-focus-ring: #047857;
+  --bond-focus-ring: #234A39;
+
+  /* Shadows */
+  --bond-shadow-sm: 0 1px 2px rgba(16, 24, 20, 0.06);
+  --bond-shadow-md: 0 14px 36px rgba(16, 24, 20, 0.12), inset 0 1px 0 rgba(255, 255, 255, 1);
+  --bond-shadow-lg: 0 30px 80px rgba(16, 24, 20, 0.2);
 
   /* Typography */
-  --bond-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --bond-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-  --bond-text-sm: 14px;
-  --bond-text-base: 16px;
-  --bond-text-lg: 20px;
-  --bond-text-xl: 28px;
-  --bond-text-xxl: 40px;
+  --bond-font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --bond-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --bond-font-serif: "Lora", Georgia, serif;
+  --bond-text-sm: 13px;
+  --bond-text-base: 14px;
+  --bond-text-lg: 18px;
+  --bond-text-xl: 26px;
+  --bond-text-xxl: 36px;
 
   /* Radii */
-  --bond-radius-sm: 8px;
-  --bond-radius: 12px;
+  --bond-radius-sm: 5px;
+  --bond-radius: 8px;
   --bond-radius-lg: 16px;
   --bond-radius-pill: 9999px;
 
-  /* Shadows */
-  --bond-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --bond-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-  --bond-shadow-lg: 0 10px 24px rgba(15, 23, 42, 0.12);
+  /* Blur */
+  --bond-blur-sm: 8px;
+  --bond-blur-md: 14px;
+  --bond-blur-lg: 24px;
 
   /* Spacing: 4-8-16-24-32 */
   --bond-space-4: 4px;
@@ -68,6 +119,63 @@
   --bond-space-16: 16px;
   --bond-space-24: 24px;
   --bond-space-32: 32px;
+}
+
+[data-theme="noche"] {
+  color-scheme: dark;
+
+  --bond-bg: #0B0E0D;
+  --bond-bg-2: #0F1312;
+  --bond-bg-3: #111614;
+  --bond-blob-1: #1D3A2E;
+  --bond-blob-2: #1C2421;
+
+  --bond-side-a: #070B09;
+  --bond-side-b: #0E1813;
+  --bond-side-c: #17281F;
+
+  --bond-glass-a: rgba(23, 28, 26, 0.91);
+  --bond-glass-b: rgba(19, 24, 22, 0.84);
+  --bond-glass-hi: rgba(255, 255, 255, 0.08);
+
+  --bond-surface: #171C1A;
+  --bond-surface-muted: #121614;
+  --bond-border: #2A312E;
+  --bond-border-strong: #3A423E;
+
+  --bond-text: #E9EDEB;
+  --bond-text-secondary: #B3BCB7;
+  --bond-text-muted: #8E9893;
+  --bond-text-inverse: #0B1410;
+
+  --bond-savings: #8FB5A0;
+  --bond-savings-hover: #A5C4B3;
+  --bond-savings-soft: #1A2620;
+  --bond-savings-border: #34493E;
+  --bond-savings-text: #A9C9B8;
+
+  --bond-attention: #D9B26A;
+  --bond-attention-hover: #E4C285;
+  --bond-attention-soft: #2A2316;
+  --bond-attention-border: #5A4826;
+  --bond-attention-text: #E0C088;
+
+  --bond-danger: #E5928A;
+  --bond-danger-hover: #EDA9A2;
+  --bond-danger-soft: #2C1A18;
+  --bond-danger-border: #5D3531;
+  --bond-danger-text: #EBA59E;
+
+  --bond-info: #93B9D2;
+  --bond-info-soft: #17222A;
+  --bond-info-border: #34495A;
+  --bond-info-text: #A8C8DD;
+
+  --bond-focus-ring: #8FB5A0;
+
+  --bond-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --bond-shadow-md: 0 18px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --bond-shadow-lg: 0 30px 80px rgba(0, 0, 0, 0.65);
 }
 
 /* Modern reset */
@@ -89,9 +197,10 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: var(--bond-bg);
+  background: linear-gradient(125deg, var(--bond-bg) 0%, var(--bond-bg-2) 55%, var(--bond-bg-3) 100%) fixed;
   color: var(--bond-text);
   font-family: var(--bond-font-sans);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

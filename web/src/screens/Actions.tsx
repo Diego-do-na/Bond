@@ -5,7 +5,7 @@
 import type { StoreApi, UseBoundStore } from "zustand";
 import type { Action } from "../api";
 import { ActionCard } from "../components/ActionCard";
-import { Card, StepIndicator } from "../components/ui";
+import { Card } from "../components/ui";
 import { useRunStore, type RunStore } from "../store/run";
 import styles from "./Actions.module.css";
 
@@ -14,7 +14,6 @@ export interface ActionsProps {
 }
 
 export function Actions({ store = useRunStore }: ActionsProps) {
-  const step = store((state) => state.step);
   const actions = store((state) => state.actions);
   const report = store((state) => state.report);
   const confirmAction = store((state) => state.confirmAction);
@@ -46,8 +45,6 @@ export function Actions({ store = useRunStore }: ActionsProps) {
 
   return (
     <main className={styles.screen}>
-      <StepIndicator currentStep={step} onStepClick={() => undefined} />
-
       <header className={styles.header}>
         <div>
           <p className={styles.eyebrow}>Decisiones del coordinador</p>

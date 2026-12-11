@@ -9,7 +9,8 @@ import type { StoreApi, UseBoundStore } from "zustand";
 import type { AgentEvent, AgentName } from "../api/types";
 import { AgentColumn } from "../components/AgentColumn";
 import { DecisionTimeline } from "../components/DecisionTimeline";
-import { Button, Card, StepIndicator } from "../components/ui";
+import { AgentPresence } from "../components/AgentPresence";
+import { Button, Card } from "../components/ui";
 import {
   selectCoordinatorDecisions,
   useRunStore,
@@ -111,7 +112,6 @@ export function AgentsLive({
   store = useRunStore,
   onViewReport,
 }: AgentsLiveProps) {
-  const step = store((state) => state.step);
   const events = store((state) => state.events);
   const status = store((state) => state.status);
   const goToStep = store((state) => state.goToStep);
@@ -131,7 +131,6 @@ export function AgentsLive({
 
   return (
     <main className={styles.screen}>
-      <StepIndicator currentStep={step} onStepClick={() => undefined} />
       <header className={styles.header}>
         <div>
           <p className={styles.eyebrow}>Análisis en vivo</p>
@@ -140,15 +139,20 @@ export function AgentsLive({
             El equipo revisa tus movimientos y prepara las mejores acciones.
           </p>
         </div>
-        <span
-          className={`${styles.statusBadge} ${coordinatorFinished ? styles.statusDone : ""}`}
-          role="status"
-        >
-          <span className={styles.statusDot} aria-hidden="true" />
-          {coordinatorFinished || status === "completed"
-            ? "Análisis completo"
-            : "En proceso"}
-        </span>
+        <AgentPresence
+          state={coordinatorFinished || status === "completed" ? "done" : "working"}
+          size={32}
+          label={
+            coordinatorFinished || status === "completed"
+              ? "Análisis completo"
+              : "En proceso"
+          }
+          detail={
+            coordinatorFinished || status === "completed"
+              ? "Nada se envía sin tu confirmación"
+              : "El coordinador está decidiendo"
+          }
+        />
       </header>
 
       <Card padding="md" className={styles.usageCard}>

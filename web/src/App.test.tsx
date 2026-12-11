@@ -12,10 +12,53 @@ describe("App", () => {
     expect(
       screen.getByRole("heading", { name: "Sube tus estados de cuenta" })
     ).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: "Progreso de pasos" })).toBeInTheDocument();
+    const nav = screen.getByRole("navigation", { name: "Secciones" });
     expect(
-      screen.getByText("Tus datos se tachan en tu compu antes de salir a internet.")
+      Array.from(nav.querySelectorAll("button")).map((b) => b.textContent)
+    ).toEqual(["Inicio", "Acciones", "Dinero", "Apps", "Agentes"]);
+    expect(screen.getByRole("button", { name: "Inicio" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
+    expect(
+      screen.getByText(/Tus datos se tachan en tu compu antes de salir a internet\./)
     ).toBeInTheDocument();
+  });
+
+  it("navigates between sections from the sidebar and counts pending actions", () => {
+    const store = createRunStore();
+    store.setState({
+      status: "completed",
+      actions: [
+        {
+          id: "a1",
+          leak_id: "l1",
+          kind: "cancel_email",
+          status: "proposed",
+          rationale: "Cancelar Sports World",
+          payload: {},
+          executed_at: null,
+          result: null,
+        },
+      ],
+    });
+    render(<App store={store} />);
+
+    expect(screen.getByLabelText("1 por aprobar")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Acciones/ }));
+    expect(store.getState().step).toBe("actions");
+    fireEvent.click(screen.getByRole("button", { name: "Dinero" }));
+    expect(store.getState().step).toBe("report");
+    fireEvent.click(screen.getByRole("button", { name: "Agentes" }));
+    expect(store.getState().step).toBe("agents");
+    fireEvent.click(screen.getByRole("button", { name: "Inicio" }));
+    expect(store.getState().step).toBe("summary");
+
+    fireEvent.click(screen.getByRole("button", { name: "Colapsar barra" }));
+    expect(screen.getByRole("button", { name: "Expandir barra" })).toHaveAttribute(
+      "aria-expanded",
+      "false"
+    );
   });
 
   it("shows a global run error and returns to upload when retry is selected", () => {

@@ -47,6 +47,15 @@ import {
   type SubscribeOptions,
 } from "./types";
 
+const SSE_EVENT_NAMES = [
+  "started",
+  "tool_call",
+  "tool_result",
+  "decision",
+  "finished",
+  "error",
+] as const;
+
 export interface ApiClientOptions {
   /** Base URL prefix for HTTP and SSE requests (default: `VITE_API_BASE_URL` or `"/api"`). */
   baseUrl?: string;
@@ -148,11 +157,10 @@ export function createApiClient(options: ApiClientOptions = {}): BondClient {
 
     createRun(input: CreateRunInput): Promise<CreateRunResponse> {
       if (isDemoInput(input)) {
-        const form = new FormData();
-        form.append("demo", "true");
-        return requestJson<CreateRunResponse>("/runs?demo=true", {
+        return requestJson<CreateRunResponse>("/runs", {
           method: "POST",
-          body: form,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ demo: true }),
         });
       }
 
@@ -301,7 +309,7 @@ export function createApiClient(options: ApiClientOptions = {}): BondClient {
           retries = 0;
         };
 
-        es.onmessage = (messageEvent: MessageEvent) => {
+        const handleMessage = (messageEvent: MessageEvent) => {
           if (closed) return;
           if (!messageEvent.data) return;
 
@@ -324,6 +332,17 @@ export function createApiClient(options: ApiClientOptions = {}): BondClient {
             stop();
           }
         };
+
+        // El servidor emite eventos SSE con nombre (`event: started`, ...).
+        // `onmessage` solo recibe los eventos sin nombre, así que hay que
+        // escuchar cada tipo de forma explícita.
+        es.onmessage = handleMessage;
+        if (typeof es.addEventListener === "function") {
+          for (const name of SSE_EVENT_NAMES) {
+            es.addEventListener(name, handleMessage as EventListener);
+          }
+          es.addEventListener("done", () => stop());
+        }
 
         es.onerror = () => {
           if (closed) return;

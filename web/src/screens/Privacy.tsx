@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import type { StoreApi, UseBoundStore } from "zustand";
 import { health } from "../api";
 import { RedactionSample } from "../components/RedactionSample";
-import { Badge, Button, Card, Progress, StepIndicator } from "../components/ui";
+import { Badge, Button, Card, Progress } from "../components/ui";
 import {
   useRunStore,
   type RunStore,
@@ -32,7 +32,6 @@ const COUNT_CATEGORIES: CountCategory[] = [
 ];
 
 export default function Privacy({ store = useRunStore }: PrivacyProps) {
-  const step = store((state) => state.step);
   const status = store((state) => state.status);
   const privacyCounts = store((state) => state.privacyCounts);
   const privacySample = store((state) => state.privacySample);
@@ -81,11 +80,6 @@ export default function Privacy({ store = useRunStore }: PrivacyProps) {
 
   return (
     <main className={styles.screen}>
-      <StepIndicator
-        currentStep={step}
-        onStepClick={() => undefined}
-      />
-
       <header className={styles.header}>
         <div>
           <p className={styles.eyebrow}>Privacidad local</p>

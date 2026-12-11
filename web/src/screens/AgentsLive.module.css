@@ -98,9 +98,9 @@
 
 .timeline {
   padding: var(--bond-space-16);
-  border: 1px solid var(--bond-info-border);
+  border: 1px solid var(--bond-savings-border);
   border-radius: var(--bond-radius);
-  background: var(--bond-info-soft);
+  background: var(--bond-savings-soft);
 }
 
 .timeline h2 {
@@ -135,7 +135,7 @@
   height: 9px;
   margin-top: 6px;
   border-radius: 50%;
-  background: var(--bond-info);
+  background: var(--bond-savings);
   box-shadow: 0 0 0 3px var(--bond-surface);
 }
 
@@ -219,8 +219,8 @@
 }
 
 .decisionRow {
-  border-left-color: var(--bond-info);
-  background: var(--bond-info-soft);
+  border-left-color: var(--bond-savings);
+  background: var(--bond-savings-soft);
 }
 
 .errorRow {
@@ -243,7 +243,7 @@
 }
 
 .decisionRow .eventIcon {
-  color: var(--bond-info);
+  color: var(--bond-savings);
 }
 
 .errorRow .eventIcon {
