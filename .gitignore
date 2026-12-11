@@ -5,3 +5,11 @@ orchestration/local.yaml
 orchestration/boards/
 __pycache__/
 .cauce-handoff.md
+.env
+bond.db
+outbox/
+node_modules
+dist
+.venv
+__pycache__
+*.egg-info/

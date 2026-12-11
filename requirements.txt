@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+pydantic>=2
+sqlalchemy>=2
+python-dotenv
+httpx
+python-multipart
+pyyaml
+pdfplumber
+anthropic
+sse-starlette
