@@ -2506,3 +2506,34 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T076
+  title: 'Congelación: retirar orchestration/ de main, verificar check_all.sh y etiquetar
+    v1.0'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — SOLO cuando el equipo lo indique (esta tarea debe reclamarse a mano
+    al final): elimina orchestration/ y EQUIPO.md del árbol de main con git rm (sin
+    reescribir historial), asegúrate de que Makefile y scripts no lo referencien,
+    corre bash scripts/check_all.sh y verifica verde, actualiza README ''Equipo y
+    herramientas'' mencionando Cauce como herramienta externa, crea tag v1.0-deskathon.
+    NO hagas push de tags ni merges a main: deja el commit en la rama de la tarea
+    y reporta en el handoff. (b) VERIFY — scripts/check_all.sh verde; git ls-files
+    no lista orchestration/. (c) DOCS — docs/entrega.md: confirma la nota sobre Cauce
+    y añade el commit final.'
+  scope:
+  - EQUIPO.md
+  - docs/entrega.md
+  depends_on:
+  - T074
+  - T075
+  - T070
+  test_paths: []
+  suggested_model: ''
+  agents:
+  - human
+  tier: light
+  kind: infra
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
