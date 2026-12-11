@@ -10810,11 +10810,22 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: Angel Landin-claude
+  branch: task/T079
+  claimed_at: '2026-12-11T18:53:15+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 11.991
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 14 (+11.7)
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
+    - history on backend (-0.2)
 - id: T080
   title: 'insights/categorize.py: taxonomía, reglas + Naive Bayes que aprende de correcciones'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
