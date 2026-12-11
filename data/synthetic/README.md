@@ -52,3 +52,17 @@ SPEC 5.11 declara 3 suscripciones fantasma, pero la regla de 5.4 (servicio opcio
 | RFC | 1 |
 
 Los valores ficticios están en `pii_values` de `expected.json`. El titular y domicilio del encabezado no cuentan: el encabezado se descarta completo.
+
+## PDF
+
+`pdf/estado_2026-06.pdf` es el estado de cuenta de junio en PDF, generado desde `2026-06.csv` con `scripts/gen_synthetic_pdf.py` (reportlab). Tiene encabezado con titular y domicilio ficticios, la tabla de movimientos (Fecha, Concepto, Cargo, Abono, Saldo) y un pie con saldo inicial, total de cargos y abonos, y saldo final. Es determinista: `invariant=1` evita fechas e IDs aleatorios.
+
+```bash
+python scripts/gen_synthetic_pdf.py                      # 2026-06 (default)
+python scripts/gen_synthetic_pdf.py --all                # los 6 meses
+python scripts/gen_synthetic_pdf.py --months 2026-06 --verify   # comprueba con pdfplumber
+```
+
+`--verify` extrae la tabla con pdfplumber y exige el mismo número de filas de movimientos que el CSV (22 en junio). Requiere `pdfplumber` (en `requirements.txt`) y `reportlab`, que **no** está en los requirements del proyecto: hay que instalarlo aparte.
+
+El PDF se construye desde el mismo CSV, así que hereda sus conceptos tal cual. Si se usa para medir tachado, revisa primero si los valores de PII de `expected.json` aparecen en los conceptos.
