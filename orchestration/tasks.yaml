@@ -1065,3 +1065,34 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T034
+  title: 'actions/templates.py: plantillas es-MX de cancelación y reclamo (Jinja2
+    o str.format)'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa render_cancel(merchant, user_name, last4: str | None, effective_date,
+    reference: str | None) -> Email(to=None, subject, body_text, body_html) y render_claim(merchant,
+    charges: list[(date, amount)], account_last4, reference) -> Email; tono formal,
+    saludo, identificación (si last4 es None, deja el marcador ''[ÚLTIMOS 4 DÍGITOS]''
+    para que el usuario lo complete y márcalo en Email.missing_fields), solicitud
+    clara, plazo (reclamo: reverso en ≤10 días hábiles conforme a disposiciones CONDUSEF),
+    petición de confirmación por escrito, despedida y nombre. Sin datos sensibles
+    más allá de last4. (b) VERIFY — pytest tests/test_actions_templates.py -q pasa
+    (ya existe). (c) DOCS — docs/acciones.md: las dos plantillas renderizadas con
+    datos ficticios.'
+  scope:
+  - src/bond/actions/templates.py
+  - docs/acciones.md
+  - tests/test_actions_templates.py
+  depends_on:
+  - T001
+  test_paths:
+  - tests/test_actions_templates.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
