@@ -2053,3 +2053,32 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T065
+  title: 'api/routes_report.py + routes_actions.py: reporte, lista de acciones y confirmación'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa GET /runs/{id}/report ⇒ Report (storage.load_leaks + totals)
+    409 si el run no terminó; GET /runs/{id}/actions ⇒ list[Action] con confirm_token
+    = executor.make_token(id); POST /actions/{id}/confirm body {token} ⇒ executor.confirm_and_execute
+    y devuelve Action; si kind replace_with_miniapp devuelve además {''next'': ''/apps/{spec_id}/publish''}.
+    (b) VERIFY — pytest tests/test_api_actions.py -q (escríbelo con provider dry:
+    confirmar una cancel_email deja status sent y un .eml; token malo ⇒ 403 JSON;
+    report antes de terminar ⇒ 409). (c) DOCS — Docstring del router con ejemplos.'
+  scope:
+  - src/bond/api/routes_report.py
+  - src/bond/api/routes_actions.py
+  - tests/test_api_actions.py
+  depends_on:
+  - T062
+  - T038
+  - T032
+  test_paths:
+  - tests/test_api_actions.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
