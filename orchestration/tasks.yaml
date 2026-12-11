@@ -1667,3 +1667,41 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T050
+  title: 'agents/base.py + tools.py: clase Agent con bucle de herramientas, eventos
+    y modo dry'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa en tools.py Tool(name, description_es, schema: dict, fn:
+    callable) y ToolRegistry (register, get, to_llm_tools() en formato de tool-use
+    de Anthropic). En base.py: Agent(name, system_prompt_es, tools: ToolRegistry,
+    bus, run_id) con async run(input: dict) -> dict: emite started; en live usa llm.run_tool_loop
+    (already_redacted=True) emitiendo tool_call/tool_result por paso y decision al
+    final; en dry ejecuta un plan fijo que define cada subclase (método dry_plan)
+    para que la demo sea determinista sin red; emite finished o error. NO implementes
+    aquí las herramientas de negocio: cada especialista (auditor, negotiator, builder)
+    define y registra las suyas en su propio archivo. Nunca pasa transacciones crudas:
+    solo las ya tachadas del run. (b) VERIFY — pytest tests/test_agents_base.py -q
+    (escríbelo: un agente de prueba con una tool falsa en dry emite started, tool_call,
+    tool_result, finished en orden; una tool que lanza ⇒ evento error y la excepción
+    se propaga controlada; to_llm_tools produce name/description/input_schema). (c)
+    DOCS — docs/agentes.md sección ''Base'': ciclo de vida, eventos emitidos y cómo
+    un especialista registra herramientas.'
+  scope:
+  - src/bond/agents/base.py
+  - src/bond/agents/tools.py
+  - docs/agentes.md
+  - tests/test_agents_base.py
+  depends_on:
+  - T006
+  - T008
+  test_paths:
+  - tests/test_agents_base.py
+  suggested_model: ''
+  agents: []
+  tier: heavy
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
