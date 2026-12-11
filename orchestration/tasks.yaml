@@ -1637,3 +1637,33 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T049
+  title: 'agents/policy.py: reglas duras de decisión por fuga (sin LLM)'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa decide(leak, feasibility: Feasibility | None) -> Decision(kind:
+    ActionKind, rationale_es, confidence) con EXACTAMENTE las reglas de SPEC 5.8 (la
+    categoría se lee de leak.details[''category''], que todos los detectores rellenan):
+    duplicate_charge ⇒ claim_email; price_increase con annual_amount < 300 ⇒ ignore,
+    si no cancel_email; ghost_subscription con confidence < 0.6 ⇒ ignore, si category
+    software y feasibility.replaceable ⇒ replace_with_miniapp, si no cancel_email;
+    avoidable_fee ⇒ claim_email si details[''occurrences'']==1, si no ignore. rationale_es
+    explica la regla aplicada con los números. (b) VERIFY — pytest tests/test_agents_policy.py
+    -q pasa (ya existe, una prueba por regla). (c) DOCS — Docstring con la tabla de
+    reglas; es lo que el panel muestra como ''por qué''.'
+  scope:
+  - src/bond/agents/policy.py
+  - tests/test_agents_policy.py
+  depends_on:
+  - T004
+  - T040
+  test_paths:
+  - tests/test_agents_policy.py
+  suggested_model: ''
+  agents: []
+  tier: light
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
