@@ -28,6 +28,7 @@ MERCHANTS: list[tuple[re.Pattern[str], str, str]] = [
     _entry(r"\bHBO(~MAX)?\b|\bMAX\.COM\b", "HBO Max", "streaming"),
     _entry(r"AMAZON~PRIME|\bPRIME~VIDEO\b", "Amazon Prime", "streaming"),
     _entry(r"YOUTUBE", "YouTube Premium", "streaming"),
+    _entry(r"APPLE~MUSIC", "Apple Music", "streaming"),  # before the generic Apple
     # Software
     _entry(r"ICLOUD", "iCloud", "software"),
     _entry(r"\bAPPLE\b", "Apple", "software"),
@@ -50,6 +51,8 @@ MERCHANTS: list[tuple[re.Pattern[str], str, str]] = [
     _entry(r"\bALEGRA\b", "Alegra", "software"),
     _entry(r"\bBIND\b", "Bind", "software"),
     _entry(r"CONTPAQ", "Contpaqi", "software"),
+    _entry(r"DUOLINGO", "Duolingo", "software"),
+    _entry(r"\bAWS\b|AMAZON~WEB~SERVICES", "AWS", "software"),  # before Amazon
     # Telecom
     _entry(r"TELCEL", "Telcel", "telecom"),
     _entry(r"\bAT~&~T\b|\bATT\b", "AT&T", "telecom"),
@@ -85,8 +88,13 @@ MERCHANTS: list[tuple[re.Pattern[str], str, str]] = [
     _entry(r"\bLA~COMER\b", "La Comer", "groceries"),
     _entry(r"COSTCO", "Costco", "groceries"),
     _entry(r"\bOXXO\b", "OXXO", "groceries"),
-    # Payroll
+    # Food and health
+    _entry(r"STARBUCKS", "Starbucks", "food"),
+    _entry(r"DOMINO'?S", "Domino's", "food"),
+    _entry(r"FARMACIAS?~(GUADALAJARA|DEL~AHORRO)", "Farmacia", "health"),
+    # Payroll and other income
     _entry(r"\bN[OÓ]MINA\b", "Nómina", "payroll"),
+    _entry(r"SPEI~RECIBIDO", "SPEI recibido", "income"),
     # Generic bank fees go last: "SMART FIT ANUALIDAD" belongs to the gym.
     _entry(r"\bCOMISI([OÓ]N|ONES)\b|\bANUALIDAD\b", _BANK_FEE, "bank_fee"),
 ]

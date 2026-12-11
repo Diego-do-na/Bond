@@ -10,17 +10,17 @@ python scripts/gen_synthetic.py --months 6 --seed 42 --out data/synthetic/ --sta
 
 `2026-06.csv` a `2026-11.csv` (UTF-8, separador `,`). Cada uno tiene 4 filas de encabezado bancario (titular, domicilio, número de cliente, línea vacía) y las columnas `Fecha,Concepto,Cargo,Abono,Saldo`, con fechas `dd/mm/yyyy` y montos `1,234.56`.
 
-Cada mes trae: 2 abonos de nómina (12,500.00), 8 suscripciones, la comisión por manejo de cuenta, 10 a 14 gastos variables (Walmart, Soriana, Pemex, OXXO) y los movimientos con PII que le tocan.
+Cada mes trae: 2 abonos de nómina (12,500.00), 2 de `NOMINA ACME SA` (18,500.00), 8 suscripciones, los casos v2 de abajo, la comisión por manejo de cuenta, 10 a 14 gastos variables (Walmart, Soriana, Pemex, OXXO) y los movimientos con PII que le tocan.
 
 | Archivo | Transacciones |
 |---|---|
-| `2026-06.csv` | 22 |
-| `2026-07.csv` | 27 |
-| `2026-08.csv` | 24 |
-| `2026-09.csv` | 23 |
-| `2026-10.csv` | 26 |
-| `2026-11.csv` | 25 |
-| **Total** | **147** |
+| `2026-06.csv` | 37 |
+| `2026-07.csv` | 43 |
+| `2026-08.csv` | 38 |
+| `2026-09.csv` | 40 |
+| `2026-10.csv` | 43 |
+| `2026-11.csv` | 42 |
+| **Total** | **243** |
 
 `expected.json` tiene las transacciones, cargos y abonos exactos por archivo, las fugas esperadas y la PII plantada.
 
@@ -39,6 +39,27 @@ Cada mes trae: 2 abonos de nómina (12,500.00), 8 suscripciones, la comisión po
 ### Otros que la regla de SPEC 5.4 también marca
 
 SPEC 5.11 declara 3 suscripciones fantasma, pero la regla de 5.4 (servicio opcional con ≥ 3 meses) también alcanza a Netflix (219.00), Spotify (129.00), HBO Max (149.00) y Microsoft 365 (129.00). Están en `rule_candidates` de `expected.json`. Falta decidir en el equipo cuál de los dos criterios manda.
+
+## Casos plantados v2
+
+Se generan con un RNG aparte (semilla `"<seed>:v2"`), así que las fugas v1 y sus montos no cambian. Todo está en la clave `expected_v2` de `expected.json`.
+
+| caso | concepto | qué hay en los CSV | fuga o señal esperada | quién debería detectarlo |
+|---|---|---|---|---|
+| Alegra | `ALEGRA SUSCRIPCION` | 699.00 el día 6, los 6 meses | `ghost_subscription`, 699.00/mes (8,388.00/año), software, familia cotizaciones: reemplazable, dispara al Constructor | Auditor (fantasma) y Constructor |
+| Prueba gratis | `DUOLINGO PLUS` | 1.00 el 09/06/2026; 229.00 el 23/06 (14 días después) y cada día 23 | `free_trial_converted`, 229.00/mes (2,748.00/año) | Auditor |
+| USD con comisión | `AWS EMEA USD 12.40` y `COMISION POR CONVERSION DIVISAS` | sep, oct y nov, día 12: cargo en MXN (214.52, 216.38, 218.24) y 8.90 de comisión el mismo día | `fx_fee`, 8.90 × 3 (4.45/mes, 53.40/año sobre 6 meses) | Auditor |
+| Música duplicada | `APPLE MUSIC` junto a `SPOTIFY PREMIUM` | Apple Music 129.00 el día 10, los 6 meses | `overlapping_service`, 129.00/mes (1,548.00/año) | Auditor |
+| Nómina quincenal | `NOMINA ACME SA` | abono 18,500.00 los días 15 y último, todos los meses | ingresos por mes en `income_per_month` | Agente de dinero (`money/summary`) |
+| Ingreso freelance | `SPEI RECIBIDO CLIENTE` | 8,500.00 el 10/07/2026 y 12,300.00 el 21/10/2026 | ingreso irregular, 2 en total | Agente de dinero |
+| Anomalía | `CFE SUMINISTRADOR` | bimestral: 478.20 (jul), 484.70 (sep), 1,350.00 (nov, día 18) | `anomaly`: pico de CFE, típico 481.45 | Agente de dinero (`money/anomalies`) |
+| Cuerpo de categorías | Starbucks, Domino's, Farmacia Guadalajara, Uber Trip, Chedraui, La Comer | 9 gastos variables al mes, montos únicos | categorías food, health, transport, groceries | Categorización |
+
+Notas:
+- `NOMINA ACME SA` se suma a `NOMINA QUINCENAL`, no la reemplaza: `test_synthetic_gen` exige 2 de esta última por mes.
+- `leaks.fees` también ve la comisión por divisas como comisión genérica no evitable (8.90 × 3).
+- `rule_candidates` de `expected_v2` lista Duolingo y Apple Music, que la regla de SPEC 5.4 también marca como fantasma.
+- La prueba gratis es de 1.00 y no de 0.00 porque el generador omite los montos en cero.
 
 ## PII plantada (cada valor aparece una sola vez)
 
@@ -63,6 +84,6 @@ python scripts/gen_synthetic_pdf.py --all                # los 6 meses
 python scripts/gen_synthetic_pdf.py --months 2026-06 --verify   # comprueba con pdfplumber
 ```
 
-`--verify` extrae la tabla con pdfplumber y exige el mismo número de filas de movimientos que el CSV (22 en junio). Requiere `pdfplumber` (en `requirements.txt`) y `reportlab`, que **no** está en los requirements del proyecto: hay que instalarlo aparte.
+`--verify` extrae la tabla con pdfplumber y exige el mismo número de filas de movimientos que el CSV (37 en junio). Requiere `pdfplumber` (en `requirements.txt`) y `reportlab`, que **no** está en los requirements del proyecto: hay que instalarlo aparte.
 
 El PDF se construye desde el mismo CSV, así que hereda sus conceptos tal cual. Si se usa para medir tachado, revisa primero si los valores de PII de `expected.json` aparecen en los conceptos.

@@ -3,29 +3,29 @@
   "start": "2026-06",
   "months": 6,
   "transactions_per_file": {
-    "2026-06.csv": 22,
-    "2026-07.csv": 27,
-    "2026-08.csv": 24,
-    "2026-09.csv": 23,
-    "2026-10.csv": 26,
-    "2026-11.csv": 25
+    "2026-06.csv": 37,
+    "2026-07.csv": 43,
+    "2026-08.csv": 38,
+    "2026-09.csv": 40,
+    "2026-10.csv": 43,
+    "2026-11.csv": 42
   },
-  "total_transactions": 147,
+  "total_transactions": 243,
   "charges_per_file": {
-    "2026-06.csv": "9892.64",
-    "2026-07.csv": "13130.47",
-    "2026-08.csv": "8501.07",
-    "2026-09.csv": "8178.62",
-    "2026-10.csv": "11581.84",
-    "2026-11.csv": "11080.22"
+    "2026-06.csv": "14268.08",
+    "2026-07.csv": "16803.45",
+    "2026-08.csv": "12967.09",
+    "2026-09.csv": "12800.97",
+    "2026-10.csv": "15567.22",
+    "2026-11.csv": "16684.94"
   },
   "credits_per_file": {
-    "2026-06.csv": "25000.00",
-    "2026-07.csv": "25000.00",
-    "2026-08.csv": "25750.00",
-    "2026-09.csv": "25000.00",
-    "2026-10.csv": "25000.00",
-    "2026-11.csv": "25600.00"
+    "2026-06.csv": "62000.00",
+    "2026-07.csv": "70500.00",
+    "2026-08.csv": "62750.00",
+    "2026-09.csv": "62000.00",
+    "2026-10.csv": "74300.00",
+    "2026-11.csv": "62600.00"
   },
   "leaks": [
     {
@@ -128,5 +128,142 @@
     "rfc": [
       "GORM900101AB3"
     ]
+  },
+  "expected_v2": {
+    "leaks": [
+      {
+        "kind": "ghost_subscription",
+        "merchant": "Alegra",
+        "monthly": "699.00",
+        "annual": "8388.00",
+        "category": "software",
+        "replaceable_family": "cotizaciones"
+      },
+      {
+        "kind": "free_trial_converted",
+        "merchant": "Duolingo",
+        "monthly": "229.00",
+        "annual": "2748.00",
+        "trial_amount": "1.00",
+        "trial_date": "2026-06-09",
+        "converted_date": "2026-06-23"
+      },
+      {
+        "kind": "overlapping_service",
+        "merchant": "Apple Music",
+        "monthly": "129.00",
+        "annual": "1548.00",
+        "category": "music",
+        "overlaps_with": [
+          "Spotify",
+          "Apple Music"
+        ]
+      },
+      {
+        "kind": "fx_fee",
+        "merchant": "AWS",
+        "monthly": "4.45",
+        "annual": "53.40",
+        "fee_each": "8.90",
+        "occurrences": 3,
+        "usd_amount": "12.40",
+        "dates": [
+          "2026-09-12",
+          "2026-10-12",
+          "2026-11-12"
+        ]
+      }
+    ],
+    "rule_candidates": [
+      {
+        "kind": "ghost_subscription",
+        "merchant": "Duolingo",
+        "monthly": "229.00",
+        "annual": "2748.00"
+      },
+      {
+        "kind": "ghost_subscription",
+        "merchant": "Apple Music",
+        "monthly": "129.00",
+        "annual": "1548.00"
+      }
+    ],
+    "income_per_month": {
+      "2026-06": {
+        "nomina_acme": "37000.00",
+        "nomina_quincenal": "25000.00",
+        "freelance": "0.00",
+        "total_credits": "62000.00"
+      },
+      "2026-07": {
+        "nomina_acme": "37000.00",
+        "nomina_quincenal": "25000.00",
+        "freelance": "8500.00",
+        "total_credits": "70500.00"
+      },
+      "2026-08": {
+        "nomina_acme": "37000.00",
+        "nomina_quincenal": "25000.00",
+        "freelance": "0.00",
+        "total_credits": "62750.00"
+      },
+      "2026-09": {
+        "nomina_acme": "37000.00",
+        "nomina_quincenal": "25000.00",
+        "freelance": "0.00",
+        "total_credits": "62000.00"
+      },
+      "2026-10": {
+        "nomina_acme": "37000.00",
+        "nomina_quincenal": "25000.00",
+        "freelance": "12300.00",
+        "total_credits": "74300.00"
+      },
+      "2026-11": {
+        "nomina_acme": "37000.00",
+        "nomina_quincenal": "25000.00",
+        "freelance": "0.00",
+        "total_credits": "62600.00"
+      }
+    },
+    "freelance": [
+      {
+        "date": "2026-07-10",
+        "amount": "8500.00"
+      },
+      {
+        "date": "2026-10-21",
+        "amount": "12300.00"
+      }
+    ],
+    "payroll": {
+      "concept": "NOMINA ACME SA",
+      "amount": "18500.00",
+      "days": "15 and last day of the month"
+    },
+    "music_services": {
+      "active": [
+        "Spotify",
+        "Apple Music"
+      ],
+      "duplicate": "Apple Music"
+    },
+    "anomaly": {
+      "merchant": "CFE",
+      "kind": "spike",
+      "date": "2026-11-18",
+      "amount": "1350.00",
+      "typical": "481.45",
+      "previous": [
+        {
+          "date": "2026-07-18",
+          "amount": "478.20"
+        },
+        {
+          "date": "2026-09-18",
+          "amount": "484.70"
+        }
+      ]
+    }
   }
 }
