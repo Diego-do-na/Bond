@@ -653,11 +653,21 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T006
+  claimed_at: '2026-12-11T04:52:46+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 15.077
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 20 (+13.2)
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
 - id: T007
   title: 'core/ollama.py: cliente Ollama con think:false, temperature 0 y None ante
     cualquier fallo'
