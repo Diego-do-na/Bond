@@ -1507,3 +1507,39 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T048
+  title: 'host/app.py: bond-host, API que aloja mini-apps (spec, CRUD, edit) con token
+    de servicio'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa FastAPI en host/app.py: POST /apps (header X-Bond-Token
+    == BOND_HOST_TOKEN) body {spec, seed} ⇒ valida, materializa (engine) en DATABASE_URL,
+    guarda spec en tabla host_apps(id, version, spec_json, created_at) y responde
+    {''id'',''url'': f''{PUBLIC_URL}/a/{id}''}; GET /apps/{id}/spec; GET /apps/{id}/views/{view}
+    (views.resolve_view); GET/POST /apps/{id}/{table}, GET/PUT/DELETE /apps/{id}/{table}/{row_id}
+    (crud); POST /apps/{id}/edit {instruction} ⇒ nl_edit + migrate, guarda nueva versión,
+    responde spec; GET /health. Sirve host/web/dist en / y /a/{id} si existe (StaticFiles
+    con fallback a index.html). CORS abierto para GET. Errores JSON {error:{code,message}}.
+    (b) VERIFY — pytest tests/test_host_api.py -q pasa (escríbelo con TestClient y
+    sqlite in-memory: POST /apps sin token ⇒ 401; con token crea y devuelve url; CRUD
+    de productos; edit sube versión). (c) DOCS — docs/host.md: endpoints, variables
+    (DATABASE_URL, BOND_HOST_TOKEN, PUBLIC_URL), cómo correr local (uvicorn host.app:app).'
+  scope:
+  - host/app.py
+  - host/db.py
+  - docs/host.md
+  - tests/test_host_api.py
+  depends_on:
+  - T043
+  - T044
+  - T047
+  test_paths:
+  - tests/test_host_api.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
