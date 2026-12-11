@@ -1,0 +1,258 @@
+{
+  "$defs": {
+    "AddField": {
+      "properties": {
+        "table": {
+          "title": "Table",
+          "type": "string"
+        },
+        "field": {
+          "$ref": "#/$defs/Field"
+        }
+      },
+      "required": [
+        "table",
+        "field"
+      ],
+      "title": "AddField",
+      "type": "object"
+    },
+    "Field": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/FieldType"
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "options": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Options"
+        },
+        "ref_table": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref Table"
+        },
+        "formula": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Formula"
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "type"
+      ],
+      "title": "Field",
+      "type": "object"
+    },
+    "FieldType": {
+      "enum": [
+        "text",
+        "number",
+        "money",
+        "date",
+        "bool",
+        "select",
+        "ref",
+        "computed"
+      ],
+      "title": "FieldType",
+      "type": "string"
+    },
+    "RemoveField": {
+      "properties": {
+        "table": {
+          "title": "Table",
+          "type": "string"
+        },
+        "field_name": {
+          "title": "Field Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "table",
+        "field_name"
+      ],
+      "title": "RemoveField",
+      "type": "object"
+    },
+    "Rename": {
+      "properties": {
+        "table": {
+          "title": "Table",
+          "type": "string"
+        },
+        "old": {
+          "title": "Old",
+          "type": "string"
+        },
+        "new": {
+          "title": "New",
+          "type": "string"
+        }
+      },
+      "required": [
+        "table",
+        "old",
+        "new"
+      ],
+      "title": "Rename",
+      "type": "object"
+    },
+    "Table": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "fields": {
+          "items": {
+            "$ref": "#/$defs/Field"
+          },
+          "title": "Fields",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "fields"
+      ],
+      "title": "Table",
+      "type": "object"
+    },
+    "View": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ViewKind"
+        },
+        "table": {
+          "title": "Table",
+          "type": "string"
+        },
+        "columns": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Columns"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "table",
+        "columns",
+        "title"
+      ],
+      "title": "View",
+      "type": "object"
+    },
+    "ViewKind": {
+      "enum": [
+        "list",
+        "form",
+        "detail"
+      ],
+      "title": "ViewKind",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "add_fields": {
+      "items": {
+        "$ref": "#/$defs/AddField"
+      },
+      "title": "Add Fields",
+      "type": "array"
+    },
+    "remove_fields": {
+      "items": {
+        "$ref": "#/$defs/RemoveField"
+      },
+      "title": "Remove Fields",
+      "type": "array"
+    },
+    "add_tables": {
+      "items": {
+        "$ref": "#/$defs/Table"
+      },
+      "title": "Add Tables",
+      "type": "array"
+    },
+    "rename": {
+      "items": {
+        "$ref": "#/$defs/Rename"
+      },
+      "title": "Rename",
+      "type": "array"
+    },
+    "change_views": {
+      "items": {
+        "$ref": "#/$defs/View"
+      },
+      "title": "Change Views",
+      "type": "array"
+    }
+  },
+  "title": "SpecDiff",
+  "type": "object"
+}

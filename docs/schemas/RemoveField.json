@@ -1,0 +1,18 @@
+{
+  "properties": {
+    "table": {
+      "title": "Table",
+      "type": "string"
+    },
+    "field_name": {
+      "title": "Field Name",
+      "type": "string"
+    }
+  },
+  "required": [
+    "table",
+    "field_name"
+  ],
+  "title": "RemoveField",
+  "type": "object"
+}
