@@ -1,0 +1,83 @@
+{
+  "$defs": {
+    "ActionKind": {
+      "enum": [
+        "cancel_email",
+        "claim_email",
+        "replace_with_miniapp",
+        "ignore"
+      ],
+      "title": "ActionKind",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "leak_id": {
+      "title": "Leak Id",
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "#/$defs/ActionKind"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "confirmed",
+        "sent",
+        "failed",
+        "skipped"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "rationale": {
+      "title": "Rationale",
+      "type": "string"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+    },
+    "executed_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Executed At"
+    },
+    "result": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Result"
+    }
+  },
+  "required": [
+    "id",
+    "leak_id",
+    "kind",
+    "status",
+    "rationale",
+    "payload",
+    "executed_at",
+    "result"
+  ],
+  "title": "Action",
+  "type": "object"
+}

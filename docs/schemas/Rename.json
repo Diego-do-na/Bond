@@ -1,0 +1,23 @@
+{
+  "properties": {
+    "table": {
+      "title": "Table",
+      "type": "string"
+    },
+    "old": {
+      "title": "Old",
+      "type": "string"
+    },
+    "new": {
+      "title": "New",
+      "type": "string"
+    }
+  },
+  "required": [
+    "table",
+    "old",
+    "new"
+  ],
+  "title": "Rename",
+  "type": "object"
+}

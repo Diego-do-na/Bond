@@ -1,0 +1,84 @@
+{
+  "$defs": {
+    "LeakKind": {
+      "enum": [
+        "ghost_subscription",
+        "price_increase",
+        "duplicate_charge",
+        "avoidable_fee"
+      ],
+      "title": "LeakKind",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "#/$defs/LeakKind"
+    },
+    "merchant": {
+      "title": "Merchant",
+      "type": "string"
+    },
+    "monthly_amount": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "title": "Monthly Amount"
+    },
+    "annual_amount": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "title": "Annual Amount"
+    },
+    "confidence": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "evidence": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "summary": {
+      "title": "Summary",
+      "type": "string"
+    },
+    "details": {
+      "additionalProperties": true,
+      "title": "Details",
+      "type": "object"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "merchant",
+    "monthly_amount",
+    "annual_amount",
+    "confidence",
+    "evidence",
+    "summary",
+    "details"
+  ],
+  "title": "Leak",
+  "type": "object"
+}

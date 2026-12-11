@@ -1,0 +1,53 @@
+{
+  "$defs": {
+    "ViewKind": {
+      "enum": [
+        "list",
+        "form",
+        "detail"
+      ],
+      "title": "ViewKind",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "#/$defs/ViewKind"
+    },
+    "table": {
+      "title": "Table",
+      "type": "string"
+    },
+    "columns": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Columns"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "kind",
+    "table",
+    "columns",
+    "title"
+  ],
+  "title": "View",
+  "type": "object"
+}

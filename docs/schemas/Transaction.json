@@ -1,0 +1,75 @@
+{
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "date": {
+      "format": "date",
+      "title": "Date",
+      "type": "string"
+    },
+    "amount": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "title": "Amount"
+    },
+    "currency": {
+      "default": "MXN",
+      "title": "Currency",
+      "type": "string"
+    },
+    "description": {
+      "title": "Description",
+      "type": "string"
+    },
+    "merchant": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Merchant"
+    },
+    "category": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Category"
+    },
+    "source": {
+      "title": "Source",
+      "type": "string"
+    },
+    "raw_hash": {
+      "title": "Raw Hash",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "date",
+    "amount",
+    "description",
+    "merchant",
+    "category",
+    "source",
+    "raw_hash"
+  ],
+  "title": "Transaction",
+  "type": "object"
+}

@@ -1,0 +1,146 @@
+{
+  "$defs": {
+    "Leak": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/LeakKind"
+        },
+        "merchant": {
+          "title": "Merchant",
+          "type": "string"
+        },
+        "monthly_amount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Monthly Amount"
+        },
+        "annual_amount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Annual Amount"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "details": {
+          "additionalProperties": true,
+          "title": "Details",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "merchant",
+        "monthly_amount",
+        "annual_amount",
+        "confidence",
+        "evidence",
+        "summary",
+        "details"
+      ],
+      "title": "Leak",
+      "type": "object"
+    },
+    "LeakKind": {
+      "enum": [
+        "ghost_subscription",
+        "price_increase",
+        "duplicate_charge",
+        "avoidable_fee"
+      ],
+      "title": "LeakKind",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "period_start": {
+      "format": "date",
+      "title": "Period Start",
+      "type": "string"
+    },
+    "period_end": {
+      "format": "date",
+      "title": "Period End",
+      "type": "string"
+    },
+    "leaks": {
+      "items": {
+        "$ref": "#/$defs/Leak"
+      },
+      "title": "Leaks",
+      "type": "array"
+    },
+    "total_monthly": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "title": "Total Monthly"
+    },
+    "total_annual": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "title": "Total Annual"
+    },
+    "transactions_count": {
+      "title": "Transactions Count",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "run_id",
+    "period_start",
+    "period_end",
+    "leaks",
+    "total_monthly",
+    "total_annual",
+    "transactions_count"
+  ],
+  "title": "Report",
+  "type": "object"
+}

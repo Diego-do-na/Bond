@@ -1,0 +1,54 @@
+{
+  "properties": {
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "ts": {
+      "format": "date-time",
+      "title": "Ts",
+      "type": "string"
+    },
+    "agent": {
+      "enum": [
+        "coordinator",
+        "auditor",
+        "negotiator",
+        "builder",
+        "privacy"
+      ],
+      "title": "Agent",
+      "type": "string"
+    },
+    "type": {
+      "enum": [
+        "started",
+        "tool_call",
+        "tool_result",
+        "decision",
+        "finished",
+        "error"
+      ],
+      "title": "Type",
+      "type": "string"
+    },
+    "message": {
+      "title": "Message",
+      "type": "string"
+    },
+    "data": {
+      "additionalProperties": true,
+      "title": "Data",
+      "type": "object"
+    }
+  },
+  "required": [
+    "run_id",
+    "ts",
+    "agent",
+    "type",
+    "message"
+  ],
+  "title": "AgentEvent",
+  "type": "object"
+}
