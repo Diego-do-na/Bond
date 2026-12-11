@@ -755,3 +755,34 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T021
+  title: 'leaks/recurrence.py: detección de cargos recurrentes mensuales y anuales
+    por comercio'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa Recurring(merchant, category, transactions: list[Transaction],
+    cadence: Literal[''monthly'',''annual''], amounts: list[Decimal], months: list[str])
+    y find_recurring(transactions) -> list[Recurring]: agrupa cargos (amount > 0)
+    por merchant (ignora None), ordena por fecha, considera mensual si hay ≥3 ocurrencias
+    con separación 25-35 días entre consecutivas (tolera un hueco de un mes) y anual
+    si hay ≥2 con 350-380 días. Agrupa por mes calendario; si en un mes hay 2 cargos
+    del mismo comercio, conserva ambos en transactions (duplicates los usará) pero
+    cuenta el mes una vez. (b) VERIFY — pytest tests/test_leaks_recurrence.py -q pasa
+    (ya existe). (c) DOCS — Docstring con los umbrales; son la base de ghost, price_increase
+    y duplicates.'
+  scope:
+  - src/bond/leaks/recurrence.py
+  - tests/test_leaks_recurrence.py
+  depends_on:
+  - T004
+  - T013
+  test_paths:
+  - tests/test_leaks_recurrence.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
