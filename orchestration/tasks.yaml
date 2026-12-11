@@ -2234,3 +2234,34 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T071
+  title: 'web/ pantalla Tachado: conteos por tipo, muestra antes/después y estado
+    de la IA local'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa src/screens/Privacy.tsx: barra de progreso mientras llegan
+    eventos agent=''privacy''; tarjetas con conteos ([TARJETA] ''tarjetas'', [CLABE]
+    ''cuentas CLABE'', [EMAIL] ''correos'', [TEL] ''teléfonos'', [NOMBRE] ''nombres'',
+    ...) usando etiquetas en español; botón ''Ver muestra'' que abre 3 pares antes/después
+    (de /privacy/sample) con los tachados resaltados; indicador ''IA local: activa/no
+    disponible (solo reglas)''; avanza automáticamente al paso Agentes cuando llega
+    el primer evento del coordinador. (b) VERIFY — npm test -- --run src/screens/Privacy.test.tsx
+    pasa con el mock (conteos renderizados, muestra abre). (c) DOCS — Comentario de
+    cabecera.'
+  scope:
+  - web/src/screens/Privacy.tsx
+  - web/src/screens/Privacy.module.css
+  - web/src/screens/Privacy.test.tsx
+  - web/src/components/RedactionSample.tsx
+  depends_on:
+  - T068
+  - T069
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
