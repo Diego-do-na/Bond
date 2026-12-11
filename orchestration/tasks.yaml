@@ -6406,11 +6406,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: AaronHero03-agy
   branch: task/T068
   claimed_at: '2026-12-11T05:50:13+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:54:16+00:00'
   agent: agy
   route:
     mode: router
@@ -6421,6 +6421,89 @@ tasks:
     - unlocks 6 (+8.4)
     - frontend is a strength (+2.5)
     - history on frontend (-0.1)
+  handoff:
+    files:
+    - web/src/components/SpecPreview.tsx
+    - web/src/screens/MiniApp.module.css
+    - web/src/screens/MiniApp.test.tsx
+    - web/src/screens/MiniApp.tsx
+    commits:
+    - 'feat(web): add MiniApp screen and SpecPreview component'
+    notes: "# Handoff — T068: Mini-app screen (`web/src/screens/MiniApp.tsx`)\n\n\
+      ## What was built\n- `web/src/components/SpecPreview.tsx`: Presentational card\
+      \ rendering a `MiniAppSpec` with name, `Versión N` badge, description, tables\
+      \ with field chips (type, required mark, `computed` formula, `ref` target),\
+      \ and views (`Lista`, `Formulario`, `Detalle`).\n- `web/src/screens/MiniApp.tsx`\
+      \ + `web/src/screens/MiniApp.module.css`: Step 6 (`\"miniapp\"`) screen displaying\
+      \ `SpecPreview`, `\"Publicar\"` button with indeterminate `Progress`, published\
+      \ card with live URL, `\"Abrir\"` link (`target=\"_blank\" rel=\"noopener noreferrer\"\
+      `), copy-link button, scannable ISO/IEC 18004 QR code SVG (`encodeQrMatrix`),\
+      \ natural-language edit form (`\"Pide un cambio…\"`) calling `editApp` and displaying\
+      \ `\"Versión N aplicada\"`, and `\"Ver resumen\"` link advancing to `\"summary\"\
+      `.\n- `web/src/screens/MiniApp.test.tsx`: 6 Vitest + Testing Library tests covering\
+      \ spec rendering, publishing with progress + URL + QR, natural-language editing\
+      \ bumping version, navigation to `\"summary\"`, auto-proposing from replaceable\
+      \ action, and QR matrix structure.\n\n## Public exports (signatures)\n- `web/src/components/SpecPreview.tsx`:\n\
+      \  - `export interface SpecPreviewProps { spec: MiniAppSpec; className?: string\
+      \ }`\n  - `export const FIELD_TYPE_LABELS: Record<FieldType, string>`\n  - `export\
+      \ const VIEW_KIND_LABELS: Record<ViewKind, string>`\n  - `export function SpecPreview({\
+      \ spec, className }: SpecPreviewProps): JSX.Element`\n- `web/src/screens/MiniApp.tsx`:\n\
+      \  - `export interface MiniAppProps { useStore?: UseBoundStore<StoreApi<RunStore>>;\
+      \ spec?: MiniAppSpec | null; url?: string | null; leakId?: string; onViewSummary?:\
+      \ () => void }`\n  - `export function encodeQrMatrix(text: string): boolean[][]`\n\
+      \  - `export function MiniApp(props: MiniAppProps): JSX.Element`\n\n## Decisions\
+      \ & notes\n- `qrcode` was not in `web/package.json` (which is outside this task's\
+      \ scope). Implemented a self-contained ISO/IEC 18004 Byte-mode ECC-L QR encoder\
+      \ (`encodeQrMatrix` + `QrCodeSvg`, Versions 1–9, up to 230 UTF-8 bytes) inside\
+      \ `MiniApp.tsx` with zero external dependencies and full jsdom compatibility.\n\
+      - If `spec` is `null` on mount and `actions` contains a `replace_with_miniapp`\
+      \ action (or `leakId` prop is passed), `MiniApp` automatically calls `proposeApp(leakId)`\
+      \ once.\n\n## What is left\n- Wiring `MiniApp` into `web/src/App.tsx` step router\
+      \ (handled by the app-shell task).\n\n## Lessons\n- `web/package.json` only\
+      \ includes `react`, `react-dom`, and `zustand` as runtime dependencies; when\
+      \ a task scope excludes `web/package.json`, prefer zero-dependency SVG/TS implementations\
+      \ over adding npm packages.\n- `store.editApp(instruction, specId)` in `web/src/store/run.ts`\
+      \ updates both `spec` (with incremented `version`) and `url` atomically, so\
+      \ `MiniApp` gets live spec + URL + QR updates without extra client calls."
+    card: '**Provides**: Step 6 (`"miniapp"`) screen to preview a `MiniAppSpec`, publish
+      it (live URL, `"Abrir"` new-tab link, copy-link, QR SVG), edit via natural language
+      (`"Versión N aplicada"`), and navigate to `"summary"`.
+
+      **Files**: `web/src/screens/MiniApp.tsx`, `web/src/screens/MiniApp.module.css`,
+      `web/src/components/SpecPreview.tsx`, `web/src/screens/MiniApp.test.tsx`.
+
+      **Exports (`web/src/screens/MiniApp.tsx`)**:
+
+      - `MiniApp(props: MiniAppProps): JSX.Element` — `MiniAppProps { useStore?: UseBoundStore<StoreApi<RunStore>>;
+      spec?: MiniAppSpec | null; url?: string | null; leakId?: string; onViewSummary?:
+      () => void }`.
+
+      - `encodeQrMatrix(text: string): boolean[][]` — self-contained ISO/IEC 18004
+      Byte-mode ECC-L QR encoder (Versions 1–9).
+
+      **Exports (`web/src/components/SpecPreview.tsx`)**:
+
+      - `SpecPreview({ spec, className }: SpecPreviewProps): JSX.Element` — `SpecPreviewProps
+      { spec: MiniAppSpec; className?: string }`.
+
+      - `FIELD_TYPE_LABELS: Record<FieldType, string>`, `VIEW_KIND_LABELS: Record<ViewKind,
+      string>`.
+
+      **How to call**: Mount `<MiniApp />` in `web/src/App.tsx` for step `"miniapp"`;
+      pass `useStore` for custom store injection or `onViewSummary` to handle `"Ver
+      resumen"`. If `spec` is `null` on mount and `actions` contains `replace_with_miniapp`
+      (or `leakId` is passed), it auto-calls `proposeApp(leakId)` once.
+
+      **Store behavior**: Uses `publishApp` (with indeterminate `Progress`) and `store.editApp(instruction,
+      specId)`, which updates `spec` (incremented `version`) and `url` atomically
+      so URL and QR refresh automatically.
+
+      **Verify**: `npm test -- --run src/screens/MiniApp.test.tsx` (6 Vitest + Testing
+      Library tests).
+
+      **Cautions**: Not yet wired into `web/src/App.tsx`; QR uses zero external deps
+      (no `qrcode` package in `web/package.json`) and supports up to 230 UTF-8 bytes.'
+  duration_min: 4.1
 - id: T069
   title: web/ pantalla Resumen + App.tsx con los 7 pasos conectados
   description: Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -7718,3 +7801,29 @@ memory:
   - backend
   source: T049
   at: '2026-12-11T05:53:22+00:00'
+- id: M087
+  text: '`web/package.json` only includes `react`, `react-dom`, and `zustand` as runtime
+    dependencies; when a task scope excludes `web/package.json`, prefer zero-dependency
+    SVG/TS implementations over adding npm packages.'
+  paths:
+  - web/src/screens/MiniApp.tsx
+  - web/src/screens/MiniApp.module.css
+  - web/src/screens/MiniApp.test.tsx
+  - web/src/components/SpecPreview.tsx
+  kinds:
+  - frontend
+  source: T068
+  at: '2026-12-11T05:54:16+00:00'
+- id: M088
+  text: '`store.editApp(instruction, specId)` in `web/src/store/run.ts` updates both
+    `spec` (with incremented `version`) and `url` atomically, so `MiniApp` gets live
+    spec + URL + QR updates without extra client calls.'
+  paths:
+  - web/src/screens/MiniApp.tsx
+  - web/src/screens/MiniApp.module.css
+  - web/src/screens/MiniApp.test.tsx
+  - web/src/components/SpecPreview.tsx
+  kinds:
+  - frontend
+  source: T068
+  at: '2026-12-11T05:54:16+00:00'
