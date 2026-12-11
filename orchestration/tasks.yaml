@@ -4081,11 +4081,21 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: genaro-claude
+  branch: task/T045
+  claimed_at: '2026-12-11T05:38:31+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 11.498
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 10 (+10.4)
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
 - id: T046
   title: 'host/web: scaffold Vite + React del runtime genérico de mini-apps'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
