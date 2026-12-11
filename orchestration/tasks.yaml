@@ -2113,11 +2113,19 @@ tasks:
   agents: []
   tier: light
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-copilot
+  branch: task/T019
+  claimed_at: '2026-12-11T05:31:12+00:00'
   done_at: null
+  agent: copilot
+  route:
+    mode: router
+    score: 11.062
+    tier: light
+    kind: backend
+    reasons:
+    - unlocks 13 (+11.4)
 - id: T020
   title: 'privacy/pipeline.py + audit.py: cadena header_strip → regex → llm → verify
     con auditoría de conteos + scripts/privacy_bench.py: recall de tachado sobre el
