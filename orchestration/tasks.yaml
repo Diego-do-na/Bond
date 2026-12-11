@@ -3311,11 +3311,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: AaronHero03-agy
   branch: task/T031
   claimed_at: '2026-12-11T05:39:08+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:42:15+00:00'
   agent: agy
   route:
     mode: router
@@ -3324,6 +3324,72 @@ tasks:
     kind: backend
     reasons:
     - unlocks 11 (+10.8)
+  handoff:
+    files:
+    - src/bond/actions/cancel_email.py
+    - src/bond/actions/claim_email.py
+    - tests/test_actions_build.py
+    commits:
+    - 'feat(actions): build cancel and claim Action.payload from Leak'
+    notes: "# T031 handoff: actions/cancel_email.py & actions/claim_email.py\n\n##\
+      \ What was built\n- `src/bond/actions/cancel_email.py`: `UserProfile` dataclass\
+      \ and `build_cancel()` to build `Action.payload` dicts for `cancel_email` actions\
+      \ using `templates.render_cancel` and `steps.lookup`.\n- `src/bond/actions/claim_email.py`:\
+      \ `build_claim()` (and `CLAIM_STEPS`, re-exporting `UserProfile`) to build `Action.payload`\
+      \ dicts for `claim_email` actions using `templates.render_claim`, `leak.details[\"\
+      dates\"]`, and `leak.evidence`.\n- `tests/test_actions_build.py`: 6 unit tests\
+      \ covering Netflix ghost cancellation, merchant `email_contact` vs user fallback,\
+      \ missing `last4` + generic merchant, duplicate charge claim with both dates\
+      \ and evidence, single-charge fee claim with missing fields, and `Action` JSON\
+      \ round-trip.\n\n## Public API\n- `bond.actions.cancel_email.UserProfile(name:\
+      \ str, email: str, last4: str | None = None)` (frozen dataclass; also re-exported\
+      \ from `bond.actions.claim_email`).\n- `bond.actions.cancel_email.build_cancel(leak:\
+      \ Leak, user: UserProfile, *, effective_date: date | None = None, reference:\
+      \ str | None = None) -> dict[str, Any]`\n  - Returns: `{\"to\", \"to_is_user\"\
+      , \"subject\", \"body_text\", \"body_html\", \"steps\", \"url_cancel\", \"notes\"\
+      , \"missing_fields\"}`.\n  - Sets `to = cancel_steps.email_contact` with `to_is_user\
+      \ = False` when `email_contact` is non-empty, else `to = user.email` with `to_is_user\
+      \ = True`.\n- `bond.actions.claim_email.build_claim(leak: Leak, user: UserProfile,\
+      \ *, reference: str | None = None) -> dict[str, Any]`\n  - Returns: `{\"to\"\
+      , \"to_is_user\", \"subject\", \"body_text\", \"body_html\", \"steps\", \"missing_fields\"\
+      }`.\n  - Always sets `to = user.email` and `to_is_user = True` (user forwards/pastes\
+      \ to their bank).\n  - Extracts dates from `leak.details[\"dates\"]` (fallback:\
+      \ `details[\"date\"]`, `details[\"since\"]`, or `date.today()`), amounts from\
+      \ `details[\"amounts\"]` (fallback: `leak.monthly_amount`), and reference from\
+      \ explicit `reference` → `details[\"reference\"]` → `\", \".join(leak.evidence)`.\n\
+      \n## Decisions & Notes\n- `build_cancel` includes `url_cancel` and `notes` from\
+      \ `CancelSteps` alongside `steps` so the frontend can link directly to the merchant\
+      \ portal.\n- If `to` ends up empty (no merchant contact and empty `user.email`),\
+      \ `\"email\"` is appended to `missing_fields` so the executor/UI blocks sending.\n\
+      - Nothing left undone in scope.\n\n## Lessons\n- `Action.payload` from `build_cancel`/`build_claim`\
+      \ always includes `to_is_user: bool` and `missing_fields: list[str]`; `executor.py`\
+      \ must check `missing_fields == []` and construct `sender.Email(to=..., subject=...,\
+      \ body_text=..., body_html=...)` explicitly instead of unpacking `**payload`.\n\
+      - `UserProfile` is defined in `bond.actions.cancel_email` and re-exported in\
+      \ `bond.actions.claim_email`."
+    card: "**T031 — Cancel & Claim `Action.payload` Builders**\n- **Provides**: Builders\
+      \ that convert a `Leak` + `UserProfile` into JSON-serializable `Action.payload`\
+      \ dicts for `cancel_email` and `claim_email` actions.\n- **Files & Signatures**:\n\
+      \  - `src/bond/actions/cancel_email.py`: `UserProfile(name: str, email: str,\
+      \ last4: str | None = None)` (frozen dataclass; re-exported in `claim_email.py`)\n\
+      \  - `src/bond/actions/cancel_email.py`: `build_cancel(leak: Leak, user: UserProfile,\
+      \ *, effective_date: date | None = None, reference: str | None = None) -> dict[str,\
+      \ Any]`\n  - `src/bond/actions/claim_email.py`: `build_claim(leak: Leak, user:\
+      \ UserProfile, *, reference: str | None = None) -> dict[str, Any]` (also defines\
+      \ `CLAIM_STEPS`)\n- **Usage & Payload Shapes**:\n  - `build_cancel(leak, user)`\
+      \ → `{\"to\", \"to_is_user\", \"subject\", \"body_text\", \"body_html\", \"\
+      steps\", \"url_cancel\", \"notes\", \"missing_fields\"}`; sets `to` to `email_contact`\
+      \ (`to_is_user=False`) if non-empty, else `user.email` (`to_is_user=True`).\n\
+      \  - `build_claim(leak, user)` → `{\"to\", \"to_is_user\", \"subject\", \"body_text\"\
+      , \"body_html\", \"steps\", \"missing_fields\"}`; always `to=user.email`, `to_is_user=True`;\
+      \ reads dates (`details[\"dates\"]`→`\"date\"`→`\"since\"`→`date.today()`),\
+      \ amounts (`details[\"amounts\"]`→`leak.monthly_amount`), reference (`reference`→`details[\"\
+      reference\"]`→`\", \".join(leak.evidence)`).\n- **Cautions**:\n  - `executor.py`\
+      \ must check `payload[\"missing_fields\"] == []` before sending (if `to` is\
+      \ empty, `\"email\"` is appended to `missing_fields`).\n  - Do not unpack `**payload`\
+      \ into `sender.Email(...)`; pass `to`, `subject`, `body_text`, and `body_html`\
+      \ explicitly because extra metadata/UI keys are included."
+  duration_min: 3.1
 - id: T032
   title: 'actions/sender.py: envío por dry (archivo .eml), SMTP o Resend, con lista
     blanca de dominios'
@@ -6680,3 +6746,27 @@ memory:
   - backend
   source: T045
   at: '2026-12-11T05:41:29+00:00'
+- id: M069
+  text: '`Action.payload` from `build_cancel`/`build_claim` always includes `to_is_user:
+    bool` and `missing_fields: list[str]`; `executor.py` must check `missing_fields
+    == []` and construct `sender.Email(to=..., subject=..., body_text=..., body_html=...)`
+    explicitly instead of unpacking `**payload`.'
+  paths:
+  - src/bond/actions/cancel_email.py
+  - src/bond/actions/claim_email.py
+  - tests/test_actions_build.py
+  kinds:
+  - backend
+  source: T031
+  at: '2026-12-11T05:42:15+00:00'
+- id: M070
+  text: '`UserProfile` is defined in `bond.actions.cancel_email` and re-exported in
+    `bond.actions.claim_email`.'
+  paths:
+  - src/bond/actions/cancel_email.py
+  - src/bond/actions/claim_email.py
+  - tests/test_actions_build.py
+  kinds:
+  - backend
+  source: T031
+  at: '2026-12-11T05:42:15+00:00'
