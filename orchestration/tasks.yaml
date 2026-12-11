@@ -11875,6 +11875,48 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T117
+  title: 'Integración final: web v2 contra el backend real, limpieza y revisión de
+    calidad'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. Frontend: React 18 + TS + CSS Modules, tokens de web/src/globals.css,
+    componentes de web/src/components/ui y web/src/components/charts. Bordes rectos
+    (radius 0; solo orbes y puntos de estado son círculos). Modo oscuro por defecto
+    y claro, contraste AA. Texto en español de México. Datos SOLO vía web/src/api/v2
+    (con VITE_BOND_MOCK=1 usa el mock; la pantalla debe verse completa con el mock).
+    Cada pantalla implementa sus 5 estados: vacío útil, cargando (con presencia del
+    agente), con datos, error con reintento y éxito. Respeta prefers-reduced-motion.
+    (a) BUILD — Cambia el valor por defecto a la API real (mock solo con VITE_BOND_MOCK=1),
+    ajusta web/src/api/v2 a lo que el backend devuelve de verdad (el contrato manda;
+    si el backend se desvió, anótalo), elimina pantallas y pruebas v1 que ya no se
+    usan (screens/*.tsx planos, StepIndicator) sin romper la carga de análisis, recorre
+    las 5 secciones con make demo-video y arregla todo lo que falle. Crea docs/ux-checklist-v2.md
+    y márcalo: 5 estados por pantalla, contraste AA en ambos temas, foco visible,
+    barra colapsada a 900 px, sin errores en consola, ninguna pantalla vacía tras
+    el seed, cifras iguales entre Inicio, Fugas y Dinero. (b) VERIFY — make check
+    verde; npm --prefix web run test y build verdes; checklist completo con capturas
+    descritas. (c) DOCS — web/README.md y docs/ux-checklist-v2.md.'
+  scope:
+  - web/src/
+  - web/README.md
+  - docs/ux-checklist-v2.md
+  depends_on:
+  - T116
+  - T115
+  - T109
+  - T100
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: heavy
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
