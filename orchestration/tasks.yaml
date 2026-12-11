@@ -3420,11 +3420,20 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-agy
+  branch: task/T027
+  claimed_at: '2026-12-11T06:08:17+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 9.972
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 10 (+10.4)
+    - history on backend (+0.1)
 - id: T028
   title: 'leaks/explain.py: una frase clara por fuga con LLM (entrada tachada) y plantilla
     de respaldo'
