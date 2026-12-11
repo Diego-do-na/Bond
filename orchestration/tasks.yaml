@@ -2360,3 +2360,32 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T075
+  title: 'web/ pantalla Mini-app: propuesta del constructor, publicar, abrir y editar
+    por lenguaje natural'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa src/screens/MiniApp.tsx: muestra la spec propuesta de forma
+    legible (nombre, descripción, tablas con sus campos como chips, vistas), botón
+    ''Publicar'' (publishApp) con progreso, al terminar muestra la URL con botón ''Abrir''
+    (nueva pestaña) y código QR (librería ligera qrcode), caja ''Pide un cambio…''
+    que llama editApp y muestra ''Versión N aplicada''; enlace ''Ver resumen''. (b)
+    VERIFY — npm test -- --run src/screens/MiniApp.test.tsx pasa con el mock (publicar
+    muestra URL; editar incrementa versión). (c) DOCS — Comentario de cabecera.'
+  scope:
+  - web/src/screens/MiniApp.tsx
+  - web/src/screens/MiniApp.module.css
+  - web/src/screens/MiniApp.test.tsx
+  - web/src/components/SpecPreview.tsx
+  depends_on:
+  - T068
+  - T069
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
