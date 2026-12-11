@@ -10672,6 +10672,41 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T087
+  title: Carpeta vigilada y re-análisis programado
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — ingest/watch.py: vigila BOND_WATCH_DIR por sondeo
+    cada 2 s (sin dependencias nuevas); archivo .csv/.pdf estable (mismo tamaño en
+    2 sondeos) → crea una corrida igual que POST /runs y lo mueve a BOND_WATCH_DIR/procesados/.
+    product/scheduler.py: tareas periódicas en asyncio (re-análisis del workspace
+    cada BOND_REANALYZE_MINUTES; disparador ''weekly'' para agentes propios mediante
+    un registro de callbacks que otras tareas usan). Arranca watcher y scheduler en
+    el lifespan de api/app.py (apagables con BOND_WATCH_DIR vacío). GET /v2/money/sources
+    NO es tuyo. (b) VERIFY — pytest tests/test_watch.py -q con tmp_path: soltar un
+    CSV crea una corrida done y lo mueve; un archivo a medio escribir no se procesa.
+    (c) DOCS — docs/demo.md: cómo usar la bandeja.'
+  scope:
+  - src/bond/ingest/watch.py
+  - src/bond/product/scheduler.py
+  - src/bond/api/app.py
+  - docs/demo.md
+  - tests/test_watch.py
+  depends_on:
+  - T077
+  - T079
+  test_paths:
+  - tests/test_watch.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
