@@ -11829,6 +11829,52 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T116
+  title: 'Modo presentación: la demo con ritmo de video en un clic'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. Frontend: React 18 + TS + CSS Modules, tokens de web/src/globals.css,
+    componentes de web/src/components/ui y web/src/components/charts. Bordes rectos
+    (radius 0; solo orbes y puntos de estado son círculos). Modo oscuro por defecto
+    y claro, contraste AA. Texto en español de México. Datos SOLO vía web/src/api/v2
+    (con VITE_BOND_MOCK=1 usa el mock; la pantalla debe verse completa con el mock).
+    Cada pantalla implementa sus 5 estados: vacío útil, cargando (con presencia del
+    agente), con datos, error con reintento y éxito. Respeta prefers-reduced-motion.
+    (a) BUILD — web/src/store/presentation.ts y web/src/components/PresentationControls/:
+    botón en la barra superior (solo si /v2/demo/reset responde) que reinicia la demo
+    y reproduce un guion con pausas controlables: Inicio con widgets → ''Bond notó''
+    → pregunta ''¿Cuánto gasté en suscripciones este trimestre?'' y ''¿y el trimestre
+    pasado?'' → fijar widget → Fugas con Sports World abierta → Apps editar cotizador
+    con diff → Agentes mapa en vivo → Crear agente desde una propuesta → Privacidad
+    con 0 datos personales. Atajos: espacio pausa, → siguiente, Esc sale. Conéctalo
+    en App.tsx. (b) VERIFY — npm --prefix web run test -- <tus archivos de prueba>
+    pasa; npm --prefix web run build pasa (tsc sin errores); revisa con VITE_BOND_MOCK=1
+    npm --prefix web run dev en modo oscuro y claro, a 1440 px y a 900 px. presentation.test.ts
+    recorre el guion con el mock. (c) DOCS — docs/video.md: el guion final alineado
+    con el modo presentación (anótalo en el handoff si no está en tu scope).'
+  scope:
+  - web/src/store/presentation.ts
+  - web/src/components/PresentationControls/
+  - web/src/App.tsx
+  depends_on:
+  - T114
+  - T107
+  - T108
+  - T110
+  - T111
+  - T112
+  - T113
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
