@@ -10429,6 +10429,42 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T080
+  title: 'insights/categorize.py: taxonomía, reglas + Naive Bayes que aprende de correcciones'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — Taxonomía fija de spec-v2 §4. categorize(tx) → {category,
+    source: rule|model|override, confidence, explain}. Orden: override del usuario
+    (tabla category_override por merchant o por tx) → regla del catálogo de comercios
+    → Naive Bayes multinomial implementado a mano (tokens de la descripción tachada,
+    bigramas de caracteres, suavizado Laplace) entrenado con las transacciones etiquetadas
+    por regla + overrides → ''Otros'' si confianza < 0.45. Montos negativos → Ingresos
+    o Transferencias. Reentrena en memoria al registrar un override. Implementa routes_categories:
+    GET /v2/categories (taxonomía con totales del periodo) y PATCH /v2/transactions/{id}/category
+    {category, apply_to_merchant: bool}. (b) VERIFY — pytest tests/test_categorize.py
+    -q: precisión ≥ 0.85 en data/synthetic contra etiquetas esperadas que defines
+    en el test; un override cambia la categoría de transacciones similares; explain.method
+    describe el origen en una línea. (c) DOCS — Docstring con el algoritmo y por qué
+    no se usa scikit-learn.'
+  scope:
+  - src/bond/insights/categorize.py
+  - src/bond/api/v2/routes_categories.py
+  - tests/test_categorize.py
+  depends_on:
+  - T077
+  - T078
+  test_paths:
+  - tests/test_categorize.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
