@@ -10707,6 +10707,49 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T088
+  title: 'Apps v2: plantillas, presupuesto alimentado por Bond, comparativa honesta,
+    versiones y diff'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. (a) BUILD — replace/templates/: inventario, agenda_citas, gastos_compartidos,
+    suscripciones_familia y presupuesto (además del cotizador existente), cada uno
+    como MiniAppSpec válido para el validador. presupuesto se siembra con las categorías
+    y montos reales del workspace (una fila por categoría con gasto del mes y meta
+    editable). replace/compare.py: por familia, SaaS de referencia, costo anual del
+    usuario, costo de la app ($0 local) y listas honestas covers/missing (p. ej. el
+    cotizador no timbra CFDI). product/app_versions.py: versiones por spec y diff
+    unificado del JSON ordenado. routes_apps: GET /v2/apps, /v2/apps/templates, POST
+    /v2/apps/from-template {template, name}, GET /v2/apps/{id}/versions, /v2/apps/{id}/diff?from=&to=,
+    /v2/apps/compare/{family}. Verifica que en el run demo la fuga de Alegra produce
+    y publica el cotizador en el runtime local. (b) VERIFY — pytest tests/test_apps_v2.py
+    -q: cada plantilla valida, presupuesto refleja categorías, diff muestra el campo
+    agregado; tests/test_e2e_core.py ya no necesita el xfail de mini-app (quítalo
+    si pasa; no está en tu scope: anótalo). (c) DOCS — docs/miniapps.md: plantillas,
+    comparativa y versiones.'
+  scope:
+  - src/bond/replace/templates/
+  - src/bond/replace/compare.py
+  - src/bond/product/app_versions.py
+  - src/bond/api/v2/routes_apps.py
+  - docs/miniapps.md
+  - tests/test_apps_v2.py
+  depends_on:
+  - T077
+  - T078
+  - T079
+  test_paths:
+  - tests/test_apps_v2.py
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
