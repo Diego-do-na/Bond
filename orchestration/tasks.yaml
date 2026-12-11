@@ -11579,6 +11579,46 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T110
+  title: 'Apps: galería, catálogo con comparativa honesta, editar con lenguaje natural
+    mostrando el diff'
+  description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
+    antes de empezar. Toca solo tu scope; si necesitas algo fuera de él, déjalo anotado
+    en el handoff. No añadas dependencias salvo que la tarea lo diga. Commits sin
+    atribución de IA. Frontend: React 18 + TS + CSS Modules, tokens de web/src/globals.css,
+    componentes de web/src/components/ui y web/src/components/charts. Bordes rectos
+    (radius 0; solo orbes y puntos de estado son círculos). Modo oscuro por defecto
+    y claro, contraste AA. Texto en español de México. Datos SOLO vía web/src/api/v2
+    (con VITE_BOND_MOCK=1 usa el mock; la pantalla debe verse completa con el mock).
+    Cada pantalla implementa sus 5 estados: vacío útil, cargando (con presencia del
+    agente), con datos, error con reintento y éxito. Respeta prefers-reduced-motion.
+    (a) BUILD — screens/apps/: galería de apps del usuario (miniatura viva: iframe
+    escalado de la URL publicada o SpecPreview), estado borrador/publicada, abrir,
+    editar, publicar. Catálogo ''Bond puede construir'' con las 6 plantillas, cada
+    una con la comparativa (SaaS que reemplaza, $ al año vs $0, cubre / no cubre con
+    honestidad) y ''Crear''. Vista de app (#/apps/:id): app embebida, caja ''Edítala
+    con lenguaje natural'' → muestra DiffPanel de la spec v_n → v_n+1 y botones Aplicar
+    / Descartar, lista de versiones con diff entre cualquiera de ellas. Reutiliza
+    SpecPreview.tsx si sirve. (b) VERIFY — npm --prefix web run test -- <tus archivos
+    de prueba> pasa; npm --prefix web run build pasa (tsc sin errores); revisa con
+    VITE_BOND_MOCK=1 npm --prefix web run dev en modo oscuro y claro, a 1440 px y
+    a 900 px. AppsScreen.test.tsx. (c) DOCS — En el handoff: flujo de edición.'
+  scope:
+  - web/src/screens/apps/
+  depends_on:
+  - T103
+  - T105
+  - T104
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
