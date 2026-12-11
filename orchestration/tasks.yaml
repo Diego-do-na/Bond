@@ -2606,11 +2606,21 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T026
+  claimed_at: '2026-12-11T05:29:26+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 12.255
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 11 (+10.8)
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
 - id: T027
   title: 'leaks/report.py: build_report(transactions) → Report con todas las fugas
     rankeadas'
