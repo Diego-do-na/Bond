@@ -353,11 +353,19 @@ tasks:
   agents: []
   tier: light
   kind: infra
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-copilot
+  branch: task/T003
+  claimed_at: '2026-12-11T06:15:10+00:00'
   done_at: null
+  agent: copilot
+  route:
+    mode: router
+    score: 2.46
+    tier: light
+    kind: infra
+    reasons:
+    - infra is a strength (+2.5)
 - id: T004
   title: 'core/models.py: contratos Pydantic congelados (Transaction, Leak, Action,
     MiniAppSpec, AgentEvent)'
