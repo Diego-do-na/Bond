@@ -1968,11 +1968,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T021
   claimed_at: '2026-12-11T05:15:24+00:00'
-  done_at: null
+  done_at: '2026-12-11T05:16:58+00:00'
   agent: claude
   route:
     mode: router
@@ -1983,6 +1983,107 @@ tasks:
     - unlocks 14 (+11.7)
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - src/bond/leaks/recurrence.py
+    commits:
+    - 'feat(leaks): detect monthly and annual recurring charges per merchant'
+    notes: '# T021: leaks/recurrence
+
+
+      ## Public API (`bond.leaks.recurrence`)
+
+      - `find_recurring(transactions: list[Transaction]) -> list[Recurring]` (sorted
+      by merchant, one per merchant)
+
+      - `Recurring(merchant: str, category: str | None, transactions: list[Transaction],
+      cadence: "monthly"|"annual", amounts: list[Decimal], months: list[str])` (frozen
+      dataclass)
+
+
+      ## Behavior downstream tasks rely on
+
+      - `months` ("YYYY-MM") and `amounts` are parallel, ascending, one entry per
+      month with a charge. A missed month has no entry.
+
+      - `transactions` keeps every charge of those months, including same-month repeats
+      (for `duplicates`).
+
+      - In a month with several charges, the amount is the one closest to the merchant''s
+      median amount.
+
+      - Monthly: >=3 months, 25-35 days apart, one 50-70 day hole per series. Annual:
+      >=2, 350-380 days.
+
+      - All qualifying series of a merchant are merged (pause and resume keeps old
+      history). A stale subscription is still returned: check `months[-1]` if "active"
+      matters.
+
+
+      ## Decisions
+
+      - SPEC 5.4 says "mensual o anual con >= 3 ocurrencias"; the task says annual
+      needs 2. Followed the task.
+
+      - Detection is by dates only, so frequent merchants (delivery, marketplace)
+      also come out as monthly. `ghost` / `price_increase` should compare `len(transactions)`
+      with `len(months)`.
+
+
+      ## Left undone
+
+      - Nothing in scope. Ran only `tests/test_leaks_recurrence.py` (5 passed); annual
+      cadence has no test.
+
+
+      ## Lessons
+
+      - Run tests with `python3 -m pytest <path> -q`; a task worktree may have no
+      `.venv`.'
+    card: '**INTERFACE CARD: T021 `bond.leaks.recurrence` (src/bond/leaks/recurrence.py)**
+
+      1. Provides monthly/annual recurring-charge detection per merchant. Base for
+      ghost, price_increase, and duplicates.
+
+      2. `find_recurring(transactions: list[Transaction]) -> list[Recurring]`: sorted
+      by merchant, one `Recurring` per merchant.
+
+      3. `Recurring(merchant: str, category: str | None, transactions: list[Transaction],
+      cadence: "monthly"|"annual", amounts: list[Decimal], months: list[str])`, frozen
+      dataclass.
+
+      4. Constants: MONTHLY_DAYS, MONTHLY_GAP_DAYS, MONTHLY_MIN_OCCURRENCES, ANNUAL_DAYS,
+      ANNUAL_MIN_OCCURRENCES.
+
+      5. Input: only charges with amount > 0, merchant None ignored, sorted by date.
+
+      6. Monthly: ≥3 occurrences, 25–35 days apart, one 50–70 day hole per series.
+      Annual: ≥2 occurrences, 350–380 days.
+
+      7. `months` ("YYYY-MM") and `amounts` are parallel and ascending, one entry
+      per charged month. A missed month has no entry.
+
+      8. Amount per month is the charge closest to the merchant''s median.
+
+      9. `transactions` keeps every charge in those months, including same-month repeats.
+      Use it for duplicates.
+
+      10. All qualifying series of a merchant are merged. Stale series are still returned,
+      so check `months[-1]` for "active".
+
+      11. Cautions: detection uses dates only, so frequent merchants (delivery, marketplace)
+      also come out monthly. For ghost/price_increase, compare `len(transactions)`
+      with `len(months)`. SPEC 5.4 says annual needs ≥3; the task and code use ≥2.
+
+      12. Tests: `python3 -m pytest tests/test_leaks_recurrence.py -q` (5 passed);
+      annual cadence has no test. Worktrees may lack `.venv`.'
+  tokens:
+    input: 12
+    output: 6052
+    cache_read: 228953
+    cache_write: 39786
+    sessions: 1
+  duration_min: 1.6
 - id: T022
   title: 'leaks/ghost.py: suscripciones fantasma con confianza calculada'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -4513,3 +4614,13 @@ memory:
   - backend
   source: T036
   at: '2026-12-11T05:15:21+00:00'
+- id: M035
+  text: Run tests with `python3 -m pytest <path> -q`; a task worktree may have no
+    `.venv`.
+  paths:
+  - src/bond/leaks/recurrence.py
+  - tests/test_leaks_recurrence.py
+  kinds:
+  - backend
+  source: T021
+  at: '2026-12-11T05:16:58+00:00'
