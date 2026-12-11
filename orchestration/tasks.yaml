@@ -1360,3 +1360,34 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T041
+  title: 'replace/generator.py: proponer MiniAppSpec con LLM (json_schema) partiendo
+    del ejemplo de la familia'
+  description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
+    (a) BUILD — Implementa propose_spec(family, context: dict, *, run_id) -> MiniAppSpec:
+    en live llama llm.complete(tier=''heavy'', json_schema=MiniAppSpec.model_json_schema(),
+    already_redacted=True) con prompt en español que incluye el ejemplo de la familia
+    (get_example) como base, el contexto (merchant reemplazado, giro del negocio si
+    se conoce) y las reglas del validador; valida con validator.assert_valid y reintenta
+    una vez con los errores en el prompt; si vuelve a fallar devuelve el ejemplo.
+    En dry devuelve get_example(family) con id único (family + sufijo corto). (b)
+    VERIFY — pytest tests/test_replace_generator.py -q (escríbelo: dry devuelve spec
+    válido con id único; con llm.complete monkeypatcheado a un spec inválido, se reintenta
+    y cae al ejemplo). (c) DOCS — Docstring con el prompt completo.'
+  scope:
+  - src/bond/replace/generator.py
+  - tests/test_replace_generator.py
+  depends_on:
+  - T036
+  - T006
+  test_paths:
+  - tests/test_replace_generator.py
+  suggested_model: ''
+  agents: []
+  tier: heavy
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
