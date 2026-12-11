@@ -3639,11 +3639,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T032
   claimed_at: '2026-12-11T05:59:04+00:00'
-  done_at: null
+  done_at: '2026-12-11T06:01:05+00:00'
   agent: claude
   route:
     mode: router
@@ -3655,6 +3655,115 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (-0.1)
+  handoff:
+    files:
+    - src/bond/actions/sender.py
+    commits:
+    - 'feat(actions): add email sender with dry, smtp and resend providers and domain
+      allowlist'
+    notes: '# T032 handoff: actions/sender.py
+
+
+      ## Built
+
+      `src/bond/actions/sender.py`: email sending via `dry` (writes `outbox/{UTCstamp}_{slug}.eml`,
+      RFC 822), `smtp` (STARTTLS) or `resend` (httpx POST), with a recipient-domain
+      allowlist. Module docstring covers Gmail app password, Resend setup and allowlist
+      rules.
+
+
+      ## Public API
+
+      - `Email(to: str, subject: str, body_text: str, body_html: str | None = None,
+      reply_to: str | None = None)` (frozen dataclass)
+
+      - `SendResult(ok: bool, provider: str, message_id: str | None = None, error:
+      str | None = None)` (frozen dataclass)
+
+      - `send(email: Email, settings: Settings | None = None) -> SendResult`: never
+      raises for network/config/allowlist failures; `error` is in Spanish.
+
+      - Constants: `TIMEOUT_SECONDS = 15`, `OUTBOX_DIR = Path("outbox")` (relative
+      to cwd), `RESEND_URL`.
+
+
+      ## Decisions
+
+      - Allowlist matches the exact domain and its subdomains, case-insensitive. Empty
+      allowlist: `dry` accepts everything, `smtp` and `resend` reject everything.
+
+      - Rejects CR/LF in to/subject/reply_to (header injection) and malformed addresses.
+
+      - `message_id`: the `Message-ID` header for dry/smtp; Resend''s returned `id`
+      for resend.
+
+      - Sender: `SMTP_FROM` (smtp falls back to `SMTP_USER`; resend requires `SMTP_FROM`).
+      Dry uses `SMTP_FROM` or `bond@bond.local`.
+
+      - Logs never include the body; they contain only the provider, file name and
+      message_id.
+
+
+      ## Not done
+
+      - Tests could not be run in the agent session (pytest unavailable or needed
+      approval). Run `pytest tests/test_actions_sender.py -q`.
+
+      - No extra tests for resend or the empty-allowlist case.
+
+
+      ## Lessons
+
+      - `send()` reads `get_settings()`; call `config.reset_settings()` after changing
+      EMAIL_* env vars in tests.
+
+      - The dry outbox is relative to cwd: tests should `monkeypatch.chdir(tmp_path)`.
+
+      - Patch `smtplib.SMTP` (module attribute) to fake SMTP; sender calls `smtplib.SMTP(host,
+      port, timeout=15)` as a context manager.
+
+      - Patch `httpx.post` to fake Resend.'
+    card: 'INTERFACE CARD: T032 `src/bond/actions/sender.py`
+
+      Provides email sending via `dry` (RFC 822 `.eml` file), `smtp` (STARTTLS) or
+      `resend` (httpx), behind a recipient-domain allowlist.
+
+      `Email(to: str, subject: str, body_text: str, body_html: str | None = None,
+      reply_to: str | None = None)`, frozen dataclass.
+
+      `SendResult(ok: bool, provider: str, message_id: str | None = None, error: str
+      | None = None)`, frozen dataclass.
+
+      `send(email: Email, settings: Settings | None = None) -> SendResult`. `settings`
+      defaults to `get_settings()`. Network, config and allowlist failures return
+      `ok=False` and never raise; `error` is in Spanish.
+
+      Constants: `TIMEOUT_SECONDS = 15`, `OUTBOX_DIR = Path("outbox")` (relative to
+      cwd), `RESEND_URL`.
+
+      Env: `EMAIL_ALLOWLIST`, `SMTP_HOST/PORT/USER/PASSWORD`, `SMTP_FROM`, `RESEND_API_KEY`.
+      Dry writes `outbox/{UTC stamp}_{slug}.eml`.
+
+      Allowlist: exact domain plus subdomains, case-insensitive. Empty list: dry accepts
+      all; smtp and resend reject all.
+
+      `message_id` is the Message-ID header (dry/smtp) or Resend''s returned `id`.
+      CR/LF in to/subject/reply_to and malformed addresses are rejected.
+
+      Tests: call `config.reset_settings()` after changing EMAIL_* env vars; `monkeypatch.chdir(tmp_path)`
+      for dry; patch `smtplib.SMTP` and `httpx.post` at module level.
+
+      Logs must never include the body; keep it that way.
+
+      Caution: the builder could not run pytest. Run `pytest tests/test_actions_sender.py
+      -q` first. No tests exist yet for resend or the empty-allowlist case.'
+  tokens:
+    input: 26
+    output: 7932
+    cache_read: 475895
+    cache_write: 33733
+    sessions: 1
+  duration_min: 2.0
 - id: T033
   title: 'actions/executor.py: confirmar → enviar → actualizar Action → publicar evento'
   description: 'Lee AGENTS.md y SPEC.md (secciones 4 y la de tu módulo) antes de empezar.
@@ -8515,3 +8624,41 @@ memory:
   - frontend
   source: T065
   at: '2026-12-11T06:00:22+00:00'
+- id: M097
+  text: '`send()` reads `get_settings()`; call `config.reset_settings()` after changing
+    EMAIL_* env vars in tests.'
+  paths:
+  - src/bond/actions/sender.py
+  - tests/test_actions_sender.py
+  kinds:
+  - backend
+  source: T032
+  at: '2026-12-11T06:01:05+00:00'
+- id: M098
+  text: 'The dry outbox is relative to cwd: tests should `monkeypatch.chdir(tmp_path)`.'
+  paths:
+  - src/bond/actions/sender.py
+  - tests/test_actions_sender.py
+  kinds:
+  - backend
+  source: T032
+  at: '2026-12-11T06:01:05+00:00'
+- id: M099
+  text: Patch `smtplib.SMTP` (module attribute) to fake SMTP; sender calls `smtplib.SMTP(host,
+    port, timeout=15)` as a context manager.
+  paths:
+  - src/bond/actions/sender.py
+  - tests/test_actions_sender.py
+  kinds:
+  - backend
+  source: T032
+  at: '2026-12-11T06:01:05+00:00'
+- id: M100
+  text: Patch `httpx.post` to fake Resend.
+  paths:
+  - src/bond/actions/sender.py
+  - tests/test_actions_sender.py
+  kinds:
+  - backend
+  source: T032
+  at: '2026-12-11T06:01:05+00:00'
