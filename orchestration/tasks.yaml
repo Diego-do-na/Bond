@@ -15698,11 +15698,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T112
   claimed_at: '2026-12-12T01:40:14+00:00'
-  done_at: null
+  done_at: '2026-12-12T01:46:24+00:00'
   agent: agy
   route:
     mode: router
@@ -15713,6 +15713,105 @@ tasks:
     - unlocks 2 (+4.8)
     - frontend is a strength (+2.5)
     - history on frontend (-0.2)
+  handoff:
+    files:
+    - web/src/screens/agentes/create/CreateTab.module.css
+    - web/src/screens/agentes/create/CreateTab.test.tsx
+    - web/src/screens/agentes/create/CreateTab.tsx
+    - web/src/screens/agentes/create/specYaml.ts
+    commits:
+    - 'feat(web): implement 4-step Crear agente wizard'
+    notes: "# T112 handoff — Crear agente (`web/src/screens/agentes/create/`)\n\n\
+      ## What was built\nSingle-view 4-step wizard in `web/src/screens/agentes/create/`:\n\
+      1. **Objetivo**: 4 quick templates (*Vigila suscripciones*, *Resumen semanal*,\
+      \ *Alerta por categoría*, *Negociador de retención*), natural-language goal\
+      \ textarea, and proposal prefill support (`#/agentes/crear?draft=...`, `?spec=...`,\
+      \ `sessionStorage[\"bond.agentDraft\"]`, or `initialDraft` / `initialSpec` props).\n\
+      2. **Spec YAML**: displays the generated YAML in `CodePanel` with an inline\
+      \ `\"Editar YAML\"` mode that parses and validates every edit live against the\
+      \ frozen `CustomAgentSpec` contract (`permissions ⊆ [read, propose]`, `effect\
+      \ ∈ [notify, propose]`, known categories/leak kinds, thresholds), alongside\
+      \ a human Mexican Spanish summary (disparador, condición, efecto, permisos)\
+      \ and 3-level `<Explain>`.\n3. **Probar contra mi historial**: calls `api.backtestAgent(\"\
+      draft\", spec)` and renders a stacked `BarChart` by period (`Habría disparado`\
+      \ vs `Sin disparo`), total fired count, and per-period status cards (plus useful\
+      \ empty state when 0 periods exist).\n4. **Activar**: requires explicit confirmation\
+      \ checkbox (`solo puede leer y proponer`), calls `api.createAgent(spec)`, shows\
+      \ a success `Toast`, stores `created.id` in `sessionStorage[\"bond.highlightAgent\"\
+      ]`, and navigates to `#/agentes/equipo?highlight=<agent.id>`.\n\nAll 5 states\
+      \ are implemented: useful empty, loading (`AgentPresence`), ready, error with\
+      \ retry (`ErrorState`), and success (`Toast` + redirect). Straight edges (`border-radius:\
+      \ 0`, circular dots only), dark/light `--bond-*` tokens, `prefers-reduced-motion`,\
+      \ responsive at 1440 px and 900 px.\n\n## Public interfaces\n- `web/src/screens/agentes/create/CreateTab.tsx`:\n\
+      \  - `export interface CreateTabProps { client?: BondV2Client; initialDraft?:\
+      \ string; initialSpec?: CustomAgentSpec }`\n  - `export function CreateTab(props?:\
+      \ CreateTabProps): JSX.Element` (default export)\n- `web/src/screens/agentes/create/specYaml.ts`:\n\
+      \  - `export const AGENT_DRAFT_KEY = \"bond.agentDraft\"`\n  - `export const\
+      \ HIGHLIGHT_AGENT_KEY = \"bond.highlightAgent\"`\n  - `export const AGENT_TEMPLATES:\
+      \ readonly AgentTemplate[]`\n  - `export function serializeSpecToYaml(spec:\
+      \ CustomAgentSpec): string`\n  - `export function parseAndValidateYaml(yamlText:\
+      \ string): YamlValidationResult`\n  - `export function describeSpecHuman(spec:\
+      \ CustomAgentSpec): HumanSpecSummary`\n  - `export function readPrefillFromLocation():\
+      \ PrefillData`\n\n## Frases de ejemplo que funcionan en `dry` (`custom_agents.draft_dry`)\n\
+      - `\"Avísame si alguna de mis suscripciones sube de precio\"` → `on_upload`,\
+      \ `subscription_price`, `notify`\n- `\"Mándame cada semana un resumen de lo\
+      \ que llevo gastado en el mes\"` → `weekly`, `category_spend` (`null`), `notify`\n\
+      - `\"Avísame si gasto más de $4,000 en súper al mes\"` → `on_upload`, `category_spend`\
+      \ (`Súper`), `gt 4000.00`, `month`, `notify`\n- `\"Propón negociar retención\
+      \ si alguna suscripción sube de precio\"` → `on_upload`, `subscription_price`,\
+      \ `propose`, `permissions: [read, propose]`\n- `\"Avísame si gasto más de 2500\
+      \ en transporte al mes\"` → `on_upload`, `category_spend` (`Transporte`), `gt\
+      \ 2500.00`, `month`, `notify`\n- `\"Avísame si gasto más de 1500 en comida al\
+      \ trimestre\"` → `on_upload`, `category_spend` (`Comida`), `gt 1500.00`, `quarter`,\
+      \ `notify`\n- `\"Avísame si aparece una fuga nueva de tipo comisión\"` → `on_leak`,\
+      \ `new_leak_kind` (`avoidable_fee`), `notify`\n- `\"Avísame si hay un cargo\
+      \ raro en servicios\"` → `on_upload`, `anomaly` (`Servicios`), `notify`\n\n\
+      ## Left undone / outside scope\n- `TeamTab.tsx` (outside scope) does not yet\
+      \ read `?highlight=<id>` or `sessionStorage[\"bond.highlightAgent\"]` on mount\
+      \ to highlight/focus the newly created agent. `CreateTab` already sets both\
+      \ so a follow-up in `TeamTab` can consume them directly.\n- Visual browser check\
+      \ with `VITE_BOND_MOCK=1 npm --prefix web run dev` was not run interactively\
+      \ in a headless browser from this CLI session; layout and tokens were verified\
+      \ against `gl"
+    card: 'INTERFACE CARD: T112 Crear agente (`web/src/screens/agentes/create/`)
+
+      Provides: 4-step wizard in one view (objetivo → spec YAML → probar contra historial
+      → activar). Success goes to Equipo.
+
+      - `CreateTab.tsx`: `export interface CreateTabProps { client?: BondV2Client;
+      initialDraft?: string; initialSpec?: CustomAgentSpec }` and `export function
+      CreateTab(props?: CreateTabProps): JSX.Element` (handoff says default export).
+
+      - `specYaml.ts`: `serializeSpecToYaml(spec: CustomAgentSpec): string`, `parseAndValidateYaml(yamlText:
+      string): YamlValidationResult`, `describeSpecHuman(spec: CustomAgentSpec): HumanSpecSummary`,
+      `readPrefillFromLocation(): PrefillData`, `AGENT_TEMPLATES: readonly AgentTemplate[]`.
+
+      - Constants: `AGENT_DRAFT_KEY = "bond.agentDraft"`, `HIGHLIGHT_AGENT_KEY = "bond.highlightAgent"`.
+
+      - Prefill: `#/agentes/crear?draft=...` or `?spec=...`, `sessionStorage["bond.agentDraft"]`,
+      or the `initialDraft`/`initialSpec` props.
+
+      - Data only through `web/src/api/v2`: `api.backtestAgent("draft", spec)` in
+      step 3, `api.createAgent(spec)` on activation.
+
+      - Activation requires the "solo puede leer y proponer" checkbox. On success
+      it sets `sessionStorage["bond.highlightAgent"] = created.id` and navigates to
+      `#/agentes/equipo?highlight=<agent.id>`.
+
+      - Validation: permissions ⊆ [read, propose]; effect ∈ [notify, propose]; known
+      categories and leak kinds; thresholds. Edits in "Editar YAML" are checked live.
+
+      - Dry examples: "Avísame si gasto más de $4,000 en súper al mes" → on_upload,
+      category_spend (Súper), gt 4000.00, month, notify. "Propón negociar retención
+      si alguna suscripción sube de precio" → on_upload, subscription_price, propose.
+
+      - Caution: TeamTab does not yet read `?highlight` or `bond.highlightAgent` (outside
+      T112 scope; follow-up needed).
+
+      - Caution: the interactive visual check with `VITE_BOND_MOCK=1 npm --prefix
+      web run dev` was not run in a headless browser, so the layout is unverified
+      in a browser.'
+  duration_min: 6.2
 - id: T113
   title: Permisos y privacidad + Conectar (MCP)
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
