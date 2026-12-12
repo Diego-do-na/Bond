@@ -11269,11 +11269,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T083
   claimed_at: '2026-12-12T00:10:42+00:00'
-  done_at: null
+  done_at: '2026-12-12T00:14:09+00:00'
   agent: claude
   route:
     mode: router
@@ -11285,6 +11285,124 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (-0.4)
+  handoff:
+    files:
+    - src/bond/insights/forecast.py
+    - src/bond/insights/income.py
+    - src/bond/insights/upcoming.py
+    - tests/test_forecast_income.py
+    commits:
+    - 'feat(insights): add Holt forecast, recurring income and upcoming charges'
+    notes: '# T083 handoff: forecast, income, upcoming
+
+
+      ## Built
+
+      - `insights/income.py`: `detect(transactions) -> list[IncomeSource]` (label,
+      cadence quincenal|mensual|irregular, typical_amount, next_date, last_date, occurrences,
+      tx_ids, explain, anchors); `next_date(last, anchors) -> date` (anchor 0 = last
+      day of month).
+
+      - `insights/upcoming.py`: `charges(transactions, days=45, today=None, leaks=None)
+      -> list[UpcomingCharge]` (merchant, category, date, amount, cadence, is_leak,
+      leak_id, leak_kind, explain). `today` defaults to the latest transaction date.
+      Leaks come from `agents.auditor.detect_with_v2` (lazy import) unless `leaks`
+      is passed.
+
+      - `insights/forecast.py`: `monthly(series, horizon=3) -> HoltForecast` (Holt,
+      grid alpha/beta, 80 % interval from residuals); `balance(start_balance, days=30,
+      transactions=(), today=None, leaks=None) -> BalanceForecast` (daily rows + `lowest`).
+      `balance` takes `transactions` as an extra arg (the task signature had none).
+
+      - `tests/test_forecast_income.py` (10 tests).
+
+
+      ## Decisions
+
+      - Income groups by normalized description (not merchant) because both payrolls
+      share merchant "Nómina". Freelance (2 deposits) is `irregular`, no next date.
+
+      - Balance excludes variable spending; it is a floor of commitments.
+
+      - Interval: sigma = sqrt(SSE/max(n-3,1)), z = 1.2816, widened by sqrt(h).
+
+
+      ## Verification
+
+      - `pytest` is blocked in the agent shell (approval needed). I ran every test
+      function of the file manually with system python3, stubbing `pytest`, `httpx`,
+      `anthropic` and `sqlalchemy`: all passed except the ones fixed afterwards (wrong
+      expectations of mine). The last edit to the Alegra/Netflix assertions was verified
+      only through a printout. Re-run `pytest tests/test_forecast_income.py -q` for
+      the real result.
+
+
+      ## Left undone
+
+      - No API route wiring (`/v2/money/forecast|upcoming`): out of scope.
+
+      - Monthly series for forecast must be built by the caller.
+
+
+      ## Lessons
+
+      - Synthetic corpus: `today` for the last statement is 2026-11-30; Alegra is
+      699.00 on day 6 (449.00 in contratos-v2.md is only an example); almost every
+      recurring merchant is a leak.
+
+      - Income is `amount < 0`; both payrolls (NOMINA QUINCENAL 12,500 and NOMINA
+      ACME SA 18,500) pay on the 15th and the last day.
+
+      - Smoke-test without a venv: `python3 -c` with `sys.modules` stubs (MagicMock)
+      for httpx, anthropic, sqlalchemy; pydantic is available.
+
+      - `.venv/bin/pytest`, `make test` and compound shell commands need approval.'
+    card: '```
+
+      FILES: src/bond/insights/{income,upcoming,forecast}.py; tests/test_forecast_income.py
+      (10 tests). API routes not wired (out of scope).
+
+      income.detect(transactions: Iterable[Transaction]) -> list[IncomeSource]; fields:
+      label, cadence (quincenal|mensual|irregular), typical_amount, next_date, last_date,
+      occurrences, tx_ids, explain, anchors.
+
+      income.next_date(last: date, anchors: Sequence[int]) -> date; anchor 0 = last
+      day of month.
+
+      upcoming.charges(transactions, days=45, today=None, leaks=None) -> list[UpcomingCharge];
+      fields: merchant, category, date, amount, cadence, is_leak, leak_id, leak_kind,
+      explain.
+
+      upcoming: today defaults to latest tx date; leaks come from agents.auditor.detect_with_v2
+      (lazy import) unless passed.
+
+      forecast.monthly(series: Sequence[Decimal|float|int], horizon=3) -> HoltForecast;
+      Holt, alpha/beta by grid search on SSE, 80% interval from residuals. Caller
+      builds the monthly series.
+
+      forecast.balance(start_balance, days=30, transactions=(), today=None, leaks=None)
+      -> BalanceForecast; daily rows plus `lowest`. `transactions` is an addition
+      beyond the task signature.
+
+      CAUTION: income groups by normalized description, not merchant (both payrolls
+      share "Nómina"); income is amount < 0; 2-deposit freelance is irregular with
+      no next_date.
+
+      CAUTION: balance excludes variable spending, so it is a floor of commitments,
+      not a full forecast. Interval: sigma = sqrt(SSE/max(n-3,1)), z=1.2816, widened
+      by sqrt(h).
+
+      UNVERIFIED: pytest was blocked in the agent shell; tests were run manually with
+      stubs. Run `pytest tests/test_forecast_income.py -q` before relying on it.
+
+      ```'
+  tokens:
+    input: 58
+    output: 21752
+    cache_read: 1627942
+    cache_write: 63548
+    sessions: 1
+  duration_min: 3.5
 - id: T084
   title: 'Fugas nuevas: prueba gratis convertida, comisión por divisas y servicios
     duplicados'
@@ -15194,3 +15312,51 @@ memory:
   - backend
   source: T082
   at: '2026-12-12T00:10:36+00:00'
+- id: M189
+  text: 'Synthetic corpus: `today` for the last statement is 2026-11-30; Alegra is
+    699.00 on day 6 (449.00 in contratos-v2.md is only an example); almost every recurring
+    merchant is a leak.'
+  paths:
+  - src/bond/insights/forecast.py
+  - src/bond/insights/income.py
+  - src/bond/insights/upcoming.py
+  - tests/test_forecast_income.py
+  kinds:
+  - backend
+  source: T083
+  at: '2026-12-12T00:14:09+00:00'
+- id: M190
+  text: Income is `amount < 0`; both payrolls (NOMINA QUINCENAL 12,500 and NOMINA
+    ACME SA 18,500) pay on the 15th and the last day.
+  paths:
+  - src/bond/insights/forecast.py
+  - src/bond/insights/income.py
+  - src/bond/insights/upcoming.py
+  - tests/test_forecast_income.py
+  kinds:
+  - backend
+  source: T083
+  at: '2026-12-12T00:14:09+00:00'
+- id: M191
+  text: 'Smoke-test without a venv: `python3 -c` with `sys.modules` stubs (MagicMock)
+    for httpx, anthropic, sqlalchemy; pydantic is available.'
+  paths:
+  - src/bond/insights/forecast.py
+  - src/bond/insights/income.py
+  - src/bond/insights/upcoming.py
+  - tests/test_forecast_income.py
+  kinds:
+  - backend
+  source: T083
+  at: '2026-12-12T00:14:09+00:00'
+- id: M192
+  text: '`.venv/bin/pytest`, `make test` and compound shell commands need approval.'
+  paths:
+  - src/bond/insights/forecast.py
+  - src/bond/insights/income.py
+  - src/bond/insights/upcoming.py
+  - tests/test_forecast_income.py
+  kinds:
+  - backend
+  source: T083
+  at: '2026-12-12T00:14:09+00:00'
