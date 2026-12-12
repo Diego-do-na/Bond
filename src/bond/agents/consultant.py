@@ -538,11 +538,24 @@ def redact_question(question: str, *, use_llm: bool = False) -> str:
         merchant=None, category=None, source="consultor", raw_hash="-",
     )
     result = redact_transactions([tx], use_llm=use_llm)
-    if result.transactions:
+    if result.transactions and result.transactions[0].description != _WHOLE_TOKEN:
         text = result.transactions[0].description
-    else:  # header_strip dropped it (e.g. it says "periodo"): same regex barrier, without that step
-        text = verify.enforce(regex_redact.redact(question)[0])
+    else:
+        # header_strip dropped it ("periodo"…) or verify blanked it whole (e.g. a phone
+        # followed by a comma escapes the TEL regex): mask only what verify objects to.
+        text = _fine_redact(question)
     return _mask_names(text)
+
+
+_WHOLE_TOKEN = "[DESCRIPCION_TACHADA]"
+
+
+def _fine_redact(text: str) -> str:
+    """Regex redaction, then long digit runs and '@' words masked; verified again."""
+    out = regex_redact.redact(text)[0]
+    out = re.sub(r"\S*@\S*", "[EMAIL]", out)
+    out = re.sub(r"\d[\d .-]{8,}\d", lambda m: "[NUMERO]" if len(re.sub(r"\D", "", m.group(0))) >= 10 else m.group(0), out)
+    return verify.enforce(out)
 
 
 # --- formatting --------------------------------------------------------------------
