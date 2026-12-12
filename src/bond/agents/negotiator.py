@@ -52,7 +52,7 @@ from bond.actions.cancel_email import UserProfile, build_cancel
 from bond.actions.claim_email import build_claim
 from bond.actions.steps import lookup as lookup_steps
 from bond.actions.templates import LAST4_PLACEHOLDER, NAME_PLACEHOLDER
-from bond.agents import policy
+from bond.agents import narrate, policy
 from bond.agents.base import Agent, AgentError, DryStep
 from bond.agents.tools import Tool, ToolRegistry
 from bond.core import llm, storage
@@ -211,6 +211,13 @@ class Negotiator(Agent):
             await self.emit("tool_result", f"{tool.name} respondió", {"tool": tool.name, "output": output})
         return await asyncio.to_thread(self._finalize, True)
 
+    async def emit(self, type: Any, message: str, data: dict | None = None) -> None:
+        # decision events carry the human explanation at ``data["explain"]``
+        output = (data or {}).get("output")
+        if type == "decision" and isinstance(output, dict) and "explain" in output:
+            data = {**data, "explain": output["explain"]}
+        await super().emit(type, message, data)
+
     def decision_message(self, output: dict) -> str:
         text = output.get("text")
         if isinstance(text, str) and text.strip():
@@ -250,9 +257,10 @@ class Negotiator(Agent):
         storage.save_action(self.run_id, action)
         self._action = action
 
-        label = _KIND_LABELS_ES[decision.kind]
-        summary = f"{leak.merchant} → {decision.kind.value} ({label}): {decision.rationale_es}"
+        explain = decision.explain or narrate.explain_decision(leak, decision.kind, self._feasibility)
+        summary = explain["short"]
         return {
+            "explain": explain,
             "action_id": action.id,
             "leak_id": action.leak_id,
             "merchant": leak.merchant,
