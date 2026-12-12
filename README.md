@@ -10,7 +10,7 @@
 
 > Tus estados de cuenta nunca salen de tu computadora. Bond encuentra a dónde se va tu dinero, te explica cada número y solo actúa cuando tú confirmas.
 
-**Deskathon 2026 · Agentes para todos.** Video de la demo: próximamente. Guion y tiempos en [docs/video.md](docs/video.md).
+**Deskathon 2026 · Agentes para todos.** ▶ **Video de 2 minutos:** _(enlace de YouTube)_
 
 ## Qué hace
 
@@ -173,6 +173,13 @@ bond/
   tests/           pruebas de Python
   orchestration/   Cauce, el orquestador de tareas del equipo
 ```
+
+## Equipo
+
+- **Diego** ([@Diego-do-na](https://github.com/Diego-do-na))
+- **Aaron** ([@AaronHero03](https://github.com/AaronHero03))
+- **Angel Landin**
+- **Genaro Mercado**
 
 ## Más información
 
