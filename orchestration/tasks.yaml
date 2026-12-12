@@ -17820,11 +17820,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T124
   claimed_at: '2026-12-12T06:54:33+00:00'
-  done_at: null
+  done_at: '2026-12-12T06:58:52+00:00'
   agent: claude
   route:
     mode: router
@@ -17835,6 +17835,77 @@ tasks:
     - unlocks 1 (+3.0)
     - standard task for cost 4 agent (-0.5)
     - history on frontend (-0.2)
+  handoff:
+    files:
+    - web/src/screens/agentes/privacy/PrivacyTab.module.css
+    - web/src/screens/agentes/privacy/PrivacyTab.tsx
+    - web/src/screens/agentes/privacy/RedactionPreview.tsx
+    commits:
+    - 'feat(web): redesign privacy tab with redaction sweep animation'
+    notes: "# T124 handoff: PrivacyTab redesign (Linear + Vercel + GSAP)\n\nSTATUS:\
+      \ code committed (3e03dfd), **NOT verified**. `npm ci` needed approval in both\
+      \ sessions\nand was not granted, so tests, `tsc`, `vite build` and visual review\
+      \ were all NOT run. Run first:\n\n    npm --prefix web ci\n    npm --prefix\
+      \ web run test -- --run src/screens/agentes/privacy/PrivacyTab.test.tsx\n  \
+      \  npm --prefix web run build\n\n`design-taste-frontend` was not applied (skill\
+      \ call denied); direction comes from web/DESIGN.md.\n`web-design-guidelines`\
+      \ was applied by reading the code only.\n\n## Built (web/src/screens/agentes/privacy/)\n\
+      - `PrivacyTab({ client?, onDownloadReport? })`: same public props.\n- `RedactionPreview({\
+      \ lines: PrivacySummary[\"sample\"] })`: replaces DiffPanel here, keeps\n  `aria-label=\"\
+      Cambios en tachado-muestra.txt\"`, one-shot GSAP sweep plus \"Repetir barrido\"\
+      .\n- `canAnimate(): boolean` (exported from RedactionPreview.tsx).\n\n## Needs\
+      \ a change outside this scope\n- `components/ui/Table.module.css`: `.wrap` sets\
+      \ `overflow: hidden` after `overflow-x: auto`,\n  clipping wide tables. Overridden\
+      \ locally with `.panel .flushTable`.\n- `components/ui/Toggle.tsx` / `Table.tsx`\
+      \ header comments still describe radius 0.\n\n## Lessons\n- The shared `Table`\
+      \ clips horizontal scroll; override `overflow: auto` through `className`.\n\
+      - In this agent shell `npm ci`, `python3` scripts and heredocs need approval;\
+      \ edit with Write/Edit.\n- Run git commands one at a time; a chained `add &&\
+      \ commit && status` was held for approval.\n- `.cauce-handoff.md` shows as a\
+      \ tracked, modified file despite being \"git ignored\"; never `git add -A`."
+    card: '- **Status:** Code committed as 3e03dfd, **not verified**. Tests, `tsc`,
+      `vite build`, and visual review were not run because `npm ci` was not approved.
+
+      - **Run first:** `npm --prefix web ci`, then `npm --prefix web run test -- --run
+      src/screens/agentes/privacy/PrivacyTab.test.tsx`, then `npm --prefix web run
+      build`.
+
+      - **PrivacyTab.tsx:** `export interface PrivacyTabProps`; `export function PrivacyTab({
+      client?, onDownloadReport? })`. Public props unchanged.
+
+      - **RedactionPreview.tsx:** `export function RedactionPreview({ lines: PrivacySummary["sample"]
+      })`. Replaces DiffPanel; one-shot GSAP sweep plus a "Repetir barrido" button;
+      keeps `aria-label="Cambios en tachado-muestra.txt"`.
+
+      - **Motion gate:** `export function canAnimate(): boolean` (RedactionPreview.tsx).
+      Brief requires `gsap.matchMedia()` on `(prefers-reduced-motion: no-preference)`
+      with a `typeof window.matchMedia === ''function''` guard for jsdom.
+
+      - **Design source:** `design-taste-frontend` was not applied (skill call denied);
+      direction comes from web/DESIGN.md. web-design-guidelines was applied by reading
+      code only.
+
+      - **Out of scope, not fixed:** `components/ui/Table.module.css` `.wrap` sets
+      `overflow: hidden` after `overflow-x: auto`, clipping wide tables; worked around
+      with `.panel .flushTable`.
+
+      - **Out of scope, not fixed:** `components/ui/Toggle.tsx` and `Table.tsx` header
+      comments still describe radius 0. Don''t edit `components/ui/*` from this scope.
+
+      - **Shell:** `npm ci`, `python3` scripts, and heredocs need approval here; edit
+      files with Write/Edit. Run git commands one at a time (a chained add/commit/status
+      was held).
+
+      - **Git:** `.cauce-handoff.md` shows as tracked and modified despite being "git
+      ignored". Never `git add -A`. Commit message used: `feat(web): redesign privacy
+      tab with redaction sweep animation`.'
+  tokens:
+    input: 46
+    output: 34784
+    cache_read: 2270797
+    cache_write: 131854
+    sessions: 1
+  duration_min: 4.3
 - id: T125
   title: 'Rediseño Linear+Vercel: Agentes — Conectar servidor MCP (ConnectTab)'
   description: 'Lee AGENTS.md, web/AGENTS.md y web/DESIGN.md (v2.0 Linear + Vercel)
@@ -18406,54 +18477,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T05:21:23+00:00'
-- id: M075
-  text: '`.cauce-handoff.md` on main may still hold an older task''s handoff: overwrite
-    it, don''t append.'
-  paths:
-  - src/bond/agents/builder.py
-  - tests/test_agents_builder.py
-  kinds:
-  - backend
-  source: T053
-  at: '2026-12-11T05:45:59+00:00'
-- id: M076
-  text: In Vitest fake-timer tests, avoid `waitFor` around store/API promises unless
-    timers are advanced explicitly.
-  paths:
-  - web/src/screens/Privacy.tsx
-  - web/src/screens/Privacy.module.css
-  - web/src/screens/Privacy.test.tsx
-  - web/src/components/RedactionSample.tsx
-  kinds:
-  - frontend
-  source: T064
-  at: '2026-12-11T05:47:58+00:00'
-- id: M077
-  text: Keep privacy count aliases in both Spanish and mock-key forms for compatible
-    DTO/store data.
-  paths:
-  - web/src/screens/Privacy.tsx
-  - web/src/screens/Privacy.module.css
-  - web/src/screens/Privacy.test.tsx
-  - web/src/components/RedactionSample.tsx
-  kinds:
-  - frontend
-  source: T064
-  at: '2026-12-11T05:47:58+00:00'
-- id: M078
-  text: '`Money` renders its `suffix` (e.g. `"/mes"`, `"/año"`) inside a child `<span>`,
-    so Testing Library `getByText("$1,099.00/mes")` will not match across elements;
-    assert with `toHaveTextContent(`${formatMoney("1099.00")}/mes`)` on the parent
-    element or `data-testid`.'
-  paths:
-  - web/src/screens/Report.tsx
-  - web/src/screens/Report.module.css
-  - web/src/screens/Report.test.tsx
-  - web/src/components/LeakCard.tsx
-  kinds:
-  - frontend
-  source: T066
-  at: '2026-12-11T05:50:09+00:00'
 - id: M079
   text: '`src/bond/leaks/savings.py` marks non-double-counted `price_increase` leaks
     via `leak.details["superseded_by"] = ghost_leak.id` and leaves them in `report.leaks`
@@ -20824,3 +20847,39 @@ memory:
   - frontend
   source: T125
   at: '2026-12-12T06:56:47+00:00'
+- id: M273
+  text: 'The shared `Table` clips horizontal scroll; override `overflow: auto` through
+    `className`.'
+  paths:
+  - web/src/screens/agentes/privacy/
+  kinds:
+  - frontend
+  source: T124
+  at: '2026-12-12T06:58:52+00:00'
+- id: M274
+  text: In this agent shell `npm ci`, `python3` scripts and heredocs need approval;
+    edit with Write/Edit.
+  paths:
+  - web/src/screens/agentes/privacy/
+  kinds:
+  - frontend
+  source: T124
+  at: '2026-12-12T06:58:52+00:00'
+- id: M275
+  text: Run git commands one at a time; a chained `add && commit && status` was held
+    for approval.
+  paths:
+  - web/src/screens/agentes/privacy/
+  kinds:
+  - frontend
+  source: T124
+  at: '2026-12-12T06:58:52+00:00'
+- id: M276
+  text: '`.cauce-handoff.md` shows as a tracked, modified file despite being "git
+    ignored"; never `git add -A`.'
+  paths:
+  - web/src/screens/agentes/privacy/
+  kinds:
+  - frontend
+  source: T124
+  at: '2026-12-12T06:58:52+00:00'
