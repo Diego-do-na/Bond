@@ -15342,11 +15342,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T109
   claimed_at: '2026-12-12T01:59:08+00:00'
-  done_at: null
+  done_at: '2026-12-12T02:06:35+00:00'
   agent: agy
   route:
     mode: router
@@ -15357,6 +15357,113 @@ tasks:
     - unlocks 1 (+3.0)
     - frontend is a strength (+2.5)
     - history on frontend (-0.2)
+  handoff:
+    files:
+    - web/src/screens/dinero/CategoriesSection.tsx
+    - web/src/screens/dinero/DineroScreen.module.css
+    - web/src/screens/dinero/DineroScreen.test.tsx
+    - web/src/screens/dinero/DineroScreen.tsx
+    - web/src/screens/dinero/FuentesTab.tsx
+    - web/src/screens/dinero/InsightsSection.tsx
+    - web/src/screens/dinero/UpcomingSection.tsx
+    - web/src/screens/dinero/dineroHelpers.ts
+    commits:
+    - 'feat(dinero): implement Dinero screen with forecast, categories, calendar and
+      sources'
+    notes: "# Handoff — T109: Dinero (`web/src/screens/dinero/`)\n\n## What was built\n\
+      Implemented the complete `Dinero` screen (`#/dinero`, `#/dinero/resumen`, `#/dinero/fuentes`)\
+      \ using React 18, TypeScript, CSS Modules, `web/src/globals.css` tokens, `web/src/components/ui`,\
+      \ `web/src/components/charts`, `web/src/components/Explain`, `web/src/components/AgentPresence`,\
+      \ and `web/src/components/Dropzone.tsx`.\n\n- **Files created/updated (all strictly\
+      \ within `web/src/screens/dinero/`)**:\n  - `DineroScreen.tsx`: main screen\
+      \ component (`DineroScreen`, default export), period-synced via `usePeriod()`,\
+      \ tab-synced via `useRoute()` / `navigate()`, implementing all 5 states (loading\
+      \ with `AgentPresence` + `Skeleton`, error with retry, useful empty state on\
+      \ `404 no_data`, data view, and success `Toast`s).\n  - `CategoriesSection.tsx`:\
+      \ expense `Donut` + category list with `TraceLink` and inline category correction\
+      \ (`PATCH /v2/transactions/{id}/category`), `\"Aplicar a este comercio\"` toggle,\
+      \ and `\"Bond aprendió\"` toast.\n  - `UpcomingSection.tsx`: `UpcomingCalendar`\
+      \ with month switcher, selected-day detail (linking leak charges to `#/fugas/:id`),\
+      \ projected balance `LineChart`, explicit `\"Día de menor margen\"` highlight,\
+      \ and `Explain`.\n  - `InsightsSection.tsx`: anomaly cards (z-score, cobrado\
+      \ vs esperado, `TraceLink`, `Explain`) and habit/changepoint cards (before/after\
+      \ monthly, direction badge, `TraceLink`, `Explain`).\n  - `FuentesTab.tsx`:\
+      \ `#/dinero/fuentes` tab with `Dropzone` + `validateFiles`, watched-folder status\
+      \ panel (`watch_dir` + `watching` dot), and dense `Table` of loaded statements.\n\
+      \  - `dineroHelpers.ts`: es-MX date/percent formatters, period month expansion,\
+      \ transaction filtering for `TraceLink`, period-over-period delta calculation,\
+      \ and lowest-margin day detection.\n  - `DineroScreen.module.css`: straight-edged\
+      \ (`border-radius: 0`, circle only on `.watchDot`), dark/light token-based,\
+      \ responsive at 1440 px and 900 px, `prefers-reduced-motion` safe.\n  - `DineroScreen.test.tsx`:\
+      \ 7 unit/integration tests covering data rendering, period change recalculation,\
+      \ inline category correction + `\"Bond aprendió\"` toast, loading/error/empty\
+      \ states, and Fuentes tab upload.\n\n## Public exports & signatures\n- `DineroScreen({\
+      \ v2?, transactions?, onUploadFiles? }: DineroScreenProps)` (named and default\
+      \ export from `web/src/screens/dinero/DineroScreen.tsx`)\n- `CategoriesSection(props:\
+      \ CategoriesSectionProps)`\n- `UpcomingSection(props: UpcomingSectionProps)`\n\
+      - `InsightsSection(props: InsightsSectionProps)`\n- `FuentesTab(props: FuentesTabProps)`\n\
+      \n## Endpoint-to-block mapping\n| UI block | v2 Endpoint / Client method |\n\
+      |---|---|\n| KPIs (Ingresos, Gastos, Balance, Tasa de ahorro), Categorías (`Donut`\
+      \ + lista), Top comercios normalizados | `GET /v2/money/summary?period=&ref=`\
+      \ (`v2.moneySummary(period)`) |\n| Variación contra periodo anterior & gráfica\
+      \ Ingresos vs Gastos (6 periodos) | `GET /v2/money/trend?period=year&ref=YYYY`\
+      \ (`v2.moneyTrend({ kind: \"year\", ref })`) |\n| Tendencia + pronóstico con\
+      \ banda 80 % (selector Gastos / Ingresos / Balance) | `GET /v2/money/forecast?metric=`\
+      \ (`v2.moneyForecast(metric)`) |\n| Calendario de próximos cargos y saldo proyectado\
+      \ (día de menor margen) | `GET /v2/money/upcoming?days=30` (`v2.moneyUpcoming(30)`)\
+      \ |\n| Tarjetas de anomalías con `Explain` | `GET /v2/money/anomalies?period=&ref=`\
+      \ (`v2.moneyAnomalies(period)`) |\n| Tarjetas de cambios de hábito con `Explain`\
+      \ | `GET /v2/money/habits` (`v2.moneyHabits()`) |\n| Corrección inline de categoría\
+      \ + aprendizaje | `PATCH /v2/transactions/{id}/category` (`v2.setCategory(txId,\
+      \ category)`) |\n| Pestaña Fuentes (estados de cuenta + carpeta vigilada) |\
+      \ `GET /v2/money/sources` (`v2.moneySources()`) |\n| Subida de archivos en Fuentes\
+      \ (modo live) | v1 `POST /runs` (`createRun(files)` in `web/src/api/client.ts`);\
+      \ simulated locally in `VITE_BOND_MOCK=1` |\n\n## What is left / notes\n- In\
+      \ `web/src/api/v2/types.ts` (frozen), `PATCH /v2/transactions/{tx_id}/category`\
+      \ currently only takes `{ category }` (no `a"
+    card: '- **Scope:** `web/src/screens/dinero/`, routes `#/dinero`, `#/dinero/resumen`,
+      `#/dinero/fuentes`. Provides KPIs, category donut with inline fix, 6-period
+      trend with forecast band, top merchants, upcoming calendar with projected balance,
+      anomaly and habit cards, and the Fuentes tab.
+
+      - **Entry:** `DineroScreen({ v2?, transactions?, onUploadFiles? })` in `DineroScreen.tsx`
+      (named and default export). Period comes from `usePeriod()`; tab from `useRoute()`
+      / `navigate()`.
+
+      - **Blocks:** `CategoriesSection`, `UpcomingSection`, `InsightsSection`, `FuentesTab`.
+      Each exports `XProps` and `function X(props)`.
+
+      - **Summary:** `v2.moneySummary(period)` → `GET /v2/money/summary?period=&ref=`
+      (KPIs, categories, top merchants).
+
+      - **Trend:** `v2.moneyTrend({ kind: "year", ref })` → `GET /v2/money/trend`
+      (6 periods, variation vs previous period).
+
+      - **Forecast:** `v2.moneyForecast(metric)` → `GET /v2/money/forecast?metric=`
+      (80 % band).
+
+      - **Calendar:** `v2.moneyUpcoming(30)` → `GET /v2/money/upcoming?days=30`.
+
+      - **Insights:** `v2.moneyAnomalies(period)` → `GET /v2/money/anomalies`; `v2.moneyHabits()`
+      → `GET /v2/money/habits`.
+
+      - **Fixes:** `v2.setCategory(txId, category)` → `PATCH /v2/transactions/{tx_id}/category`,
+      toast "Bond aprendió". `v2.moneySources()` → `GET /v2/money/sources` feeds Fuentes.
+
+      - **Upload:** live mode uses v1 `createRun(files)` from `web/src/api/client.ts`
+      via `Dropzone` + `validateFiles`; with `VITE_BOND_MOCK=1` it is simulated locally.
+
+      - **Helpers (`dineroHelpers.ts`):** `categoryColorAt(index)`, `formatShortDate`,
+      `formatDateTime`, `formatMonthLabel`, `formatPercent(ratio, signed…)` (signature
+      truncated in source), `monthsOfPeriod(period)`, `filterTransactionsForPeriod`,
+      `incomeTxRefs(txs)`, `expenseTxRefs(txs)`, `loadDemoTransactions()`.
+
+      - **Verify:** `VITE_BOND_MOCK=1 npm --prefix web run dev` must render fully;
+      tests in `DineroScreen.test.tsx` (7 cases).
+
+      - **Cautions:** every figure needs `TraceLink`; each block needs all 5 states;
+      radius 0 (only `.watchDot` '
+  duration_min: 7.5
 - id: T110
   title: 'Apps: galería, catálogo con comparativa honesta, editar con lenguaje natural
     mostrando el diff'
