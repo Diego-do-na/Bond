@@ -7,7 +7,7 @@
 import type { ShaderSource } from "vgpu";
 
 /**
- * Subtle forest-green drifting particle field.
+ * Subtle Linear+Vercel lavender-blue & cyan drifting particle field.
  *
  * Uniform layout (all vec4f for strict 16-byte WGSL uniform alignment):
  * - motion:     x = elapsed time (s), y = speed multiplier, z = activity intensity (0..1), w = isLight (0|1)
@@ -69,6 +69,8 @@ fn particleLayer(uv: vec2f, scale: f32, time: f32, speed: f32, seed: f32) -> f32
 
   var alpha = 0.0;
   var accent = params.tone_color.rgb;
+  // Subtle Vercel cyan signal (#50e3c2) sheen on bright peaks
+  let cyanSignal = select(vec3f(0.314, 0.890, 0.761), vec3f(0.055, 0.647, 0.643), isLight > 0.5);
 
   if (isOrb) {
     // Compact circular aura behind AgentPresence
@@ -77,6 +79,7 @@ fn particleLayer(uv: vec2f, scale: f32, time: f32, speed: f32, seed: f32) -> f32
     let ring = exp(-pow((normDist - 0.62) * 3.8, 2.0)) * (0.45 + 0.35 * sin(time * 2.4 * speed));
     let p1 = particleLayer(uv, 4.5, time, speed * 1.1, 3.1);
     let core = exp(-normDist * normDist * 2.4) * 0.38;
+    accent = mix(accent, cyanSignal, clamp(ring * 0.28 + p1 * 0.18, 0.0, 0.32));
     alpha = (core + ring * 0.55 + p1 * 0.55) * mask * (0.55 + 0.45 * intensity);
   } else {
     // Full backdrop behind TeamMap: two subtle parallax particle layers + soft center glow
@@ -90,6 +93,7 @@ fn particleLayer(uv: vec2f, scale: f32, time: f32, speed: f32, seed: f32) -> f32
     let edgeFade = smoothstep(0.0, 0.08, uv.x) * smoothstep(1.0, 0.92, uv.x)
                  * smoothstep(0.0, 0.10, uv.y) * smoothstep(1.0, 0.90, uv.y);
 
+    accent = mix(accent, cyanSignal, clamp(nearLayer * 0.25, 0.0, 0.28));
     alpha = (centerGlow + particles) * edgeFade;
   }
 
@@ -128,15 +132,20 @@ fn hash12(p: vec2f) -> f32 {
   let active = params.motion.y;
   let isLight = params.motion.z;
 
-  // Forest green accent matching --bond-savings (dark: #8FB5A0, light: #234A39)
-  let darkCol = vec3f(0.561, 0.710, 0.627);
-  let lightCol = vec3f(0.137, 0.290, 0.224);
-  let col = select(darkCol, lightCol, isLight > 0.5);
+  // Linear+Vercel lavender-blue (#5e6ad2) + cyan signal (#50e3c2) privacy shimmer
+  let darkBase = vec3f(0.369, 0.416, 0.824);
+  let darkCyan = vec3f(0.314, 0.890, 0.761);
+  let lightBase = vec3f(0.369, 0.416, 0.824);
+  let lightCyan = vec3f(0.055, 0.647, 0.643);
 
   // Diagonal sweep band
   let diag = uv.x * 0.85 + uv.y * 0.35;
   let sweepPos = fract(time * 0.42) * 1.8 - 0.4;
   let band = exp(-pow((diag - sweepPos) * 5.2, 2.0));
+
+  let baseCol = select(darkBase, lightBase, isLight > 0.5);
+  let sweepCol = select(darkCyan, lightCyan, isLight > 0.5);
+  let col = mix(baseCol, sweepCol, clamp(band * 0.45 * active, 0.0, 0.45));
 
   // Fine privacy bar micro-texture
   let cell = floor(vec2f(uv.x * max(params.viewport.x * 0.15, 8.0), uv.y * 4.0));

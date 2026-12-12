@@ -3,7 +3,7 @@
  * with automatic CSS fallback when WebGPU is unavailable, initialization fails,
  * or `prefers-reduced-motion: reduce` is enabled.
  *
- * - Straight edges (`border-radius: 0`), forest-green tinted privacy surface.
+ * - Rounded corners (`6px` inline / `8px` block), Linear+Vercel lavender-blue & cyan privacy surface.
  * - Capped at 30 fps and pauses when the browser tab is hidden.
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";

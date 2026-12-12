@@ -1,11 +1,19 @@
 .root {
   position: relative;
   overflow: hidden;
-  border-radius: var(--bond-radius);
-  border: 1px solid var(--bond-savings-border);
-  background: var(--bond-savings-soft);
-  color: var(--bond-savings-text);
+  border-radius: var(--bond-radius-sm, 6px);
+  border: 1px solid rgba(94, 106, 210, 0.35);
+  background: rgba(94, 106, 210, 0.12);
+  box-shadow: var(--bond-edge-highlight);
+  color: var(--bond-primary-text, #a5b0ff);
   font-family: var(--bond-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+:global([data-theme="claro"]) .root {
+  border-color: rgba(94, 106, 210, 0.28);
+  background: rgba(94, 106, 210, 0.08);
+  color: #3c46a8;
 }
 
 .inline {
@@ -13,11 +21,13 @@
   align-items: center;
   padding: 1px 6px;
   vertical-align: baseline;
+  border-radius: var(--bond-radius-sm, 6px);
 }
 
 .block {
   display: block;
   padding: var(--bond-space-8) var(--bond-space-12);
+  border-radius: var(--bond-radius, 8px);
 }
 
 .canvas {
@@ -38,11 +48,23 @@
   background: linear-gradient(
     110deg,
     transparent 20%,
-    var(--bond-glass-hi) 48%,
+    rgba(124, 135, 242, 0.22) 44%,
+    rgba(80, 227, 194, 0.16) 54%,
     transparent 76%
   );
   background-size: 220% 100%;
-  opacity: 0.65;
+  opacity: 0.72;
+}
+
+:global([data-theme="claro"]) .fallbackSweep {
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(94, 106, 210, 0.16) 46%,
+    rgba(14, 165, 164, 0.12) 56%,
+    transparent 76%
+  );
+  background-size: 220% 100%;
 }
 
 .fallbackSweepActive {

@@ -1,5 +1,5 @@
 /**
- * AgentField — subtle forest-green WebGPU particle field backed by vgpu,
+ * AgentField — subtle Linear+Vercel lavender-blue & cyan WebGPU particle field backed by vgpu,
  * with automatic CSS fallback when WebGPU is unavailable, initialization fails,
  * or `prefers-reduced-motion: reduce` is enabled.
  *
@@ -44,19 +44,19 @@ export interface AgentFieldProps {
 
 const MAX_FPS = 30;
 
-/** Normalized RGB colors matching Bond's dark ("noche") and light ("claro") tokens. */
+/** Normalized RGB colors matching Bond's Linear+Vercel dark ("noche") and light ("claro") tokens. */
 const TONE_RGB: Record<BondThemeMode, Record<AgentFieldTone, readonly [number, number, number]>> = {
   noche: {
-    savings: [0.561, 0.71, 0.627], // #8FB5A0
-    info: [0.576, 0.725, 0.824], // #93B9D2
-    attention: [0.851, 0.698, 0.416], // #D9B26A
-    danger: [0.898, 0.573, 0.541], // #E5928A
+    savings: [0.369, 0.416, 0.824], // #5e6ad2 (Linear lavender-blue)
+    info: [0.0, 0.439, 0.953], // #0070f3 (Vercel signal blue)
+    attention: [0.961, 0.651, 0.137], // #f5a623
+    danger: [0.933, 0.267, 0.267], // #ee4444
   },
   claro: {
-    savings: [0.137, 0.29, 0.224], // #234A39
-    info: [0.176, 0.337, 0.439], // #2D5670
-    attention: [0.478, 0.329, 0.063], // #7A5410
-    danger: [0.561, 0.184, 0.153], // #8F2F27
+    savings: [0.369, 0.416, 0.824], // #5e6ad2
+    info: [0.0, 0.439, 0.953], // #0070f3
+    attention: [0.671, 0.341, 0.039], // #ab570a
+    danger: [0.773, 0.0, 0.0], // #c50000
   },
 };
 
