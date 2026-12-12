@@ -29,6 +29,8 @@ export type AgentFieldVariant = "backdrop" | "orb";
 export interface AgentFieldProps {
   /** Whether agents are currently active (elevates particle speed and glow). */
   active?: boolean;
+  /** Stops the backdrop render loop when the owning scene is paused. */
+  paused?: boolean;
   /** Changing this key triggers a brief acceleration burst on new agent events. */
   eventKey?: string | number | null;
   /** Semantic accent tone matching Bond's palette. Defaults to "savings". */
@@ -62,6 +64,7 @@ const TONE_RGB: Record<BondThemeMode, Record<AgentFieldTone, readonly [number, n
 
 export function AgentField({
   active = false,
+  paused = false,
   eventKey = null,
   tone = "savings",
   variant = "backdrop",
@@ -99,7 +102,7 @@ export function AgentField({
   }), []);
 
   const fpsCap = Math.min(MAX_FPS, Math.max(1, Math.round(maxFps)));
-  const canTryWebGPU = !reducedMotion && hasWebGPUSupport();
+  const canTryWebGPU = !paused && variant === "backdrop" && !reducedMotion && hasWebGPUSupport();
 
   useEffect(() => {
     if (!canTryWebGPU) {

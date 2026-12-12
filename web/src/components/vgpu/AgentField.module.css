@@ -81,7 +81,7 @@
 }
 
 .fallbackOrbActive {
-  animation: bondOrbFieldPulse 2.2s ease-in-out infinite;
+  animation: bondOrbFieldPulse 2.2s ease-in-out 2;
 }
 
 .fallbackOrbAttention {

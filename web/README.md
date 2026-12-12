@@ -76,7 +76,14 @@ Con `VITE_BOND_MOCK=1`, `import { api } from "../api/v2"` usa el cliente con fix
 
 ## Estilo v2
 
-Bordes rectos (`border-radius: 0`; solo orbes y puntos de estado son círculos, `--bond-radius-round`), modo oscuro por defecto y claro con contraste AA, vidrio con borde de 1 px, sombras mínimas, escala de espacio `--bond-space-*` y de tipografía `--bond-text-*`. Respeta `prefers-reduced-motion`.
+Sistema Linear + Vercel: lienzo `#010102`, superficies charcoal, acento lavanda-azul
+`#5e6ad2` y señal cyan `#50e3c2`, con tema claro bajo `[data-theme="claro"]`.
+Usa radios de `--bond-radius-sm`, `--bond-radius`, `--bond-radius-lg`,
+`--bond-radius-xl` y `--bond-radius-pill`; no uses `border-radius: 0` ni la antigua
+paleta verde-bosque. Fugas, Dinero, Apps y Agentes comparten encabezados de 32–44 px;
+Inicio conserva su hero dominante. El ritmo vertical usa 24–64 px, las micro-interacciones
+duran 160 ms, las cifras usan `tabular-nums` y GSAP respeta
+`prefers-reduced-motion`. El shell colapsa la barra lateral por debajo de 1024 px.
 
 El flujo viejo de 7 pantallas ya no es la navegación; `store/run.ts` y el cliente v1 se mantienen para lanzar análisis. Si un análisis falla o está en curso, Inicio y el shell muestran un aviso con reintento o la presencia del agente.
 

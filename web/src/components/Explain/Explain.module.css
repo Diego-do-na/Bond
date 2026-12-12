@@ -543,7 +543,7 @@
 .stepDotWorking {
   background: #5e6ad2;
   box-shadow: 0 0 10px rgba(94, 106, 210, 0.85);
-  animation: explain-dot-pulse 1.3s ease-in-out infinite;
+  animation: explain-dot-pulse 1.3s ease-in-out 3;
 }
 
 .stepDotError {

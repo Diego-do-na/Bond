@@ -80,6 +80,8 @@ export function RedactionShimmer({
     let fx: Effect | null = null;
     let loop: FrameLoopHandle | null = null;
     let unsubVisibility: (() => void) | null = null;
+    let finishTimer: number | null = null;
+    let animationFinished = false;
 
     const cleanupGpu = () => {
       try {
@@ -88,6 +90,10 @@ export function RedactionShimmer({
         /* ignore */
       }
       loop = null;
+      if (finishTimer !== null) {
+        window.clearTimeout(finishTimer);
+        finishTimer = null;
+      }
       try {
         fx?.dispose();
       } catch {
@@ -160,7 +166,7 @@ export function RedactionShimmer({
         };
 
         const startLoop = () => {
-          if (cancelled || loop || isDocumentHidden()) return;
+          if (cancelled || animationFinished || loop || isDocumentHidden()) return;
           lastTickMs = performance.now();
           try {
             loop = frameLoop(gpu, renderTick, { fps: fpsCap });
@@ -190,6 +196,11 @@ export function RedactionShimmer({
 
         setRenderer("webgpu");
         startLoop();
+        // Match the CSS fallback sweep; privacy accents do not run unattended.
+        finishTimer = window.setTimeout(() => {
+          animationFinished = true;
+          stopLoop();
+        }, 2400);
       } catch {
         cleanupGpu();
         if (!cancelled) setRenderer("fallback");

@@ -1,5 +1,4 @@
-/* Inicio: the Consultor. v2 tokens, straight edges (radius 0; only orbs and status dots are
-   round), night by default and day under [data-theme="claro"], prefers-reduced-motion. */
+/* Inicio: the Consultor. Linear + Vercel surfaces, rounded panels, night/day themes, reduced motion. */
 
 .srOnly {
   position: absolute;
@@ -371,7 +370,6 @@
   max-height: 200px;
   resize: none;
   border: 0;
-  border-radius: 0;
   outline: none;
   background: transparent;
   color: var(--bond-text);

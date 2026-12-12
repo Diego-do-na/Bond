@@ -150,6 +150,19 @@ describe("AgentField", () => {
     expect(factory).not.toHaveBeenCalled();
   });
 
+  it("keeps the backdrop in a static fallback while its owning scene is paused", () => {
+    setNavigatorGpu({ requestAdapter: vi.fn() });
+    setReducedMotion(false);
+    const factory = vi.fn(async () => createFakeRuntime().runtime);
+    __setVgpuRuntimeForTests(factory);
+
+    const { container } = render(<AgentField active paused />);
+    const root = container.querySelector('[data-vgpu="agent-field"]');
+    expect(root).toHaveAttribute("data-renderer", "fallback");
+    expect(container.querySelector("canvas")).not.toBeInTheDocument();
+    expect(factory).not.toHaveBeenCalled();
+  });
+
   it("initializes WebGPU at <=30 fps, pauses when tab is hidden, and cleans up on unmount", async () => {
     setNavigatorGpu({ requestAdapter: vi.fn() });
     setReducedMotion(false);

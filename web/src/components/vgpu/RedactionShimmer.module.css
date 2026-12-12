@@ -68,7 +68,7 @@
 }
 
 .fallbackSweepActive {
-  animation: bondRedactionSweep 2.4s linear infinite;
+  animation: bondRedactionSweep 2.4s linear 1;
 }
 
 .content {

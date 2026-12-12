@@ -352,6 +352,7 @@ export function TeamMap({
             <AgentField
               variant="backdrop"
               active={hasLiveActivity}
+              paused={paused}
               eventKey={activeEvent?.key ?? activeEvent?.agentId ?? null}
               tone={tone}
               fallback={<div className={styles.bgDefault} />}

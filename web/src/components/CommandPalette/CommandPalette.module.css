@@ -70,7 +70,6 @@
   flex: 1;
   min-width: 0;
   border: 0;
-  border-radius: 0;
   background: transparent;
   color: var(--bond-text);
   font-family: var(--bond-font-sans);
