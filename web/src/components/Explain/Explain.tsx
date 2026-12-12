@@ -22,7 +22,9 @@
  * ```
  */
 
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import type { Explain as ExplainData, TraceStep } from "../../api/v2";
 import { CodePanel } from "../CodePanel";
 import { Button } from "../ui";
@@ -64,8 +66,41 @@ export function Explain({
   className,
 }: ExplainProps) {
   const baseId = useId();
+  const rootRef = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(defaultOpen || defaultTraceOpen);
   const [traceOpen, setTraceOpen] = useState(defaultTraceOpen);
+
+  useGSAP(
+    () => {
+      const root = rootRef.current;
+      if (!root || typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        if (open) {
+          const detailPanel = root.querySelector("[data-explain-detail]");
+          if (detailPanel) {
+            gsap.fromTo(
+              detailPanel,
+              { opacity: 0, y: -4 },
+              { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }
+            );
+          }
+        }
+        if (traceOpen) {
+          const rows = root.querySelectorAll("[data-trace-row]");
+          if (rows.length > 0) {
+            gsap.fromTo(
+              rows,
+              { opacity: 0, y: 4 },
+              { opacity: 1, y: 0, duration: 0.22, stagger: 0.04, ease: "power2.out" }
+            );
+          }
+        }
+      });
+      return () => mm.revert();
+    },
+    { scope: rootRef, dependencies: [open, traceOpen] }
+  );
 
   const trace = explain?.trace ?? [];
   const totalMs = useMemo(() => totalTraceMs(trace), [trace]);
@@ -100,7 +135,7 @@ export function Explain({
   const stepCountLabel = `${trace.length} ${trace.length === 1 ? "paso" : "pasos"}`;
 
   return (
-    <section className={rootClass} aria-label={label}>
+    <section ref={rootRef} className={rootClass} aria-label={label}>
       <button
         type="button"
         className={styles.explainToggle}
@@ -109,7 +144,10 @@ export function Explain({
         onClick={() => setOpen((prev) => !prev)}
       >
         <span className={styles.explainHeaderMain}>
-          <span className={styles.explainEyebrow}>{label}</span>
+          <span className={styles.explainEyebrow}>
+            <span className={styles.explainEyebrowDot} aria-hidden="true" />
+            {label}
+          </span>
           <span className={styles.explainShort}>{explain.short}</span>
         </span>
         <span className={styles.explainChevron} aria-hidden="true">
@@ -119,7 +157,7 @@ export function Explain({
       </button>
 
       {open && (
-        <div id={detailId} className={styles.explainDetailPanel}>
+        <div id={detailId} data-explain-detail className={styles.explainDetailPanel}>
           <p className={styles.explainDetailText}>{explain.detail}</p>
 
           {explain.method && (
@@ -156,7 +194,7 @@ export function Explain({
             <div id={traceId} className={styles.explainTracePanel}>
               <ol className={styles.traceStepList} aria-label="Pasos de la traza">
                 {trace.map((step) => (
-                  <li key={`${step.step}-${step.tool}`} className={styles.traceStepRow}>
+                  <li key={`${step.step}-${step.tool}`} data-trace-row className={styles.traceStepRow}>
                     <span className={styles.traceStepNum}>#{step.step}</span>
                     <div className={styles.traceStepBody}>
                       <div className={styles.traceStepTop}>

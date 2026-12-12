@@ -1,25 +1,35 @@
-/* Explain module styles: 3-level disclosure, TraceLink popover, and live AgentSteps.
-   Uses v2 tokens from globals.css, straight edges (radius 0; only status dots are round),
-   AA contrast in night (default) and day themes, and prefers-reduced-motion support. */
+/* Explain module styles: Linear + Vercel v2.0 design system.
+   3-level disclosure (Explain), pill TraceLink popover, and live AgentSteps.
+   Uses tokens from globals.css, rounded geometry (8/12/9999px), stacked shadows,
+   lavender-blue (#5e6ad2) + cyan (#50e3c2) accents, light/dark themes, and reduced motion. */
 
 /* --- Explain (3-level disclosure) ------------------------------------------ */
 
 .explain {
   border: 1px solid var(--bond-border);
-  border-radius: 0;
-  background: var(--bond-glass-b);
+  border-radius: var(--bond-radius-lg, 12px);
+  background: var(--bond-surface);
+  box-shadow: var(--bond-edge-highlight), var(--bond-shadow-sm);
   color: var(--bond-text);
   font-size: var(--bond-text-sm, 13px);
+  overflow: hidden;
+  transition: border-color var(--bond-duration-micro, 160ms) var(--bond-ease-tactical, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.explain:hover {
+  border-color: var(--bond-border-strong);
 }
 
 .explainCompact {
   background: var(--bond-surface-muted);
+  box-shadow: var(--bond-edge-highlight);
 }
 
 .explainEmpty {
-  padding: var(--bond-space-8, 8px) var(--bond-space-12, 12px);
+  margin: 0;
+  padding: var(--bond-space-12, 12px) var(--bond-space-16, 16px);
   color: var(--bond-text-muted);
-  font-size: var(--bond-text-xs, 11px);
+  font-size: var(--bond-text-xs, 12px);
 }
 
 .explainToggle {
@@ -28,35 +38,59 @@
   justify-content: space-between;
   gap: var(--bond-space-12, 12px);
   width: 100%;
-  padding: var(--bond-space-8, 8px) var(--bond-space-12, 12px);
+  padding: var(--bond-space-12, 12px) var(--bond-space-16, 16px);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--bond-radius-lg, 12px);
   background: transparent;
   color: var(--bond-text);
   text-align: left;
   cursor: pointer;
-  transition: background-color 140ms ease;
+  touch-action: manipulation;
+  transition:
+    background-color var(--bond-duration-micro, 160ms) var(--bond-ease-tactical, cubic-bezier(0.22, 1, 0.36, 1)),
+    color var(--bond-duration-micro, 160ms) var(--bond-ease-tactical, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .explainToggle:hover {
   background: var(--bond-side-hover);
 }
 
+.explainToggle:focus-visible {
+  outline: 2px solid var(--bond-focus-ring);
+  outline-offset: -2px;
+}
+
 .explainHeaderMain {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
   flex: 1;
 }
 
 .explainEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--bond-font-mono);
-  font-size: var(--bond-text-xs, 11px);
+  font-size: var(--bond-text-xs, 12px);
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--bond-savings-text);
+  color: var(--bond-primary-text);
+}
+
+:global([data-theme="claro"]) .explainEyebrow {
+  color: #5e6ad2;
+}
+
+.explainEyebrowDot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--bond-radius-pill, 9999px);
+  background: #5e6ad2;
+  box-shadow: 0 0 8px rgba(94, 106, 210, 0.65);
+  flex: none;
 }
 
 .explainShort {
@@ -69,17 +103,28 @@
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding-top: 2px;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid var(--bond-border);
+  border-radius: var(--bond-radius-pill, 9999px);
+  background: var(--bond-surface-muted);
   font-family: var(--bond-font-mono);
-  font-size: var(--bond-text-xs, 11px);
+  font-size: 11px;
   color: var(--bond-text-secondary);
   white-space: nowrap;
+  transition:
+    border-color var(--bond-duration-micro, 160ms) var(--bond-ease-tactical, cubic-bezier(0.22, 1, 0.36, 1)),
+    color var(--bond-duration-micro, 160ms) var(--bond-ease-tactical, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.explainToggle:hover .explainChevron {
+  border-color: var(--bond-border-strong);
+  color: var(--bond-text);
 }
 
 .chevronIcon {
   display: inline-block;
-  transition: transform 150ms ease;
+  transition: transform var(--bond-duration-micro, 160ms) var(--bond-ease-tactical, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .chevronOpen {
@@ -88,7 +133,7 @@
 
 .explainDetailPanel {
   border-top: 1px solid var(--bond-border);
-  padding: var(--bond-space-12, 12px);
+  padding: var(--bond-space-16, 16px);
   display: flex;
   flex-direction: column;
   gap: var(--bond-space-12, 12px);
@@ -96,31 +141,36 @@
 }
 
 .explainDetailText {
+  margin: 0;
   color: var(--bond-text-secondary);
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .explainMethodBlock {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: var(--bond-space-8, 8px) var(--bond-space-12, 12px);
-  border-left: 2px solid var(--bond-savings-border);
+  gap: 4px;
+  padding: var(--bond-space-12, 12px) var(--bond-space-16, 16px);
+  border: 1px solid var(--bond-border-subtle);
+  border-left: 2px solid #5e6ad2;
+  border-radius: var(--bond-radius, 8px);
   background: var(--bond-surface);
+  box-shadow: var(--bond-edge-highlight);
 }
 
 .explainFieldLabel {
   font-family: var(--bond-font-mono);
-  font-size: var(--bond-text-xs, 11px);
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--bond-text-muted);
 }
 
 .explainMethodText {
+  margin: 0;
   color: var(--bond-text);
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .explainTraceBar {
@@ -133,7 +183,7 @@
 
 .explainTraceMeta {
   font-family: var(--bond-font-mono);
-  font-size: var(--bond-text-xs, 11px);
+  font-size: var(--bond-text-xs, 12px);
   color: var(--bond-text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -142,14 +192,17 @@
   display: flex;
   flex-direction: column;
   gap: var(--bond-space-12, 12px);
-  padding-top: var(--bond-space-8, 8px);
+  padding-top: var(--bond-space-12, 12px);
   border-top: 1px solid var(--bond-border);
 }
 
 .traceStepList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--bond-space-8, 8px);
 }
 
 .traceStepRow {
@@ -159,13 +212,15 @@
   align-items: baseline;
   padding: var(--bond-space-8, 8px) var(--bond-space-12, 12px);
   border: 1px solid var(--bond-border);
-  border-radius: 0;
+  border-radius: var(--bond-radius, 8px);
   background: var(--bond-surface);
+  box-shadow: var(--bond-edge-highlight);
 }
 
 .traceStepNum {
   font-family: var(--bond-font-mono);
-  font-size: var(--bond-text-xs, 11px);
+  font-size: 11px;
+  font-weight: 500;
   color: var(--bond-text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -173,7 +228,7 @@
 .traceStepBody {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   min-width: 0;
 }
 
@@ -199,20 +254,25 @@
 
 .traceInput {
   font-family: var(--bond-font-mono);
-  font-size: var(--bond-text-xs, 11px);
+  font-size: 11px;
   color: var(--bond-text-secondary);
   background: var(--bond-surface-muted);
-  border: 1px solid var(--bond-border);
-  padding: 2px 6px;
+  border: 1px solid var(--bond-border-subtle);
+  border-radius: var(--bond-radius-sm, 6px);
+  padding: 3px 8px;
   overflow-wrap: anywhere;
 }
 
 .traceMs {
   font-family: var(--bond-font-mono);
-  font-size: var(--bond-text-xs, 11px);
-  color: var(--bond-savings-text);
+  font-size: 11px;
+  color: var(--bond-signal-cyan, #50e3c2);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+:global([data-theme="claro"]) .traceMs {
+  color: #0d9488;
 }
 
 /* --- TraceLink ([N mov.] popover) ------------------------------------------ */
@@ -226,44 +286,69 @@
 .traceLinkTrigger {
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
+  gap: 6px;
   padding: 0;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--bond-radius-pill, 9999px);
   background: transparent;
   color: inherit;
   font: inherit;
   cursor: pointer;
   text-align: left;
+  touch-action: manipulation;
+}
+
+.traceLinkTrigger:focus-visible {
+  outline: 2px solid var(--bond-focus-ring);
+  outline-offset: 2px;
 }
 
 .traceLinkValue {
-  border-bottom: 1px dotted var(--bond-savings-border);
-  transition: border-color 140ms ease, color 140ms ease;
+  border-bottom: 1px dotted rgba(94, 106, 210, 0.5);
+  transition:
+    border-color var(--bond-duration-micro, 160ms) var(--bond-ease-tactical, cubic-bezier(0.22, 1, 0.36, 1)),
+    color var(--bond-duration-micro, 160ms) var(--bond-ease-tactical, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .traceLinkTrigger:hover .traceLinkValue,
 .traceLinkTrigger:focus-visible .traceLinkValue {
-  border-bottom-color: var(--bond-savings);
-  color: var(--bond-savings-text);
+  border-bottom-color: #5e6ad2;
+  color: var(--bond-primary-text);
+}
+
+:global([data-theme="claro"]) .traceLinkTrigger:hover .traceLinkValue,
+:global([data-theme="claro"]) .traceLinkTrigger:focus-visible .traceLinkValue {
+  color: #5e6ad2;
 }
 
 .traceLinkBadge {
   font-family: var(--bond-font-mono);
-  font-size: var(--bond-text-xs, 11px);
+  font-size: 11px;
   font-weight: 500;
   line-height: 1.2;
-  padding: 1px 5px;
-  border: 1px solid var(--bond-savings-border);
-  border-radius: 0;
-  background: var(--bond-savings-soft);
-  color: var(--bond-savings-text);
+  padding: 2px 8px;
+  border: 1px solid rgba(94, 106, 210, 0.38);
+  border-radius: var(--bond-radius-pill, 9999px);
+  background: rgba(94, 106, 210, 0.14);
+  color: #a5b0ff;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  transition:
+    border-color var(--bond-duration-micro, 160ms) var(--bond-ease-tactical, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color var(--bond-duration-micro, 160ms) var(--bond-ease-tactical, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform var(--bond-duration-micro, 160ms) var(--bond-ease-tactical, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+:global([data-theme="claro"]) .traceLinkBadge {
+  border-color: rgba(94, 106, 210, 0.32);
+  background: rgba(94, 106, 210, 0.09);
+  color: #4b56c0;
 }
 
 .traceLinkTrigger:hover .traceLinkBadge {
-  border-color: var(--bond-savings);
+  border-color: #7c87f2;
+  background: rgba(94, 106, 210, 0.22);
+  transform: translateY(-1px);
 }
 
 .tracePopoverBody {
@@ -279,27 +364,34 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--bond-space-8, 8px);
-  padding-bottom: 6px;
+  padding-bottom: var(--bond-space-8, 8px);
   border-bottom: 1px solid var(--bond-border);
 }
 
 .tracePopoverTitle {
   font-family: var(--bond-font-mono);
-  font-size: var(--bond-text-xs, 11px);
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--bond-savings-text);
+  color: var(--bond-primary-text);
+}
+
+:global([data-theme="claro"]) .tracePopoverTitle {
+  color: #5e6ad2;
 }
 
 .tracePopoverCount {
   font-family: var(--bond-font-mono);
-  font-size: var(--bond-text-xs, 11px);
+  font-size: 11px;
   color: var(--bond-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .traceTxList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -312,9 +404,9 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--bond-space-8, 8px);
-  padding: 6px 8px;
+  padding: 8px 10px;
   border: 1px solid var(--bond-border);
-  border-radius: 0;
+  border-radius: var(--bond-radius, 8px);
   background: var(--bond-surface-muted);
 }
 
@@ -337,7 +429,7 @@
 
 .traceTxMeta {
   font-family: var(--bond-font-mono);
-  font-size: var(--bond-text-xs, 11px);
+  font-size: 11px;
   color: var(--bond-text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -345,6 +437,7 @@
 .traceTxAmount {
   flex: none;
   padding-top: 1px;
+  font-variant-numeric: tabular-nums;
 }
 
 .tracePopoverFooter {
@@ -352,9 +445,9 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--bond-space-8, 8px);
-  padding-top: 6px;
+  padding-top: var(--bond-space-8, 8px);
   border-top: 1px solid var(--bond-border);
-  font-size: var(--bond-text-xs, 11px);
+  font-size: var(--bond-text-xs, 12px);
   color: var(--bond-text-secondary);
 }
 
@@ -362,32 +455,45 @@
   display: flex;
   flex-direction: column;
   gap: var(--bond-space-8, 8px);
-  padding: var(--bond-space-8, 8px);
+  padding: var(--bond-space-12, 12px);
   border: 1px solid var(--bond-danger-border);
+  border-radius: var(--bond-radius, 8px);
   background: var(--bond-danger-soft);
   color: var(--bond-danger-text);
-  font-size: var(--bond-text-xs, 11px);
+  font-size: var(--bond-text-xs, 12px);
 }
 
 /* --- AgentSteps (live SSE step list) --------------------------------------- */
 
 .stepsCard {
   border: 1px solid var(--bond-border);
-  border-radius: 0;
-  background: var(--bond-glass-a);
+  border-radius: var(--bond-radius-lg, 12px);
+  background: var(--bond-surface);
+  box-shadow: var(--bond-edge-highlight), var(--bond-shadow-sm);
   color: var(--bond-text);
-  padding: var(--bond-space-12, 12px);
+  padding: var(--bond-space-12, 12px) var(--bond-space-16, 16px);
   display: flex;
   flex-direction: column;
   gap: var(--bond-space-12, 12px);
+  transition:
+    border-color var(--bond-duration-micro, 160ms) var(--bond-ease-tactical, cubic-bezier(0.22, 1, 0.36, 1)),
+    box-shadow var(--bond-duration-micro, 160ms) var(--bond-ease-tactical, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .stepsCardLive {
-  border-color: var(--bond-savings-border);
+  border-color: rgba(94, 106, 210, 0.44);
+  box-shadow:
+    var(--bond-edge-highlight),
+    0 0 24px -8px rgba(94, 106, 210, 0.36),
+    var(--bond-shadow-sm);
 }
 
 .stepsCardError {
   border-color: var(--bond-danger-border);
+  box-shadow:
+    var(--bond-edge-highlight),
+    0 0 20px -8px rgba(238, 68, 68, 0.28),
+    var(--bond-shadow-sm);
 }
 
 .stepsHeader {
@@ -399,44 +505,56 @@
 }
 
 .stepsList {
+  margin: 0;
+  padding: var(--bond-space-8, 8px) 0 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
   gap: 6px;
   border-top: 1px solid var(--bond-border);
-  padding-top: var(--bond-space-8, 8px);
 }
 
 .stepItem {
   display: grid;
-  grid-template-columns: 12px minmax(0, 1fr) auto;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
   align-items: baseline;
   gap: var(--bond-space-8, 8px);
-  padding: 4px 0;
-  animation: explain-step-in 180ms ease both;
+  padding: 6px 8px;
+  border-radius: var(--bond-radius, 8px);
+  background: var(--bond-surface-muted);
+  border: 1px solid var(--bond-border-subtle);
 }
 
 .stepDot {
   width: 7px;
   height: 7px;
-  border-radius: var(--bond-radius-round, 50%);
-  background: var(--bond-savings);
+  border-radius: var(--bond-radius-pill, 9999px);
+  background: var(--bond-signal-cyan, #50e3c2);
+  box-shadow: 0 0 8px rgba(80, 227, 194, 0.55);
   align-self: center;
   justify-self: center;
 }
 
+:global([data-theme="claro"]) .stepDot {
+  background: #0d9488;
+  box-shadow: 0 0 6px rgba(13, 148, 136, 0.35);
+}
+
 .stepDotWorking {
-  background: var(--bond-savings);
-  animation: explain-dot-pulse 1.2s ease-in-out infinite;
+  background: #5e6ad2;
+  box-shadow: 0 0 10px rgba(94, 106, 210, 0.85);
+  animation: explain-dot-pulse 1.3s ease-in-out infinite;
 }
 
 .stepDotError {
   background: var(--bond-danger);
+  box-shadow: 0 0 8px rgba(238, 68, 68, 0.65);
 }
 
 .stepSummary {
   font-size: var(--bond-text-sm, 13px);
   color: var(--bond-text);
-  line-height: 1.4;
+  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
@@ -445,7 +563,7 @@
   align-items: baseline;
   gap: 6px;
   font-family: var(--bond-font-mono);
-  font-size: var(--bond-text-xs, 11px);
+  font-size: 11px;
   color: var(--bond-text-muted);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -456,41 +574,35 @@
 }
 
 .stepsEmpty {
-  font-size: var(--bond-text-xs, 11px);
+  font-size: var(--bond-text-xs, 12px);
   color: var(--bond-text-muted);
-}
-
-@keyframes explain-step-in {
-  from {
-    opacity: 0;
-    transform: translateY(3px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 @keyframes explain-dot-pulse {
   0%,
   100% {
     opacity: 1;
+    transform: scale(1);
   }
   50% {
-    opacity: 0.35;
+    opacity: 0.45;
+    transform: scale(0.85);
   }
 }
 
 /* --- Reduced motion -------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
+  .explain,
   .explainToggle,
+  .explainChevron,
   .chevronIcon,
-  .traceLinkValue {
+  .traceLinkValue,
+  .traceLinkBadge,
+  .stepsCard {
     transition: none;
   }
 
-  .stepItem,
   .stepDotWorking {
     animation: none;
   }
