@@ -18219,11 +18219,11 @@ tasks:
   agents: []
   tier: light
   kind: frontend
-  status: claimed
+  status: done
   owner: AaronHero03-agy
   branch: task/T127
   claimed_at: '2026-12-12T06:57:46+00:00'
-  done_at: null
+  done_at: '2026-12-12T07:00:45+00:00'
   agent: agy
   route:
     mode: router
@@ -18235,6 +18235,129 @@ tasks:
     - frontend is a strength (+2.5)
     - light task for cost 3 agent (-1.0)
     - history on frontend (-0.2)
+  handoff:
+    files:
+    - web/src/components/AgentPresence.module.css
+    - web/src/components/vgpu/AgentField.module.css
+    - web/src/components/vgpu/AgentField.tsx
+    - web/src/components/vgpu/RedactionShimmer.module.css
+    - web/src/components/vgpu/RedactionShimmer.tsx
+    - web/src/components/vgpu/shaders.ts
+    commits:
+    - 'style(web): redesign vgpu shaders and AgentPresence with Linear+Vercel palette'
+    notes: '# T127 handoff: Rediseño Linear+Vercel — Shaders WebGPU y presencia de
+      agente (vgpu + AgentPresence)
+
+
+      ## Built
+
+      - `web/src/components/vgpu/shaders.ts`: Updated `AGENT_FIELD_WGSL` and `REDACTION_SHIMMER_WGSL`
+      from the legacy forest-green palette to Linear+Vercel lavender-blue (`#5e6ad2`)
+      + Vercel cyan signal (`#50e3c2` dark / `#0ea5a4` light) highlights. Preserved
+      `prepareShader()`, uniform structs (`Params`), and `fs_main` entrypoints.
+
+      - `web/src/components/vgpu/AgentField.tsx`: Updated `TONE_RGB` normalized RGB
+      tables for `noche` and `claro` to match Linear+Vercel tokens (`#5e6ad2`, `#0070f3`,
+      `#f5a623`, `#ee4444` in dark; `#5e6ad2`, `#0070f3`, `#ab570a`, `#c50000` in
+      light). Preserved 30 fps cap, `visibilitychange` pause/resume, and `prefers-reduced-motion`
+      fallback.
+
+      - `web/src/components/vgpu/AgentField.module.css`: Replaced forest-green fallbacks
+      with layered lavender-blue + cyan radial gradients over subtle translucent hairlines
+      (`--bond-border-subtle`), `12px` backdrop radius / `50%` orb radius, and clean
+      `[data-theme="claro"]` overrides.
+
+      - `web/src/components/vgpu/RedactionShimmer.module.css` & `RedactionShimmer.tsx`:
+      Replaced forest-green surface and `border-radius: 0` with `6px` inline / `8px`
+      block radii, lavender-blue tinted surface + `--bond-edge-highlight`, `tabular-nums`,
+      lavender+cyan fallback sweep, and AA-contrasted `[data-theme="claro"]` styling.
+
+      - `web/src/components/AgentPresence.module.css`: Updated rising dots to lavender-blue
+      (`--bond-primary`) + cyan lead dot (`--bond-signal-cyan` dark / `#0f766e` light),
+      160ms tactical transitions, `tabular-nums` on detail text, and preserved all
+      5 states (`idle`, `working`, `waiting`, `done`, `error`) and `prefers-reduced-motion`.
+
+
+      ## Public API (unchanged)
+
+      - `AgentField(props: AgentFieldProps)` (`tone?: "savings" | "info" | "attention"
+      | "danger"`, `variant?: "backdrop" | "orb"`, `active?`, `eventKey?`, `fallback?`,
+      `maxFps?`, `className?`)
+
+      - `RedactionShimmer(props: RedactionShimmerProps)` (`active?`, `display?: "inline"
+      | "block"`, `children?`, `maxFps?`, `className?`)
+
+      - `getAgentFieldShader(): Promise<ShaderSource>`, `getRedactionShimmerShader():
+      Promise<ShaderSource>`
+
+
+      ## Verification
+
+      - Ran `npm --prefix web run test -- --run src/components/vgpu/vgpu.test.tsx`:
+      **8/8 passed**.
+
+      - Ran `npm --prefix web run build` (`tsc --noEmit && vite build`): **passed**.
+
+      - Did not run Python/backend tests or unrelated web test suites per Cauce test
+      policy.
+
+
+      ## Left undone
+
+      - Nothing; all scoped files are updated, verified, and committed.
+
+
+      ## Lessons
+
+      - `AgentField.tsx` holds the normalized `TONE_RGB` palette fed into `AGENT_FIELD_WGSL`
+      uniforms; when updating shader colors, update both `shaders.ts` and `TONE_RGB`
+      in `AgentField.tsx` so WebGPU and CSS fallbacks stay visually aligned.
+
+      - In `[data-theme="claro"]`, `--bond-savings` and `--bond-primary` resolve to
+      `#171717`, so vgpu/presence components that should retain the lavender-blue
+      + cyan accent in light mode should use explicit `#5e6ad2` / teal-cyan values
+      under `:global([data-theme="claro"])`.'
+    card: '**T127 — Linear+Vercel WebGPU Shaders & AgentPresence**
+
+      Provides Linear+Vercel (`#5e6ad2` lavender-blue + `#50e3c2` dark / `#0ea5a4`
+      light cyan) WebGPU shaders, CSS fallbacks, and 5-state presence styling (`noche`
+      + `[data-theme="claro"]`), preserving the 30 fps cap, `visibilitychange` pause/resume,
+      and `prefers-reduced-motion`.
+
+      - `web/src/components/vgpu/AgentField.tsx`: `AgentField(props: AgentFieldProps)`
+      (`tone?: AgentFieldTone` (`"savings" | "info" | "attention" | "danger"`), `variant?:
+      AgentFieldVariant` (`"backdrop" | "orb"`), `active?`, `eventKey?`, `fallback?`,
+      `maxFps?`, `className?`).
+
+      - `web/src/components/vgpu/RedactionShimmer.tsx`: `RedactionShimmer(props: RedactionShimmerProps)`
+      (`active?`, `display?: "inline" | "block"`, `children?`, `maxFps?`, `className?`);
+      `6px` inline / `8px` block radii, `tabular-nums`.
+
+      - `web/src/components/vgpu/shaders.ts`: `AGENT_FIELD_WGSL`, `REDACTION_SHIMMER_WGSL`,
+      `getAgentFieldShader(): Promise<ShaderSource>`, `getRedactionShimmerShader():
+      Promise<ShaderSource>` (preserves `prepareShader()`, `Params`, `fs_main`).
+
+      - CSS modules (`web/src/components/vgpu/AgentField.module.css`, `RedactionShimmer.module.css`,
+      `web/src/components/AgentPresence.module.css`): dark/light fallbacks, 160ms
+      transitions, `tabular-nums`, and all 5 states (`idle`, `working`, `waiting`,
+      `done`, `error`).
+
+      **Usage:** Render `<AgentField tone="savings" variant="backdrop" active />`
+      or `<RedactionShimmer active display="inline">…</RedactionShimmer>`; load shaders
+      with `await getAgentFieldShader()` / `await getRedactionShimmerShader()`.
+
+      **Cautions:**
+
+      - `AgentField.tsx` passes normalized `TONE_RGB` tables into `AGENT_FIELD_WGSL`
+      uniforms; update both `shaders.ts` and `TONE_RGB` together so WebGPU and CSS
+      fallbacks stay aligned.
+
+      - Under `[data-theme="claro"]`, `--bond-savings` and `--bond-primary` resolve
+      to `#171717`; use explicit `#5e6ad2` / teal-cyan values in `:global([data-theme="claro"])`
+      to keep lavender-blue + cyan accents.
+
+      - Verify with `npm --prefix'
+  duration_min: 3.0
 - id: T128
   title: 'Rediseño Linear+Vercel: Paleta de comandos ⌘K (CommandPalette)'
   description: 'Lee AGENTS.md, web/AGENTS.md y web/DESIGN.md (v2.0 Linear + Vercel)
@@ -18694,25 +18817,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T05:21:23+00:00'
-- id: M084
-  text: 'Compute exact expected totals before writing them in a test: the first draft
-    of the seeded-quote test had an arithmetic slip (6001.25, not 5999.25).'
-  paths:
-  - src/bond/replace/crud.py
-  - tests/test_replace_crud.py
-  kinds:
-  - backend
-  source: T038
-  at: '2026-12-11T05:51:01+00:00'
-- id: M085
-  text: '`.cauce-handoff.md` on main still holds T019''s handoff: overwrite it.'
-  paths:
-  - src/bond/replace/crud.py
-  - tests/test_replace_crud.py
-  kinds:
-  - backend
-  source: T038
-  at: '2026-12-11T05:51:01+00:00'
 - id: M086
   text: The declared test imports `bond.replace.evaluator.Feasibility`, which imports
     `anthropic` even though policy decisions themselves do not use an LLM.
@@ -21080,3 +21184,26 @@ memory:
   - frontend
   source: T128
   at: '2026-12-12T07:00:39+00:00'
+- id: M282
+  text: '`AgentField.tsx` holds the normalized `TONE_RGB` palette fed into `AGENT_FIELD_WGSL`
+    uniforms; when updating shader colors, update both `shaders.ts` and `TONE_RGB`
+    in `AgentField.tsx` so WebGPU and CSS fallbacks stay visually aligned.'
+  paths:
+  - web/src/components/vgpu/
+  - web/src/components/AgentPresence.module.css
+  kinds:
+  - frontend
+  source: T127
+  at: '2026-12-12T07:00:45+00:00'
+- id: M283
+  text: In `[data-theme="claro"]`, `--bond-savings` and `--bond-primary` resolve to
+    `#171717`, so vgpu/presence components that should retain the lavender-blue +
+    cyan accent in light mode should use explicit `#5e6ad2` / teal-cyan values under
+    `:global([data-theme="claro"])`.
+  paths:
+  - web/src/components/vgpu/
+  - web/src/components/AgentPresence.module.css
+  kinds:
+  - frontend
+  source: T127
+  at: '2026-12-12T07:00:45+00:00'
