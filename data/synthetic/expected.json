@@ -186,6 +186,21 @@
         "merchant": "Apple Music",
         "monthly": "129.00",
         "annual": "1548.00"
+      },
+      {
+        "kind": "ghost_subscription",
+        "merchant": "AWS",
+        "monthly": "218.24",
+        "annual": "2618.88"
+      }
+    ],
+    "v1_rules_only": [
+      {
+        "kind": "avoidable_fee",
+        "merchant": "Comisión bancaria",
+        "monthly": "4.45",
+        "annual": "53.40",
+        "fee_type": "comision"
       }
     ],
     "income_per_month": {

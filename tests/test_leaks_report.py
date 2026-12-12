@@ -48,7 +48,15 @@ def test_synthetic_corpus_matches_expected_exactly():
     assert report.period_start == min(tx.date for tx in txs)
     assert report.period_end == max(tx.date for tx in txs)
 
-    expected_entries = expected["leaks"] + expected.get("rule_candidates", [])
+    # build_report runs only the v1 rules: from the v2 plants it sees the v1 kinds
+    # (new ghost subscriptions) and the FX commission as a generic fee (v1_rules_only).
+    v1_kinds = {"ghost_subscription", "price_increase", "duplicate_charge", "avoidable_fee"}
+    v2 = expected.get("expected_v2", {})
+    v2_seen_by_v1 = [
+        item for item in v2.get("leaks", []) + v2.get("rule_candidates", [])
+        if item["kind"] in v1_kinds
+    ] + v2.get("v1_rules_only", [])
+    expected_entries = expected["leaks"] + expected.get("rule_candidates", []) + v2_seen_by_v1
     expected_counts = Counter((item["kind"], item["merchant"]) for item in expected_entries)
     detected_counts = Counter(_expected_key(leak.kind.value, leak.merchant) for leak in report.leaks)
 
@@ -59,7 +67,10 @@ def test_synthetic_corpus_matches_expected_exactly():
         for leak in report.leaks
         if leak.kind == LeakKind.avoidable_fee
     }
-    assert fee_types == {"anualidad", "manejo_de_cuenta"}
+    expected_fee_types = {"anualidad", "manejo_de_cuenta"} | {
+        item["fee_type"] for item in v2.get("v1_rules_only", []) if "fee_type" in item
+    }
+    assert fee_types == expected_fee_types
 
 
 @pytest.mark.skipif(not EXPECTED_PATH.exists(), reason="corpus sintético no generado")

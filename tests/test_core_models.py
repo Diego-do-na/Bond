@@ -22,7 +22,11 @@ def test_transaction_fields_and_id():
 
 def test_leak_kinds_and_action_kinds():
     from bond.core.models import ActionKind, LeakKind
-    assert {k.value for k in LeakKind} == {"ghost_subscription", "price_increase", "duplicate_charge", "avoidable_fee"}
+    # v1 kinds plus the three added by the v2 contract (docs/contratos-v2.md, T077).
+    assert {k.value for k in LeakKind} == {
+        "ghost_subscription", "price_increase", "duplicate_charge", "avoidable_fee",
+        "free_trial_converted", "fx_fee", "overlapping_service",
+    }
     assert {k.value for k in ActionKind} == {"cancel_email", "claim_email", "replace_with_miniapp", "ignore"}
 
 

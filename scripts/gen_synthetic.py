@@ -240,12 +240,24 @@ def expected_v2(months: int, start: str, rows_by_file: dict[str, list[tuple]]) -
         }
         for name, rows in rows_by_file.items()
     }
+    candidates = [
+        leak("ghost_subscription", "Duolingo", DUOLINGO_PRICE),
+        leak("ghost_subscription", "Apple Music", APPLE_MUSIC[2]),
+    ] if months >= 3 else []
+    if len(aws) >= 3:
+        # The SPEC 5.4 rule (optional service charged >= 3 months) also reaches AWS; it is
+        # reported at its latest monthly charge.
+        candidates.append(leak("ghost_subscription", "AWS", AWS_CHARGES[aws[-1]]))
+    # Detectors that only run the v1 rules (bond.leaks.report) see the FX commission as a
+    # generic bank fee; the Auditor replaces it with the fx_fee leak above.
+    v1_rules_only = [
+        leak("avoidable_fee", "Comisión bancaria", str((Decimal(FX_FEE) * len(aws) / months).quantize(cents, ROUND_HALF_UP)),
+             str((Decimal(FX_FEE) * len(aws) * 12 / months).quantize(cents, ROUND_HALF_UP)), fee_type="comision"),
+    ] if aws else []
     out = {
         "leaks": leaks,
-        "rule_candidates": [
-            leak("ghost_subscription", "Duolingo", DUOLINGO_PRICE),
-            leak("ghost_subscription", "Apple Music", APPLE_MUSIC[2]),
-        ] if months >= 3 else [],
+        "rule_candidates": candidates,
+        "v1_rules_only": v1_rules_only,
         "income_per_month": income,
         "freelance": [{"date": day(n, d), "amount": a} for n, (d, a) in sorted(FREELANCE.items()) if n in ym],
         "payroll": {"concept": PAYROLL_V2[0], "amount": PAYROLL_V2[1], "days": "15 and last day of the month"},
