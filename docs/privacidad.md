@@ -94,3 +94,19 @@ La palabra clave que antecede a una cuenta (`CTA`, `CUENTA`, `NO.`) se conserva;
 
 - **Límite explícito de la garantía (nombres dentro de conceptos):**
   - Los nombres de personas dentro de una descripción (por ejemplo `SPEI A MARIA GOMEZ RUIZ`) no tienen formato fijo y dependen del modelo local (`llm_redact` con Ollama). Si Ollama no está disponible o el modelo local omite un nombre, Bond sigue funcionando y conserva la descripción ya limpia de datos de formato fijo, por lo que **no garantiza 100 % de recall en nombres propios sin modelo local**. Puedes medir el recall actual sobre el corpus sintético con `python scripts/privacy_bench.py`.
+
+## Monitor de salida
+
+Toda llamada live a Claude deja una fila en `outbound_log` (`bond.privacy.outbound.record`). La fila guarda el agente, el destino (`claude` o `mcp_client`), el número de caracteres enviados y una vista previa de 120 caracteres que pasa por `regex_redact` y `verify.enforce`. **Nunca se guarda el texto completo.**
+
+- `GET /v2/privacy/outbound?limit=` lista las salidas, la más reciente primero.
+- `GET /v2/privacy/summary` devuelve los conteos de tachado del workspace, una muestra antes/después de 3 líneas (sintéticas, con el "antes" parcialmente enmascarado), `llm_used`, `airplane` y `pii_leaked`.
+- `pii_leaked` cuenta las vistas previas que no pasan `privacy.verify`. La UI muestra "datos personales que salieron: 0" cuando vale 0.
+
+## Modo avión
+
+Se activa con `BOND_AIRPLANE=1` o desde `POST /v2/privacy/airplane {"enabled": true}`. El toggle vive en memoria y se guarda en `agent_config` (fila `_airplane`). Con el modo avión activo, `llm.complete` responde como dry, emite un aviso en el log y nunca llama a la red, aunque haya `ANTHROPIC_API_KEY`. Esas llamadas no generan filas en `outbound_log`, porque no salió nada.
+
+## Borrar todo
+
+`DELETE /v2/data?confirm=BORRAR` vacía todas las tablas de la base, la carpeta `outbox/` y la bandeja procesada (`BOND_WATCH_DIR/procesados`), y limpia el `AuditLog` en memoria. Devuelve un recibo con los conteos borrados por tabla, `outbox` y `bandeja_procesada`. Sin `confirm=BORRAR` responde `400 confirm_required`. Si el modo avión estaba activo, se mantiene en memoria, pero no se escribe nada en la base.
