@@ -1,12 +1,11 @@
-/* ConnectTab — Straight-edged (radius 0) MCP server status & Claude Desktop setup */
-
 .root {
   display: flex;
   flex-direction: column;
-  gap: var(--bond-space-16);
+  gap: var(--bond-space-24);
+  min-width: 0;
+  padding-bottom: var(--bond-space-32);
 }
 
-/* Loading state */
 .loadingWrap {
   display: flex;
   flex-direction: column;
@@ -15,108 +14,119 @@
 
 .loadingGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--bond-space-12);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--bond-space-16);
 }
 
-/* Status header card */
 .statusHeader {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: var(--bond-space-12);
+  gap: var(--bond-space-24);
+  margin-bottom: var(--bond-space-24);
 }
 
 .statusLead {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--bond-space-12);
+  min-width: 0;
 }
 
-/* Status dots are one of the only allowed circles (--bond-radius-round) */
 .statusDot {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  margin-top: 5px;
+  border: 1px solid currentColor;
   border-radius: var(--bond-radius-round);
-  flex-shrink: 0;
 }
 
 .dotRunning {
-  background: var(--bond-savings);
+  color: var(--bond-signal-cyan);
+  background: var(--bond-signal-cyan);
+  box-shadow: 0 0 14px rgba(80, 227, 194, 0.6);
 }
 
 .dotReady {
-  background: var(--bond-info);
+  color: var(--bond-primary);
+  background: var(--bond-primary);
+  box-shadow: 0 0 14px rgba(94, 106, 210, 0.55);
 }
 
 .dotUnavailable {
+  color: var(--bond-attention);
   background: var(--bond-attention);
 }
 
 .statusTitleGroup {
   display: flex;
   flex-direction: column;
-  gap: var(--bond-space-2);
+  gap: var(--bond-space-4);
+  min-width: 0;
 }
 
 .statusTitle {
-  font-size: var(--bond-text-md);
-  font-weight: 600;
   color: var(--bond-text);
+  font-size: clamp(18px, 2vw, 22px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  text-wrap: balance;
 }
 
 .statusSubtitle {
-  font-size: var(--bond-text-sm);
+  max-width: 660px;
   color: var(--bond-text-secondary);
+  font-size: var(--bond-text-sm);
+  line-height: 1.6;
 }
 
 .statusBadges {
   display: flex;
+  flex: 0 0 auto;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--bond-space-8);
 }
 
-/* Metadata grid */
 .metaGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--bond-space-12);
-  margin-top: var(--bond-space-12);
-  padding-top: var(--bond-space-12);
-  border-top: 1px solid var(--bond-border);
+  gap: var(--bond-space-16);
+  margin-top: var(--bond-space-8);
+  padding-top: var(--bond-space-16);
+  border-top: 1px solid var(--bond-border-subtle);
 }
 
 .metaItem {
   display: flex;
   flex-direction: column;
   gap: var(--bond-space-4);
+  min-width: 0;
 }
 
 .metaLabel {
-  font-size: var(--bond-text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--bond-text-muted);
+  font-size: var(--bond-text-xs);
+  font-weight: 500;
 }
 
 .metaValue {
+  overflow-wrap: anywhere;
+  color: var(--bond-text);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-sm);
-  color: var(--bond-text);
-  word-break: break-word;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Two-column middle layout: Tools + Config */
 .mainGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: var(--bond-space-16);
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   align-items: start;
+  gap: var(--bond-space-16);
 }
 
-/* Tool list */
 .toolList {
   display: flex;
   flex-direction: column;
@@ -126,10 +136,23 @@
 .toolRow {
   display: flex;
   flex-direction: column;
-  gap: var(--bond-space-4);
+  gap: var(--bond-space-8);
+  min-width: 0;
   padding: var(--bond-space-12);
-  background: var(--bond-surface-muted);
   border: 1px solid var(--bond-border);
+  border-radius: var(--bond-radius-lg);
+  background: linear-gradient(145deg, var(--bond-surface-muted), var(--bond-surface));
+  box-shadow: var(--bond-edge-highlight), var(--bond-shadow-sm);
+  transition:
+    transform var(--bond-duration-micro) var(--bond-ease-tactical),
+    border-color var(--bond-duration-micro) var(--bond-ease-tactical),
+    background-color var(--bond-duration-micro) var(--bond-ease-tactical);
+}
+
+.toolRow:hover {
+  transform: translateY(-2px);
+  border-color: var(--bond-primary-border);
+  background-color: var(--bond-surface-3);
 }
 
 .toolTop {
@@ -141,105 +164,207 @@
 }
 
 .toolName {
+  overflow-wrap: anywhere;
+  color: var(--bond-primary-text);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-sm);
-  font-weight: 600;
-  color: var(--bond-text);
+  font-weight: 500;
 }
 
 .toolDesc {
-  font-size: var(--bond-text-sm);
   color: var(--bond-text-secondary);
+  font-size: var(--bond-text-sm);
+  line-height: 1.55;
 }
 
-/* Claude Desktop setup steps */
 .setupSteps {
   display: flex;
   flex-direction: column;
-  gap: var(--bond-space-8);
-  margin-bottom: var(--bond-space-12);
-  font-size: var(--bond-text-sm);
+  gap: var(--bond-space-12);
+  margin-bottom: var(--bond-space-16);
   color: var(--bond-text-secondary);
+  font-size: var(--bond-text-sm);
+  line-height: 1.55;
 }
 
 .setupSteps li {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   gap: var(--bond-space-8);
 }
 
 .stepNum {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  place-items: center;
+  border: 1px solid var(--bond-primary-border);
+  border-radius: var(--bond-radius-round);
+  background: var(--bond-primary-soft);
+  color: var(--bond-primary-text);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-xs);
-  font-weight: 600;
-  color: var(--bond-savings-text);
-  background: var(--bond-savings-soft);
-  border: 1px solid var(--bond-savings-border);
-  padding: 1px 6px;
-  flex-shrink: 0;
 }
 
 .inlineCode {
+  overflow-wrap: anywhere;
+  padding: 2px 6px;
+  border: 1px solid var(--bond-border);
+  border-radius: var(--bond-radius-sm);
+  background: var(--bond-surface-muted);
+  color: var(--bond-text);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-xs);
-  padding: 1px 5px;
-  background: var(--bond-surface-muted);
-  border: 1px solid var(--bond-border);
-  color: var(--bond-text);
 }
 
-/* Example questions */
+.codePanel {
+  overflow: hidden;
+  border: 1px solid var(--bond-border);
+  border-radius: var(--bond-radius-lg);
+  background: var(--bond-surface);
+  box-shadow: var(--bond-edge-highlight), var(--bond-shadow-sm);
+}
+
 .examplesGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--bond-space-12);
 }
 
 .exampleCard {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: var(--bond-space-8);
+  min-width: 0;
+}
+
+.examplePill {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--bond-space-12);
-  padding: var(--bond-space-12);
-  background: var(--bond-surface-muted);
+  gap: var(--bond-space-16);
+  padding: 12px 14px 12px 18px;
   border: 1px solid var(--bond-border);
+  border-radius: var(--bond-radius-pill);
+  background: linear-gradient(120deg, var(--bond-surface-muted), var(--bond-surface));
+  box-shadow: var(--bond-edge-highlight), var(--bond-shadow-sm);
+  color: var(--bond-text);
+  cursor: pointer;
+  text-align: left;
+  touch-action: manipulation;
+  transition:
+    transform var(--bond-duration-micro) var(--bond-ease-tactical),
+    border-color var(--bond-duration-micro) var(--bond-ease-tactical),
+    background-color var(--bond-duration-micro) var(--bond-ease-tactical);
+}
+
+.examplePill:hover {
+  transform: translateY(-2px);
+  border-color: var(--bond-primary-border);
+  background-color: var(--bond-surface-3);
+}
+
+.examplePill:active {
+  transform: translateY(0);
+}
+
+.examplePill:focus-visible {
+  outline: 2px solid var(--bond-focus-ring);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 1px rgba(124, 135, 242, 0.45), 0 0 24px -8px rgba(94, 106, 210, 0.55);
+}
+
+.examplePill[data-copied] {
+  border-color: var(--bond-primary-border);
 }
 
 .exampleQuote {
+  min-width: 0;
+  color: var(--bond-text-secondary);
   font-size: var(--bond-text-sm);
-  color: var(--bond-text);
   line-height: 1.5;
+  text-wrap: pretty;
 }
 
-.exampleFooter {
-  display: flex;
-  flex-wrap: wrap;
+.copyLabel {
+  display: inline-flex;
+  min-height: 30px;
+  flex: 0 0 auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--bond-space-8);
-  padding-top: var(--bond-space-8);
-  border-top: 1px solid var(--bond-border);
+  justify-content: center;
+  padding: 4px 11px;
+  border: 1px solid var(--bond-primary-border);
+  border-radius: var(--bond-radius-pill);
+  background: var(--bond-primary-soft);
+  color: var(--bond-primary-text);
+  font-size: var(--bond-text-xs);
+  font-weight: 500;
+  transition:
+    transform var(--bond-duration-micro) var(--bond-ease-tactical),
+    background-color var(--bond-duration-micro) var(--bond-ease-tactical);
+}
+
+.examplePill:hover .copyLabel {
+  transform: translateX(2px);
+  background: var(--bond-primary-soft);
 }
 
 .exampleTools {
+  padding-inline: var(--bond-space-16);
+  color: var(--bond-text-muted);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-xs);
-  color: var(--bond-text-muted);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
-/* Responsive */
 @media (max-width: 1080px) {
   .mainGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .examplesGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 720px) {
+  .statusHeader {
+    flex-direction: column;
+    gap: var(--bond-space-16);
+  }
+
+  .statusBadges {
+    padding-left: 24px;
+  }
+
   .metaGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--bond-space-16) var(--bond-space-12);
+  }
+
+  .examplePill {
+    align-items: flex-start;
+    gap: var(--bond-space-12);
+    padding: var(--bond-space-12);
+  }
+}
+
+@media (max-width: 420px) {
+  .examplePill {
+    flex-direction: column;
+  }
+
+  .copyLabel {
+    align-self: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toolRow:hover,
+  .examplePill:hover,
+  .examplePill:active,
+  .examplePill:hover .copyLabel {
+    transform: none;
   }
 }
