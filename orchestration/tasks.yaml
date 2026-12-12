@@ -13649,11 +13649,22 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T098
+  claimed_at: '2026-12-12T01:13:33+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 5.744
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 3 (+6.0)
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
+    - history on backend (-0.3)
 - id: T099
   title: 'Demo viva: historial sembrado, bandeja para el video y reinicio en un clic'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
