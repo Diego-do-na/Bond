@@ -47,29 +47,114 @@ export function AgentesScreen() {
     <section
       aria-labelledby="agentes-title"
       data-screen="agentes"
-      style={{ display: "flex", flexDirection: "column", gap: "var(--bond-space-12)" }}
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "var(--bond-space-24)",
+        maxWidth: "1120px",
+        margin: "0 auto",
+        width: "100%",
+      }}
     >
       <header
         style={{
           display: "flex",
-          flexWrap: "wrap",
-          alignItems: "baseline",
-          justifyContent: "space-between",
-          gap: "var(--bond-space-8)",
+          flexDirection: "column",
+          gap: "var(--bond-space-12)",
+          paddingTop: "var(--bond-space-8)",
         }}
       >
-        <h2
-          id="agentes-title"
-          style={{ fontSize: "var(--bond-text-xl)", fontWeight: 600, letterSpacing: "-0.01em" }}
+        <div
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            alignSelf: "flex-start",
+            gap: "var(--bond-space-8)",
+            padding: "4px 12px 4px 6px",
+            border: "1px solid var(--bond-border)",
+            borderRadius: "var(--bond-radius-pill)",
+            background: "var(--bond-surface)",
+            boxShadow: "var(--bond-edge-highlight)",
+          }}
         >
-          Agentes
-        </h2>
-        <p style={{ fontSize: "var(--bond-text-sm)", color: "var(--bond-text-muted)" }}>
-          Tu equipo local con presupuesto controlado, permisos claros y bitácora trazable.
-        </p>
+          <span
+            aria-hidden="true"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "2px 7px",
+              borderRadius: "var(--bond-radius-pill)",
+              background: "var(--bond-primary-soft)",
+              color: "var(--bond-primary-text)",
+              fontFamily: "var(--bond-font-mono)",
+              fontSize: "11px",
+              fontWeight: 500,
+              lineHeight: 1.2,
+            }}
+          >
+            04
+          </span>
+          <span
+            translate="no"
+            style={{
+              fontFamily: "var(--bond-font-mono)",
+              fontSize: "11px",
+              fontWeight: 500,
+              letterSpacing: "0.06em",
+              color: "var(--bond-text-secondary)",
+            }}
+          >
+            AGENTES BOND · OPERACIÓN LOCAL
+          </span>
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "flex-end",
+            justifyContent: "space-between",
+            gap: "var(--bond-space-12)",
+          }}
+        >
+          <h2
+            id="agentes-title"
+            style={{
+              fontSize: "clamp(28px, 3.2vw, 36px)",
+              fontWeight: 600,
+              lineHeight: 1.15,
+              letterSpacing: "-0.03em",
+              color: "var(--bond-text)",
+              textWrap: "balance",
+            }}
+          >
+            Agentes
+          </h2>
+          <p
+            style={{
+              fontSize: "var(--bond-text-base)",
+              color: "var(--bond-text-muted)",
+              maxWidth: "560px",
+              lineHeight: 1.5,
+              textWrap: "pretty",
+            }}
+          >
+            Tu equipo local con presupuesto controlado, permisos claros y bitácora trazable.
+          </p>
+        </div>
       </header>
 
-      <div role="tablist" aria-label="Pestañas de Agentes" className="bond-tabs">
+      <div
+        role="tablist"
+        aria-label="Pestañas de Agentes"
+        className="bond-tabs"
+        style={{
+          marginBottom: 0,
+          gap: "var(--bond-space-8)",
+          paddingBottom: "2px",
+        }}
+      >
         {AGENT_TABS.map((tab, index) => {
           const selected = tab === active;
           return (
@@ -85,6 +170,13 @@ export function AgentesScreen() {
               aria-controls={`agentes-panel-${tab}`}
               tabIndex={selected ? 0 : -1}
               onKeyDown={(e) => handleKeyDown(e, index)}
+              style={{
+                padding: "10px 14px",
+                borderRadius: "var(--bond-radius)",
+                touchAction: "manipulation",
+                transition:
+                  "color var(--bond-duration-micro) var(--bond-ease-tactical), border-color var(--bond-duration-micro) var(--bond-ease-tactical), background-color var(--bond-duration-micro) var(--bond-ease-tactical)",
+              }}
             >
               {TABS[tab].label}
             </a>
@@ -97,6 +189,7 @@ export function AgentesScreen() {
         role="tabpanel"
         aria-label={TABS[active].label}
         aria-labelledby={`agentes-tab-${active}`}
+        style={{ minWidth: 0 }}
       >
         <Component />
       </div>
