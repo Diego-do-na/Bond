@@ -5,7 +5,26 @@
   min-width: 0;
 }
 
+.markWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.fieldAura {
+  position: absolute;
+  inset: -4px;
+  width: auto;
+  height: auto;
+  z-index: 0;
+  border-radius: var(--bond-radius-round);
+}
+
 .mark {
+  position: relative;
+  z-index: 1;
   flex: none;
   overflow: visible;
 }
@@ -78,5 +97,13 @@
 @keyframes bond-wait {
   50% {
     opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-state="working"] .dot,
+  [data-state="working"] .lead,
+  [data-state="waiting"] .lead {
+    animation: none;
   }
 }

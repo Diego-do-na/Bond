@@ -1,0 +1,107 @@
+.root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: var(--bond-radius);
+}
+
+.orb {
+  border-radius: var(--bond-radius-round);
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.fallbackLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* Default CSS fallback for TeamMap backdrop when no custom fallback node is provided */
+.fallbackBackdrop {
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 50% 50%, var(--bond-savings-soft) 0%, transparent 62%),
+    linear-gradient(to right, var(--bond-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bond-border) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
+  opacity: 0.28;
+  transition: opacity 240ms ease;
+}
+
+.fallbackBackdropActive {
+  opacity: 0.42;
+}
+
+/* Default CSS fallback for AgentPresence orb */
+.fallbackOrb {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--bond-radius-round);
+  background: radial-gradient(
+    circle at 50% 50%,
+    var(--bond-savings-soft) 0%,
+    transparent 72%
+  );
+  opacity: 0.6;
+}
+
+.fallbackOrbActive {
+  animation: bondOrbFieldPulse 2.2s ease-in-out infinite;
+}
+
+.fallbackOrbAttention {
+  background: radial-gradient(
+    circle at 50% 50%,
+    var(--bond-attention-soft) 0%,
+    transparent 72%
+  );
+}
+
+.fallbackOrbDanger {
+  background: radial-gradient(
+    circle at 50% 50%,
+    var(--bond-danger-soft) 0%,
+    transparent 72%
+  );
+}
+
+.fallbackOrbInfo {
+  background: radial-gradient(
+    circle at 50% 50%,
+    var(--bond-info-soft) 0%,
+    transparent 72%
+  );
+}
+
+@keyframes bondOrbFieldPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fallbackOrbActive {
+    animation: none;
+  }
+}

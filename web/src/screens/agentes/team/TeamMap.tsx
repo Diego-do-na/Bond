@@ -14,6 +14,7 @@
  */
 import type { KeyboardEvent, ReactNode } from "react";
 import type { ActivityEntry, AgentId, AgentInfo } from "../../../api/v2";
+import { AgentField } from "../../../components/vgpu";
 import { STATUS_LABELS } from "./explainHelpers";
 import { TeamMapBackground } from "./TeamMapBackground";
 import styles from "./TeamMap.module.css";
@@ -153,7 +154,17 @@ export function TeamMap({
   return (
     <figure className={styles.wrap} data-testid="team-map">
       <div className={`${styles.stage} ${compact ? styles.stageCompact : ""}`}>
-        {background ?? <TeamMapBackground />}
+        {background ?? (
+          <TeamMapBackground>
+            <AgentField
+              variant="backdrop"
+              active={Boolean(activeEvent) || nodes.some((n) => n.agent.status === "working")}
+              eventKey={activeEvent?.key ?? activeEvent?.agentId ?? null}
+              tone={tone}
+              fallback={<div className={styles.bgDefault} />}
+            />
+          </TeamMapBackground>
+        )}
 
         <svg
           className={`${styles.svg} ${compact ? styles.svgCompact : ""}`}
