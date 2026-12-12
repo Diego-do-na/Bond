@@ -12329,11 +12329,22 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: Angel Landin-claude
+  branch: task/T090
+  claimed_at: '2026-12-12T00:27:00+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 10.223
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 10 (+10.4)
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
+    - history on backend (-0.4)
 - id: T091
   title: 'Los agentes explican todo: narración humana en 3 niveles para cada decisión'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
