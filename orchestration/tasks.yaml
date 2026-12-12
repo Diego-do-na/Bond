@@ -15266,11 +15266,21 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-agy
+  branch: task/T110
+  claimed_at: '2026-12-12T01:32:46+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 4.688
+    tier: standard
+    kind: frontend
+    reasons:
+    - unlocks 2 (+4.8)
+    - frontend is a strength (+2.5)
+    - history on frontend (-0.4)
 - id: T111
   title: 'Agentes: mapa del equipo, tarjetas vivas, pausa, presupuesto y bitácora
     con repetición'
