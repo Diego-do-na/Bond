@@ -56,7 +56,7 @@ const headerRowStyle: CSSProperties = {
 
 const nameStyle: CSSProperties = {
   fontSize: "var(--bond-text-lg)",
-  fontWeight: 700,
+  fontWeight: 600,
   color: "var(--bond-text)",
   lineHeight: 1.25,
 };
@@ -84,7 +84,7 @@ const sectionHeaderStyle: CSSProperties = {
 
 const sectionTitleStyle: CSSProperties = {
   fontSize: "var(--bond-text-sm)",
-  fontWeight: 700,
+  fontWeight: 600,
   color: "var(--bond-text-secondary)",
   textTransform: "uppercase",
   letterSpacing: "0.04em",
@@ -101,9 +101,10 @@ const tableBoxStyle: CSSProperties = {
   flexDirection: "column",
   gap: "var(--bond-space-8)",
   padding: "var(--bond-space-16)",
-  borderRadius: "var(--bond-radius-sm)",
+  borderRadius: "var(--bond-radius-md)",
   backgroundColor: "var(--bond-surface-muted)",
   border: "1px solid var(--bond-border)",
+  boxShadow: "var(--bond-edge-highlight)",
 };
 
 const tableHeaderStyle: CSSProperties = {
@@ -122,6 +123,7 @@ const tableTitleStyle: CSSProperties = {
 
 const tableMetaStyle: CSSProperties = {
   fontSize: "13px",
+  fontVariantNumeric: "tabular-nums",
   color: "var(--bond-text-muted)",
 };
 
@@ -155,8 +157,9 @@ const chipTypeStyle: CSSProperties = {
 const chipFormulaStyle: CSSProperties = {
   fontFamily: "var(--bond-font-mono)",
   fontSize: "11px",
-  color: "var(--bond-savings-text)",
-  backgroundColor: "var(--bond-savings-soft)",
+  fontVariantNumeric: "tabular-nums",
+  color: "var(--bond-primary-text)",
+  backgroundColor: "var(--bond-primary-soft)",
   padding: "1px 6px",
   borderRadius: "var(--bond-radius-pill)",
 };
@@ -177,8 +180,8 @@ const viewCardStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",
   gap: "var(--bond-space-4)",
-  padding: "12px",
-  borderRadius: "var(--bond-radius-sm)",
+  padding: "var(--bond-space-12)",
+  borderRadius: "var(--bond-radius)",
   backgroundColor: "var(--bond-surface)",
   border: "1px solid var(--bond-border)",
 };
@@ -198,6 +201,7 @@ const viewTitleStyle: CSSProperties = {
 
 const viewMetaStyle: CSSProperties = {
   fontSize: "12px",
+  fontVariantNumeric: "tabular-nums",
   color: "var(--bond-text-muted)",
 };
 
