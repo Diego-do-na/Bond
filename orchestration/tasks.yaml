@@ -12562,11 +12562,22 @@ tasks:
   agents: []
   tier: heavy
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: Angel Landin-claude
+  branch: task/T092
+  claimed_at: '2026-12-12T00:37:00+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 9.324
+    tier: heavy
+    kind: backend
+    reasons:
+    - unlocks 8 (+9.5)
+    - backend is a strength (+2.5)
+    - heavy task for cost 4 agent (-0.5)
+    - history on backend (-0.4)
 - id: T093
   title: Reclamos formales PROFECO/banco para duplicados y comisiones (solo dry)
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
