@@ -91,3 +91,15 @@ def test_documented_fakes_are_ignored_but_real_looking_values_are_not(tmp_path):
         (5, "18-digit financial identifier"),
         (6, "Anthropic API key"),
     ]
+
+
+def test_vendored_agent_skills_skip_financial_but_not_credentials(tmp_path):
+    vendored = tmp_path / ".agents" / "skills" / "demo" / "sample.json"
+    vendored.parent.mkdir(parents=True)
+    vendored.write_text(
+        "card 4111 1111 1111 1111\nAWS AKIA" + "1234567890ABCDEF", encoding="utf-8"
+    )
+    findings = scan_paths([vendored], root=tmp_path)
+    reasons = {finding.reason for finding in findings}
+    assert "Luhn-valid card number" not in reasons
+    assert reasons  # credential patterns still apply
