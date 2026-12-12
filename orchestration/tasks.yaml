@@ -15018,11 +15018,11 @@ tasks:
   agents: []
   tier: heavy
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T107
   claimed_at: '2026-12-12T01:19:20+00:00'
-  done_at: null
+  done_at: '2026-12-12T01:34:46+00:00'
   agent: claude
   route:
     mode: router
@@ -15033,6 +15033,122 @@ tasks:
     - unlocks 3 (+6.0)
     - heavy task for cost 4 agent (-0.5)
     - history on frontend (-0.1)
+  handoff:
+    files:
+    - web/src/components/charts/charts.test.tsx
+    - web/src/screens/home/AnswerBlocks.tsx
+    - web/src/screens/home/AskBox.tsx
+    - web/src/screens/home/BondNoto.tsx
+    - web/src/screens/home/ConversationView.tsx
+    - web/src/screens/home/FirstRun.tsx
+    - web/src/screens/home/HistoryColumn.tsx
+    - web/src/screens/home/HomeScreen.module.css
+    - web/src/screens/home/HomeScreen.test.tsx
+    - web/src/screens/home/HomeScreen.tsx
+    - web/src/screens/home/PinnedWidgets.tsx
+    - web/src/screens/home/homeUtils.ts
+    commits:
+    - 'fix(web): single status region on Inicio; charts test reads period-keyed summary
+      fixture'
+    - 'feat(home): Gemini-style Inicio with block answers, chained questions, pinned
+      widgets and Bond notó'
+    notes: "# T107 handoff: Inicio (Consultor, Gemini style)\n\n## Status: UNVERIFIED\n\
+      `web/node_modules` is missing and `npm --prefix web ci` needs approval that\
+      \ wasn't available in this session, so I ran no tests, no `tsc` and no dev server.\
+      \ The code was checked by hand against the real component/API sources. **First\
+      \ thing to do:** `npm --prefix web ci && npm --prefix web run test -- src/screens/home\
+      \ && npm --prefix web run build`, then look at it with `VITE_BOND_MOCK=1` in\
+      \ night and day mode at 1440 px and 900 px.\n\n## What was built (all in `web/src/screens/home/`)\n\
+      - `HomeScreen.tsx`: `HomeScreen({ api?: BondV2Client, store?: UseBoundStore<StoreApi<RunStore>>\
+      \ })`, also the default export. It also exports `SUGGESTED_QUESTIONS` and re-exports\
+      \ `ASK_EVENT` and `askBond`.\n  - Greeting view: visually hidden `h2` \"Inicio\"\
+      \ (App tests need it), \"Hola\" in Lora, the question box and 4 chips. Below\
+      \ them come \"Bond notó\" and the pinned widgets.\n  - Conversation view: turns\
+      \ with live `AgentSteps` (SSE), `AnswerBlocks`, `Explain`, and \"Fijar en Inicio\"\
+      \ when `pinnable` is set. The input box stays docked at the bottom. A new conversation\
+      \ navigates to `#/inicio/c/:id`, and chained questions send `conversation_id`.\
+      \ Opening `#/inicio/c/:id` loads it with `getConversation`. Only one question\
+      \ can be in flight at a time.\n  - First time (`moneySources().items` is empty):\
+      \ `FirstRun` offers a Dropzone or \"Probar con datos de ejemplo\" (`store.startRun`).\
+      \ It narrates the v1 SSE `events` and finishes on \"Ver mi Inicio\".\n- `AskBox.tsx`:\
+      \ Enter sends, Shift+Enter adds a new line, grows up to 200 px, max 500 characters.\n\
+      - `AnswerBlocks.tsx`: `AnswerBlocks({ blocks, onSuggestion?, onOpenLeak?, compact?\
+      \ })`. text→p, metric→KPI, chart→BarChart/LineChart/Donut, table→Table (formats\
+      \ money/pct/count), leak→card with \"Ver fuga\", suggestion→chips. Blocks with\
+      \ `tx_refs` get a `TraceLink`.\n- `ConversationView.tsx`, `BondNoto.tsx`, `PinnedWidgets.tsx`,\
+      \ `HistoryColumn.tsx`, `FirstRun.tsx`, `homeUtils.ts`, `HomeScreen.module.css`,\
+      \ `HomeScreen.test.tsx`.\n\n## Contracts other tasks depend on\n- **`bond:ask`**\
+      \ (for T-CommandPalette): `window.dispatchEvent(new CustomEvent(\"bond:ask\"\
+      , { detail: { question } }))`. A bare string detail also works. Or import `askBond(question)`\
+      \ from `screens/home/homeUtils`. The listener lives at module level, so an event\
+      \ fired just before Inicio mounts is kept and asked on mount. You can navigate\
+      \ to `#/inicio` and emit in the same tick.\n- **Create-agent prefill** (for\
+      \ the Crear agente tab): Inicio navigates to `#/agentes/crear?draft=<encodeURIComponent(text)>`\
+      \ and also writes `sessionStorage[\"bond.agentDraft\"] = text`. `parseHash`\
+      \ already ignores `?…`. CreateTab should read one of the two and call `api.draftAgent(text)`.\n\
+      - Proposals: \"Descartar\" only hides the proposal on this device (`localStorage[\"\
+      bond.home.hiddenProposals\"]`). \"No vuelvas a sugerir\" calls `dismissProposal`,\
+      \ which suppresses it on the backend. \"Aceptar\" calls `acceptProposal` and\
+      \ then navigates to `result.route`, or `payload.route`, or `#/fugas/<leak_id>`.\n\
+      - Widget order is local only (`localStorage[\"bond.home.widgetOrder\"]`), because\
+      \ the contract has no reorder endpoint. If you want it on the server, ask for\
+      \ a contract task (`PATCH /v2/widgets/{id}` with `position`).\n\n## Outside\
+      \ my scope (needs someone else)\n- `App.tsx` renders `<HomeScreen />` with no\
+      \ props, so it uses the global `useRunStore` and the default `api`. If App should\
+      \ share its `store`/`v2` props: `inicio: () => <HomeScreen api={v2} store={store}\
+      \ />`.\n- web/README.md, \"Inicio\" section (text ready to paste):\n\n  > ###\
+      \ Inicio\n  > El Consultor estilo Gemini. Escribe una pregunta (Enter envía,\
+      \ Shift+Enter hace salto de línea) o toca un chip. Los pasos del agente llegan\
+      \ en vivo y la respuesta se pinta por bloques: texto, cifra, gráfica, tabla,\
+      \ fuga y sugerencias. Cada respuesta trae «¿Cómo lo calculé?» y `[N mov.]`.\
+      \ Las preguntas encadenadas («¿y el trimestre pasado?») siguen en la misma conversación\
+      \ (`#/inicio/c/:id`). «Fijar en In"
+    out_of_scope:
+    - web/src/components/charts/charts.test.tsx
+    card: '- **INTERFACE CARD: T107 Inicio** (`web/src/screens/home/`). **UNVERIFIED**:
+      no tests, `tsc` or dev server were run (`node_modules` missing). First run `npm
+      --prefix web ci && npm --prefix web run test -- src/screens/home && npm --prefix
+      web run build`.
+
+      - **Provides:** `export default HomeScreen`, `HomeScreen({ api?: BondV2Client,
+      store?: UseBoundStore<StoreApi<RunStore>> })`, and `SUGGESTED_QUESTIONS: readonly
+      string[]`.
+
+      - **Components:** `AnswerBlocks({ blocks, onSuggestion?, onOpenLeak?, compact?
+      })`, `AskBox` (`AskBoxProps`/`AskBoxHandle`), `ConversationView`, `BondNoto`,
+      `PinnedWidgets`, `HistoryColumn`, `FirstRun`. Each takes its own `*Props`.
+
+      - **Block mapping:** text→p, metric→KPI, chart→BarChart/LineChart/Donut, table→Table,
+      leak→card with "Ver fuga", suggestion→chips. Blocks with `tx_refs` get a `TraceLink`.
+
+      - **Ask from anywhere:** `askBond(question: string): void` from `screens/home/homeUtils`,
+      or `window.dispatchEvent(new CustomEvent("bond:ask", { detail: { question }
+      }))` (a bare string also works). The listener is module-level, so an event fired
+      before Inicio mounts is kept and asked on mount.
+
+      - **Create agent:** navigate to `#/agentes/crear?draft=${encodeURIComponent(text)}`
+      and set `sessionStorage["bond.agentDraft"] = text` (`AGENT_DRAFT_KEY`, `openAgentDraft(text)`).
+      CreateTab must read one of them and call `api.draftAgent(text)`; that read is
+      not built yet.
+
+      - **Proposals:** "Aceptar" calls `acceptProposal`, then routes to `result.route`,
+      `payload.route`, or `#/fugas/<leak_id>`. "No vuelvas a sugerir" calls `dismissProposal`
+      (backend). "Descartar" is local only, via `localStorage["bond.home.hiddenProposals"]`
+      (`HIDDEN_PROPOSALS_KEY`).
+
+      - **Widget order:** local only, `localStorage["bond.home.widgetOrder"]` (`WIDGET_ORDER_KEY`,
+      `applyOrder`). No reorder endpoint exists; server ordering needs a contract
+      task (`PATCH /v2/widgets/{id}` with `position`).
+
+      - **Helpers:** `readList(key): string[]`, `writeList(key, value)`, `errorMessage(err,
+      fallback)`, `qu'
+  tokens:
+    input: 140
+    output: 61166
+    cache_read: 9117007
+    cache_write: 181144
+    sessions: 1
+  duration_min: 15.4
 - id: T108
   title: 'Fugas: bandeja con estados, panel de evidencia, correo y reclamo formal'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
