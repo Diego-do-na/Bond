@@ -11596,11 +11596,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T085
   claimed_at: '2026-12-12T00:16:57+00:00'
-  done_at: null
+  done_at: '2026-12-12T00:22:42+00:00'
   agent: claude
   route:
     mode: router
@@ -11612,6 +11612,123 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (-0.4)
+  handoff:
+    files:
+    - docs/privacidad.md
+    - src/bond/api/v2/routes_privacy.py
+    - src/bond/core/llm.py
+    - src/bond/privacy/outbound.py
+    - tests/test_privacy_v2.py
+    commits:
+    - 'feat(privacy): add outbound monitor, airplane mode and delete-all endpoint'
+    notes: '# T085 handoff: Monitor de salida, modo avión y borrar todo
+
+
+      **Estado: código escrito pero NO ejecutado.** El entorno bloqueó `make install`
+      y `pytest`, y el worktree no tiene `.venv`. Ningún test se corrió (ni `tests/test_privacy_v2.py`
+      ni los que cubren `llm.py`). Hay que correr primero `tests/test_privacy_v2.py`,
+      `tests/test_core_llm.py`, `tests/test_privacy_llm.py` y `tests/test_api_v2_contract.py`.
+
+
+      ## Built
+
+      - `privacy/outbound.py`: `record(agent, destination, text)`, `entries(limit)
+      -> list[dict]`, `summary() -> dict` (`outbound_count`, `outbound_chars`, `last_outbound_at`,
+      `pii_leaked`), `is_airplane() -> bool`, `set_airplane(on, *, persist=True) ->
+      bool`, `reset_airplane_cache()`, constantes `PREVIEW_CHARS=120`, `AIRPLANE_KEY="_airplane"`.
+
+      - `core/llm.py`: `_call` responde como dry si hay modo avión (con aviso en el
+      log) y llama `outbound.record(agent, "claude", ...)` antes de cada envío live.
+
+      - `api/v2/routes_privacy.py`: los 4 endpoints implementados.
+
+      - `tests/test_privacy_v2.py`, `docs/privacidad.md` (secciones Monitor de salida,
+      Modo avión, Borrar todo).
+
+
+      ## Decisiones
+
+      - `PrivacySummary` está congelado y no tiene campo para "datos personales que
+      salieron". `GET /v2/privacy/summary` agrega dos claves extra: `llm_used` y `pii_leaked`.
+      Quien consuma la API debe leerlas fuera del schema.
+
+      - `sample` sale de 3 líneas sintéticas fijas pasadas por `redact`, porque `AuditLog`
+      no guarda líneas originales.
+
+      - El modo avión se guarda en `agent_config` con `agent_id="_airplane"` (`paused`
+      = activo). `routes_agents.list_agents` podría mostrar esa fila si recorre toda
+      la tabla.
+
+      - Tras `DELETE /v2/data` el modo avión queda solo en memoria, para que `agent_config`
+      quede vacía.
+
+      - El borrado cubre las carpetas `procesados`, `procesadas` y `processed` dentro
+      de `BOND_WATCH_DIR`, y `outbox/`.
+
+
+      ## Falta
+
+      - Correr los tests y arreglar lo que salga (riesgo conocido: posible import
+      circular `core.llm` -> `privacy.outbound` -> `core.storage`).
+
+      - Verificar que `list_agents` ignore la fila `_airplane`.
+
+
+      ## Lessons
+
+      - En este entorno `make install` y `pytest` pueden requerir aprobación del usuario;
+      si no hay `.venv` en el worktree, pídela al empezar.
+
+      - `PrivacySummary` es un contrato congelado: los datos extra se devuelven como
+      claves adicionales vía `JSONResponse`.
+
+      - `storage._transaction()` crea el engine si no existe; en tests llama `storage.init_db(url)`
+      explícito con una DB en `tmp_path`.
+
+      - Heredocs de Python (`python3 - <<EOF`) son rechazados por la guardia de shell;
+      usa Edit/Write.'
+    card: '1. STATUS: T085 code is written but NOT run. Before relying on it, run
+      `pytest tests/test_privacy_v2.py tests/test_core_llm.py tests/test_privacy_llm.py
+      tests/test_api_v2_contract.py` (needs `.venv`; `make install` and `pytest` may
+      need user approval).
+
+      2. PROVIDES: outbound monitor (log of every live LLM send), airplane mode (no
+      network), delete-all.
+
+      3. `src/bond/privacy/outbound.py`: `record(agent: str, destination: str, text:
+      str) -> None`; `entries(limit=100) -> list[dict]`; `summary() -> dict` with
+      keys `outbound_count`, `outbound_chars`, `last_outbound_at`, `pii_leaked`.
+
+      4. `outbound.py` also: `is_airplane() -> bool`; `set_airplane(on, *, persist=True)
+      -> bool`; `reset_airplane_cache() -> None`; `PREVIEW_CHARS=120`; `AIRPLANE_KEY="_airplane"`.
+
+      5. `src/bond/core/llm.py`: `complete(prompt, *, system=None, tools=None, json_schema=None,
+      tier=''standard'', already_redacted=False, run_id=None, agent=''system'', max_tokens=2048)
+      -> LLMResult`; `run_tool_loop(prompt, tools, max_steps=8, *, on_step, tool_specs,
+      system, tier, already_redacted, run_id, agent, max_tokens) -> LLMResult`. Errors:
+      `PIIGuardError(ValueError)`, `LLMError(RuntimeError)`.
+
+      6. `_call` runs `outbound.record(agent, "claude", ...)` before each live send.
+      With airplane on (env `BOND_AIRPLANE=1` or runtime toggle) it returns a dry
+      response, logs a warning, and never calls the network.
+
+      7. `src/bond/api/v2/routes_privacy.py`: `GET /v2/privacy/summary`; `GET /v2/privacy/outbound?limit=1..1000`
+      (default 100); `POST /v2/privacy/airplane` with body `AirplaneRequest{on}`;
+      `DELETE /v2/data?confirm=...` (`confirm` is optional in the signature, and `test_delete_requires_confirm`
+      exists; the required value is not in the material).
+
+      8. Summary returns the frozen `PrivacySummary` plus extra keys `llm_used` and
+      `pii_leaked` via `JSONResponse`. Do not add fields to `PrivacySummary`.
+
+      9. Airplane state is persisted in `agent_config` as `agent_id="_airplane"` (`paused`
+      = active). `routes_agents.list_agents` may show that row;'
+  tokens:
+    input: 56
+    output: 19386
+    cache_read: 1793392
+    cache_write: 71471
+    sessions: 1
+  duration_min: 5.8
 - id: T086
   title: 'Registro de agentes: estado, pausa, presupuesto de tokens y actividad'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
@@ -15516,3 +15633,55 @@ memory:
   - backend
   source: T089
   at: '2026-12-12T00:16:51+00:00'
+- id: M195
+  text: En este entorno `make install` y `pytest` pueden requerir aprobación del usuario;
+    si no hay `.venv` en el worktree, pídela al empezar.
+  paths:
+  - src/bond/privacy/outbound.py
+  - src/bond/core/llm.py
+  - src/bond/api/v2/routes_privacy.py
+  - docs/privacidad.md
+  - tests/test_privacy_v2.py
+  kinds:
+  - backend
+  source: T085
+  at: '2026-12-12T00:22:42+00:00'
+- id: M196
+  text: '`PrivacySummary` es un contrato congelado: los datos extra se devuelven como
+    claves adicionales vía `JSONResponse`.'
+  paths:
+  - src/bond/privacy/outbound.py
+  - src/bond/core/llm.py
+  - src/bond/api/v2/routes_privacy.py
+  - docs/privacidad.md
+  - tests/test_privacy_v2.py
+  kinds:
+  - backend
+  source: T085
+  at: '2026-12-12T00:22:42+00:00'
+- id: M197
+  text: '`storage._transaction()` crea el engine si no existe; en tests llama `storage.init_db(url)`
+    explícito con una DB en `tmp_path`.'
+  paths:
+  - src/bond/privacy/outbound.py
+  - src/bond/core/llm.py
+  - src/bond/api/v2/routes_privacy.py
+  - docs/privacidad.md
+  - tests/test_privacy_v2.py
+  kinds:
+  - backend
+  source: T085
+  at: '2026-12-12T00:22:42+00:00'
+- id: M198
+  text: Heredocs de Python (`python3 - <<EOF`) son rechazados por la guardia de shell;
+    usa Edit/Write.
+  paths:
+  - src/bond/privacy/outbound.py
+  - src/bond/core/llm.py
+  - src/bond/api/v2/routes_privacy.py
+  - docs/privacidad.md
+  - tests/test_privacy_v2.py
+  kinds:
+  - backend
+  source: T085
+  at: '2026-12-12T00:22:42+00:00'
