@@ -269,7 +269,12 @@ export function PresentationControls({
 
               <p className={styles.stepCaption}>{currentStep.caption}</p>
 
-              <div className={styles.segments} role="group" aria-label="Pasos del guion">
+              <div
+                className={styles.segments}
+                role="group"
+                aria-label="Pasos del guion"
+                style={{ "--step-count": steps.length } as CSSProperties}
+              >
                 {steps.map((step, idx) => {
                   const isCurrent = idx === stepIndex;
                   const isDone = idx < stepIndex;
