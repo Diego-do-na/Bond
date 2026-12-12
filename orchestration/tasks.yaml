@@ -16446,11 +16446,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T116
   claimed_at: '2026-12-12T02:12:59+00:00'
-  done_at: null
+  done_at: '2026-12-12T02:23:43+00:00'
   agent: agy
   route:
     mode: router
@@ -16461,6 +16461,70 @@ tasks:
     - unlocks 1 (+3.0)
     - frontend is a strength (+2.5)
     - history on frontend (-0.2)
+  handoff:
+    files:
+    - web/src/App.tsx
+    - web/src/components/PresentationControls/PresentationControls.module.css
+    - web/src/components/PresentationControls/PresentationControls.tsx
+    - web/src/components/PresentationControls/index.ts
+    - web/src/components/PresentationControls/presentation.test.ts
+    - web/src/store/presentation.ts
+    commits:
+    - 'feat(presentation): add PresentationControls dock, shortcuts, tests and App
+      slot'
+    - 'feat(presentation): add presentation store and 10-step demo script'
+    notes: "# Handoff — T116: Modo presentación\n\n## Qué se construyó\n- `web/src/store/presentation.ts`:\
+      \ store Zustand (`usePresentationStore`, factory `createPresentationStore`)\
+      \ y guion determinista de 10 pasos (`PRESENTATION_SCRIPT`) que reinicia la demo\
+      \ vía `POST /v2/demo/reset` (`api.demoReset()`) y recorre:\n  1. Inicio con\
+      \ widgets (`#/inicio`)\n  2. \"Bond notó\" (`#/inicio`, enfoca `#home-noto-title`)\n\
+      \  3. Pregunta `\"¿Cuánto gasté en suscripciones este trimestre?\"` (`askBond`)\n\
+      \  4. Pregunta encadenada `\"¿y el trimestre pasado?\"` (`askBond`)\n  5. Fijar\
+      \ widget en Inicio (pulsa el botón `\"Fijar en Inicio\"` o usa `api.createWidget`\
+      \ como respaldo)\n  6. Fugas con Sports World abierta (`#/fugas/LK-001`)\n \
+      \ 7. Apps: editar cotizador con diff (`#/apps/app-cotizador`)\n  8. Agentes:\
+      \ mapa en vivo (`#/agentes/equipo`)\n  9. Crear agente desde una propuesta (`openAgentDraft(\"\
+      Avísame si gasto más de 2500 en transporte al mes\")`)\n  10. Privacidad con\
+      \ 0 datos personales (`#/agentes/permisos`)\n- `web/src/components/PresentationControls/`:\n\
+      \  - `PresentationControls.tsx`: botón `\"Presentar\"` en la barra superior\
+      \ (solo visible si `api.demoReset()` responde `{ status: \"ok\" }`) y dock flotante\
+      \ inferior con progreso segmentado, controles (Anterior, Pausar/Reanudar, Siguiente,\
+      \ Salir), estados (cargando con `AgentPresence`, error con reintento, éxito\
+      \ con repetir) y atajos globales (`Espacio` pausa/reanuda, `→` siguiente, `←`\
+      \ anterior, `Esc` sale; ignora `Espacio`/flechas dentro de campos editables).\n\
+      \  - `PresentationControls.module.css`: tokens de `globals.css`, bordes rectos\
+      \ (`border-radius: 0`, solo el punto de estado es círculo), modo oscuro y claro,\
+      \ responsive a 900 px y respeto a `prefers-reduced-motion`.\n  - `presentation.test.ts`:\
+      \ 8 pruebas que recorren los 10 pasos con `createV2MockClient`, atajos de teclado,\
+      \ auto-avance/pausa, ocultamiento ante `403 demo_disabled` y recuperación tras\
+      \ error.\n- `web/src/App.tsx`: conecta `<PresentationControls api={v2} />` como\
+      \ valor por defecto del slot `presentationSlot` (preservando la prop `presentationSlot`\
+      \ para overrides/tests).\n\n## Funciones y contratos públicos\n- `web/src/store/presentation.ts`:\n\
+      \  - `export const PRESENTATION_SCRIPT: readonly PresentationStep[]`\n  - `export\
+      \ const usePresentationStore: UseBoundStore<StoreApi<PresentationState>>`\n\
+      \  - `export function createPresentationStore(steps?: readonly PresentationStep[]):\
+      \ UseBoundStore<StoreApi<PresentationState>>`\n  - Constantes: `SUBSCRIPTIONS_QUESTION`,\
+      \ `CHAINED_QUESTION`, `PROPOSAL_AGENT_DRAFT`, `SPORTS_WORLD_LEAK_ID`, `COTIZADOR_APP_ID`\n\
+      \  - Tipos: `PresentationStatus`, `PresentationStepId`, `PresentationStepContext`,\
+      \ `PresentationStep`, `PresentationState`\n- `web/src/components/PresentationControls/index.ts`:\n\
+      \  - `export function PresentationControls(props: PresentationControlsProps):\
+      \ JSX.Element | null`\n  - `export interface PresentationControlsProps { api?:\
+      \ BondV2Client; store?: UseBoundStore<StoreApi<PresentationState>>; available?:\
+      \ boolean; autoAdvance?: boolean; stepContextOverrides?: Partial<PresentationStepContext>;\
+      \ }`\n\n## Pendiente / fuera de scope\n- **`docs/video.md`** (fuera de scope\
+      \ de esta tarea): actualizar el guion de video para alinearlo con los 10 pasos\
+      \ del modo presentación:\n  1. `0:00–0:05` Inicio con widgets (`#/inicio`) —\
+      \ \"Bond vive en tu compu. En Inicio tienes tus widgets vivos con el gasto real\
+      \ del trimestre, sin hojas de cálculo.\"\n  2. `0:05–0:10` Bond notó (`#/inicio`)\
+      \ — \"Sin que preguntes, Bond detecta cargos que vienen mañana, recibos fuera\
+      \ de rango y pruebas gratis convertidas.\"\n  3. `0:10–0:17` Pregunta al Consultor:\
+      \ \"¿Cuánto gasté en suscripciones este trimestre?\" — \"También puedes preguntarle\
+      \ directo: cuánto gastaste en suscripciones este trimestre. Responde con cifras,\
+      \ gráfica y traza.\"\n  4. `0:17–0:23` Pregunta encadenada: \"¿y el trimestre\
+      \ pasado?\" — \"Si preguntas «¿y el trimestre pasado?», el Consultor reutiliza\
+      \ el contexto y compara contra el periodo anterior.\"\n  5. `0:23–0:28` Fijar\
+      \ en Inicio — \"Con un clic fijas esa cons"
+  duration_min: 10.7
 - id: T117
   title: 'Integración final: web v2 contra el backend real, limpieza y revisión de
     calidad'
