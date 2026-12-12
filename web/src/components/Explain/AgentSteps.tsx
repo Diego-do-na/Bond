@@ -23,7 +23,9 @@
  * ```
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import { AgentPresence, type PresenceState } from "../AgentPresence";
 import { Button } from "../ui";
 import styles from "./Explain.module.css";
@@ -82,6 +84,7 @@ export function AgentSteps({
   collapsible = false,
   className,
 }: AgentStepsProps) {
+  const rootRef = useRef<HTMLElement>(null);
   const [collapsed, setCollapsed] = useState(false);
 
   const lastStep = steps.length > 0 ? steps[steps.length - 1] : undefined;
@@ -102,6 +105,28 @@ export function AgentSteps({
   }
 
   const showList = steps.length > 0 && (!collapsible || live || !collapsed);
+
+  useGSAP(
+    () => {
+      const root = rootRef.current;
+      if (!root || !showList || typeof window === "undefined" || typeof window.matchMedia !== "function") {
+        return;
+      }
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const items = root.querySelectorAll("[data-step-item]");
+        if (items.length === 0) return;
+        const latest = items[items.length - 1];
+        gsap.fromTo(
+          latest,
+          { opacity: 0, y: 4 },
+          { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }
+        );
+      });
+      return () => mm.revert();
+    },
+    { scope: rootRef, dependencies: [steps.length, showList] }
+  );
   const rootClass = [
     styles.stepsCard,
     live ? styles.stepsCardLive : "",
@@ -113,6 +138,7 @@ export function AgentSteps({
 
   return (
     <section
+      ref={rootRef}
       className={rootClass}
       aria-label={`Pasos de ${resolvedLabel}`}
       aria-busy={live || undefined}
@@ -158,6 +184,7 @@ export function AgentSteps({
             return (
               <li
                 key={`${idx}-${step.tool}`}
+                data-step-item
                 className={styles.stepItem}
                 data-step-status={stepStatus}
               >

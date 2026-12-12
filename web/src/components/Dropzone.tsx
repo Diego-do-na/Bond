@@ -205,39 +205,57 @@ export function Dropzone({
     justifyContent: "center",
     gap: "var(--bond-space-8)",
     width: "100%",
-    minHeight: "156px",
+    minHeight: "164px",
     padding: "var(--bond-space-24) var(--bond-space-16)",
-    borderRadius: "var(--bond-radius)",
-    border: `2px dashed ${
+    borderRadius: "var(--bond-radius-xl, 16px)",
+    border: `1.5px dashed ${
       isDragging
-        ? "var(--bond-savings)"
+        ? "#5e6ad2"
         : hasError
           ? "var(--bond-danger)"
           : "var(--bond-border-strong)"
     }`,
     backgroundColor: isDragging
-      ? "var(--bond-savings-soft)"
+      ? "rgba(94, 106, 210, 0.12)"
       : hasError
         ? "var(--bond-danger-soft)"
         : "var(--bond-surface)",
+    boxShadow: isDragging
+      ? "var(--bond-edge-highlight), 0 0 0 1px rgba(124, 135, 242, 0.55), 0 0 32px -6px rgba(94, 106, 210, 0.45)"
+      : hasError
+        ? "var(--bond-edge-highlight), 0 0 20px -8px rgba(238, 68, 68, 0.25)"
+        : "var(--bond-edge-highlight), var(--bond-shadow-sm)",
     textAlign: "center",
     cursor: disabled ? "not-allowed" : "pointer",
-    opacity: disabled ? 0.6 : 1,
+    opacity: disabled ? 0.55 : 1,
+    touchAction: "manipulation",
     transition:
-      "border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease",
+      "border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1)",
   };
 
   const iconWrapStyle: CSSProperties = {
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
-    width: "44px",
-    height: "44px",
-    borderRadius: "var(--bond-radius-pill)",
+    width: "46px",
+    height: "46px",
+    borderRadius: "var(--bond-radius-pill, 9999px)",
+    border: `1px solid ${
+      isDragging
+        ? "rgba(124, 135, 242, 0.55)"
+        : hasError
+          ? "var(--bond-danger-border)"
+          : "rgba(94, 106, 210, 0.32)"
+    }`,
     backgroundColor: isDragging
-      ? "var(--bond-surface)"
-      : "var(--bond-savings-soft)",
-    color: "var(--bond-savings)",
+      ? "rgba(94, 106, 210, 0.22)"
+      : hasError
+        ? "var(--bond-danger-soft)"
+        : "rgba(94, 106, 210, 0.12)",
+    color: hasError ? "var(--bond-danger-text)" : "#5e6ad2",
+    transform: isDragging ? "translateY(-2px)" : "none",
+    transition:
+      "transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1)",
   };
 
   return (
@@ -290,6 +308,8 @@ export function Dropzone({
         style={{
           fontSize: "var(--bond-text-base)",
           fontWeight: 600,
+          letterSpacing: "-0.01em",
+          textWrap: "balance",
           color: "var(--bond-text)",
         }}
       >
@@ -299,8 +319,9 @@ export function Dropzone({
       <span
         style={{
           fontSize: "var(--bond-text-sm)",
-          color: "var(--bond-text-secondary)",
-          maxWidth: "36ch",
+          color: "var(--bond-text-muted)",
+          maxWidth: "38ch",
+          lineHeight: 1.45,
         }}
       >
         {helperText}
