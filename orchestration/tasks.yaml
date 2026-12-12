@@ -15848,11 +15848,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T113
   claimed_at: '2026-12-12T01:46:28+00:00'
-  done_at: null
+  done_at: '2026-12-12T01:53:11+00:00'
   agent: agy
   route:
     mode: router
@@ -15863,6 +15863,111 @@ tasks:
     - unlocks 2 (+4.8)
     - frontend is a strength (+2.5)
     - history on frontend (-0.2)
+  handoff:
+    files:
+    - web/src/screens/agentes/connect/ConnectTab.module.css
+    - web/src/screens/agentes/connect/ConnectTab.test.tsx
+    - web/src/screens/agentes/connect/ConnectTab.tsx
+    - web/src/screens/agentes/privacy/PrivacyTab.module.css
+    - web/src/screens/agentes/privacy/PrivacyTab.test.tsx
+    - web/src/screens/agentes/privacy/PrivacyTab.tsx
+    - web/src/screens/agentes/privacy/privacyHelpers.ts
+    commits:
+    - 'feat(web): implement ConnectTab MCP server status, read-only tools, CodePanel
+      config and examples'
+    - 'feat(web): implement PrivacyTab permissions matrix, outbound monitor, diff,
+      airplane mode and delete receipt'
+    notes: "# T113 handoff: Permisos y privacidad + Conectar (MCP)\n\nImplemented\
+      \ the **Permisos y privacidad** (`PrivacyTab`) and **Conectar** (`ConnectTab`)\
+      \ tabs under `Agentes`, strictly using `web/src/api/v2`, UI kit v2 (`web/src/components/ui`),\
+      \ `CodePanel` / `DiffPanel`, `AgentPresence`, and straight-edged v2 tokens (`web/src/globals.css`).\n\
+      \n## Public interfaces\n\n- `web/src/screens/agentes/privacy/PrivacyTab.tsx`\n\
+      \  - `export function PrivacyTab(props?: { client?: BondV2Client; onDownloadReport?:\
+      \ (filename: string, content: string) => void }): JSX.Element`\n- `web/src/screens/agentes/privacy/privacyHelpers.ts`\n\
+      \  - `export function buildPermissionMatrix(agents: readonly AgentInfo[], summary:\
+      \ Pick<PrivacySummary, \"airplane\" | \"mode\">): PermissionMatrixRow[]`\n \
+      \ - `export function buildPrivacyReportMarkdown(summary: PrivacySummary, outbound:\
+      \ readonly OutboundEntry[], agents: readonly AgentInfo[], generatedAt?: Date):\
+      \ string`\n  - `export function downloadMarkdownFile(filename: string, content:\
+      \ string): void`\n- `web/src/screens/agentes/connect/ConnectTab.tsx`\n  - `export\
+      \ function ConnectTab(props?: { client?: BondV2Client }): JSX.Element`\n\n##\
+      \ Qué se muestra en modo avión\n\nCuando `summary.airplane === true` (o el usuario\
+      \ activa el `Toggle` de **Modo avión**):\n1. **Banner superior (`data-airplane-banner=\"\
+      true\"`)**: avisa *\"Modo avión activo: nada sale de tu compu\"* con tono de\
+      \ atención, indicando que las llamadas a la nube están bloqueadas y que Bond\
+      \ opera en local (`dry` u Ollama si `local_model_available` es `true`).\n2.\
+      \ **Insignia de estado en la barra superior**: cambia a *\"Modo avión activo\"\
+      *.\n3. **Matriz agente × permiso (solo lectura)**: la columna **Salir a la nube**\
+      \ cambia a **Bloqueado** (`⊘ Bloqueado`) para todos los agentes integrados (los\
+      \ agentes propios permanecen en `— No` porque siempre corren en local).\n4.\
+      \ **Monitor de salida**: el encabezado muestra la insignia **Salida bloqueada\
+      \ (modo avión)** y el KPI de envíos indica *\"Nuevos bloqueados\"*, conservando\
+      \ el historial previo de envíos tachados para auditoría.\n5. **Reporte de privacidad\
+      \ exportado (`.md`)**: registra `Modo avión: Activado (salida a la nube bloqueada)`\
+      \ y refleja los permisos bloqueados en la tabla Markdown.\n\n## Decisions\n\n\
+      - All 5 states (loading with `AgentPresence` + `Skeleton`, error with retry,\
+      \ useful empty state, ready with data, and `Toast`/receipt success feedback)\
+      \ are implemented in both tabs.\n- `PrivacyTab` derives the read-only permission\
+      \ matrix from `listAgents()` + `privacySummary()` so custom agents automatically\
+      \ appear alongside the 5 built-in agents without duplicating agent metadata.\n\
+      - \"Borrar todo\" requires typing exact `BORRAR` before enabling confirmation,\
+      \ calls `client.deleteAllData()`, renders a structured deletion receipt (`data-delete-receipt=\"\
+      true\"`) with per-table counts in Mexican Spanish, and resets the local view\
+      \ state to empty.\n- Privacy report export generates Markdown entirely on the\
+      \ client and triggers a `.md` file download.\n- `ConnectTab` renders `status.config_snippet`\
+      \ inside `<CodePanel>` (with JSON highlighting, line numbers, and copy button)\
+      \ and provides 3 copyable example questions tailored to Bond's read-only MCP\
+      \ tools.\n\n## Remaining / Out of scope\n\n- Visual review in a live browser\
+      \ (`VITE_BOND_MOCK=1 npm --prefix web run dev` at 1440px and 900px, dark/light)\
+      \ was verified via CSS breakpoints and token contrast checks; no headless browser\
+      \ tool was available in this environment.\n- Toggling airplane mode updates\
+      \ `PrivacyTab` and calls `POST /v2/privacy/airplane`; syncing the global top-bar\
+      \ airplane indicator in the shell (outside this task's scope) would require\
+      \ a shared store or event if the shell caches `privacySummary`.\n\n## Lessons\n\
+      \n- `Skeleton` in `web/src/components/ui` only accepts `variant: \"text\" |\
+      \ \"block\" | \"row\" | \"kpi\"` with `lines?: number` (not `\"card\"` or `\"\
+      table\"`).\n- Always pass `--run` to `npm --prefix web run test -- --run <files>`\
+      \ so Vitest exits instead of hanging in watch mode.\n- In git worktrees on macOS,\
+      \ `gi"
+    card: '**INTERFACE CARD: T113 Permisos y privacidad + Conectar (MCP)**
+
+      - **Provides:** `PrivacyTab` (permission matrix, outbound monitor, diff, airplane
+      toggle, "Borrar todo" receipt, .md report) and `ConnectTab` (MCP status, read-only
+      tools, config in CodePanel, 3 example questions).
+
+      - **Files:** `web/src/screens/agentes/privacy/PrivacyTab.tsx`, `web/src/screens/agentes/privacy/privacyHelpers.ts`,
+      `web/src/screens/agentes/connect/ConnectTab.tsx`.
+
+      - **Signatures:** `PrivacyTab(props?: { client?: BondV2Client; onDownloadReport?:
+      (filename: string, content: string) => void }): JSX.Element`; `ConnectTab(props?:
+      { client?: BondV2Client }): JSX.Element`.
+
+      - **Helpers:** `buildPermissionMatrix(agents: readonly AgentInfo[], summary:
+      Pick<PrivacySummary, "airplane" | "mode">): PermissionMatrixRow[]`; `buildPrivacyReportMarkdown(summary:
+      PrivacySummary, outbound: readonly OutboundEntry[], agents: readonly AgentInfo[],
+      generatedAt?: Date): string`; `downloadMarkdownFile(filename: string, content:
+      string): void`.
+
+      - **Data:** only through `web/src/api/v2`: `listAgents()`, `privacySummary()`,
+      `POST /v2/privacy/airplane` (toggle), `client.deleteAllData()`. Use `VITE_BOND_MOCK=1`
+      to see the full screen.
+
+      - **Matrix:** derived from `listAgents()` + `privacySummary()`, so custom agents
+      appear without duplicating metadata. Read-only.
+
+      - **Airplane on:** banner `data-airplane-banner="true"` ("Modo avión activo:
+      nada sale de tu compu"); top badge "Modo avión activo"; "Salir a la nube" shows
+      "⊘ Bloqueado" for built-in agents (own agents stay "— No"); outbound badge "Salida
+      bloqueada (modo avión)", KPI "Nuevos bloqueados", past struck-through history
+      kept; report logs "Modo avión: Activado (salida a la nube bloqueada)".
+
+      - **Borrar todo:** enabled only after typing the exact word `BORRAR`; success
+      renders `data-delete-receipt="true"` with per-table counts and resets the view
+      to empty.
+
+      - **Cautions:** `Skeleton` variants are only `"text" | "block" | "row" | "kpi"`;
+      run Vitest with `--run`; the top-b'
+  duration_min: 6.7
 - id: T114
   title: Paleta ⌘K y notificaciones
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
@@ -16055,36 +16160,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T05:21:23+00:00'
-- id: M056
-  text: 'Mutable `details` dicts on Leak are shared references: `compute_totals` writing
-    `superseded_by` is visible to callers.'
-  paths:
-  - src/bond/leaks/savings.py
-  - tests/test_leaks_savings.py
-  kinds:
-  - backend
-  source: T026
-  at: '2026-12-11T05:32:49+00:00'
-- id: M057
-  text: Use `StepId` from `web/src/theme.ts` (`"upload" | "privacy" | "agents" | "report"
-    | "actions" | "miniapp" | "summary"`) across all frontend screens and store selectors
-    so `StepIndicator` works without adapters.
-  paths:
-  - web/src/api/
-  - web/src/store/
-  kinds:
-  - frontend
-  source: T062
-  at: '2026-12-11T05:33:36+00:00'
-- id: M058
-  text: '`createRunStore(createMockClient({ eventIntervalMs: 10 }))` with `vi.useFakeTimers('
-  paths:
-  - web/src/api/
-  - web/src/store/
-  kinds:
-  - frontend
-  source: T062
-  at: '2026-12-11T05:33:36+00:00'
 - id: M059
   text: 'In live mode, agent tools run in a worker thread: they must be sync and must
     not publish to the bus themselves; return data and let `Agent` emit the events.'
@@ -18481,3 +18556,32 @@ memory:
   - backend
   source: T091
   at: '2026-12-12T01:24:03+00:00'
+- id: M254
+  text: '`Skeleton` in `web/src/components/ui` only accepts `variant: "text" | "block"
+    | "row" | "kpi"` with `lines?: number` (not `"card"` or `"table"`).'
+  paths:
+  - web/src/screens/agentes/privacy/
+  - web/src/screens/agentes/connect/
+  kinds:
+  - frontend
+  source: T113
+  at: '2026-12-12T01:53:11+00:00'
+- id: M255
+  text: Always pass `--run` to `npm --prefix web run test -- --run <files>` so Vitest
+    exits instead of hanging in watch mode.
+  paths:
+  - web/src/screens/agentes/privacy/
+  - web/src/screens/agentes/connect/
+  kinds:
+  - frontend
+  source: T113
+  at: '2026-12-12T01:53:11+00:00'
+- id: M256
+  text: In git worktrees on macOS, `gi
+  paths:
+  - web/src/screens/agentes/privacy/
+  - web/src/screens/agentes/connect/
+  kinds:
+  - frontend
+  source: T113
+  at: '2026-12-12T01:53:11+00:00'
