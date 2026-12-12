@@ -16723,11 +16723,21 @@ tasks:
   agents: []
   tier: heavy
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-copilot
+  branch: task/T117
+  claimed_at: '2026-12-12T03:58:15+00:00'
   done_at: null
+  agent: copilot
+  route:
+    mode: router
+    score: -0.684
+    tier: heavy
+    kind: frontend
+    reasons:
+    - frontend is a strength (+2.5)
+    - heavy task for cost 1 agent (-2.0)
+    - history on frontend (+1.1)
 memory:
 - id: M004
   text: 'Transaction.id debe incluir el número de ocurrencia de la línea dentro de
