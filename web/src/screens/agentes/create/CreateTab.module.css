@@ -1,0 +1,550 @@
+/* Straight-edged 4-step wizard for Crear agente. Only status dots are circular. */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-16);
+}
+
+/* --- 4-step progress strip --------------------------------------------------- */
+
+.stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--bond-glass-border);
+  background: var(--bond-glass-a);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stepItem {
+  display: flex;
+  align-items: center;
+  gap: var(--bond-space-8);
+  padding: var(--bond-space-12) var(--bond-space-16);
+  border-right: 1px solid var(--bond-border);
+  color: var(--bond-text-muted);
+  font-size: var(--bond-text-sm);
+  min-width: 0;
+}
+
+.stepItem:last-child {
+  border-right: none;
+}
+
+.stepNum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border: 1px solid var(--bond-border-strong);
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  font-weight: 600;
+  color: var(--bond-text-muted);
+  border-radius: 0;
+}
+
+.stepText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stepTitle {
+  font-weight: 600;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stepSub {
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stepCurrent {
+  background: var(--bond-savings-soft);
+  color: var(--bond-text);
+  border-bottom: 2px solid var(--bond-savings);
+}
+
+.stepCurrent .stepNum {
+  background: var(--bond-savings);
+  border-color: var(--bond-savings);
+  color: var(--bond-text-inverse);
+}
+
+.stepDone {
+  color: var(--bond-savings-text);
+}
+
+.stepDone .stepNum {
+  border-color: var(--bond-savings-border);
+  background: var(--bond-savings-soft);
+  color: var(--bond-savings-text);
+}
+
+/* --- Section card layout ----------------------------------------------------- */
+
+.sectionCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-12);
+}
+
+.stepHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-8);
+}
+
+.stepHeadingGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--bond-space-8);
+  flex-wrap: wrap;
+}
+
+.stepIndex {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--bond-savings-border);
+  background: var(--bond-savings-soft);
+  color: var(--bond-savings-text);
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  font-weight: 600;
+}
+
+.stepHeading {
+  font-size: var(--bond-text-md);
+  font-weight: 600;
+  color: var(--bond-text);
+  margin: 0;
+}
+
+.stepLead {
+  font-size: var(--bond-text-sm);
+  color: var(--bond-text-secondary);
+  margin: 0;
+}
+
+/* --- Step 1: templates + natural language form ------------------------------- */
+
+.templateGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--bond-space-8);
+}
+
+.templateBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--bond-space-4);
+  padding: var(--bond-space-12);
+  border: 1px solid var(--bond-border);
+  background: var(--bond-surface-muted);
+  color: var(--bond-text);
+  text-align: left;
+  cursor: pointer;
+  border-radius: 0;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.templateBtn:hover {
+  border-color: var(--bond-savings-border);
+  background: var(--bond-savings-soft);
+}
+
+.templateBtn:focus-visible {
+  outline: 2px solid var(--bond-focus-ring);
+  outline-offset: 2px;
+}
+
+.templateBtnActive {
+  border-color: var(--bond-savings);
+  background: var(--bond-savings-soft);
+}
+
+.templateTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-8);
+  width: 100%;
+}
+
+.templateTitle {
+  font-size: var(--bond-text-sm);
+  font-weight: 600;
+  color: var(--bond-text);
+}
+
+.templateSub {
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-muted);
+  line-height: 1.4;
+}
+
+.goalForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-12);
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-8);
+}
+
+.actionButtons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bond-space-8);
+}
+
+.presenceBox {
+  padding: var(--bond-space-12) var(--bond-space-16);
+  border: 1px solid var(--bond-border);
+  background: var(--bond-surface-muted);
+}
+
+/* --- Step 2: YAML CodePanel + Human Summary ---------------------------------- */
+
+.specGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: var(--bond-space-16);
+  align-items: start;
+}
+
+.codeColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8);
+  min-width: 0;
+}
+
+.codeToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-8);
+}
+
+.codeStatus {
+  display: flex;
+  align-items: center;
+  gap: var(--bond-space-8);
+  flex-wrap: wrap;
+}
+
+.yamlEditorWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8);
+}
+
+.yamlEditor {
+  width: 100%;
+  min-height: 240px;
+  padding: var(--bond-space-12);
+  border: 1px solid var(--bond-border-strong);
+  background: var(--bond-surface-muted);
+  color: var(--bond-text);
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-sm);
+  line-height: 1.55;
+  resize: vertical;
+  border-radius: 0;
+  tab-size: 2;
+}
+
+.yamlEditor:focus-visible {
+  outline: 2px solid var(--bond-focus-ring);
+  outline-offset: 2px;
+}
+
+.yamlEditorInvalid {
+  border-color: var(--bond-danger);
+}
+
+.validationBox {
+  padding: var(--bond-space-12);
+  border: 1px solid var(--bond-danger-border);
+  background: var(--bond-danger-soft);
+  color: var(--bond-danger-text);
+  font-size: var(--bond-text-sm);
+}
+
+.validationTitle {
+  font-weight: 600;
+  margin: 0 0 var(--bond-space-4) 0;
+}
+
+.validationList {
+  margin: 0;
+  padding-left: var(--bond-space-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-2);
+}
+
+.warningBox {
+  padding: var(--bond-space-12);
+  border: 1px solid var(--bond-attention-border);
+  background: var(--bond-attention-soft);
+  color: var(--bond-attention-text);
+  font-size: var(--bond-text-sm);
+}
+
+.summaryColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-12);
+  min-width: 0;
+}
+
+.summaryList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-12);
+  margin: 0;
+}
+
+.summaryItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-4);
+  padding-bottom: var(--bond-space-12);
+  border-bottom: 1px solid var(--bond-border);
+}
+
+.summaryItem:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.summaryTerm {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--bond-text-muted);
+}
+
+.summaryDef {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-4);
+}
+
+.summaryPrimary {
+  font-size: var(--bond-text-sm);
+  font-weight: 600;
+  color: var(--bond-text);
+}
+
+.summaryDetail {
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-secondary);
+  line-height: 1.45;
+}
+
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bond-space-4);
+}
+
+/* --- Step 3: Backtest chart + period strip ----------------------------------- */
+
+.backtestSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-12);
+  padding: var(--bond-space-12) var(--bond-space-16);
+  border: 1px solid var(--bond-border);
+  background: var(--bond-surface-muted);
+}
+
+.backtestStat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.backtestCount {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-lg);
+  font-weight: 600;
+  color: var(--bond-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.backtestCaption {
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-muted);
+}
+
+.chartWrap {
+  padding: var(--bond-space-12);
+  border: 1px solid var(--bond-border);
+  background: var(--bond-surface);
+}
+
+.periodGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: var(--bond-space-8);
+}
+
+.periodCell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-4);
+  padding: var(--bond-space-8) var(--bond-space-12);
+  border: 1px solid var(--bond-border);
+  background: var(--bond-surface-muted);
+}
+
+.periodCellFired {
+  border-color: var(--bond-attention-border);
+  background: var(--bond-attention-soft);
+}
+
+.periodHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-4);
+}
+
+.periodLabel {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-muted);
+}
+
+.periodDot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--bond-radius-round);
+  background: var(--bond-savings);
+  flex-shrink: 0;
+}
+
+.periodDotFired {
+  background: var(--bond-attention);
+}
+
+.periodAmount {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-sm);
+  font-weight: 600;
+  color: var(--bond-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.periodStatus {
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-secondary);
+}
+
+/* --- Step 4: Activation + explicit confirmation ------------------------------ */
+
+.confirmBox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--bond-space-12);
+  padding: var(--bond-space-12) var(--bond-space-16);
+  border: 1px solid var(--bond-border-strong);
+  background: var(--bond-surface-muted);
+  cursor: pointer;
+}
+
+.confirmBoxChecked {
+  border-color: var(--bond-savings-border);
+  background: var(--bond-savings-soft);
+}
+
+.confirmCheckbox {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0 0;
+  flex-shrink: 0;
+  accent-color: var(--bond-savings);
+  cursor: pointer;
+  border-radius: 0;
+}
+
+.confirmText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-2);
+  font-size: var(--bond-text-sm);
+  color: var(--bond-text);
+  line-height: 1.45;
+}
+
+.confirmHint {
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-muted);
+}
+
+.successBanner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-12);
+}
+
+/* --- Responsive (1440px and 900px) ------------------------------------------- */
+
+@media (max-width: 1080px) {
+  .templateGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .specGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 820px) {
+  .stepper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stepItem {
+    border-bottom: 1px solid var(--bond-border);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .templateBtn {
+    transition: none;
+  }
+}
