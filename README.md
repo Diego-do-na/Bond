@@ -10,7 +10,7 @@
 
 > Tus estados de cuenta nunca salen de tu computadora. Bond encuentra a dónde se va tu dinero, te explica cada número y solo actúa cuando tú confirmas.
 
-**Deskathon 2026 · Agentes para todos.** ▶ **Video de 2 minutos:** _(enlace de YouTube)_
+**Deskathon 2026 · Agentes para todos.** ▶ **[Video de 2 minutos en YouTube](https://youtu.be/miAakMmO6hA)**
 
 ## Qué hace
 
