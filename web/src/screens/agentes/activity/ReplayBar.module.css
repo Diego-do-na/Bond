@@ -1,0 +1,117 @@
+.bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-12);
+  padding: var(--bond-space-12) var(--bond-space-16);
+  border: 1px solid var(--bond-border);
+  background: var(--bond-surface);
+}
+
+.controlsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-8);
+}
+
+.transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bond-space-4);
+}
+
+.speedGroup {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--bond-border);
+}
+
+.speedBtn {
+  padding: 4px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--bond-text-secondary);
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  cursor: pointer;
+}
+
+.speedBtn + .speedBtn {
+  border-left: 1px solid var(--bond-border);
+}
+
+.speedBtnActive {
+  background: var(--bond-savings-soft);
+  color: var(--bond-savings-text);
+  font-weight: 600;
+}
+
+.progressMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--bond-space-8);
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-muted);
+}
+
+.scrubberWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-4);
+}
+
+.scrubber {
+  width: 100%;
+  accent-color: var(--bond-savings);
+  cursor: pointer;
+  margin: 0;
+}
+
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  height: 4px;
+}
+
+.tick {
+  flex: 1;
+  background: var(--bond-border);
+}
+
+.tickVisited {
+  background: var(--bond-savings-border);
+}
+
+.tickCurrent {
+  background: var(--bond-savings);
+}
+
+.currentEvent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bond-space-8);
+  padding: var(--bond-space-8) var(--bond-space-12);
+  border: 1px solid var(--bond-border);
+  background: var(--bond-surface-muted);
+  font-size: var(--bond-text-sm);
+}
+
+.currentTime {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-muted);
+}
+
+.currentAgent {
+  font-weight: 600;
+  color: var(--bond-text);
+}
+
+.currentMessage {
+  color: var(--bond-text-secondary);
+}
