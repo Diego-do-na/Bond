@@ -12248,11 +12248,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T088
   claimed_at: '2026-12-12T01:00:35+00:00'
-  done_at: null
+  done_at: '2026-12-12T01:11:58+00:00'
   agent: agy
   route:
     mode: router
@@ -12262,6 +12262,114 @@ tasks:
     reasons:
     - unlocks 4 (+7.0)
     - history on backend (+1.2)
+  handoff:
+    files:
+    - docs/miniapps.md
+    - src/bond/api/v2/routes_apps.py
+    - src/bond/product/app_versions.py
+    - src/bond/replace/compare.py
+    - src/bond/replace/templates/__init__.py
+    - src/bond/replace/templates/agenda_citas.py
+    - src/bond/replace/templates/gastos_compartidos.py
+    - src/bond/replace/templates/inventario.py
+    - src/bond/replace/templates/presupuesto.py
+    - src/bond/replace/templates/suscripciones_familia.py
+    - tests/test_apps_v2.py
+    commits:
+    - 'feat(apps): add v2 app versions, unified diff, routes, tests and docs'
+    - 'feat(replace): add v2 mini-app templates and honest SaaS comparison'
+    notes: "# Handoff T088 — Apps v2: plantillas, presupuesto alimentado por Bond,\
+      \ comparativa honesta, versiones y diff\n\n## Qué se construyó\n- `src/bond/replace/templates/`:\
+      \ catálogo de 6 plantillas válidas para `bond.replace.validator` (`cotizador`\
+      \ basado en `COTIZADOR`, `inventario`, `agenda_citas`, `gastos_compartidos`,\
+      \ `suscripciones_familia` y `presupuesto`). `presupuesto` siembra las 12 categorías\
+      \ de gasto con el monto real del último mes del workspace, una meta mensual\
+      \ editable y el campo calculado `disponible = meta - gasto_mes`.\n- `src/bond/replace/compare.py`:\
+      \ comparativa honesta SaaS vs mini-app local (`$0.00`) por familia con listas\
+      \ `covers`/`missing` (p. ej. el cotizador no timbra CFDI); si el workspace tiene\
+      \ una fuga activa de esa familia (como Alegra), usa el comercio y costo anual\
+      \ real del usuario.\n- `src/bond/product/app_versions.py`: lectura de versiones\
+      \ y tarjetas `AppCard` directamente desde `app_specs`, resumen automático de\
+      \ cambios entre versiones consecutivas y diff unificado (`difflib.unified_diff`)\
+      \ del JSON canónico con llaves ordenadas.\n- `src/bond/api/v2/routes_apps.py`:\
+      \ implementación de las 6 rutas `/v2/apps*` respetando el contrato congelado\
+      \ (`FromTemplateRequest` usa `family`, no `template`).\n- `tests/test_apps_v2.py`:\
+      \ 11 pruebas (validación y materialización de las 6 plantillas, presupuesto\
+      \ sembrado con categorías del workspace y servido en `/a/{id}/categorias`, comparativa\
+      \ honesta con y sin fuga de usuario, versiones y diff tras edición en lenguaje\
+      \ natural, y flujo completo demo Alegra -> cotizador publicado en runtime local).\n\
+      - `docs/miniapps.md`: documentación de plantillas, comparativa honesta y versiones/diff.\n\
+      \n## Funciones y endpoints públicos\n- `bond.replace.templates`:\n  - `FAMILIES:\
+      \ tuple[str, ...]`\n  - `list_templates() -> list[dict[str, Any]]`\n  - `build_template(family:\
+      \ str, *, name: str | None = None, spec_id: str | None = None) -> MiniAppSpec`\n\
+      \  - `presupuesto.workspace_category_totals(period: Period | None = None) ->\
+      \ tuple[dict[str, Decimal], Period | None]`\n  - `presupuesto.build_spec(spec_id:\
+      \ str = \"presupuesto\", name: str | None = None, *, category_amounts: dict[str,\
+      \ Decimal] | None = None, period: Period | None = None) -> MiniAppSpec`\n- `bond.replace.compare`:\n\
+      \  - `compare(family: str, *, leaks: Iterable[Leak] | None = None) -> dict`\n\
+      \  - `normalize_family(family: str) -> str`\n- `bond.product.app_versions`:\n\
+      \  - `canonical_json(spec: MiniAppSpec) -> str`\n  - `spec_diff(spec_from: MiniAppSpec,\
+      \ spec_to: MiniAppSpec) -> dict[str, Any]`\n  - `infer_family(spec: MiniAppSpec)\
+      \ -> str`\n  - `list_apps() -> list[dict[str, Any]]`\n  - `app_card(app_id:\
+      \ str) -> dict[str, Any]`\n  - `list_versions(app_id: str) -> list[dict[str,\
+      \ Any]]`\n  - `app_diff(app_id: str, from_version: int | None = None, to_version:\
+      \ int | None = None) -> dict[str, Any]`\n- API v2 (`bond.api.v2.routes_apps`):\n\
+      \  - `GET /v2/apps` -> `AppList`\n  - `GET /v2/apps/templates` -> `AppTemplateList`\n\
+      \  - `POST /v2/apps/from-template` (`{family, name?}`) -> `201 AppCard` (publica\
+      \ en runtime local)\n  - `GET /v2/apps/compare/{family}` -> `Compare`\n  - `GET\
+      \ /v2/apps/{app_id}/versions` -> `AppVersionList` (404 `not_found`)\n  - `GET\
+      \ /v2/apps/{app_id}/diff?from=&to=` -> `SpecDiffText` (404 `not_found`)\n\n\
+      ## Pendiente / fuera de scope\n- `tests/test_e2e_core.py::test_demo_run_proposes_miniapp`\
+      \ ya pasa (`XPASS`): se puede quitar `@pytest.mark.xfail` en una tarea que tenga\
+      \ `tests/test_e2e_core.py` en su scope.\n- `AppSpecRow` no almacena `created_at`\
+      \ por versión; para apps creadas sin `run_id` (desde plantilla), `created_at`/`updated_at`\
+      \ caen a `datetime.now(UTC)`. Si la UI requiere timestamps persistidos por versión\
+      \ de plantilla, habría que añadir una columna en `storage.py` (fuera de scope).\n\
+      \n## Lessons\n- `core.models.View` requiere el parámetro `columns` explícitamente\
+      \ (`columns=None` cuando no se listan columnas).\n- El runtime local de mini-apps\
+      \ (`/a/{app_id}/{table}`) devuelve `{\"rows\": [...]}` (no `{\"items\": [...]}`).\n\
+      - En worktrees sin `.venv` local, "
+    card: '**INTERFACE CARD: T088 Apps v2 (plantillas, presupuesto, comparativa, versiones/diff)**
+
+      1. **Provee:** 6 plantillas MiniAppSpec (`cotizador`, `inventario`, `agenda_citas`,
+      `gastos_compartidos`, `suscripciones_familia`, `presupuesto`), comparativa SaaS
+      honesta, versiones y diff de apps.
+
+      2. `bond.replace.templates`: `list_templates() -> list[dict]`, `build_template(family:
+      str, *, name=None, spec_id=None) -> MiniAppSpec`, `FAMILIES`.
+
+      3. `templates.presupuesto`: `build_spec(spec_id="presupuesto", name=None, *,
+      category_amounts=None, period=None) -> MiniAppSpec`; `workspace_category_totals(period=None)
+      -> (dict[str, Decimal], Period|None)`. Una fila por categoría con gasto; meta
+      editable; `disponible = meta - gasto_mes`.
+
+      4. `bond.replace.compare`: `compare(family: str, *, leaks=None) -> dict` (covers/missing,
+      costo app $0.00 local); `normalize_family(family: str) -> str`. Usa comercio
+      y costo anual real si hay fuga activa.
+
+      5. `bond.product.app_versions`: `canonical_json(spec) -> str`, `spec_diff(spec_from,
+      spec_to) -> dict`, `infer_family(spec) -> str`, `list_apps()`, `app_card(app_id)
+      -> dict`, `list_versions(app_id) -> list[dict]`, `app_diff(app_id, from_version=None,
+      to_version=None) -> dict`.
+
+      6. API `bond.api.v2.routes_apps`: `GET /v2/apps`, `GET /v2/apps/templates`,
+      `POST /v2/apps/from-template` body `{family, name?}` → 201 AppCard (publica
+      en runtime local), `GET /v2/apps/compare/{family}`, `GET /v2/apps/{app_id}/versions`,
+      `GET /v2/apps/{app_id}/diff?from=&to=` (404 `not_found`).
+
+      7. Handlers: `list_apps()`, `list_templates()`, `app_from_template(body: FromTemplateRequest)`,
+      `compare_app(family: AppFamily)`, `app_versions(app_id: str)`, `app_diff(app_id,
+      from_: int|None, to: int|None)`.
+
+      8. Caución: el body usa `family`, no `template` como pedía la tarea (contrato
+      congelado).
+
+      9. Caución: `AppSpecRow` no guarda `created_at` por versión; apps creadas desde
+      plantilla usan `datetime.now(UTC)`. Persistirlo requiere columna en `storage.py`
+      (fuera de scope).
+
+      10. Caución: '
+  duration_min: 11.4
 - id: T089
   title: 'Fugas v2: estados, confianza calibrada, línea de tiempo y API'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
@@ -14792,17 +14900,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T04:35:30+00:00'
-- id: M037
-  text: '`docs/privacidad.md` has the `Regex` section; the other privacy tasks can
-    add their own sections there.'
-  paths:
-  - src/bond/privacy/regex_redact.py
-  - docs/privacidad.md
-  - tests/test_privacy_regex.py
-  kinds:
-  - backend
-  source: T017
-  at: '2026-12-11T05:21:17+00:00'
 - id: M038
   text: 'replace/engine.py: rutas Postgres (add column, reset de secuencia tras seed
     con ids explicitos) sin probar; ref agregado a tabla existente no crea FK. Probar
@@ -14812,26 +14909,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T05:21:23+00:00'
-- id: M039
-  text: 'For in-memory SQLite tests that open several connections, use `create_engine("sqlite://",
-    poolclass=StaticPool, connect_args={"check_same_thread": False})`.'
-  paths:
-  - src/bond/replace/engine.py
-  - tests/test_replace_engine.py
-  kinds:
-  - backend
-  source: T037
-  at: '2026-12-11T05:21:53+00:00'
-- id: M040
-  text: Mini-app tables are `app_{spec.id}_{table}`. Get them with `appdb.tables[spec_table_name]`;
-    don't rebuild the name by hand.
-  paths:
-  - src/bond/replace/engine.py
-  - tests/test_replace_engine.py
-  kinds:
-  - backend
-  source: T037
-  at: '2026-12-11T05:21:53+00:00'
 - id: M041
   text: 'SQLite has no native decimal type: Numeric is stored as a float and rounded
     back to its scale on read. Keep money at `Numeric(18,2)`.'
@@ -17180,3 +17257,44 @@ memory:
   - backend
   source: T095
   at: '2026-12-12T01:11:12+00:00'
+- id: M236
+  text: '`core.models.View` requiere el parámetro `columns` explícitamente (`columns=None`
+    cuando no se listan columnas).'
+  paths:
+  - src/bond/replace/templates/
+  - src/bond/replace/compare.py
+  - src/bond/product/app_versions.py
+  - src/bond/api/v2/routes_apps.py
+  - docs/miniapps.md
+  - tests/test_apps_v2.py
+  kinds:
+  - backend
+  source: T088
+  at: '2026-12-12T01:11:58+00:00'
+- id: M237
+  text: 'El runtime local de mini-apps (`/a/{app_id}/{table}`) devuelve `{"rows":
+    [...]}` (no `{"items": [...]}`).'
+  paths:
+  - src/bond/replace/templates/
+  - src/bond/replace/compare.py
+  - src/bond/product/app_versions.py
+  - src/bond/api/v2/routes_apps.py
+  - docs/miniapps.md
+  - tests/test_apps_v2.py
+  kinds:
+  - backend
+  source: T088
+  at: '2026-12-12T01:11:58+00:00'
+- id: M238
+  text: En worktrees sin `.venv` local,
+  paths:
+  - src/bond/replace/templates/
+  - src/bond/replace/compare.py
+  - src/bond/product/app_versions.py
+  - src/bond/api/v2/routes_apps.py
+  - docs/miniapps.md
+  - tests/test_apps_v2.py
+  kinds:
+  - backend
+  source: T088
+  at: '2026-12-12T01:11:58+00:00'
