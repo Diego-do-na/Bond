@@ -31,7 +31,6 @@ import {
   type Overview,
 } from "../../api/v2";
 import { AgentPresence } from "../../components/AgentPresence";
-import { Explain } from "../../components/Explain";
 import {
   Badge,
   Button,
@@ -59,7 +58,6 @@ import {
 } from "./leakDocuments";
 import {
   ALL_LEAK_KINDS,
-  buildAchievedExplain,
   EASE_LABELS,
   FUGAS_TABS,
   STATUS_LABELS,
@@ -70,6 +68,7 @@ import {
   totalLeaksCount,
   type FugasTabId,
 } from "./leakMeta";
+import { BondNoto } from "../home/BondNoto";
 import styles from "./FugasScreen.module.css";
 
 export interface FugasScreenProps {
@@ -141,7 +140,7 @@ export function FugasScreen({
 
   const [overview, setOverview] = useState<Overview | null>(null);
   const [leakList, setLeakList] = useState<LeakList | null>(null);
-  const [verifiedSnapshot, setVerifiedSnapshot] = useState<LeakV2[]>([]);
+  const [, setVerifiedSnapshot] = useState<LeakV2[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<{ message: string; code?: string } | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
@@ -380,11 +379,26 @@ export function FugasScreen({
     return (leakList?.items ?? []).filter((leak) => allowed.has(leak.status));
   }, [leakList, activeTab]);
 
-  const achievedExplain = useMemo(() => {
-    if (!overview) return null;
-    const source = verifiedSnapshot.length > 0 ? verifiedSnapshot : leakList?.items ?? [];
-    return buildAchievedExplain(overview, source);
-  }, [overview, verifiedSnapshot, leakList]);
+  const leakStats = useMemo(() => {
+    const items = leakList?.items ?? [];
+    if (!overview || items.length === 0) return null;
+    const amount = (l: LeakV2) => Number(l.annual_amount) || 0;
+    const top = items.reduce((a, b) => (amount(b) > amount(a) ? b : a));
+    const byKind = new Map<string, number>();
+    items.forEach((l) => byKind.set(l.kind, (byKind.get(l.kind) ?? 0) + 1));
+    const [kind, kindCount] = [...byKind.entries()].sort((a, b) => b[1] - a[1])[0];
+    const detected = Number(overview.detected_annual) || 0;
+    const achieved = Number(overview.achieved_annual) || 0;
+    const total = items.reduce((sum, l) => sum + amount(l), 0);
+    return {
+      top,
+      kindLabel: LEAK_KIND_LABELS[kind as LeakV2["kind"]] ?? kind,
+      kindCount,
+      total: items.length,
+      avg: (total / items.length).toFixed(2),
+      recoveredPct: detected > 0 ? Math.round((achieved / (detected + achieved)) * 100) : 0,
+    };
+  }, [overview, leakList]);
 
   const tabItems = useMemo(
     () =>
@@ -550,15 +564,6 @@ export function FugasScreen({
         render: (leak) => <Badge kind={leak.kind} size="sm" dot />,
       },
       {
-        key: "decision",
-        label: "Decisión del agente",
-        render: (leak) => (
-          <span className={styles.decisionCell} title={leak.explain.short}>
-            {leak.explain.short}
-          </span>
-        ),
-      },
-      {
         key: "monthly_amount",
         label: "Al mes",
         align: "right",
@@ -681,6 +686,8 @@ export function FugasScreen({
         )}
       </header>
 
+      {typeof v2.listProposals === "function" && <BondNoto api={v2} />}
+
       {/* State 1: Loading */}
       {loading && !leakList && (
         <div className={styles.loadingWrap}>
@@ -772,15 +779,35 @@ export function FugasScreen({
                   <span className={styles.kpiSuffix}>/año</span>
                 </div>
                 <span className={styles.kpiHint}>
-                  Confirmado con un estado de cuenta posterior.
+                  Ya se refleja en tu estado de cuenta.
                 </span>
               </article>
-              {achievedExplain && (
-                <Explain
-                  explain={achievedExplain}
-                  label="¿Cómo calculé el ahorro verificado?"
-                  compact
-                />
+              {leakStats && (
+                <article className={styles.statsCard} aria-label="Estadística de tus fugas">
+                  <span className={styles.kpiLabel}>Lo que dicen tus números</span>
+                  <dl className={styles.statsList}>
+                    <div>
+                      <dt>Recuperado</dt>
+                      <dd>{leakStats.recoveredPct}% del total identificado</dd>
+                    </div>
+                    <div>
+                      <dt>Fuga más cara</dt>
+                      <dd>
+                        {leakStats.top.merchant} · {formatMoney(leakStats.top.annual_amount, { currency: "MXN" })}/año
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Tipo más común</dt>
+                      <dd>
+                        {leakStats.kindLabel} · {leakStats.kindCount} de {leakStats.total}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Promedio por fuga</dt>
+                      <dd>{formatMoney(leakStats.avg, { currency: "MXN" })}/año</dd>
+                    </div>
+                  </dl>
+                </article>
               )}
             </div>
           </div>
@@ -865,34 +892,6 @@ export function FugasScreen({
               </div>
 
               {/* 7 Leak-Kind Quick-Filter Pills (9999px) */}
-              <div
-                className={styles.kindPills}
-                role="group"
-                aria-label="Filtros rápidos por tipo de fuga"
-              >
-                <button
-                  type="button"
-                  className={styles.kindPill}
-                  aria-pressed={kindFilter === ""}
-                  onClick={() => setKindFilter("")}
-                >
-                  <span className={styles.kindPillDot} aria-hidden="true" />
-                  <span>Todos</span>
-                </button>
-                {ALL_LEAK_KINDS.map((kind) => (
-                  <button
-                    key={kind}
-                    type="button"
-                    className={styles.kindPill}
-                    aria-pressed={kindFilter === kind}
-                    onClick={() => setKindFilter(kindFilter === kind ? "" : kind)}
-                  >
-                    <span className={styles.kindPillDot} aria-hidden="true" />
-                    <span>{LEAK_KIND_LABELS[kind]}</span>
-                  </button>
-                ))}
-              </div>
-
               {/* Clean Charcoal Table or Tab/Filter Empty State */}
               {visibleRows.length === 0 ? (
                 <EmptyState

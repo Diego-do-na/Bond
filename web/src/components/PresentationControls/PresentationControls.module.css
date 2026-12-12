@@ -1,10 +1,10 @@
 /* Floating Linear/Vercel presentation controls. */
 
 .trigger {
-  --presentation-accent: #5e6ad2;
-  --presentation-accent-soft: rgba(94, 106, 210, 0.14);
-  --presentation-accent-border: rgba(94, 106, 210, 0.4);
-  --presentation-accent-text: #a5b0ff;
+  --presentation-accent: var(--bond-primary);
+  --presentation-accent-soft: rgba(var(--bond-primary-rgb), 0.14);
+  --presentation-accent-border: rgba(var(--bond-primary-rgb), 0.4);
+  --presentation-accent-text: var(--bond-primary-text);
 
   display: inline-flex;
   align-items: center;
@@ -31,7 +31,7 @@
 
 .trigger:hover:not(:disabled) {
   transform: translateY(-1px);
-  background: rgba(94, 106, 210, 0.22);
+  background: rgba(var(--bond-primary-rgb), 0.22);
   border-color: var(--presentation-accent);
   color: var(--bond-text);
 }
@@ -42,7 +42,7 @@
 
 .trigger:focus-visible,
 .segment:focus-visible {
-  outline: 2px solid var(--presentation-accent, #7c87f2);
+  outline: 2px solid var(--presentation-accent, var(--bond-primary-hover));
   outline-offset: 3px;
 }
 
@@ -109,9 +109,9 @@
 
 /* ---------- Floating bottom dock ---------- */
 .dock {
-  --presentation-accent: #5e6ad2;
-  --presentation-accent-soft: rgba(94, 106, 210, 0.14);
-  --presentation-accent-border: rgba(94, 106, 210, 0.4);
+  --presentation-accent: var(--bond-primary);
+  --presentation-accent-soft: rgba(var(--bond-primary-rgb), 0.14);
+  --presentation-accent-border: rgba(var(--bond-primary-rgb), 0.4);
   --presentation-signal: #50e3c2;
 
   position: fixed;
@@ -345,8 +345,8 @@
 }
 
 :global([data-theme="claro"]) .dock {
-  --presentation-accent: #5e6ad2;
-  --presentation-accent-soft: rgba(94, 106, 210, 0.12);
+  --presentation-accent: var(--bond-primary);
+  --presentation-accent-soft: rgba(var(--bond-primary-rgb), 0.12);
   --presentation-accent-border: rgba(65, 76, 166, 0.45);
   --presentation-signal: #087f6b;
 }
@@ -361,7 +361,7 @@
 }
 
 :global([data-theme="claro"]) .dot {
-  background: #087f6b;
+  background: var(--bond-surface);
   box-shadow: none;
 }
 

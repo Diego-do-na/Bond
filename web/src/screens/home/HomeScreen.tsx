@@ -7,7 +7,7 @@
  * - Collapsible history column. First time (no statements): drop files or sample data,
  *   narrated with the v1 run store. Listens to the global `bond:ask` event (⌘K).
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import type { StoreApi, UseBoundStore } from "zustand";
@@ -23,15 +23,11 @@ import { Button, ErrorState } from "../../components/ui";
 import { navigate, useRoute } from "../../router";
 import { usePeriod } from "../../store/period";
 import { useRunStore, type RunStore } from "../../store/run";
-import { AgentConstellation } from "./AgentConstellation";
 import { AskBox, type AskBoxHandle } from "./AskBox";
-import { BondNoto } from "./BondNoto";
 import { ConversationView, type TurnView } from "./ConversationView";
 import { FirstRun } from "./FirstRun";
-import { HistoryColumn } from "./HistoryColumn";
 import { PinnedWidgets } from "./PinnedWidgets";
 import {
-  HISTORY_OPEN_KEY,
   WIDGET_ORDER_KEY,
   applyOrder,
   errorMessage,
@@ -41,6 +37,15 @@ import {
   writeList,
 } from "./homeUtils";
 import styles from "./HomeScreen.module.css";
+
+const GREETINGS = [
+  "¿En qué te ayudo hoy?",
+  "Hablemos de tu dinero",
+  "¿Qué quieres revisar?",
+  "Tu dinero, en claro",
+  "Pregúntame lo que sea",
+  "¿Dónde se va tu dinero?",
+];
 
 export { ASK_EVENT, askBond } from "./homeUtils";
 
@@ -60,16 +65,6 @@ type ConvLoad = { state: "idle" } | { state: "loading" } | { state: "error"; mes
 
 let turnSeq = 0;
 const nextKey = () => `turn-${++turnSeq}`;
-
-function readHistoryOpen(): boolean {
-  try {
-    const saved = window.localStorage.getItem(HISTORY_OPEN_KEY);
-    if (saved) return saved === "open";
-  } catch {
-    /* ignore */
-  }
-  return typeof window.matchMedia !== "function" || !window.matchMedia("(max-width: 1199px)").matches;
-}
 
 function isAbort(err: unknown): boolean {
   return err instanceof Error && err.name === "AbortError";
@@ -91,9 +86,8 @@ export function HomeScreen({ api = defaultApi, store = useRunStore }: HomeScreen
   const heroRef = useRef<HTMLDivElement>(null);
 
   // --- side data ----------------------------------------------------------------------
-  const [history, setHistory] = useState<ConversationSummary[] | null>(null);
-  const [historyError, setHistoryError] = useState<string | null>(null);
-  const [historyOpen, setHistoryOpen] = useState(readHistoryOpen);
+  const [, setHistory] = useState<ConversationSummary[] | null>(null);
+  const [, setHistoryError] = useState<string | null>(null);
   const [widgets, setWidgets] = useState<Widget[] | null>(null);
   const [widgetsError, setWidgetsError] = useState<string | null>(null);
   const [order, setOrder] = useState<string[]>(() => readList(WIDGET_ORDER_KEY));
@@ -299,16 +293,6 @@ export function HomeScreen({ api = defaultApi, store = useRunStore }: HomeScreen
     setWidgets((prev) => (prev ? prev.filter((w) => w.id !== widget.id) : prev));
   };
 
-  const toggleHistory = () =>
-    setHistoryOpen((open) => {
-      try {
-        window.localStorage.setItem(HISTORY_OPEN_KEY, open ? "closed" : "open");
-      } catch {
-        /* ignore */
-      }
-      return !open;
-    });
-
   const finishFirstRun = () => {
     setFirstRunActive(false);
     store.getState().reset();
@@ -350,6 +334,12 @@ export function HomeScreen({ api = defaultApi, store = useRunStore }: HomeScreen
     },
     { scope: heroRef, dependencies: [inConversation] }
   );
+
+  const greeting = useMemo(() => {
+    const h = new Date().getHours();
+    const byHour = h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches";
+    return GREETINGS[Math.floor(Math.random() * GREETINGS.length)] ?? byHour;
+  }, []);
 
   return (
     <section className={styles.screen} aria-labelledby="home-title" data-screen="inicio">
@@ -404,23 +394,9 @@ export function HomeScreen({ api = defaultApi, store = useRunStore }: HomeScreen
         ) : (
           <div className={styles.home}>
             <div ref={heroRef} className={styles.hero}>
-              <div className={styles.heroEyebrow} data-hero-reveal>
-                <span className={styles.sectionIndex} aria-hidden="true">
-                  01
-                </span>
-                <span className={styles.eyebrowText} translate="no">
-                  CONSULTOR BOND · INTELIGENCIA FINANCIERA
-                </span>
-              </div>
               <p className={styles.greeting} aria-hidden="true" data-hero-reveal>
-                Hola
+                {greeting}
               </p>
-              <p className={styles.lead} data-hero-reveal>
-                ¿Qué quieres saber de tu dinero?
-              </p>
-              <div className={styles.heroConstellationWrap} data-hero-reveal>
-                <AgentConstellation active={streaming || firstRunActive} />
-              </div>
               <div className={styles.heroAskWrap} data-hero-reveal>
                 <AskBox ref={askBox} onAsk={ask} busy={streaming} hero />
               </div>
@@ -456,7 +432,6 @@ export function HomeScreen({ api = defaultApi, store = useRunStore }: HomeScreen
                     />
                   </div>
                 )}
-                <BondNoto api={api} />
                 <PinnedWidgets
                   api={api}
                   widgets={orderedWidgets}
@@ -471,16 +446,6 @@ export function HomeScreen({ api = defaultApi, store = useRunStore }: HomeScreen
           </div>
         )}
       </div>
-
-      <HistoryColumn
-        items={history}
-        error={historyError}
-        activeId={conversationId}
-        open={historyOpen}
-        onToggle={toggleHistory}
-        onRetry={loadHistory}
-        onNew={newConversation}
-      />
     </section>
   );
 }

@@ -2,17 +2,17 @@
   position: relative;
   overflow: hidden;
   border-radius: var(--bond-radius-sm, 6px);
-  border: 1px solid rgba(94, 106, 210, 0.35);
-  background: rgba(94, 106, 210, 0.12);
+  border: 1px solid rgba(var(--bond-primary-rgb), 0.35);
+  background: rgba(var(--bond-primary-rgb), 0.12);
   box-shadow: var(--bond-edge-highlight);
-  color: var(--bond-primary-text, #a5b0ff);
+  color: var(--bond-primary-text, var(--bond-primary-text));
   font-family: var(--bond-font-mono);
   font-variant-numeric: tabular-nums;
 }
 
 :global([data-theme="claro"]) .root {
-  border-color: rgba(94, 106, 210, 0.28);
-  background: rgba(94, 106, 210, 0.08);
+  border-color: rgba(var(--bond-primary-rgb), 0.28);
+  background: rgba(var(--bond-primary-rgb), 0.08);
   color: #3c46a8;
 }
 
@@ -48,7 +48,7 @@
   background: linear-gradient(
     110deg,
     transparent 20%,
-    rgba(124, 135, 242, 0.22) 44%,
+    rgba(var(--bond-primary-rgb), 0.22) 44%,
     rgba(80, 227, 194, 0.16) 54%,
     transparent 76%
   );
@@ -60,7 +60,7 @@
   background: linear-gradient(
     110deg,
     transparent 20%,
-    rgba(94, 106, 210, 0.16) 46%,
+    rgba(var(--bond-primary-rgb), 0.16) 46%,
     rgba(14, 165, 164, 0.12) 56%,
     transparent 76%
   );

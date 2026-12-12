@@ -128,8 +128,7 @@ export function BondNoto({ api }: BondNotoProps) {
               <Badge tone={KIND[p.kind].tone} size="sm" dot>
                 {KIND[p.kind].label}
               </Badge>
-              <h4 className={styles.notoTitle}>{p.title}</h4>
-              <p className={styles.notoBody}>{p.body}</p>
+              <h4 className={styles.notoTitle} title={p.body}>{p.title}</h4>
               <div className={styles.notoActions}>
                 <Button size="sm" loading={busy === p.id} disabled={busy !== null} onClick={() => accept(p)}>
                   {p.cta}
@@ -137,15 +136,16 @@ export function BondNoto({ api }: BondNotoProps) {
                 <Button size="sm" variant="ghost" disabled={busy !== null} onClick={() => hide(p)}>
                   Descartar
                 </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
+                <button
+                  type="button"
+                  className={styles.notoMute}
                   disabled={busy !== null}
                   onClick={() => suppress(p)}
                   aria-label={`No vuelvas a sugerir: ${p.title}`}
+                  title="No vuelvas a sugerir"
                 >
-                  No vuelvas a sugerir
-                </Button>
+                  ⊘
+                </button>
               </div>
             </li>
           ))}

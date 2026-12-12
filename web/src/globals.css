@@ -1,3 +1,15 @@
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("./assets/fonts/barlow-condensed-latin-400-normal.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("./assets/fonts/barlow-condensed-latin-600-normal.woff2") format("woff2");
+  font-weight: 600 700;
+  font-display: swap;
+}
 /* Bond global styles: v2 design tokens (forest greens and grays, night by default, day optional), straight edges, fonts, reset, focus and reduced motion. */
 
 @font-face {
@@ -441,4 +453,221 @@ a:hover {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+
+/* ================================================================
+   Bond identity v3: carbón con degradado verde profundo, vidrio
+   templado, esquinas apenas redondeadas, display condensada.
+   Sobrescribe los tokens de noche; el modo claro queda igual.
+   ================================================================ */
+:root,
+[data-theme="noche"] {
+  --bond-bg: #050807;
+  --bond-bg-2: #08100d;
+  --bond-bg-3: #0c1612;
+  --bond-bg-gradient:
+    radial-gradient(ellipse 70% 55% at 15% -10%, rgba(38, 112, 78, 0.28), transparent 62%),
+    radial-gradient(ellipse 60% 50% at 95% 110%, rgba(20, 78, 58, 0.30), transparent 60%),
+    linear-gradient(180deg, #06100c 0%, #040706 55%, #030504 100%);
+  --bond-blob-1: rgba(60, 160, 110, 0.18);
+  --bond-blob-2: rgba(120, 220, 170, 0.08);
+
+  --bond-side-bg: rgba(6, 12, 10, 0.55);
+  --bond-side-border: rgba(170, 230, 200, 0.10);
+  --bond-side-text: #eef4f1;
+  --bond-side-text-2: #a3b5ad;
+  --bond-side-hover: rgba(170, 230, 200, 0.06);
+  --bond-side-active: rgba(120, 219, 168, 0.12);
+
+  --bond-glass-a: rgba(26, 46, 38, 0.46);
+  --bond-glass-b: rgba(8, 16, 13, 0.56);
+  --bond-glass-hi: rgba(255, 255, 255, 0.10);
+  --bond-glass-border: rgba(170, 230, 200, 0.14);
+
+  --bond-surface: rgba(16, 30, 25, 0.52);
+  --bond-surface-muted: rgba(20, 36, 30, 0.50);
+  --bond-surface-3: rgba(28, 46, 39, 0.55);
+  --bond-surface-4: rgba(36, 56, 48, 0.60);
+  --bond-border-subtle: rgba(170, 230, 200, 0.08);
+  --bond-border: rgba(170, 230, 200, 0.13);
+  --bond-border-strong: rgba(170, 230, 200, 0.26);
+  --bond-edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  --bond-text: #eef4f1;
+  --bond-text-secondary: #c9d6d0;
+  --bond-text-muted: #9fb2aa;
+  --bond-text-inverse: #04110b;
+
+  --bond-primary: #78dba8;
+  --bond-primary-hover: #9ae8bf;
+  --bond-primary-soft: rgba(120, 219, 168, 0.12);
+  --bond-primary-border: rgba(120, 219, 168, 0.36);
+  --bond-primary-text: #9ae8bf;
+  --bond-primary-rgb: 120, 219, 168;
+  --bond-signal-cyan: #a9cbbb;
+
+  --bond-savings: #78dba8;
+  --bond-savings-hover: #9ae8bf;
+  --bond-savings-soft: rgba(120, 219, 168, 0.12);
+  --bond-savings-border: rgba(120, 219, 168, 0.36);
+  --bond-savings-text: #9ae8bf;
+
+  --bond-info: #a9c4b8;
+  --bond-info-soft: rgba(169, 196, 184, 0.10);
+  --bond-info-border: rgba(169, 196, 184, 0.28);
+  --bond-info-text: #c6d8cf;
+
+  --bond-focus-ring: #9ae8bf;
+
+  --bond-shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.5);
+  --bond-shadow-md: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 18px 44px -12px rgba(0, 0, 0, 0.6);
+  --bond-shadow-lg: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 28px 60px -16px rgba(0, 0, 0, 0.7);
+
+  --bond-font-display: "Barlow Condensed", "Arial Narrow", "Geist", sans-serif;
+  --bond-font-serif: var(--bond-font-display);
+
+  --bond-text-xs: 13px;
+  --bond-text-sm: 14px;
+  --bond-text-base: 15px;
+  --bond-text-md: 17px;
+  --bond-text-lg: 20px;
+  --bond-text-xl: 28px;
+  --bond-text-xxl: 44px;
+
+  --bond-radius-sm: 2px;
+  --bond-radius: 3px;
+  --bond-radius-lg: 4px;
+  --bond-radius-xl: 5px;
+  --bond-radius-pill: 3px;
+  --bond-blur-md: 18px;
+  --bond-wave: 170, 182, 177;
+  --bond-wave-alpha: 0.14;
+  --bond-attention: #c9a87a;
+  --bond-attention-hover: #d9bc92;
+  --bond-attention-soft: rgba(201, 168, 122, 0.09);
+  --bond-attention-border: rgba(201, 168, 122, 0.28);
+  --bond-attention-text: #d8c09c;
+}
+[data-theme="claro"] {
+  --bond-bg: #f6f7f6;
+  --bond-bg-2: #eef1ef;
+  --bond-bg-3: #e6eae7;
+  --bond-bg-gradient:
+    radial-gradient(ellipse 55% 45% at 12% 0%, rgba(120, 200, 160, 0.28), transparent 62%),
+    radial-gradient(ellipse 50% 45% at 92% 85%, rgba(150, 190, 210, 0.24), transparent 62%),
+    radial-gradient(ellipse 40% 35% at 60% 40%, rgba(200, 220, 205, 0.22), transparent 70%),
+    linear-gradient(180deg, #f7f9f8 0%, #eef2f0 100%);
+  --bond-side-bg: rgba(255, 255, 255, 0.62);
+  --bond-side-border: rgba(20, 40, 32, 0.10);
+  --bond-side-text: #111a16;
+  --bond-side-text-2: #4d5c55;
+  --bond-side-hover: rgba(20, 40, 32, 0.05);
+  --bond-side-active: rgba(31, 138, 88, 0.10);
+  --bond-glass-a: rgba(255, 255, 255, 0.58);
+  --bond-glass-b: rgba(255, 255, 255, 0.34);
+  --bond-glass-hi: rgba(255, 255, 255, 0.9);
+  --bond-glass-border: rgba(20, 40, 32, 0.12);
+  --bond-surface: rgba(255, 255, 255, 0.5);
+  --bond-surface-muted: rgba(255, 255, 255, 0.36);
+  --bond-surface-3: rgba(236, 240, 238, 0.9);
+  --bond-surface-4: rgba(226, 232, 229, 0.95);
+  --bond-border-subtle: rgba(20, 40, 32, 0.07);
+  --bond-border: rgba(20, 40, 32, 0.12);
+  --bond-border-strong: rgba(20, 40, 32, 0.24);
+  --bond-edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --bond-text: #0f1813;
+  --bond-text-secondary: #34433c;
+  --bond-text-muted: #5b6a63;
+  --bond-text-inverse: #ffffff;
+  --bond-primary: #1f8a58;
+  --bond-primary-hover: #187047;
+  --bond-primary-soft: rgba(31, 138, 88, 0.10);
+  --bond-primary-border: rgba(31, 138, 88, 0.35);
+  --bond-primary-text: #187047;
+  --bond-primary-rgb: 31, 138, 88;
+  --bond-info: #4f6f62;
+  --bond-info-soft: rgba(79, 111, 98, 0.08);
+  --bond-info-border: rgba(79, 111, 98, 0.24);
+  --bond-info-text: #3f5c50;
+  --bond-signal-cyan: #4f6f62;
+  --bond-savings: #1f8a58;
+  --bond-savings-soft: rgba(31, 138, 88, 0.10);
+  --bond-savings-border: rgba(31, 138, 88, 0.35);
+  --bond-savings-text: #187047;
+  --bond-shadow-sm: 0 1px 2px rgba(15, 30, 24, 0.08);
+  --bond-shadow-md: 0 14px 34px -14px rgba(15, 30, 24, 0.22);
+  --bond-shadow-lg: 0 24px 54px -18px rgba(15, 30, 24, 0.28);
+  --bond-wave: 120, 130, 126;
+  --bond-wave-alpha: 0.22;
+  --bond-attention: #8a6a3e;
+  --bond-attention-hover: #735630;
+  --bond-attention-soft: rgba(138, 106, 62, 0.08);
+  --bond-attention-border: rgba(138, 106, 62, 0.24);
+  --bond-attention-text: #7a5c33;
+  --bond-font-display: "Barlow Condensed", "Arial Narrow", "Geist", sans-serif;
+  --bond-font-serif: var(--bond-font-display);
+  --bond-radius-sm: 2px;
+  --bond-radius: 3px;
+  --bond-radius-lg: 4px;
+  --bond-radius-xl: 5px;
+  --bond-radius-pill: 3px;
+}
+
+/* Títulos con la display condensada */
+h1, h2 {
+  font-family: var(--bond-font-display);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+}
+h1 { font-size: clamp(32px, 3vw, 44px); line-height: 1; text-transform: none; }
+h2 { font-size: clamp(22px, 1.8vw, 28px); line-height: 1.1; }
+
+
+/* Entrada escalonada de contenido */
+@keyframes bond-rise {
+  from { opacity: 0; transform: translateY(10px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+main#contenido > * > * {
+  animation: bond-rise 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+main#contenido > * > *:nth-child(2) { animation-delay: 60ms; }
+main#contenido > * > *:nth-child(3) { animation-delay: 120ms; }
+main#contenido > * > *:nth-child(4) { animation-delay: 180ms; }
+main#contenido > * > *:nth-child(5) { animation-delay: 240ms; }
+main#contenido > * > *:nth-child(n + 6) { animation-delay: 300ms; }
+@media (prefers-reduced-motion: reduce) {
+  main#contenido > * > * { animation: none; }
+}
+
+
+/* Vidrio en todo (ambos temas): solo contenedores (clases que TERMINAN en card/Card/kpi/widget…) */
+[class*="Card_"], [class*="card_"], [class*="Card "], [class$="Card"],
+[class*="_widget_"], [class*="_askBox_"], [class*="_noto_"], [class*="_tableShell_"],
+[class*="_kpi_"], [class*="Panel_"], [class*="_explain_"], [class*="_metric_"],
+[class*="Box_"], [class*="_box_"] {
+  background: linear-gradient(155deg, var(--bond-glass-a), var(--bond-glass-b) 70%) !important;
+  border-color: var(--bond-glass-border) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+}
+[data-theme="claro"] [class*="Card_"], [data-theme="claro"] [class*="card_"],
+[data-theme="claro"] [class*="_widget_"], [data-theme="claro"] [class*="Box_"],
+[data-theme="claro"] [class*="Panel_"], [data-theme="claro"] [class*="_explain_"] {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 12px 32px -20px rgba(20, 40, 32, 0.28);
+}
+/* Quitar el vidrio que quedaba en elementos internos (rayas blancas) */
+:root:not([data-theme="claro"]) [class*="card"]:not([class*="Card_"]):not([class*="card_"]),
+[data-theme="claro"] [class*="card"]:not([class*="Card_"]):not([class*="card_"]) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Claro: títulos siempre en tinta (sin texto con degradado blanco) */
+[data-theme="claro"] h1,
+[data-theme="claro"] h2 {
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: var(--bond-text) !important;
 }

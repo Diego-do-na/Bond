@@ -22,7 +22,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import styles from "./Drawer.module.css";
 
-export type DrawerSize = "sm" | "md" | "lg";
+export type DrawerSize = "sm" | "md" | "lg" | "full";
 
 export interface DrawerProps {
   open: boolean;
@@ -130,7 +130,7 @@ export function Drawer({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`${styles.panel} ${styles[size]}`}
+        className={`${styles.panel} ${styles.full} ${styles[size]}`}
       >
         <div className={styles.header}>
           <div className={styles.headerText}>

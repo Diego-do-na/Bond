@@ -49,6 +49,7 @@ describe("App shell", () => {
     const nav = screen.getByRole("navigation", { name: "Secciones" });
     expect(Array.from(nav.querySelectorAll("a")).map((a) => a.textContent?.replace(/\d+$/, ""))).toEqual([
       "Inicio",
+      "Historial",
       "Fugas",
       "Dinero",
       "Apps",
@@ -60,7 +61,7 @@ describe("App shell", () => {
     expect(
       screen.getByText(/Tus datos se tachan en tu compu antes de salir a internet\./)
     ).toBeInTheDocument();
-    await screen.findByText(/Esta compu: local · dry · \d+ tachados/);
+    await screen.findByTitle(/Esta compu: local · dry · \d+ tachados/);
   });
 
   it("navigates by hash and shows the open-leaks counter", async () => {
@@ -154,8 +155,9 @@ describe("App shell", () => {
     }
   });
 
-  it("changes the global period with the kind selector and the arrows", () => {
+  it("changes the global period with the kind selector and the arrows", async () => {
     setup();
+    await go("#/dinero");
     expect(screen.getByText("T4 2026")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Periodo anterior" }));
@@ -177,7 +179,7 @@ describe("App shell", () => {
     setup();
     fireEvent.click(screen.getByRole("button", { name: "Modo claro" }));
     expect(document.documentElement.dataset.theme).toBe("claro");
-    expect(window.localStorage.getItem("bond.theme")).toBe("claro");
+    expect(window.localStorage.getItem("bond.theme.v3")).toBe("claro");
     fireEvent.click(screen.getByRole("button", { name: "Modo noche" }));
     expect(document.documentElement.dataset.theme).toBe("noche");
   });

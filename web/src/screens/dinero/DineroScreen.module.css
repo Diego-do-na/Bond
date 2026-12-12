@@ -1,6 +1,6 @@
 /* DineroScreen — Linear + Vercel v2.0 financial overview & sources.
    Deep obsidian canvas (#010102), layered charcoal cards (12px/16px) with
-   top inset highlight, lavender-blue (#5e6ad2) + cyan (#50e3c2) accents,
+   top inset highlight, lavender-blue (var(--bond-primary)) + cyan (#50e3c2) accents,
    wide vertical rhythm (48px-64px), tabular-nums, and [data-theme="claro"]. */
 
 .screen {
@@ -44,13 +44,13 @@
   height: 220px;
   pointer-events: none;
   z-index: 0;
-  background: radial-gradient(ellipse 60% 55% at 35% 35%, rgba(94, 106, 210, 0.2), transparent 72%),
+  background: radial-gradient(ellipse 60% 55% at 35% 35%, rgba(var(--bond-primary-rgb), 0.2), transparent 72%),
     radial-gradient(ellipse 40% 45% at 72% 45%, rgba(80, 227, 194, 0.1), transparent 70%);
   filter: blur(32px);
 }
 
 :global([data-theme="claro"]) .header::before {
-  background: radial-gradient(ellipse 60% 55% at 35% 35%, rgba(94, 106, 210, 0.08), transparent 72%),
+  background: radial-gradient(ellipse 60% 55% at 35% 35%, rgba(var(--bond-primary-rgb), 0.08), transparent 72%),
     radial-gradient(ellipse 40% 45% at 72% 45%, rgba(80, 227, 194, 0.06), transparent 70%);
 }
 
@@ -74,7 +74,7 @@
   padding: 4px 12px 4px 6px;
   border: 1px solid var(--bond-border);
   border-radius: var(--bond-radius-pill);
-  background: rgba(255, 255, 255, 0.035);
+  background: var(--bond-surface-muted);
   box-shadow: var(--bond-edge-highlight);
 }
 
@@ -92,7 +92,7 @@
   background: var(--bond-primary-soft);
   color: var(--bond-primary-text);
   font-family: var(--bond-font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
@@ -100,7 +100,7 @@
 
 .eyebrowText {
   font-family: var(--bond-font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.06em;
   color: var(--bond-text-secondary);
@@ -121,7 +121,7 @@
 }
 
 :global([data-theme="claro"]) .title {
-  background: linear-gradient(180deg, #171717 30%, #525252 100%);
+  background: var(--bond-surface);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -251,7 +251,7 @@
   justify-content: space-between;
   gap: var(--bond-space-8);
   padding: 10px var(--bond-space-16);
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--bond-surface-muted);
   border-top: 1px solid var(--bond-border-subtle);
   font-size: var(--bond-text-xs);
   color: var(--bond-text-muted);
@@ -266,7 +266,7 @@
   font-family: var(--bond-font-mono);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 /* --- Generic 2-col layouts ---------------------------------------------------------- */
@@ -371,7 +371,7 @@
 
 .categoryDelta {
   font-family: var(--bond-font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   padding: 2px 8px;
@@ -432,7 +432,7 @@
 
 .fieldLabel {
   font-family: var(--bond-font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -519,7 +519,7 @@
   border-radius: var(--bond-radius-pill);
   background: transparent;
   color: var(--bond-text-muted);
-  font-size: 11px;
+  font-size: 13px;
   font-family: var(--bond-font-mono);
   font-weight: 500;
   text-transform: uppercase;
@@ -533,7 +533,7 @@
 
 .metricBtn:hover {
   color: var(--bond-text);
-  background-color: rgba(255, 255, 255, 0.04);
+  background-color: var(--bond-surface-muted);
 }
 
 :global([data-theme="claro"]) .metricBtn:hover {
@@ -590,7 +590,7 @@
 
 .merchantVariants {
   font-family: var(--bond-font-mono);
-  font-size: 11px;
+  font-size: 13px;
   color: var(--bond-text-muted);
 }
 
@@ -632,7 +632,7 @@
 
 .dayDetailTitle {
   font-family: var(--bond-font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -676,10 +676,10 @@
   justify-content: space-between;
   gap: var(--bond-space-12);
   padding: var(--bond-space-16);
-  background: linear-gradient(180deg, rgba(245, 166, 35, 0.1) 0%, var(--bond-surface) 100%);
+  background: linear-gradient(180deg, rgba(201, 168, 122, 0.06) 0%, var(--bond-surface) 100%);
   border: 1px solid var(--bond-attention-border);
   border-radius: var(--bond-radius-lg);
-  box-shadow: inset 0 1px 0 rgba(245, 166, 35, 0.28), var(--bond-shadow-sm);
+  box-shadow: inset 0 1px 0 rgba(201, 168, 122, 0.17), var(--bond-shadow-sm);
   font-variant-numeric: tabular-nums;
 }
 
@@ -696,7 +696,7 @@
 
 .lowestMarginLabel {
   font-family: var(--bond-font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -753,12 +753,12 @@
 
 .insightCardAttention {
   border-color: var(--bond-attention-border);
-  box-shadow: inset 0 1px 0 rgba(245, 166, 35, 0.3), var(--bond-shadow-sm);
+  box-shadow: inset 0 1px 0 rgba(201, 168, 122, 0.18), var(--bond-shadow-sm);
 }
 
 .insightCardSavings {
   border-color: var(--bond-primary-border);
-  box-shadow: inset 0 1px 0 rgba(94, 106, 210, 0.35), var(--bond-shadow-sm);
+  box-shadow: inset 0 1px 0 rgba(var(--bond-primary-rgb), 0.35), var(--bond-shadow-sm);
 }
 
 .insightTop {
@@ -787,7 +787,7 @@
 
 .insightSub {
   font-family: var(--bond-font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   color: var(--bond-text-muted);
 }
@@ -805,7 +805,7 @@
   align-items: baseline;
   gap: var(--bond-space-16);
   padding: 10px var(--bond-space-12);
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--bond-surface-muted);
   border: 1px solid var(--bond-border-subtle);
   border-radius: var(--bond-radius);
   font-variant-numeric: tabular-nums;

@@ -358,7 +358,7 @@ button.cell:focus-visible {
   white-space: nowrap;
   color: var(--bond-text);
   font-family: var(--bond-font-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 

@@ -148,7 +148,7 @@
   border: 1px solid var(--bond-border-subtle);
   border-radius: var(--bond-radius-lg);
   background:
-    linear-gradient(110deg, rgba(94, 106, 210, 0.035), transparent 34%),
+    linear-gradient(110deg, rgba(var(--bond-primary-rgb), 0.035), transparent 34%),
     var(--bond-glass-a);
   box-shadow: var(--bond-edge-highlight);
   transition:
@@ -175,7 +175,7 @@
 .logItem:hover {
   border-color: var(--bond-border);
   background:
-    linear-gradient(110deg, rgba(94, 106, 210, 0.055), transparent 38%),
+    linear-gradient(110deg, rgba(var(--bond-primary-rgb), 0.055), transparent 38%),
     var(--bond-glass-a);
 }
 
@@ -188,7 +188,7 @@
 
 .logItemActive::before {
   background: var(--bond-primary);
-  box-shadow: 0 0 0 4px var(--bond-surface), 0 0 14px rgba(94, 106, 210, 0.55);
+  box-shadow: 0 0 0 4px var(--bond-surface), 0 0 14px rgba(var(--bond-primary-rgb), 0.55);
 }
 
 .logHeader {

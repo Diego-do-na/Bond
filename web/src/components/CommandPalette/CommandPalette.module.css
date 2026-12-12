@@ -39,7 +39,7 @@
 }
 
 :global([data-theme="claro"]) .dialog {
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--bond-surface-muted);
   box-shadow:
     var(--bond-edge-highlight),
     0 2px 4px rgba(0, 0, 0, 0.05),

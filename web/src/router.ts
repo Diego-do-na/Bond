@@ -6,9 +6,9 @@
  */
 import { useSyncExternalStore } from "react";
 
-export type SectionId = "inicio" | "fugas" | "dinero" | "apps" | "agentes";
+export type SectionId = "inicio" | "historial" | "fugas" | "dinero" | "apps" | "agentes";
 
-export const SECTION_IDS: readonly SectionId[] = ["inicio", "fugas", "dinero", "apps", "agentes"];
+export const SECTION_IDS: readonly SectionId[] = ["inicio", "historial", "fugas", "dinero", "apps", "agentes"];
 
 export const AGENT_TABS = ["equipo", "actividad", "crear", "permisos", "conectar"] as const;
 export type AgentTab = (typeof AGENT_TABS)[number];
@@ -51,6 +51,8 @@ export function parseHash(hash: string): Route {
     if (parts[1] === "c") route.conversationId = decode(parts[2]);
   } else if (section === "fugas" || section === "apps") {
     route.id = decode(parts[1]);
+  } else if (section === "historial") {
+    // sin parámetros
   } else if (section === "dinero") {
     route.tab = knownTab(parts[1], DINERO_TABS);
   } else {
@@ -65,6 +67,7 @@ export function buildHash(route: Partial<Route> & { section: SectionId }): strin
   if (section === "inicio") {
     return route.conversationId ? `#/inicio/c/${enc(route.conversationId)}` : "#/inicio";
   }
+  if (section === "historial") return "#/historial";
   if (section === "fugas" || section === "apps") {
     return route.id ? `#/${section}/${enc(route.id)}` : `#/${section}`;
   }

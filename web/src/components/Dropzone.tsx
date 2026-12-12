@@ -210,18 +210,18 @@ export function Dropzone({
     borderRadius: "var(--bond-radius-xl, 16px)",
     border: `1.5px dashed ${
       isDragging
-        ? "#5e6ad2"
+        ? "var(--bond-primary)"
         : hasError
           ? "var(--bond-danger)"
           : "var(--bond-border-strong)"
     }`,
     backgroundColor: isDragging
-      ? "rgba(94, 106, 210, 0.12)"
+      ? "rgba(var(--bond-primary-rgb), 0.12)"
       : hasError
         ? "var(--bond-danger-soft)"
         : "var(--bond-surface)",
     boxShadow: isDragging
-      ? "var(--bond-edge-highlight), 0 0 0 1px rgba(124, 135, 242, 0.55), 0 0 32px -6px rgba(94, 106, 210, 0.45)"
+      ? "var(--bond-edge-highlight), 0 0 0 1px rgba(var(--bond-primary-rgb), 0.55), 0 0 32px -6px rgba(var(--bond-primary-rgb), 0.45)"
       : hasError
         ? "var(--bond-edge-highlight), 0 0 20px -8px rgba(238, 68, 68, 0.25)"
         : "var(--bond-edge-highlight), var(--bond-shadow-sm)",
@@ -242,17 +242,17 @@ export function Dropzone({
     borderRadius: "var(--bond-radius-pill, 9999px)",
     border: `1px solid ${
       isDragging
-        ? "rgba(124, 135, 242, 0.55)"
+        ? "rgba(var(--bond-primary-rgb), 0.55)"
         : hasError
           ? "var(--bond-danger-border)"
-          : "rgba(94, 106, 210, 0.32)"
+          : "rgba(var(--bond-primary-rgb), 0.32)"
     }`,
     backgroundColor: isDragging
-      ? "rgba(94, 106, 210, 0.22)"
+      ? "rgba(var(--bond-primary-rgb), 0.22)"
       : hasError
         ? "var(--bond-danger-soft)"
-        : "rgba(94, 106, 210, 0.12)",
-    color: hasError ? "var(--bond-danger-text)" : "#5e6ad2",
+        : "rgba(var(--bond-primary-rgb), 0.12)",
+    color: hasError ? "var(--bond-danger-text)" : "var(--bond-primary)",
     transform: isDragging ? "translateY(-2px)" : "none",
     transition:
       "transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1)",

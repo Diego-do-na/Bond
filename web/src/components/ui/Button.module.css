@@ -46,13 +46,13 @@
 .primary {
   background-color: var(--bond-savings);
   color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: var(--bond-border);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .primary:hover:not(:disabled) {
   background-color: var(--bond-savings-hover);
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: var(--bond-border);
 }
 
 .secondary {

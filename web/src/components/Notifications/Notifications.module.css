@@ -177,7 +177,7 @@
   border: 1px solid var(--bond-border);
   border-radius: 12px;
   background:
-    radial-gradient(circle at 50% 0%, rgba(94, 106, 210, 0.1), transparent 55%),
+    radial-gradient(circle at 50% 0%, rgba(var(--bond-primary-rgb), 0.1), transparent 55%),
     var(--bond-surface-muted);
 }
 

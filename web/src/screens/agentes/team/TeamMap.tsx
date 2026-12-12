@@ -8,7 +8,7 @@
  *
  * Choreography (GSAP + MotionPathPlugin):
  * - Draws curved connecting paths and reveals nodes on mount.
- * - Sends luminous pulses (#50e3c2 cyan, #5e6ad2 lavender, #f5a623 amber) along edges.
+ * - Sends luminous pulses (#50e3c2 cyan, #78dba8 lavender, #f5a623 amber) along edges.
  * - Radiates a radar halo around active/working agents.
  * - Respects `prefers-reduced-motion` via `gsap.matchMedia()` and provides an
  *   accessible Pausar/Reanudar button for the continuous loop (> 5 s).
@@ -408,7 +408,7 @@ export function TeamMap({
               y2={CY}
             >
               <stop offset="0%" stopColor="#50e3c2" stopOpacity="0.65" />
-              <stop offset="50%" stopColor="#5e6ad2" stopOpacity="0.85" />
+              <stop offset="50%" stopColor="#78dba8" stopOpacity="0.85" />
               <stop offset="100%" stopColor="#50e3c2" stopOpacity="0.65" />
             </linearGradient>
             <linearGradient
@@ -421,7 +421,7 @@ export function TeamMap({
             >
               <stop offset="0%" stopColor="#f5a623" stopOpacity="0.85" />
               <stop offset="50%" stopColor="#ffc466" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#5e6ad2" stopOpacity="0.6" />
+              <stop offset="100%" stopColor="#78dba8" stopOpacity="0.6" />
             </linearGradient>
             <radialGradient
               id={centerAuraId}
@@ -430,9 +430,9 @@ export function TeamMap({
               cy={CY}
               r="96"
             >
-              <stop offset="0%" stopColor="#5e6ad2" stopOpacity="0.22" />
+              <stop offset="0%" stopColor="#78dba8" stopOpacity="0.22" />
               <stop offset="55%" stopColor="#50e3c2" stopOpacity="0.07" />
-              <stop offset="100%" stopColor="#5e6ad2" stopOpacity="0" />
+              <stop offset="100%" stopColor="#78dba8" stopOpacity="0" />
             </radialGradient>
           </defs>
 

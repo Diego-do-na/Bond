@@ -54,10 +54,8 @@ describe("HomeScreen", () => {
   it("shows the greeting, the question box and four suggested chips", async () => {
     setup();
     expect(screen.getByRole("heading", { name: "Inicio" })).toBeInTheDocument();
-    expect(screen.getByText("Hola")).toBeInTheDocument();
     const chips = screen.getByRole("group", { name: "Preguntas sugeridas" });
     expect(within(chips).getAllByRole("button")).toHaveLength(4);
-    await screen.findByRole("heading", { name: "Bond notó" });
   });
 
   it("Shift+Enter keeps writing; Enter asks and paints the answer in blocks", async () => {
@@ -185,7 +183,6 @@ describe("HomeScreen", () => {
   it("first time: offers files or sample data and narrates the analysis", async () => {
     setup({ moneySources: async () => ({ items: [], watch_dir: "./bandeja", watching: false }) });
     const sample = await screen.findByRole("button", { name: "Probar con datos de ejemplo" });
-    expect(screen.queryByRole("heading", { name: "Bond notó" })).not.toBeInTheDocument();
 
     fireEvent.click(sample);
     await screen.findByRole("list", { name: "Lo que van haciendo los agentes" });
@@ -194,7 +191,7 @@ describe("HomeScreen", () => {
 
   it("asks from the global bond:ask event (⌘K)", async () => {
     setup();
-    await screen.findByRole("heading", { name: "Bond notó" });
+    await screen.findByRole("heading", { name: "Fijados en Inicio" });
     act(() => {
       window.dispatchEvent(new CustomEvent(ASK_EVENT, { detail: { question: "¿Qué fugas tengo abiertas?" } }));
     });
