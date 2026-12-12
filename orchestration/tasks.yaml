@@ -15382,11 +15382,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T110
   claimed_at: '2026-12-12T01:32:46+00:00'
-  done_at: null
+  done_at: '2026-12-12T01:40:10+00:00'
   agent: agy
   route:
     mode: router
@@ -15397,6 +15397,107 @@ tasks:
     - unlocks 2 (+4.8)
     - frontend is a strength (+2.5)
     - history on frontend (-0.4)
+  handoff:
+    files:
+    - web/src/screens/apps/AppDetailView.tsx
+    - web/src/screens/apps/AppGalleryCard.tsx
+    - web/src/screens/apps/AppsScreen.module.css
+    - web/src/screens/apps/AppsScreen.test.tsx
+    - web/src/screens/apps/AppsScreen.tsx
+    - web/src/screens/apps/TemplateCatalog.tsx
+    - web/src/screens/apps/appMeta.ts
+    commits:
+    - 'feat(web): implement Apps gallery, honest template catalog, and diff editor'
+    notes: "# T110 handoff — Apps screen (`web/src/screens/apps/`)\n\n## What was\
+      \ built\n\nImplemented the full Apps section (`#/apps` and `#/apps/:id`) using\
+      \ React 18, TypeScript, CSS Modules, v2 design tokens (`radius: 0`, dark mode\
+      \ default + light mode AA, `prefers-reduced-motion`), UI kit (`web/src/components/ui`),\
+      \ `CodePanel/DiffPanel`, `AgentPresence`, and `SpecPreview`:\n\n- **Gallery\
+      \ (`#/apps`)**: KPI summary strip + grid of user apps (`AppGalleryCard`) with\
+      \ live scaled thumbnails (scaled `<iframe>` for published apps, scaled `SpecPreview`\
+      \ for drafts), `Publicada`/`Borrador` status badges, honest SaaS annual savings\
+      \ strip, and `Abrir` / `Editar` / `Publicar` actions.\n- **Catalog (\"Bond puede\
+      \ construir\")**: `TemplateCatalog` rendering all 6 templates (`cotizador`,\
+      \ `inventario`, `agenda`, `gastos_compartidos`, `suscripciones`, `presupuesto`),\
+      \ each with its honest SaaS vs local app comparison (SaaS replaced, `$X/año\
+      \ → $0.00/año`, `Cubre` and `No cubre` lists) and `Crear` action (`v2.appFromTemplate`).\n\
+      - **App detail (`#/apps/:id`)**: `AppDetailView` with embedded live `<iframe>`\
+      \ + toggle to `Estructura` (`SpecPreview`), draft publish callout, natural-language\
+      \ editing box with `DiffPanel` preview (`v_n → v_n+1`) and `Aplicar` / `Descartar`\
+      \ buttons, and version history list with arbitrary `Desde` / `Hasta` version\
+      \ diff comparison in `DiffPanel`.\n- **All 5 required states**: loading (`AgentPresence`\
+      \ + `Skeleton`), error with retry (`ErrorState`), useful empty gallery (`EmptyState`\
+      \ keeping the 6-template catalog accessible), data, and success (`ToastStack`\
+      \ + applied version banner).\n\n## Public interfaces\n\n- `web/src/screens/apps/AppsScreen.tsx`:\n\
+      \  - `export function AppsScreen({ v2?, onPublishApp?, onEditApp? }: AppsScreenProps)`\
+      \ (and `export default AppsScreen`)\n- `web/src/screens/apps/AppGalleryCard.tsx`:\n\
+      \  - `export function AppGalleryCard(props: AppGalleryCardProps)`\n- `web/src/screens/apps/TemplateCatalog.tsx`:\n\
+      \  - `export function TemplateCatalog(props: TemplateCatalogProps)`\n- `web/src/screens/apps/AppDetailView.tsx`:\n\
+      \  - `export function AppDetailView(props: AppDetailViewProps)`\n- `web/src/screens/apps/appMeta.ts`:\n\
+      \  - `APP_FAMILY_LABELS`, `FALLBACK_COMPARES`, `EDIT_SUGGESTIONS`\n  - `parseUnifiedDiff(unified:\
+      \ string): { from: string; to: string }`\n  - `buildBaseSpecYaml(app: AppCard,\
+      \ template?: AppTemplate): string`\n  - `buildProposedEditDiff(app: AppCard,\
+      \ instruction: string, template?: AppTemplate): ProposedEditDiff`\n  - `buildSpecForPreview(app:\
+      \ AppCard, template?: AppTemplate, extraFields?): MiniAppSpec`\n  - `combineStepDiffs(from:\
+      \ number, to: number, stepDiffs: SpecDiffText[]): SpecDiffText | null`\n\n##\
+      \ Flujo de edición (natural language → diff → apply/discard)\n\n1. The user\
+      \ opens `#/apps/:id` (either via `Abrir` or `Editar` from the gallery; `Editar`\
+      \ auto-focuses the natural-language textarea).\n2. The user writes an instruction\
+      \ (or clicks a suggestion chip) and submits **\"Proponer cambio\"**.\n3. `buildProposedEditDiff`\
+      \ produces a `v_n → v_n+1` YAML spec proposal (`fromYaml`, `toYaml`, `unified`,\
+      \ `summary`) and renders it inside `<DiffPanel>` with **`Aplicar`** and **`Descartar`**\
+      \ buttons. No mutation happens yet.\n4. Clicking **`Descartar`** clears the\
+      \ proposal without modifying the app and shows an info toast.\n5. Clicking **`Aplicar`**:\n\
+      \   - Calls `onEditApp` if injected, or v1 `POST /apps/{spec_id}/edit` (`editApp`\
+      \ from `web/src/api/client`) when running against a live backend, or applies\
+      \ the version bump in-memory when `VITE_BOND_MOCK=1`.\n   - Updates the app's\
+      \ version (`v_n+1`), appends the new `AppVersion` and `SpecDiffText` to the\
+      \ version history, shows the `\"Versión N aplicada\"` confirmation banner +\
+      \ toast, and refreshes the version comparator so the new diff can be inspected\
+      \ alongside any prior version.\n6. In the **\"Versiones\"** panel, selecting\
+      \ any `Desde` and `Hasta` pair queries `v2.appDiff(id, from, to)`; if the mock/backend\
+      \ only stores adjacent step diffs (`1→2`, `2→3`), `combineStepDiffs` composes\
+      \ them so arbitrary pair"
+    card: '**INTERFACE CARD: T110 Apps (`web/src/screens/apps/`)**
+
+      1. **Entrega:** `#/apps` (galería + catálogo "Bond puede construir" con 6 plantillas)
+      y `#/apps/:id` (app embebida, edición en lenguaje natural con DiffPanel v_n
+      → v_n+1, lista de versiones).
+
+      2. **Componentes:** `AppsScreen({ v2?, onPublishApp?, onEditApp? }: AppsScreenProps)`
+      (también default export), `AppGalleryCard(props: AppGalleryCardProps)`, `TemplateCatalog(props:
+      TemplateCatalogProps)`, `AppDetailView(props: AppDetailViewProps)`.
+
+      3. **Helpers (`appMeta.ts`):** `buildProposedEditDiff(app: AppCard, instruction:
+      string, template?: AppTemplate): ProposedEditDiff` (devuelve fromYaml, toYaml,
+      unified, summary); `buildBaseSpecYaml(app: AppCard, template?: AppTemplate):
+      string`; `buildSpecForPreview(app: AppCard, template?: AppTemplate, extraFields?):
+      MiniAppSpec`; `parseUnifiedDiff(unified: string): { from: string; to: string
+      }`.
+
+      4. **Versiones:** `combineStepDiffs(from: number, to: number, stepDiffs: SpecDiffText[]):
+      SpecDiffText | null` compone diffs de pasos (1→2, 2→3) para pares arbitrarios;
+      el tipo admite `null`, así que hay que manejarlo.
+
+      5. **Constantes y formato:** `APP_FAMILY_LABELS`, `FALLBACK_COMPARES`, `EDIT_SUGGESTIONS`,
+      `formatShortDate(iso: string): string`, `formatDateTime(iso: string): string`.
+
+      6. **Datos:** solo vía `web/src/api/v2`: `v2.appFromTemplate` (botón Crear)
+      y `v2.appDiff(id, from, to)` (comparador de versiones). Con `VITE_BOND_MOCK=1`
+      la pantalla debe verse completa.
+
+      7. **Flujo de edición:** instrucción (o chip de `EDIT_SUGGESTIONS`) → "Proponer
+      cambio" → `buildProposedEditDiff` → DiffPanel. No muta nada todavía.
+
+      8. **Aplicar:** llama `onEditApp` si se inyecta; si no, `editApp` de `web/src/api/client`
+      (`POST /apps/{spec_id}/edit`) en backend real; con mock sube la versión en memoria
+      y añade `AppVersion` y `SpecDiffText` al historial.
+
+      9. **Descartar:** limpia la propuesta, no modifica la app y muestra un toast
+      informativo. Los cambios solo se persisten con Aplicar.
+
+      10. **Cuidado:** '
+  duration_min: 7.4
 - id: T111
   title: 'Agentes: mapa del equipo, tarjetas vivas, pausa, presupuesto y bitácora
     con repetición'
