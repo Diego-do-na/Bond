@@ -78,3 +78,26 @@ Ana Torres
 ```
 
 `missing_fields`: `[]`. Sin `user_name`, la firma queda como `[TU NOMBRE]` y `missing_fields` incluye `user_name`.
+
+## Reclamos formales (UNE y PROFECO)
+
+> **Advertencia legal:** los escritos generados por Bond son borradores informativos de uso local para facilitar tu gestión. **No constituyen asesoría legal** ni sustituyen la orientación de un abogado ni de la autoridad competente. Bond **jamás** envía reclamos formales por ti.
+
+`bond.actions.formal_claim` genera borradores formales en español de México para dos instancias cuando se detecta un cargo duplicado (`duplicate_charge`) o una comisión bancaria no reconocida/evitable (`avoidable_fee`):
+
+1. **UNE (Unidad Especializada de Atención a Usuarios)** de tu institución bancaria, con referencia a la CONDUSEF.
+2. **PROFECO** (Procuraduría Federal del Consumidor / Concilianet).
+
+### Funciones principales
+
+- `render_une_claim(merchant, charges, account_last4, reference=None, *, user_name=None, bank_name=None, leak_kind=LeakKind.duplicate_charge, issue_date=None)`
+- `render_profeco_claim(merchant, charges, account_last4, reference=None, *, user_name=None, leak_kind=LeakKind.duplicate_charge, issue_date=None)`
+- `build_formal_claim(leak, user=None, *, transactions=None, reference=None, bank_name=None, issue_date=None, write_file=True, outbox_dir=None)`
+- `explain_formal_claim(leak)`
+
+### Salida local y garantías de solo `dry`
+
+- Cada borrador se guarda únicamente como archivo Markdown local en `outbox/formal/{comercio}_{leak_id}.md` con ambos escritos (UNE y PROFECO), los datos del cargo y los pasos para presentarlo manualmente.
+- El payload nunca incluye destinatario de correo (`to`), marca `dry_only: true` y `sendable: false`, y no existe ruta de envío en el ejecutor (`executor` rechaza cualquier intento de envío).
+- Al igual que las plantillas de correo, si faltan datos del perfil se conservan los marcadores `[TU NOMBRE]`, `[ÚLTIMOS 4 DÍGITOS]` y `[NOMBRE DE TU BANCO]`. Nunca se recortan números de tarjeta completos.
+
