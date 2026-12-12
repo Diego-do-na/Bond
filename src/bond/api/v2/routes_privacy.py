@@ -46,7 +46,7 @@ _TOKEN_GROUPS = {
 # Synthetic lines shown as before/after examples; no real data.
 _SAMPLE_LINES = (
     "SPEI A CLABE 012180001234567897 PAGO RENTA",
-    "COMPRA TARJETA 4111 1111 1111 1111 TIENDA",
+    "COMPRA TARJETA 4111 1111 1111 1111 TIENDA",  # check-secrets: allow (public test card)
     "CARGO CORREO maria.demo@example.com TEL 5512345678",
 )
 _PROCESSED_DIRS = ("procesados", "procesadas", "processed")

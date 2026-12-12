@@ -13,12 +13,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SECRET_PATTERNS = (
-    ("Anthropic API key", re.compile("sk-ant" + "-")),
+    # A key needs a token after the prefix; the bare prefix in docs describing the rule is not a key.
+    ("Anthropic API key", re.compile("sk-ant" + r"-[A-Za-z0-9_\-]{10,}")),
     ("API token", re.compile(r"re_[A-Za-z0-9]{20,}")),
     ("AWS access key", re.compile(r"AKIA[0-9A-Z]{16}")),
     ("password assignment", re.compile(r"""password\s*=\s*["'][^"']{6,}""", re.IGNORECASE)),
 )
 FINANCIAL_PATTERN = re.compile(r"(?<!\d)(?:\d[ -]?){15}\d(?!\d)|(?<!\d)\d{18}(?!\d)")
+# Fictitious values planted in the synthetic corpus (listed in data/synthetic/expected.json
+# under pii_values); docs and generators quote them on purpose.
+SYNTHETIC_FINANCIAL_VALUES = frozenset({"012180001234567897", "4152313412345678"})
+# Marks a line whose financial-looking number is a documented fake example. It never
+# silences credential patterns.
+ALLOW_MARKER = "check-secrets: allow"
 IGNORED_DIRS = {".git", ".venv", "__pycache__", "dist", "node_modules"}
 
 
@@ -90,9 +97,11 @@ def scan_paths(paths: Iterable[str | Path], root: Path = ROOT) -> list[Finding]:
             for label, pattern in SECRET_PATTERNS:
                 if pattern.search(line):
                     findings.append(Finding(relative, line_number, label))
-            if not financial_exempt:
+            if not financial_exempt and ALLOW_MARKER not in line:
                 for match in FINANCIAL_PATTERN.finditer(line):
                     digits = "".join(character for character in match.group() if character.isdigit())
+                    if digits in SYNTHETIC_FINANCIAL_VALUES or len(set(digits)) == 1:
+                        continue
                     if len(digits) == 18:
                         findings.append(Finding(relative, line_number, "18-digit financial identifier"))
                     elif _has_luhn_checksum(digits):
