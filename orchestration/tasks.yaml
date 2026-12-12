@@ -16277,11 +16277,21 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-agy
+  branch: task/T115
+  claimed_at: '2026-12-12T02:06:39+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 3.037
+    tier: standard
+    kind: frontend
+    reasons:
+    - unlocks 1 (+3.0)
+    - frontend is a strength (+2.5)
+    - history on frontend (-0.2)
 - id: T116
   title: 'Modo presentación: la demo con ritmo de video en un clic'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
