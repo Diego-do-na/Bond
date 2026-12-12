@@ -12329,11 +12329,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T090
   claimed_at: '2026-12-12T00:27:00+00:00'
-  done_at: null
+  done_at: '2026-12-12T00:31:06+00:00'
   agent: claude
   route:
     mode: router
@@ -12345,6 +12345,137 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (-0.4)
+  handoff:
+    files:
+    - src/bond/api/v2/routes_money.py
+    - src/bond/product/money.py
+    - tests/test_money_api.py
+    commits:
+    - 'feat(money): implement /v2/money summary, trend, upcoming, forecast, anomalies,
+      habits and sources'
+    notes: '# T090 handoff: Dinero v2
+
+
+      UNVERIFIED: no `.venv` and python/pytest need approval, so `tests/test_money_api.py`
+      was NOT run. Run `make install && .venv/bin/pytest tests/test_money_api.py -q`
+      first.
+
+
+      ## Built
+
+      - `src/bond/product/money.py`: `summary(period)`, `trend(period)`, `upcoming(days=30)`,
+      `forecast(metric="expenses", category=None)`, `anomalies(period)`, `habits()`,
+      `sources()`. Each returns a dict for the matching schema plus `tx_refs`. `workspace.NoData`
+      is raised when empty (habits/sources return empty lists instead).
+
+      - `src/bond/api/v2/routes_money.py`: the 7 routes. Responses use subclasses
+      of the frozen schemas, defined in the route file, to add `tx_refs` (all), `forecast`
+      (trend), `lowest` (forecast), `explain` (anomalies/habits/sources). Router docstring
+      has the examples.
+
+      - `tests/test_money_api.py`: totals compared with an independent `csv` sum for
+      month/quarter/year.
+
+
+      ## Decisions
+
+      - expenses = sum of amount > 0; income = -sum of amount < 0; balance = income
+      - expenses. `by_category` covers expenses only (adds up to `expenses`); `delta_pct`
+      is None if the previous period has 0.
+
+      - Starting balance is always 0.00 (statements keep no balance); `explain.detail`
+      says it.
+
+      - `forecast?metric=balance`: 30 daily points, `period` = ISO date, `forecast`
+      = balance, plus `lowest`. `expenses|income`: monthly actuals + 3 Holt months
+      (needs >= 3 months).
+
+      - `trend`: last 6 months up to the period end (capped at the latest data month);
+      forecast is for expenses, next month, in the extra `forecast` field.
+
+      - `upcoming` default `days=30` (contract); the task text says 45, so call `?days=45`.
+      Expected income appears with negative amounts and category Ingresos. Leaks come
+      from `workspace.leaks()`, not `detect_with_v2`.
+
+      - Anomalies use all history and keep those inside the period; `z` infinite is
+      capped at 99.
+
+      - `tx_refs` are ids, also in `trace[].input.tx_refs`. No descriptions in explain.
+
+
+      ## Missing / needs other scopes
+
+      - `Run` has no filename, bank or origin: `filename` = distinct `Transaction.source`
+      of the run, `bank` = null, `origin` from the run id prefix (`demo`, `watch`,
+      else upload). A follow-up needs a `runs` column or table.
+
+      - `watching` only checks `BOND_WATCH_DIR` exists as a directory (no watcher
+      module found).
+
+      - `tests/test_api_v2_contract.py` stays valid (accepts any non-501 status).
+
+
+      ## Lessons
+
+      - Schemas in `api/v2/schemas.py` are `extra="forbid"` and frozen: extend by
+      subclassing in the route file (as `CategoryPatchBody`).
+
+      - `Transaction.make_id` has no occurrence index but descriptions of the Telcel
+      duplicate differ by REF, so no id collision in storage.
+
+      - `Run` stores no file name/bank/origin; use `Transaction.source` for the file
+      name.
+
+      - Python/pytest/make need approval in agent shells and there is no `.venv` in
+      worktrees.'
+    card: '- **Provides:** `/v2/money` summary, trend, upcoming, forecast, anomalies,
+      habits, sources. Routes in `src/bond/api/v2/routes_money.py`, logic in `src/bond/product/money.py`.
+      Every response carries `explain` and `tx_refs`.
+
+      - **Product fns:** `summary(period: Period)->dict`, `trend(period: Period)->dict`,
+      `upcoming(days: int=30)->dict`, `forecast(metric: str=''expenses'', category:
+      str|None=None)->dict`, `anomalies(period: Period)->dict`, `habits()->dict`,
+      `sources()->dict`.
+
+      - **Route fns:** `money_summary(period: PeriodKind|None=None, ref: str|None=None)`,
+      `money_trend(period, ref)` (same types), `money_upcoming(days: int=Query(30,
+      ge=1, le=120))`, `money_forecast(metric: Literal[''expenses'',''income'',''balance'']=''expenses'',
+      category: Category|None=None)`, `money_anomalies(period, ref)`, `money_habits()`,
+      `money_sources()`.
+
+      - **Response models:** `MoneySummaryOut`, `MoneyTrendOut`, `MoneyUpcomingOut`,
+      `MoneyForecastOut`, `AnomalyListOut`, `HabitListOut`, `SourceListOut`. Defined
+      as subclasses in `routes_money.py`.
+
+      - **Schemas:** `api/v2/schemas.py` is frozen (`extra="forbid"`). Extend by subclassing
+      in the route file; do not edit it.
+
+      - **Defaults and calls:** period defaults to the latest month. Upcoming defaults
+      to 30 days, but the task asks for 45, so call `?days=45`.
+
+      - **Forecast:** `metric=balance` gives 30 daily points plus `lowest`. `expenses|income`
+      gives monthly actuals plus 3 Holt months (needs at least 3 months). Starting
+      balance is always 0.00, and `explain` says so.
+
+      - **Trend:** last 6 months up to the period end, capped at the latest data month.
+      Next-month expense forecast is in the `forecast` field; absent when there are
+      too few months.
+
+      - **Money math:** expenses = sum of amount > 0; income = −sum of amount < 0;
+      balance = income − expenses. `by_category` covers expenses only. `delta_pct`
+      is None when the prior period is 0.
+
+      - **Empty data:** `workspace.NoData` is raised for the period-based routes;
+      habits and sources return empty lists.
+
+      - **Cautions:** Run h'
+  tokens:
+    input: 50
+    output: 30588
+    cache_read: 1864552
+    cache_write: 92737
+    sessions: 1
+  duration_min: 4.1
 - id: T091
   title: 'Los agentes explican todo: narración humana en 3 niveles para cada decisión'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
@@ -13450,58 +13581,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T04:35:30+00:00'
-- id: M005
-  text: '`Transaction.merchant/category`, `Action.executed_at/result` and `View.columns`
-    are nullable but have no default: always pass them, even as `None`.'
-  paths:
-  - src/bond/core/models.py
-  - src/bond/core/schemas.py
-  - docs/contratos.md
-  - docs/schemas/
-  - tests/test_core_models.py
-  kinds:
-  - backend
-  source: T004
-  at: '2026-12-11T04:36:17+00:00'
-- id: M006
-  text: '`description_norm` passed to `Transaction.make_id` must be normalized the
-    same way everywhere; identical date/amount/description/source gives the same id.'
-  paths:
-  - src/bond/core/models.py
-  - src/bond/core/schemas.py
-  - docs/contratos.md
-  - docs/schemas/
-  - tests/test_core_models.py
-  kinds:
-  - backend
-  source: T004
-  at: '2026-12-11T04:36:17+00:00'
-- id: M007
-  text: Decimals inside free dicts (`details`, `payload`, `data`, `seed`) come back
-    as strings after a JSON round trip.
-  paths:
-  - src/bond/core/models.py
-  - src/bond/core/schemas.py
-  - docs/contratos.md
-  - docs/schemas/
-  - tests/test_core_models.py
-  kinds:
-  - backend
-  source: T004
-  at: '2026-12-11T04:36:17+00:00'
-- id: M008
-  text: '`bond.core.models.Field` collides with `pydantic.Field`; import pydantic''s
-    as `PydanticField` when both are needed.'
-  paths:
-  - src/bond/core/models.py
-  - src/bond/core/schemas.py
-  - docs/contratos.md
-  - docs/schemas/
-  - tests/test_core_models.py
-  kinds:
-  - backend
-  source: T004
-  at: '2026-12-11T04:36:17+00:00'
 - id: M009
   text: '`make install` needs approval in agent sessions; if the venv is missing,
     `python3 -m pytest` works when the deps are importable from the system python.'
@@ -15810,3 +15889,47 @@ memory:
   - backend
   source: T081
   at: '2026-12-12T00:26:54+00:00'
+- id: M204
+  text: 'Schemas in `api/v2/schemas.py` are `extra="forbid"` and frozen: extend by
+    subclassing in the route file (as `CategoryPatchBody`).'
+  paths:
+  - src/bond/product/money.py
+  - src/bond/api/v2/routes_money.py
+  - tests/test_money_api.py
+  kinds:
+  - backend
+  source: T090
+  at: '2026-12-12T00:31:06+00:00'
+- id: M205
+  text: '`Transaction.make_id` has no occurrence index but descriptions of the Telcel
+    duplicate differ by REF, so no id collision in storage.'
+  paths:
+  - src/bond/product/money.py
+  - src/bond/api/v2/routes_money.py
+  - tests/test_money_api.py
+  kinds:
+  - backend
+  source: T090
+  at: '2026-12-12T00:31:06+00:00'
+- id: M206
+  text: '`Run` stores no file name/bank/origin; use `Transaction.source` for the file
+    name.'
+  paths:
+  - src/bond/product/money.py
+  - src/bond/api/v2/routes_money.py
+  - tests/test_money_api.py
+  kinds:
+  - backend
+  source: T090
+  at: '2026-12-12T00:31:06+00:00'
+- id: M207
+  text: Python/pytest/make need approval in agent shells and there is no `.venv` in
+    worktrees.
+  paths:
+  - src/bond/product/money.py
+  - src/bond/api/v2/routes_money.py
+  - tests/test_money_api.py
+  kinds:
+  - backend
+  source: T090
+  at: '2026-12-12T00:31:06+00:00'
