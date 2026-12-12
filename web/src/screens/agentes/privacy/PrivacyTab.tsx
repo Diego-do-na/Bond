@@ -2,12 +2,14 @@
  * PrivacyTab — Permissions & Privacy screen under Agentes:
  * - Read-only agent × permission matrix (5 permissions)
  * - Outbound monitor with large "Datos personales que salieron de tu compu: 0" counter & sends table
- * - 3-line before/after redaction sample in DiffPanel
+ * - 3-line before/after redaction sample with a GSAP sweep (RedactionPreview)
  * - Airplane mode Toggle
  * - "Borrar todo" with written BORRAR confirmation and deletion receipt
  * - Client-side Markdown privacy report export (.md)
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import {
   api,
   type AgentInfo,
@@ -17,15 +19,12 @@ import {
   type PrivacySummary,
 } from "../../../api/v2";
 import { AgentPresence } from "../../../components/AgentPresence";
-import { DiffPanel } from "../../../components/CodePanel";
 import {
   Badge,
   Button,
-  Card,
   EmptyState,
   ErrorState,
   Input,
-  KPI,
   Skeleton,
   Table,
   Toast,
@@ -48,6 +47,7 @@ import {
   type PermissionAccess,
   type PermissionMatrixRow,
 } from "./privacyHelpers";
+import { canAnimate, RedactionPreview } from "./RedactionPreview";
 import styles from "./PrivacyTab.module.css";
 
 export interface PrivacyTabProps {
@@ -112,6 +112,46 @@ function renderPermissionCell(access: PermissionAccess) {
   );
 }
 
+interface PanelProps {
+  title: string;
+  subtitle: string;
+  action?: ReactNode;
+  tone?: "danger";
+  children: ReactNode;
+}
+
+function Panel({ title, subtitle, action, tone, children }: PanelProps) {
+  const titleId = useId();
+  return (
+    <section
+      className={`${styles.panel} ${tone === "danger" ? styles.panelDanger : ""}`}
+      aria-labelledby={titleId}
+      data-reveal
+    >
+      <header className={styles.panelHeader}>
+        <div className={styles.panelHeading}>
+          <h2 id={titleId} className={styles.panelTitle}>
+            {title}
+          </h2>
+          <p className={styles.panelSubtitle}>{subtitle}</p>
+        </div>
+        {action}
+      </header>
+      {children}
+    </section>
+  );
+}
+
+function Stat({ label, value, hint }: { label: string; value: string; hint: string }) {
+  return (
+    <div className={styles.stat}>
+      <dt className={styles.statLabel}>{label}</dt>
+      <dd className={styles.statValue}>{value}</dd>
+      <dd className={styles.statHint}>{hint}</dd>
+    </div>
+  );
+}
+
 export function PrivacyTab({
   client = api,
   onDownloadReport = downloadMarkdownFile,
@@ -162,14 +202,39 @@ export function PrivacyTab({
     [agents, summary]
   );
 
-  const sampleLines = useMemo(() => {
-    const items = summary?.sample.slice(0, 3) ?? [];
-    return {
-      count: items.length,
-      before: items.map((s) => s.before).join("\n"),
-      after: items.map((s) => s.after).join("\n"),
-    };
-  }, [summary]);
+  const sampleLines = useMemo(() => summary?.sample.slice(0, 3) ?? [], [summary]);
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  const ready = summary !== null && !error;
+
+  // One-time entrance choreography once data is on screen.
+  useGSAP(
+    () => {
+      if (!ready || !canAnimate()) return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from("[data-reveal]", {
+          opacity: 0,
+          y: 16,
+          duration: 0.5,
+          ease: "power3.out",
+          stagger: 0.07,
+          clearProps: "opacity,transform",
+        });
+        gsap.from("[data-counter]", {
+          opacity: 0,
+          scale: 0.8,
+          transformOrigin: "left bottom",
+          duration: 0.7,
+          delay: 0.1,
+          ease: "power4.out",
+          clearProps: "opacity,transform",
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: rootRef, dependencies: [ready] }
+  );
 
   const handleToggleAirplane = async (next: boolean) => {
     setTogglingAirplane(true);
@@ -354,8 +419,8 @@ export function PrivacyTab({
           detail="Verificando permisos, tachado y monitor de salida…"
         />
         <div className={styles.loadingGrid}>
-          <Skeleton variant="block" height={140} />
-          <Skeleton variant="block" height={140} />
+          <Skeleton variant="block" height={340} />
+          <Skeleton variant="block" height={340} />
         </div>
         <Skeleton variant="row" lines={5} />
       </div>
@@ -382,7 +447,7 @@ export function PrivacyTab({
     outbound.length === 0;
 
   return (
-    <div className={styles.root} data-tab="permisos" data-state="ready">
+    <div ref={rootRef} className={styles.root} data-tab="permisos" data-state="ready">
       {/* Top status bar & export action */}
       <div className={styles.topBar}>
         <div className={styles.statusPills}>
@@ -432,43 +497,30 @@ export function PrivacyTab({
 
       {/* Hero: PII counter + Airplane toggle */}
       <div className={styles.heroGrid}>
-        <Card
-          surface="glass"
-          tone="savings"
-          title="Monitor de privacidad"
-          subtitle="Todo texto libre pasa por el tachado local antes de cualquier envío."
-        >
-          <div className={styles.counterWrap}>
-            <span className={styles.counterLabel}>
-              Datos personales que salieron de tu compu: 0
-            </span>
-            <div className={styles.counterRow}>
-              <span className={styles.counterBig} aria-hidden="true">
-                0
-              </span>
-              <span className={styles.counterNote}>
-                Nombres, CLABEs, tarjetas, correos, teléfonos y RFCs se tachan antes de salir.
-              </span>
-            </div>
-            <div className={styles.redactedStrip} aria-label="Desglose de datos tachados">
-              {(Object.keys(REDACTION_LABELS) as Array<keyof PrivacySummary["redacted"]>).map(
-                (key) => (
-                  <span key={key} className={styles.redactedItem}>
-                    <span>{REDACTION_LABELS[key]}</span>
-                    <strong>{formatInt(summary.redacted[key])}</strong>
-                  </span>
-                )
-              )}
-            </div>
-          </div>
-        </Card>
+        <section className={styles.hero} aria-labelledby="privacy-counter" data-reveal>
+          <span className={styles.counterBig} aria-hidden="true" data-counter>
+            0
+          </span>
+          <h2 id="privacy-counter" className={styles.counterLabel}>
+            Datos personales que salieron de tu compu: 0
+          </h2>
+          <p className={styles.counterNote}>
+            Todo texto libre pasa por el tachado local antes de cualquier envío. Nombres,
+            CLABEs, tarjetas, correos, teléfonos y RFCs se tachan antes de salir.
+          </p>
+          <ul className={styles.redactedStrip} aria-label="Desglose de datos tachados">
+            {(Object.keys(REDACTION_LABELS) as Array<keyof PrivacySummary["redacted"]>).map(
+              (key) => (
+                <li key={key} className={styles.redactedItem}>
+                  <span>{REDACTION_LABELS[key]}</span>
+                  <strong>{formatInt(summary.redacted[key])}</strong>
+                </li>
+              )
+            )}
+          </ul>
+        </section>
 
-        <Card
-          surface="glass"
-          tone={summary.airplane ? "attention" : "default"}
-          title="Control de red"
-          subtitle="Corta cualquier salida externa al instante."
-        >
+        <Panel title="Control de red" subtitle="Corta cualquier salida externa al instante.">
           <div className={styles.airplaneBox}>
             <Toggle
               label="Modo avión"
@@ -477,51 +529,46 @@ export function PrivacyTab({
               onChange={(checked) => void handleToggleAirplane(checked)}
               disabled={togglingAirplane}
             />
-            <div className={styles.localMeta}>
+            <dl className={styles.localMeta}>
               <div className={styles.localMetaRow}>
-                <span>Modo activo</span>
-                <span className={styles.mono}>{summary.mode}</span>
+                <dt>Modo activo</dt>
+                <dd className={styles.mono}>{summary.mode}</dd>
               </div>
               <div className={styles.localMetaRow}>
-                <span>Modelo local</span>
-                <span className={styles.mono}>
-                  {summary.local_model ?? "Sin configurar"} ·{" "}
+                <dt>Modelo local</dt>
+                <dd className={styles.mono}>
+                  <span translate="no">{summary.local_model ?? "Sin configurar"}</span> ·{" "}
                   {summary.local_model_available ? "disponible" : "no disponible"}
-                </span>
+                </dd>
               </div>
-            </div>
+            </dl>
           </div>
-        </Card>
+        </Panel>
       </div>
 
-      {/* Summary KPIs */}
-      <div className={styles.kpiGrid}>
-        <KPI
+      {/* Summary figures */}
+      <dl className={styles.statStrip} data-reveal>
+        <Stat
           label="Datos tachados"
           value={formatInt(summary.redacted_total)}
-          tone="savings"
           hint="En tu compu"
-          compact
         />
-        <KPI
+        <Stat
           label="Envíos tachados"
           value={formatInt(summary.outbound_count)}
           hint={summary.airplane ? "Nuevos bloqueados" : "Todos verificados"}
-          compact
         />
-        <KPI
+        <Stat
           label="Caracteres enviados"
           value={formatInt(summary.outbound_chars)}
           hint="Solo agregados y texto tachado"
-          compact
         />
-        <KPI
+        <Stat
           label="Último envío"
           value={summary.last_outbound_at ? formatDateTime(summary.last_outbound_at) : "Nunca"}
           hint={summary.airplane ? "Modo avión activo" : "Bitácora local"}
-          compact
         />
-      </div>
+      </dl>
 
       {/* Useful empty state when workspace has no data yet (or was just wiped) */}
       {isWorkspaceEmpty && (
@@ -542,31 +589,28 @@ export function PrivacyTab({
       )}
 
       {/* Read-only Agent × Permission matrix */}
-      <Card
-        surface="glass"
+      <Panel
         title="Matriz de permisos por agente"
         subtitle="Permisos fijos de solo lectura. Ningún agente envía nada sin tu confirmación."
-        headerAction={<Badge tone="neutral">Solo lectura</Badge>}
+        action={<Badge tone="neutral">Solo lectura</Badge>}
       >
         <Table
+          className={styles.flushTable}
           columns={matrixColumns}
           rows={matrixRows}
           rowKey={(row) => row.agentId}
           caption="Matriz de permisos de agentes de Bond"
           emptyMessage="No hay agentes registrados."
         />
-      </Card>
+      </Panel>
 
-      {/* Before / after redaction diff (3 lines in DiffPanel) */}
-      <Card
-        surface="glass"
+      {/* Before / after redaction preview (3 lines) */}
+      <Panel
         title="Antes y después del tachado"
-        subtitle="Muestra de 3 líneas de cómo Bond reemplaza datos sensibles antes de procesarlos."
-        headerAction={
-          <Badge tone="savings">{sampleLines.count} líneas de muestra</Badge>
-        }
+        subtitle="Muestra de cómo Bond reemplaza datos sensibles antes de procesarlos."
+        action={<Badge tone="savings">{sampleLines.length} líneas de muestra</Badge>}
       >
-        {sampleLines.count === 0 ? (
+        {sampleLines.length === 0 ? (
           <EmptyState
             compact
             title="Sin ejemplos de tachado todavía"
@@ -575,29 +619,25 @@ export function PrivacyTab({
         ) : (
           <>
             <p className={styles.diffNote}>
-              Por seguridad, el texto «antes» ya viene parcialmente enmascarado y nunca guarda el valor original completo.
+              Por seguridad, el texto «antes» ya viene parcialmente enmascarado y nunca
+              guarda el valor original completo.
             </p>
-            <DiffPanel
-              name="tachado-muestra.txt"
-              from={sampleLines.before}
-              to={sampleLines.after}
-              language="text"
-              mode="split"
-            />
+            <RedactionPreview lines={sampleLines} />
           </>
         )}
-      </Card>
+      </Panel>
 
       {/* Outbound monitor table */}
-      <Card
-        surface="glass"
+      <Panel
         title="Monitor de salida"
         subtitle="Registro de todo lo que salió hacia Claude o un cliente MCP local."
-        headerAction={
+        action={
           summary.airplane ? (
             <Badge tone="attention">Salida bloqueada (modo avión)</Badge>
           ) : (
-            <Badge tone="savings">100 % tachado</Badge>
+            <Badge tone="savings" dot>
+              100 % tachado
+            </Badge>
           )
         }
       >
@@ -609,6 +649,7 @@ export function PrivacyTab({
           />
         ) : (
           <Table
+            className={styles.flushTable}
             columns={outboundColumns}
             rows={outbound}
             rowKey={(row, idx) => `${row.ts}-${row.agent}-${idx}`}
@@ -616,11 +657,10 @@ export function PrivacyTab({
             maxHeight="360px"
           />
         )}
-      </Card>
+      </Panel>
 
       {/* Danger zone: Delete all with written confirmation and receipt */}
-      <Card
-        surface="solid"
+      <Panel
         tone="danger"
         title="Borrar todos tus datos locales"
         subtitle="Elimina movimientos, fugas, conversaciones, widgets y la bitácora de salida guardados en esta compu."
@@ -668,7 +708,9 @@ export function PrivacyTab({
               <div className={styles.confirmInputWrap}>
                 <Input
                   label="Escribe BORRAR para confirmar"
-                  placeholder="BORRAR"
+                  placeholder="BORRAR…"
+                  name="confirm-delete"
+                  spellCheck={false}
                   value={confirmWord}
                   onChange={(e) => {
                     setConfirmWord(e.target.value);
@@ -706,7 +748,7 @@ export function PrivacyTab({
             </div>
           )}
         </div>
-      </Card>
+      </Panel>
 
       {toast && (
         <ToastStack>
