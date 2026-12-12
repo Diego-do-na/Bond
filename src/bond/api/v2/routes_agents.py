@@ -1,22 +1,25 @@
 """Agents (docs/contratos-v2.md §3.8).
 
 - `GET    /v2/agents`                 -> `AgentList` (5 built-in + custom)
-- `POST   /v2/agents`                 -> `201 AgentInfo` (body `CustomAgentSpec`)
+- `POST   /v2/agents`                 -> `201 AgentInfo` (body `CustomAgentSpec` or `{"spec": CustomAgentSpec}`)
 - `GET    /v2/agents/activity`        -> `ActivityList` (`agent`, `run_id`, `limit`, `offset`; newest first)
 - `POST   /v2/agents/draft`           -> `AgentDraft` (body `AgentDraftRequest`)
 - `PATCH  /v2/agents/{id}`            -> `AgentInfo` (body `AgentPatch`)
-- `DELETE /v2/agents/{id}`            -> `204` (custom agents only)
+- `DELETE /v2/agents/{id}`            -> `204` (custom agents only; `409 builtin_agent`)
 - `POST   /v2/agents/{id}/backtest`   -> `BacktestResult` (body `BacktestRequest`, optional)
 
 Static paths (`activity`, `draft`) are declared before `{agent_id}` on purpose.
+Custom agents may only `notify` or `propose` with permissions ⊆ `[read, propose]`;
+anything else is `422 validation_error` (schema or `custom_agents.validate_spec`).
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Response
 from fastapi.responses import JSONResponse
+from pydantic import ConfigDict
 
 from bond.api.errors import error_body
-from bond.api.v2 import NOT_IMPLEMENTED, not_implemented
+from bond.api.v2 import NOT_IMPLEMENTED
 from bond.api.v2.schemas import (
     ActivityList,
     AgentDraft,
@@ -27,8 +30,9 @@ from bond.api.v2.schemas import (
     BacktestRequest,
     BacktestResult,
     CustomAgentSpec,
+    _Model,
 )
-from bond.product import agents_registry
+from bond.product import agents_registry, custom_agents
 
 router = APIRouter(prefix="/v2", tags=["v2"], responses=NOT_IMPLEMENTED)
 
@@ -36,14 +40,35 @@ router = APIRouter(prefix="/v2", tags=["v2"], responses=NOT_IMPLEMENTED)
 _ACTIVITY_TYPES = {"budget_exhausted": "budget", "paused": "finished"}
 
 
+class CreateAgentRequest(_Model):
+    """Wrapped form `{"spec": CustomAgentSpec}` accepted next to the bare spec."""
+
+    model_config = ConfigDict(extra="forbid")
+    spec: CustomAgentSpec
+
+
+def _not_found() -> JSONResponse:
+    return JSONResponse(status_code=404, content=error_body("not_found", "No encontré ese agente."))
+
+
+def _invalid(message: str) -> JSONResponse:
+    return JSONResponse(status_code=422, content=error_body("validation_error", message))
+
+
 @router.get("/agents", response_model=AgentList)
 def list_agents():
-    return AgentList.model_validate({"items": agents_registry.list_agents()})
+    items = agents_registry.list_agents() + custom_agents.list_infos()
+    return AgentList.model_validate({"items": items})
 
 
 @router.post("/agents", response_model=AgentInfo, status_code=201)
-def create_agent(body: CustomAgentSpec):
-    return not_implemented()
+def create_agent(body: CustomAgentSpec | CreateAgentRequest):
+    spec = body.spec if isinstance(body, CreateAgentRequest) else body
+    try:
+        agent_id = custom_agents.create(spec)
+    except custom_agents.SpecError as exc:
+        return _invalid(str(exc))
+    return AgentInfo.model_validate(custom_agents.agent_info(agent_id))
 
 
 @router.get("/agents/activity", response_model=ActivityList)
@@ -69,25 +94,53 @@ def agents_activity(
 
 @router.post("/agents/draft", response_model=AgentDraft)
 def draft_agent(body: AgentDraftRequest):
-    return not_implemented()
+    try:
+        result = custom_agents.draft(body.text)
+    except (custom_agents.DraftError, custom_agents.SpecError) as exc:
+        return _invalid(str(exc))
+    return AgentDraft.model_validate(
+        {
+            "spec": result["spec"],
+            "yaml": result["yaml"],
+            "explain": result["explain"],
+            "warnings": result["warnings"],
+        }
+    )
 
 
 @router.patch("/agents/{agent_id}", response_model=AgentInfo)
 def patch_agent(agent_id: str, body: AgentPatch):
-    if not agents_registry.is_known(agent_id):
-        return JSONResponse(status_code=404, content=error_body("not_found", "No encontré ese agente."))
+    custom = custom_agents.exists(agent_id)
+    if not custom and not agents_registry.is_known(agent_id):
+        return _not_found()
     if body.paused is not None:
         agents_registry.set_paused(agent_id, body.paused)
     if body.budget_tokens is not None:
         agents_registry.set_budget(agent_id, body.budget_tokens)
-    return AgentInfo.model_validate(agents_registry.agent_info(agent_id))
+    info = custom_agents.agent_info(agent_id) if custom else agents_registry.agent_info(agent_id)
+    return AgentInfo.model_validate(info)
 
 
 @router.delete("/agents/{agent_id}", status_code=204)
 def delete_agent(agent_id: str):
-    return not_implemented()
+    if agents_registry.is_known(agent_id):
+        return JSONResponse(
+            status_code=409, content=error_body("builtin_agent", "Los agentes de Bond no se pueden borrar.")
+        )
+    if not custom_agents.delete(agent_id):
+        return _not_found()
+    return Response(status_code=204)
 
 
 @router.post("/agents/{agent_id}/backtest", response_model=BacktestResult)
 def backtest_agent(agent_id: str, body: BacktestRequest | None = None):
-    return not_implemented()
+    spec = body.spec if body is not None else None
+    if spec is None:
+        spec = custom_agents.get_spec(agent_id) if custom_agents.exists(agent_id) else None
+        if spec is None:
+            return _not_found()
+    try:
+        result = custom_agents.backtest(spec)
+    except custom_agents.SpecError as exc:
+        return _invalid(str(exc))
+    return BacktestResult.model_validate(result)

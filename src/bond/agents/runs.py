@@ -9,6 +9,7 @@ event history and does not include the bus-only close sentinel.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
@@ -24,6 +25,8 @@ from bond.ingest.pipeline import load_files
 from bond.privacy.pipeline import redact_transactions
 
 __all__ = ["execute_run", "replay"]
+
+logger = logging.getLogger(__name__)
 
 
 async def execute_run(
@@ -95,13 +98,16 @@ async def execute_run(
         )
 
         stage = "coordinator"
-        return await run_coordinator(
+        result = await run_coordinator(
             run_id,
             privacy.transactions,
             user,
             bus=active_bus,
             store=active_store,
         )
+        if active_store is storage:
+            _run_custom_agents(run_id, len(result.report.leaks))
+        return result
     except Exception as exc:
         active_store.save_run(run_id, status="failed")
         await emit(
@@ -113,6 +119,20 @@ async def execute_run(
         raise
     finally:
         await active_bus.close(run_id)
+
+
+def _run_custom_agents(run_id: str, leaks_found: int) -> None:
+    """Fire ``on_upload`` (and ``on_leak`` if leaks were found) custom agents.
+
+    Custom agents only read the workspace and create proposals/notifications;
+    a failure here never fails the run.
+    """
+    try:
+        from bond.product import custom_agents
+
+        custom_agents.on_run_finished(run_id, leaks_found)
+    except Exception as exc:
+        logger.warning("Custom agents hook failed (%s)", type(exc).__name__)
 
 
 def replay(run_id: str, *, store: Any = storage) -> list[AgentEvent]:
