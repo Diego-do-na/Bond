@@ -13461,11 +13461,21 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: Angel Landin-claude
+  branch: task/T104
+  claimed_at: '2026-12-12T01:00:24+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 7.101
+    tier: standard
+    kind: frontend
+    reasons:
+    - unlocks 9 (+10.0)
+    - standard task for cost 4 agent (-0.5)
+    - history on frontend (-0.3)
 - id: T105
   title: 'Panel de código estilo VS Code: pestañas, números de línea, resaltado y
     diff'
