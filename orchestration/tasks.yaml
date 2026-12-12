@@ -17375,11 +17375,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: AaronHero03-agy
   branch: task/T121
   claimed_at: '2026-12-12T06:51:20+00:00'
-  done_at: null
+  done_at: '2026-12-12T06:57:40+00:00'
   agent: agy
   route:
     mode: router
@@ -17390,6 +17390,107 @@ tasks:
     - unlocks 1 (+3.0)
     - frontend is a strength (+2.5)
     - history on frontend (-0.2)
+  handoff:
+    files:
+    - web/src/screens/agentes/index.tsx
+    - web/src/screens/agentes/team/AgentCard.module.css
+    - web/src/screens/agentes/team/AgentCard.tsx
+    - web/src/screens/agentes/team/TeamMap.module.css
+    - web/src/screens/agentes/team/TeamMap.tsx
+    - web/src/screens/agentes/team/TeamTab.module.css
+    - web/src/screens/agentes/team/TeamTab.tsx
+    commits:
+    - 'feat(agentes): redesign team map and agent cards with Linear+Vercel tokens
+      and GSAP choreography'
+    notes: "# T121 handoff: Rediseño Linear+Vercel + GSAP: Agentes — Mapa de equipo\
+      \ en vivo (TeamTab)\n\n## Built\n- `web/src/screens/agentes/index.tsx`: Redesigned\
+      \ `AgentesScreen()` header with Linear+Vercel eyebrow pill (`04 · AGENTES BOND\
+      \ · OPERACIÓN LOCAL`), balanced display title (`clamp(28px, 3.2vw, 36px)`),\
+      \ spacious `24px` vertical rhythm, and `8px`-rounded accessible tab links preserving\
+      \ exact ARIA tab labels and keyboard navigation (`ArrowLeft`/`ArrowRight`/`Home`/`End`).\n\
+      - `web/src/screens/agentes/team/TeamMap.tsx` + `TeamMap.module.css`: Redesigned\
+      \ `TeamMap` as the protagonist live node network scene on a `16px`-rounded charcoal\
+      \ glass stage (`#0f1011`/`#141516`, `--bond-edge-highlight`, `--bond-shadow-lg`,\
+      \ `[data-theme=\"claro\"]` overrides).\n  - Preserves `<TeamMapBackground>`\
+      \ (`data-slot=\"team-map-background\"`) wrapping `<AgentField variant=\"backdrop\"\
+      \ />`, plus all test selectors (`data-testid=\"team-map\"`, `data-agent-node`,\
+      \ `data-ring`, `data-pulsing`, `data-edge`, `data-active`).\n  - Curved quadratic\
+      \ Bezier `<path>` edges from Coordinator to inner/outer rings with SVG gradients\
+      \ using `gradientUnits=\"userSpaceOnUse\"` (`useId()`-scoped IDs).\n  - Top\
+      \ telemetry bar with live signal dot + accessible `Pausar pulso` / `Reanudar\
+      \ pulso` toggle (`aria-pressed`, `aria-label`) for the continuous loop (> 5\
+      \ s).\n- `web/src/screens/agentes/team/TeamTab.tsx` + `TeamTab.module.css`:\
+      \ Redesigned summary bar (`16px` radius, vertical dividers, `tabular-nums`),\
+      \ numbered section headers (`01`, `02`) with hairline rules, `32px` section\
+      \ rhythm, GSAP stagger reveal on `[data-agent-card]`, and rounded loading skeletons\
+      \ across all 5 UI states (`loading`, `error`, `empty`, `ready`, `feedback` toast).\n\
+      - `web/src/screens/agentes/team/AgentCard.tsx` + `AgentCard.module.css`: Redesigned\
+      \ `AgentCard` with `12px` radius (`--bond-radius-lg`), Linear charcoal gradient\
+      \ elevation, `160ms` hover lift (`translateY(-2px)`), cyan selected & lavender\
+      \ highlighted states, `8px` metrics strip with `tabular-nums`, `6px` `translate=\"\
+      no\"` tool chips, pill reference links, and `12px` budget form with `inputMode=\"\
+      numeric\"` and `autoComplete=\"off\"`.\n\n## Public signatures (unchanged, 100%\
+      \ compatible)\n- `export function AgentesScreen()` (`web/src/screens/agentes/index.tsx`)\n\
+      - `export function TeamTab({ client = api }: TeamTabProps)` (`web/src/screens/agentes/team/TeamTab.tsx`)\n\
+      - `export function TeamMap({ agents, activeEvent, activeAgentIds, selectedAgentId,\
+      \ onSelectAgent, background, compact, title }: TeamMapProps)` + `export interface\
+      \ TeamMapEventSignal` + `export { TeamMapBackground }` (`web/src/screens/agentes/team/TeamMap.tsx`)\n\
+      - `export function AgentCard({ agent, selected, highlighted, onTogglePause,\
+      \ onSaveBudget, onSelect }: AgentCardProps)` (`web/src/screens/agentes/team/AgentCard.tsx`)\n\
+      \n## Node choreography (`TeamMap`)\n1. **Intro (`useGSAP` + `gsap.matchMedia(\"\
+      (prefers-reduced-motion: no-preference)\")`)**: Measures each `[data-edge-path]`\
+      \ via `getTotalLength()` (fallback `190` for jsdom) and draws edges (`0.72s`,\
+      \ `stagger: 0.055`, `power3.out`), overlapping with node reveal (`opacity: 0,\
+      \ scale: 0.88 -> 1`, `clearProps: \"transform,opacity\"`).\n2. **Continuous\
+      \ pulses**: `MotionPathPlugin` drives luminous `<circle data-pulse>` orbs (`#50e3c2`\
+      \ cyan, `#5e6ad2`/`#7c87f2` lavender, `#f5a623` amber, `#ee4444` danger) along\
+      \ each curved edge with staggered delays (`repeat: -1, repeatDelay: 0.5`).\n\
+      3. **Radar halo**: Active/working nodes radiate `[data-radar]` rings (`scale:\
+      \ 1 -> 1.9, opacity: 0.75 -> 0, duration: 1.65s`).\n4. **Live speed & pause\
+      \ sync**: A second `useGSAP` updates `loopTimelineRef.current.timeScale(hasLiveActivity\
+      \ ? 1.8 : 1.0)` and `pause()`/`play()` without re-running the intro.\n\n## Verification\n\
+      - `npm --prefix web run test -- --run src/screens/agentes/team/TeamTab.test.tsx\
+      \ src/screens/agentes/activity/ActivityTab.test.tsx`: **11/11 passed** (TeamTab\
+      \ 6/6, ActivityTab 5/5).\n- `npm --prefix web run build` (`tsc --noEmit && vite\
+      \ build`): **passed**.\n- Note: `App.test.tsx` "
+    card: '**Provides**: Linear+Vercel + GSAP redesign of Agentes (`AgentesScreen`),
+      live `TeamMap` node network, and `AgentCard` grid (dark + `[data-theme="claro"]`,
+      5 UI states, `tabular-nums`, accessible `Pausar pulso`/`Reanudar pulso` toggle).
+
+      **Files & Signatures**:
+
+      - `web/src/screens/agentes/index.tsx`: `export function AgentesScreen()` — header
+      + ARIA tab links with `ArrowLeft`/`ArrowRight`/`Home`/`End` navigation.
+
+      - `web/src/screens/agentes/team/TeamTab.tsx`: `export function TeamTab({ client
+      = api }: TeamTabProps)` — summary bar, numbered sections (`01`, `02`), GSAP
+      stagger on `[data-agent-card]`, and `loading`/`error`/`empty`/`ready`/`feedback`
+      states.
+
+      - `web/src/screens/agentes/team/TeamMap.tsx`: `export function TeamMap({ agents,
+      activeEvent, activeAgentIds, selectedAgentId, onSelectAgent, background, compact,
+      title }: TeamMapProps)`, `export interface TeamMapEventSignal`, `export { TeamMapBackground
+      }`.
+
+      - `web/src/screens/agentes/team/AgentCard.tsx`: `export function AgentCard({
+      agent, selected, highlighted, onTogglePause, onSaveBudget, onSelect }: AgentCardProps)`
+      — 12px card, `translate="no"` tool chips, `inputMode="numeric"`/`autoComplete="off"`
+      budget form.
+
+      **Usage**: Mount `<AgentesScreen />` or `<TeamTab client={api} />`; pass `agents`,
+      `activeEvent`, `activeAgentIds`, `selectedAgentId`, `onSelectAgent`, and optional
+      `background` (defaults to `<TeamMapBackground>` with `data-slot="team-map-background"`
+      wrapping `<AgentField variant="backdrop" />`) to `<TeamMap />`.
+
+      **GSAP Choreography**: `useGSAP` + `gsap.matchMedia("(prefers-reduced-motion:
+      no-preference)")` draws `[data-edge-path]` Bezier curves (`getTotalLength()`
+      with `190` jsdom fallback), runs `MotionPathPlugin` pulses (`[data-pulse]`)
+      and `[data-radar]` halos; a second `useGSAP` syncs `timeScale(hasLiveActivity
+      ? 1.8 : 1.0)` and `pause()`/`play()` without re-running intro.
+
+      **DOM & SVG Contracts**: Preserve `data-testid="team-map"`, `data-slot="team-map-background"`,
+      `data-agent-node`, `data-ring`, `da'
+  duration_min: 6.3
 - id: T122
   title: 'Rediseño Linear+Vercel + GSAP: Agentes — Actividad y ReplayBar'
   description: 'Lee AGENTS.md, web/AGENTS.md y web/DESIGN.md (v2.0 Linear + Vercel)
