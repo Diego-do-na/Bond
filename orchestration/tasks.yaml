@@ -11113,11 +11113,22 @@ tasks:
   agents: []
   tier: light
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: Angel Landin-claude
+  branch: task/T081
+  claimed_at: '2026-12-12T00:22:47+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 9.769
+    tier: light
+    kind: backend
+    reasons:
+    - unlocks 11 (+10.8)
+    - backend is a strength (+2.5)
+    - light task for cost 4 agent (-1.5)
+    - history on backend (-0.4)
 - id: T082
   title: 'insights/anomalies.py y changepoints.py: z robusto y cambios de régimen'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
