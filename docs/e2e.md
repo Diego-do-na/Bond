@@ -83,3 +83,32 @@ propose/publish/edit.
 | reporte + acciones | pendiente (`-s`) |
 | segundo run + confirmar + propose/publish/edit | pendiente (`-s`) |
 | total del archivo, en verde | pendiente; objetivo < 60 |
+
+## E2E v2: bandeja a respuesta del Consultor
+
+`tests/test_e2e_v2.py` recorre el flujo v2 completo con `TestClient`, en modo
+`dry` y sin red:
+
+1. `POST /v2/demo/reset` siembra cinco meses de historial sintético y prepara
+   noviembre en un directorio de drop temporal.
+2. Copia `2026-11.csv` a `BOND_WATCH_DIR`, espera a que el watcher cree una
+   corrida `done` y comprueba la bandeja procesada, el cambio de Inicio, una
+   fuga nueva y su propuesta.
+3. Pregunta «¿cuánto gasté en comida este trimestre?» y «¿y el trimestre
+   pasado?» en la misma conversación. Verifica los importes contra
+   `/v2/money/summary` para 2026-Q4 y 2026-Q3, y fija la primera consulta como
+   widget.
+4. Crea un agente desde texto, prueba el historial con backtest y lo activa.
+   Activa el modo avión, llama `resumen_dinero` del servidor MCP en proceso,
+   compara sus gastos con Dinero y finalmente borra los datos con
+   `DELETE /v2/data?confirm=BORRAR`.
+
+El fixture usa SQLite bajo `tmp_path`, `EMAIL_PROVIDER=dry`, borra las claves,
+apunta Ollama a `http://127.0.0.1:9` para fallar rápido y cierra el runtime
+local al terminar. El flujo completo debe tardar menos de 20 segundos; la
+espera del watcher tiene un límite propio de 14 segundos.
+
+```bash
+pytest tests/test_e2e_v2.py -q
+pytest tests/test_e2e_v2.py -q -s  # imprime el tiempo total
+```
