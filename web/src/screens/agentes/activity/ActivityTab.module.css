@@ -1,32 +1,46 @@
 .root {
   display: flex;
   flex-direction: column;
-  gap: var(--bond-space-16);
+  gap: var(--bond-space-48);
+  min-width: 0;
 }
 
 .replaySection {
   display: flex;
   flex-direction: column;
-  gap: var(--bond-space-12);
+  gap: var(--bond-space-24);
+  min-width: 0;
+}
+
+.activityLog {
+  min-width: 0;
 }
 
 .sectionHeader {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: var(--bond-space-8);
+  margin-bottom: var(--bond-space-24);
 }
 
 .sectionTitle {
-  font-size: var(--bond-text-md);
-  font-weight: 600;
   color: var(--bond-text);
+  font-size: clamp(20px, 2vw, 24px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
 .sectionSub {
-  font-size: var(--bond-text-xs);
+  max-width: 680px;
+  margin-top: var(--bond-space-8);
   color: var(--bond-text-muted);
+  font-size: var(--bond-text-sm);
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
 .filtersBar {
@@ -34,10 +48,12 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--bond-space-12);
-  padding: var(--bond-space-12) var(--bond-space-16);
+  gap: var(--bond-space-16);
+  padding: var(--bond-space-16);
   border: 1px solid var(--bond-glass-border);
+  border-radius: var(--bond-radius-lg);
   background: var(--bond-glass-a);
+  box-shadow: var(--bond-edge-highlight), var(--bond-shadow-sm);
 }
 
 .filterGroup {
@@ -49,26 +65,41 @@
 
 .selectField {
   display: flex;
+  min-width: 0;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--bond-space-4);
 }
 
 .selectLabel {
+  color: var(--bond-text-muted);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-xs);
-  color: var(--bond-text-muted);
+  letter-spacing: 0.045em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .select {
   min-width: 180px;
-  padding: 6px 10px;
+  min-height: 44px;
+  padding: 8px 36px 8px 12px;
   border: 1px solid var(--bond-border-strong);
-  background: var(--bond-surface);
+  border-radius: var(--bond-radius);
+  background-color: var(--bond-surface);
   color: var(--bond-text);
   font-size: var(--bond-text-sm);
-  border-radius: 0;
+  touch-action: manipulation;
+  transition:
+    border-color var(--bond-duration-micro) var(--bond-ease-tactical),
+    background-color var(--bond-duration-micro) var(--bond-ease-tactical);
+}
+
+.select:hover {
+  border-color: var(--bond-primary-border);
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--bond-focus-ring);
+  outline-offset: 2px;
 }
 
 .filterActions {
@@ -77,25 +108,87 @@
   gap: var(--bond-space-8);
 }
 
+.filterActions :global(button) {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
 .logList {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--bond-space-8);
+  margin-top: var(--bond-space-16);
+}
+
+.logList::before {
+  position: absolute;
+  top: 22px;
+  bottom: 22px;
+  left: 17px;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    var(--bond-primary-border),
+    var(--bond-border) 26%,
+    var(--bond-border) 74%,
+    transparent
+  );
+  content: "";
+  pointer-events: none;
 }
 
 .logItem {
+  position: relative;
   display: flex;
+  min-width: 0;
   flex-direction: column;
-  gap: var(--bond-space-8);
-  padding: var(--bond-space-12) var(--bond-space-16);
-  border: 1px solid var(--bond-glass-border);
-  background: var(--bond-glass-a);
-  transition: border-color 160ms ease, background-color 160ms ease;
+  gap: var(--bond-space-12);
+  padding: var(--bond-space-16) var(--bond-space-24) var(--bond-space-16) 40px;
+  border: 1px solid var(--bond-border-subtle);
+  border-radius: var(--bond-radius-lg);
+  background:
+    linear-gradient(110deg, rgba(94, 106, 210, 0.035), transparent 34%),
+    var(--bond-glass-a);
+  box-shadow: var(--bond-edge-highlight);
+  transition:
+    border-color var(--bond-duration-micro) var(--bond-ease-tactical),
+    background-color var(--bond-duration-micro) var(--bond-ease-tactical);
+}
+
+.logItem::before {
+  position: absolute;
+  top: 23px;
+  left: 12px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--bond-primary);
+  border-radius: var(--bond-radius-round);
+  background: var(--bond-surface);
+  box-shadow: 0 0 0 4px var(--bond-surface);
+  content: "";
+  transition:
+    background-color var(--bond-duration-micro) var(--bond-ease-tactical),
+    box-shadow var(--bond-duration-micro) var(--bond-ease-tactical);
+}
+
+.logItem:hover {
+  border-color: var(--bond-border);
+  background:
+    linear-gradient(110deg, rgba(94, 106, 210, 0.055), transparent 38%),
+    var(--bond-glass-a);
 }
 
 .logItemActive {
-  border-color: var(--bond-savings);
-  background: var(--bond-savings-soft);
+  border-color: var(--bond-primary-border);
+  background:
+    linear-gradient(110deg, var(--bond-primary-soft), transparent 42%),
+    var(--bond-glass-a);
+}
+
+.logItemActive::before {
+  background: var(--bond-primary);
+  box-shadow: 0 0 0 4px var(--bond-surface), 0 0 14px rgba(94, 106, 210, 0.55);
 }
 
 .logHeader {
@@ -103,7 +196,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--bond-space-8);
+  gap: var(--bond-space-8) var(--bond-space-16);
+  min-width: 0;
 }
 
 .logHeaderLeft {
@@ -111,39 +205,62 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--bond-space-8);
+  min-width: 0;
 }
 
 .logTime {
+  color: var(--bond-text-muted);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-xs);
-  color: var(--bond-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .logAgent {
-  font-weight: 600;
-  font-size: var(--bond-text-sm);
   color: var(--bond-text);
+  font-size: var(--bond-text-sm);
+  font-weight: 600;
 }
 
 .runChip {
-  padding: 2px 8px;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  max-width: 100%;
+  padding: 4px 10px;
   border: 1px solid var(--bond-border);
+  border-radius: var(--bond-radius-pill);
   background: var(--bond-surface-muted);
   color: var(--bond-text-secondary);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-xs);
+  overflow-wrap: anywhere;
   cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    border-color var(--bond-duration-micro) var(--bond-ease-tactical),
+    background-color var(--bond-duration-micro) var(--bond-ease-tactical),
+    color var(--bond-duration-micro) var(--bond-ease-tactical);
 }
 
 .runChip:hover {
-  border-color: var(--bond-savings);
+  border-color: var(--bond-primary-border);
+  background: var(--bond-primary-soft);
   color: var(--bond-text);
 }
 
+.runChip:focus-visible {
+  outline: 2px solid var(--bond-focus-ring);
+  outline-offset: 2px;
+}
+
 .runNone {
+  color: var(--bond-text-muted);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-xs);
-  color: var(--bond-text-muted);
+}
+
+.emptyFiltered {
+  margin-top: var(--bond-space-24);
 }
 
 .loadingWrap {
@@ -155,5 +272,58 @@
 .loadingHeader {
   padding: var(--bond-space-16);
   border: 1px solid var(--bond-border);
+  border-radius: var(--bond-radius-lg);
   background: var(--bond-glass-a);
+  box-shadow: var(--bond-edge-highlight), var(--bond-shadow-sm);
+}
+
+@media (max-width: 640px) {
+  .root {
+    gap: var(--bond-space-32);
+  }
+
+  .sectionHeader {
+    margin-bottom: var(--bond-space-16);
+  }
+
+  .filtersBar {
+    align-items: stretch;
+    padding: var(--bond-space-12);
+  }
+
+  .filterGroup,
+  .filterActions {
+    width: 100%;
+  }
+
+  .selectField,
+  .select {
+    width: 100%;
+  }
+
+  .filterActions {
+    justify-content: flex-end;
+  }
+
+  .logItem {
+    padding: var(--bond-space-12);
+    padding-left: 36px;
+  }
+
+  .logList::before {
+    left: 15px;
+  }
+
+  .logItem::before {
+    left: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .select,
+  .logItem,
+  .logItem::before,
+  .runChip {
+    transition-duration: 0.01ms;
+  }
 }
