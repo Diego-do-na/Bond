@@ -13512,11 +13512,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T097
   claimed_at: '2026-12-12T01:11:17+00:00'
-  done_at: null
+  done_at: '2026-12-12T01:13:29+00:00'
   agent: claude
   route:
     mode: router
@@ -13528,6 +13528,96 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (-0.3)
+  handoff:
+    files:
+    - docs/fugas.md
+    - src/bond/agents/runs.py
+    - src/bond/product/verify_savings.py
+    - tests/test_verify_savings.py
+    commits:
+    - 'feat(verify): confirm savings when a cancelled charge disappears'
+    notes: '# T097 handoff: ahorro verificado
+
+      ## Built
+
+      - `src/bond/product/verify_savings.py`: `verify(run_id=None, *, now=None) ->
+      {"verified": [...], "failed": [...]}`, `on_run_finished(run_id)` (never raises),
+      `TOLERANCE_DAYS=5`.
+
+      - Hook `_verify_savings(run_id)` in `agents/runs.py` after custom agents (only
+      when store is storage).
+
+      - `tests/test_verify_savings.py` (4 tests, pass), docs section in `docs/fugas.md`.
+
+      ## Decisions
+
+      - Baseline = latest tx date of the done runs other than the current one; expected
+      = last prior charge + 1 month; monthly leaks only.
+
+      - Failure proposal uses kind `upcoming_charge` (ProposalKind is frozen; no dedicated
+      kind), key `cancel_failed:<leak>:<expected>`, payload `reason: cancel_failed`.
+
+      - Verified explain is stored as `leak_state.note`; status set with by="agent:verifier".
+
+      ## Left
+
+      - Non-monthly leaks (annual) not verified. A dedicated proposal kind would need
+      a contract change.
+
+      - Ran only tests/test_verify_savings.py; not test_proposals / runs tests.
+
+      ## Lessons
+
+      - `ProposalKind` is a frozen Literal; reuse an existing kind with a distinguishing
+      `payload.reason`.
+
+      - Heredocs containing f-strings with braces+quotes get blocked in agent bash;
+      use the Write tool.'
+    card: '- **Provides:** `src/bond/product/verify_savings.py` closes the savings
+      loop when a cancelled monthly charge disappears (T097).
+
+      - **Entry point:** `on_run_finished(run_id: str | None=None) -> dict[str, list[str]]`.
+      It never raises and returns `{"verified": [...], "failed": [...]}`.
+
+      - **Direct call:** `verify(run_id: str | None=None, *, now: datetime | None=None)
+      -> dict[str, list[str]]`. Same return shape; pass `now` to control time in tests.
+
+      - **Constants:** `TOLERANCE_DAYS = 5`, `CHECKED_STATES` (sent/resolved), `_CENTS`,
+      `_MONTHS_ES`.
+
+      - **Hook:** `_verify_savings(run_id)` in `src/bond/agents/runs.py`, after custom
+      agents, only when `store is storage`. Run entry: `execute_run(run_id, file_paths,
+      user=None, *, bus=None, store=storage) -> CoordinatorResult`; `replay(run_id,
+      *, store=storage) -> list[AgentEvent]`.
+
+      - **Logic:** baseline is the latest tx date of done runs other than the current
+      one; expected date = last prior charge + 1 month; monthly leaks only; merchant
+      names compared normalized.
+
+      - **Charge gone:** leak → `resolved_verified`, explain stored in `leak_state.note`,
+      `by="agent:verifier"`, `savings_verification` recorded.
+
+      - **Charge still there:** proposal kind `upcoming_charge`, key `cancel_failed:<leak>:<expected>`,
+      payload `reason: cancel_failed`.
+
+      - **Caution:** `ProposalKind` is a frozen Literal. Reuse an existing kind with
+      `payload.reason`; a dedicated kind needs a contract change.
+
+      - **Not covered:** annual leaks are not verified.
+
+      - **Tests:** `tests/test_verify_savings.py` (fixture `isolated(monkeypatch,
+      tmp_path)`, 4 tests, passing). Only this file was run; `test_proposals` and
+      runs tests were not.
+
+      - **Agent tooling:** heredocs with f-strings containing braces and quotes get
+      blocked in agent bash; write files with the Write tool.'
+  tokens:
+    input: 24
+    output: 15232
+    cache_read: 673945
+    cache_write: 64593
+    sessions: 1
+  duration_min: 2.2
 - id: T098
   title: Servidor MCP de solo lectura para conectar Bond a otros agentes
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
@@ -14919,26 +15009,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T05:21:23+00:00'
-- id: M041
-  text: 'SQLite has no native decimal type: Numeric is stored as a float and rounded
-    back to its scale on read. Keep money at `Numeric(18,2)`.'
-  paths:
-  - src/bond/replace/engine.py
-  - tests/test_replace_engine.py
-  kinds:
-  - backend
-  source: T037
-  at: '2026-12-11T05:21:53+00:00'
-- id: M042
-  text: '`materialize` is the migration path for added fields and tables. Call it
-    again with the new spec version; it never drops data.'
-  paths:
-  - src/bond/replace/engine.py
-  - tests/test_replace_engine.py
-  kinds:
-  - backend
-  source: T037
-  at: '2026-12-11T05:21:53+00:00'
 - id: M043
   text: 'Ollama: `generate` nunca lanza excepción de red; siempre revisa `None` antes
     de usar el texto.'
@@ -17308,3 +17378,27 @@ memory:
   - backend
   source: T088
   at: '2026-12-12T01:11:58+00:00'
+- id: M239
+  text: '`ProposalKind` is a frozen Literal; reuse an existing kind with a distinguishing
+    `payload.reason`.'
+  paths:
+  - src/bond/product/verify_savings.py
+  - docs/fugas.md
+  - src/bond/agents/runs.py
+  - tests/test_verify_savings.py
+  kinds:
+  - backend
+  source: T097
+  at: '2026-12-12T01:13:29+00:00'
+- id: M240
+  text: Heredocs containing f-strings with braces+quotes get blocked in agent bash;
+    use the Write tool.
+  paths:
+  - src/bond/product/verify_savings.py
+  - docs/fugas.md
+  - src/bond/agents/runs.py
+  - tests/test_verify_savings.py
+  kinds:
+  - backend
+  source: T097
+  at: '2026-12-12T01:13:29+00:00'
