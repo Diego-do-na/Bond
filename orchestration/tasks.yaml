@@ -11892,11 +11892,22 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: Angel Landin-claude
+  branch: task/T089
+  claimed_at: '2026-12-12T00:14:14+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 10.21
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 10 (+10.4)
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
+    - history on backend (-0.4)
 - id: T090
   title: 'Dinero v2: resumen, tendencia, próximos cargos, pronóstico, anomalías, hábitos
     y fuentes'
