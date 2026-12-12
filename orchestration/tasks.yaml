@@ -17775,11 +17775,11 @@ tasks:
   agents: []
   tier: light
   kind: frontend
-  status: claimed
+  status: done
   owner: AaronHero03-copilot
   branch: task/T125
   claimed_at: '2026-12-12T06:53:07+00:00'
-  done_at: null
+  done_at: '2026-12-12T06:56:47+00:00'
   agent: copilot
   route:
     mode: router
@@ -17790,6 +17790,80 @@ tasks:
     - unlocks 1 (+3.0)
     - frontend is a strength (+2.5)
     - history on frontend (+0.8)
+  handoff:
+    files:
+    - web/src/screens/agentes/connect/ConnectTab.module.css
+    - web/src/screens/agentes/connect/ConnectTab.tsx
+    commits:
+    - 'feat(connect): redesign MCP server screen'
+    notes: '# T125 handoff
+
+
+      Redesigned the MCP connection tab with rounded server/tool panels, status glow,
+      setup instructions, a guarded GSAP entrance, and copyable question pills.
+
+
+      ## Public interface
+
+      - `export function ConnectTab({ client = api }: ConnectTabProps)` — renders
+      MCP connection status, read-only tools, Claude Desktop configuration, and three
+      copyable prompts. `ConnectTabProps` accepts an optional `BondV2Client`.
+
+
+      ## Decisions and remaining work
+
+      - Preserved loading, error, empty, and ready behavior, plus status refresh and
+      clipboard toast feedback.
+
+      - Animation is a one-time entrance and only runs for `prefers-reduced-motion:
+      no-preference`.
+
+      - No implementation work remains. Browser-based visual review was unavailable.
+      The focused test and web build passed.
+
+
+      ## Lessons
+
+      - Guard `gsap.matchMedia()` with `typeof window.matchMedia === "function"` so
+      jsdom renders without throwing.
+
+      - Keep the example prompts as native buttons with the established `Copiar pregunta
+      N` accessible names.'
+    card: '**Provides:** Redesigned MCP server connection tab (`ConnectTab`) with
+      server status glow, read-only tool cards, Claude Desktop JSON config block,
+      3 copyable example question pills, status refresh, clipboard toast feedback,
+      and a one-time GSAP entrance animation.
+
+      **Files:** `web/src/screens/agentes/connect/ConnectTab.tsx`, `web/src/screens/agentes/connect/ConnectTab.module.css`
+
+      **Signatures:**
+
+      - `export interface ConnectTabProps` (accepts optional `client?: BondV2Client`,
+      defaults to `api`)
+
+      - `export function ConnectTab({ client = api }: ConnectTabProps)`
+
+      **Usage:** Render `<ConnectTab />` (defaults to `api`) or `<ConnectTab client={customClient}
+      />` with a `BondV2Client` instance; preserves loading, error, empty, and ready
+      states across dark mode and `[data-theme=''claro'']`.
+
+      **Verification:** `npm --prefix web run test -- --run src/screens/agentes/connect/ConnectTab.test.tsx`
+      and `npm --prefix web run build` (both passed; browser-based visual review was
+      unavailable).
+
+      **Cautions:**
+
+      - Guard `gsap.matchMedia()` with `typeof window.matchMedia === "function"` so
+      Vitest/jsdom renders without throwing, and gate motion on `(prefers-reduced-motion:
+      no-preference)`.
+
+      - Keep the 3 example prompts as native `<button>` elements with accessible names
+      `Copiar pregunta N` to maintain existing test and ARIA compatibility.
+
+      - Do not edit out-of-scope shared files (`globals.css`, `theme.ts`, `App.tsx`,
+      `components/ui/*`, `package.json`) or reintroduce `border-radius: 0` / forest-green
+      colors.'
+  duration_min: 3.7
 - id: T126
   title: 'Rediseño Linear+Vercel: Gráficas financieras (components/charts)'
   description: 'Lee AGENTS.md, web/AGENTS.md y web/DESIGN.md (v2.0 Linear + Vercel)
@@ -18210,30 +18284,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T05:21:23+00:00'
-- id: M073
-  text: 'When testing screens that call `store.startRun(...)` with `createMockClient`,
-    stub `subscribeEvents: vi.fn(() => () => {})` unless testing live SSE progression,
-    so background mock timers don''t leak across tests.'
-  paths:
-  - web/src/screens/Upload.tsx
-  - web/src/screens/Upload.module.css
-  - web/src/screens/Upload.test.tsx
-  - web/src/components/Dropzone.tsx
-  kinds:
-  - frontend
-  source: T063
-  at: '2026-12-11T05:45:51+00:00'
-- id: M074
-  text: When a tool must only run after user confirmation, don't offer it to the model
-    in the other mode; a refusal inside the tool is the second guard, not the only
-    one.
-  paths:
-  - src/bond/agents/builder.py
-  - tests/test_agents_builder.py
-  kinds:
-  - backend
-  source: T053
-  at: '2026-12-11T05:45:59+00:00'
 - id: M075
   text: '`.cauce-handoff.md` on main may still hold an older task''s handoff: overwrite
     it, don''t append.'
@@ -20634,3 +20684,21 @@ memory:
   - frontend
   source: T120
   at: '2026-12-12T06:54:26+00:00'
+- id: M271
+  text: Guard `gsap.matchMedia()` with `typeof window.matchMedia === "function"` so
+    jsdom renders without throwing.
+  paths:
+  - web/src/screens/agentes/connect/
+  kinds:
+  - frontend
+  source: T125
+  at: '2026-12-12T06:56:47+00:00'
+- id: M272
+  text: Keep the example prompts as native buttons with the established `Copiar pregunta
+    N` accessible names.
+  paths:
+  - web/src/screens/agentes/connect/
+  kinds:
+  - frontend
+  source: T125
+  at: '2026-12-12T06:56:47+00:00'
