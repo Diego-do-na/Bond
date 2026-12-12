@@ -11145,11 +11145,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T082
   claimed_at: '2026-12-12T00:07:55+00:00'
-  done_at: null
+  done_at: '2026-12-12T00:10:36+00:00'
   agent: claude
   route:
     mode: router
@@ -11161,6 +11161,84 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (-0.4)
+  handoff:
+    files:
+    - src/bond/insights/anomalies.py
+    - src/bond/insights/changepoints.py
+    - tests/test_insights_stats.py
+    commits:
+    - 'feat(insights): add robust-z anomalies and changepoints'
+    notes: "# T082 handoff\n\n## Built\n- `bond/insights/anomalies.py`: `anomalies(transactions,\
+      \ by='merchant'|'category') -> list[AnomalyResult]`\n  (`tx_id, date, merchant,\
+      \ category, amount, expected, z, ratio, explain`). Robust z = 0.6745*(x-median)/MAD\
+      \ > 3.5,\n  min 4 charges per group, MAD=0 falls back to relative deviation\
+      \ > 50 %. Only charges (amount > 0). Also `robust_z(x, med, mad)`.\n- `bond/insights/changepoints.py`:\
+      \ `changepoints({category: {\"YYYY-MM\": amount}}) -> list[Changepoint]`\n \
+      \ (`category, changed_at, before, after, pct, direction, explain`). Binary segmentation,\
+      \ variance cost, BIC penalty\n  (`n ln(C/(Cl+Cr)) > 2 ln n`), min 3 months per\
+      \ segment, min 20 % mean shift.\n- `tests/test_insights_stats.py`: 9 tests (CFE\
+      \ anomaly, payroll not flagged, MAD=0, min obs, regime change up/down, flat\
+      \ series, short series).\n\n## Verification status (be aware)\n- pytest could\
+      \ NOT be run: the agent shell refused `make install` / venv creation (needs\
+      \ approval), so no `.venv`.\n- `changepoints.py` was exercised manually with\
+      \ system python (delivery +35.4 % from julio, flat series -> no changes, downward\
+      \ change detected).\n- `anomalies.py` / the test file were only checked by hand\
+      \ arithmetic (CFE z ~29, ratio 2.8). Run `make install && .venv/bin/pytest tests/test_insights_stats.py\
+      \ -q` before trusting.\n\n## Not done\n- No API route wiring (`/v2/money/anomalies`,\
+      \ `/v2/money/habits`) or mapping to schemas `Anomaly`/`Habit`; callers must\
+      \ build `id` (`AN-…`) and `z`/`expected` fields. Out of scope.\n- Series with\
+      \ negative or zero means: percent change is 0 when `before` is 0.\n\n## Lessons\n\
+      - The agent shell blocks `make install`, `python3 -m venv` and compound commands\
+      \ until approved; ask for approval early if tests are needed.\n- Pure-python\
+      \ modules can be smoke-tested without a venv by loading them with `importlib`\
+      \ and system `python3`; anything importing `bond.core.models` needs pydantic.\n\
+      - Heredocs are rejected: use Write/Edit for files."
+    card: 'INTERFACE CARD — T082 insights/anomalies.py + changepoints.py (UNVERIFIED:
+      pytest not run, no .venv)
+
+      Provides: robust-z charge anomalies per merchant/category, and variance-based
+      regime-change points per category in monthly series.
+
+      `src/bond/insights/anomalies.py`: `anomalies(transactions: Iterable[Transaction],
+      by: Literal[''merchant'',''category'']=''merchant'') -> list[AnomalyResult]`;
+      also `robust_z(x: float, med: float, mad: float) -> float`.
+
+      AnomalyResult fields: `tx_id, date, merchant, category, amount, expected, z,
+      ratio, explain`. Only charges (amount > 0); min MIN_OBSERVATIONS=4 per group.
+
+      Rule: z = 0.6745*(x-median)/MAD, flagged if > Z_THRESHOLD=3.5; if MAD=0, flagged
+      if relative deviation > REL_THRESHOLD=50%.
+
+      `src/bond/insights/changepoints.py`: `changepoints(monthly_series: Mapping[str,
+      Mapping[str, float]]) -> list[Changepoint]`, input shaped `{category: {"YYYY-MM":
+      amount}}`.
+
+      Changepoint fields: `category, changed_at, before, after, pct, direction, explain`.
+
+      Method: binary segmentation, variance cost, BIC penalty `n ln(C/(Cl+Cr)) > 2
+      ln n`; MIN_SEGMENT=3 months per segment; MIN_REL_CHANGE=20% mean shift.
+
+      Tests: `tests/test_insights_stats.py` (9 tests; helper `tx(i, d, amount, merchant,
+      category=''Servicios'')`). Run: `make install && .venv/bin/pytest tests/test_insights_stats.py
+      -q`.
+
+      Cautions: anomalies checked only by hand arithmetic (CFE z≈29, ratio 2.8); changepoints
+      only smoke-tested manually with system python.
+
+      Cautions: known gap with negative or zero means; pct is 0 when `before` is 0.
+
+      Cautions: no API wiring; `/v2/money/anomalies` and schema `Anomaly` callers
+      must build `id` (`AN-…`) and map `z`/`expected`.
+
+      Cautions: `_K` and `_MONTHS` values and `MIN_SEGMENT`/`MIN_REL_CHANGE` exact
+      values are not recorded in the handoff; read them from source.'
+  tokens:
+    input: 32
+    output: 13889
+    cache_read: 728642
+    cache_write: 51038
+    sessions: 1
+  duration_min: 2.7
 - id: T083
   title: 'insights/forecast.py, income.py y upcoming.py: pronóstico, ingresos recurrentes
     y próximos cargos'
@@ -15072,3 +15150,36 @@ memory:
   - backend
   source: T080
   at: '2026-12-12T00:07:49+00:00'
+- id: M186
+  text: The agent shell blocks `make install`, `python3 -m venv` and compound commands
+    until approved; ask for approval early if tests are needed.
+  paths:
+  - src/bond/insights/anomalies.py
+  - src/bond/insights/changepoints.py
+  - tests/test_insights_stats.py
+  kinds:
+  - backend
+  source: T082
+  at: '2026-12-12T00:10:36+00:00'
+- id: M187
+  text: Pure-python modules can be smoke-tested without a venv by loading them with
+    `importlib` and system `python3`; anything importing `bond.core.models` needs
+    pydantic.
+  paths:
+  - src/bond/insights/anomalies.py
+  - src/bond/insights/changepoints.py
+  - tests/test_insights_stats.py
+  kinds:
+  - backend
+  source: T082
+  at: '2026-12-12T00:10:36+00:00'
+- id: M188
+  text: 'Heredocs are rejected: use Write/Edit for files.'
+  paths:
+  - src/bond/insights/anomalies.py
+  - src/bond/insights/changepoints.py
+  - tests/test_insights_stats.py
+  kinds:
+  - backend
+  source: T082
+  at: '2026-12-12T00:10:36+00:00'
