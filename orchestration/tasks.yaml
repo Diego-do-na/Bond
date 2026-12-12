@@ -11145,11 +11145,22 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: Angel Landin-claude
+  branch: task/T082
+  claimed_at: '2026-12-12T00:07:55+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 10.701
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 11 (+10.8)
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
+    - history on backend (-0.4)
 - id: T083
   title: 'insights/forecast.py, income.py y upcoming.py: pronóstico, ingresos recurrentes
     y próximos cargos'
