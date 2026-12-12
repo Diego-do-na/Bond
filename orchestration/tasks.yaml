@@ -18079,11 +18079,11 @@ tasks:
   agents: []
   tier: light
   kind: frontend
-  status: claimed
+  status: done
   owner: AaronHero03-copilot
   branch: task/T126
   claimed_at: '2026-12-12T06:56:54+00:00'
-  done_at: null
+  done_at: '2026-12-12T06:59:45+00:00'
   agent: copilot
   route:
     mode: router
@@ -18094,6 +18094,87 @@ tasks:
     - unlocks 1 (+3.0)
     - frontend is a strength (+2.5)
     - history on frontend (+0.8)
+  handoff:
+    files:
+    - web/src/components/charts/BarChart.tsx
+    - web/src/components/charts/Donut.tsx
+    - web/src/components/charts/LineChart.tsx
+    - web/src/components/charts/charts.module.css
+    - web/src/components/charts/shared.tsx
+    commits:
+    - 'fix(charts): polish financial chart styling'
+    notes: "# T092 handoff: Consultor (preguntas con herramientas locales, contexto\
+      \ encadenado y SSE)\n\nSTATUS: code, tests and docs committed but **tests NOT\
+      \ run** (no `.venv` in the worktree; `make install` / `pytest` were denied approval\
+      \ in the agent shell). Run first:\n`make install && .venv/bin/pytest tests/test_consultant.py\
+      \ tests/test_api_v2_contract.py -q`\n\n## Built\n- `src/bond/agents/consultant_query.py`:\
+      \ `QueryEngine` (one workspace snapshot per question) with typed tools returning\
+      \ JSON-safe aggregated/redacted dicts:\n  `spend(metric='spend'|'income'|'balance'|'tx_count',\
+      \ category=None, merchant=None, period=None)`,\n  `compare(period_a, period_b,\
+      \ by='total'|'category'|'merchant', category=None, merchant=None)`,\n  `top_merchants(period=None,\
+      \ n=5, category=None)`, `income(period=None)`, `leaks_summary(status=None|'open'|LeakStatus)`,\n\
+      \  `upcoming(days=30)`, `forecast(metric='expenses'|'income', category=None)`,\
+      \ `anomalies(period=None)`,\n  `transactions(filters={period,category,merchant,sign,ids},\
+      \ limit<=20)`.\n  `period` = `Period` | `{kind, ref}` | `\"kind:ref\"`. Also\
+      \ `safe_label(text)`, `safe_summary(leak)`, `redacted_descriptions(txs)`, `as_period(v)`,\
+      \ `TOOL_SPECS`, `engine.tool_functions()`, `engine.calls` (trace), `engine.on_call`\
+      \ (step callback).\n- `src/bond/agents/consultant.py`: `ask(question, conversation_id=None,\
+      \ *, period=None, on_step=None) -> Answer` (raises `ConversationNotFound`, `ConsultorPaused`);\
+      \ `parse(question, today, previous_ctx=None, default_period=None) -> Plan`;\
+      \ `Plan.context()` / `Plan.from_context(ctx)`; `redact_question(q, use_llm=False)`;\
+      \ `render(plan, engine, previous)`; `pinnable(plan, rendered, engine)`; `list_conversations()`,\
+      \ `get_conversation(id)`, `conversation_exists(id)`.\n- `src/bond/api/v2/routes_ask.py`:\
+      \ `POST /v2/ask` (SSE step… answer, done; error `agent_paused` when paused;\
+      \ 404 JSON unknown conversation), `GET /v2/conversations`, `GET /v2/conversations/{id}`.\n\
+      - `tests/test_consultant.py`: 20 demo questions + 5 chained conversations checked\
+      \ against raw CSV sums / `money.summary`; SSE; pause; registry; fake `llm._send`\
+      \ privacy test (no PII in anything sent), fallback, airplane, budget.\n- `docs/consultor.md`.\n\
+      \n## Decisions\n- Live: Claude writes only the text; metric/chart/table blocks\
+      \ are re-rendered locally from Claude's last valid tool call (`plan_from_tool`),\
+      \ so figures never come from the model.\n- Internal intents beyond the WidgetIntent\
+      \ set: `subscriptions` (pins as `spend_total` + Suscripciones), `compare`, `compare_entities`,\
+      \ `forecast`, `anomalies`, `transactions`, `source`, `unknown` (no pin).\n-\
+      \ `source`/`unknown` turns keep the previous turn's context, so \"¿De dónde\
+      \ sale?\" doesn't break the chain.\n- Question stored/shown redacted (pipeline\
+      \ + local capitalized-name mask). Stored `question` in `ConversationTurn` is\
+      \ the redacted one.\n- Pause → SSE `error` `{code: agent_paused}` + `done` (contract\
+      \ does not define it). Registry events use `AgentEvent.model_construct` (agent\
+      \ `consultor` not in the frozen Literal).\n- Statement-only workspace has no\
+      \ running balance: upcoming \"lowest margin\" is relative to $0.00 (same as\
+      \ Dinero).\n\n## Left undone\n- Widgets (`/v2/widgets/{id}/data`) could reuse\
+      \ `consultant.render(Plan.from_context(...), QueryEngine())` to recompute a\
+      \ pinned query.\n- Lowercase person names in a question are only caught by the\
+      \ local model (live mode).\n\n## T126 handoff: Financial charts\n\n### Built\n\
+      - Updated chart colors to Bond's lavender, cyan, blue, amber, and red palette;\
+      \ refreshed chart grid lines, tooltips, legends, calendar, and timeline with\
+      \ rounded Linear + Vercel styling.\n- Added tabular numerals, visible chart\
+      \ focus, reduced-motion handling, and responsive clipping for calendar amounts.\n\
+      - No public prop types or component signatures changed.\n\n### Public components\n\
+      - `BarChart(props: BarChartProps)`\n- `LineChart(props: LineChartProps)`\n-\
+      \ `Donut(props: DonutProps)`\n- `Sparkline(props: SparklineProps)`\n- `Timeline(props:\
+      \ TimelineProps)`\n- `UpcomingCalendar(props: UpcomingCalen"
+    card: "**T126 — Financial Charts (Linear+Vercel Redesign)**\n- **Provides**: Restyled\
+      \ `web/src/components/charts/` with Linear+Vercel palette (`#5e6ad2`, `#50e3c2`,\
+      \ `#0070f3`, `#f5a623`, `#ee4444`), translucent grids (`rgba(255,255,255,0.06)`),\
+      \ 8px rounded tooltips, `tabular-nums`, visible focus, reduced-motion handling,\
+      \ and responsive calendar clipping.\n- **Components** (`web/src/components/charts/`):\n\
+      \  - `BarChart.tsx`: `BarChart(props: BarChartProps)`, `BarSeries`, `BarChartProps`\n\
+      \  - `LineChart.tsx`: `LineChart(props: LineChartProps)`, `LinePoint`, `LineChartProps`\n\
+      \  - `Donut.tsx`: `Donut(props: DonutProps)`, `DonutSlice`, `DonutProps`\n \
+      \ - Also updated: `Sparkline(props: SparklineProps)`, `Timeline(props: TimelineProps)`,\
+      \ `UpcomingCalendar`, `charts.module.css`.\n- **Shared utilities** (`web/src/components/charts/shared.tsx`):\
+      \ `SERIES_COLORS`, `colorAt(i: number): string`, `fmtMoney(n: number, decimals?)`,\
+      \ `fmtAxis(n: number): string`, `num(v: string | number | null | undefined):\
+      \ number`, `niceTicks(min: number, max: number, count?)`, `linear(d0, d1, r0,\
+      \ r1)`, `useWidth<T extends HTMLElement>(initial?)`, `useReducedMotion(): boolean`,\
+      \ `SrTable`, `Tooltip`, `monthLabel(period: string): string`.\n- **Usage**:\
+      \ Import and render with existing props—no public prop types or component signatures\
+      \ changed.\n- **Verify**: `npm --prefix web run test -- --run src/components/charts/charts.test.tsx`\
+      \ and `npm --prefix web run build`.\n- **Cautions**: Preserve dark mode and\
+      \ `[data-theme='claro']`, existing ARIA roles/test selectors, and `tabular-nums`;\
+      \ avoid `border-radius: 0` and forest-green colors; guard `window.matchMedia`\
+      \ checks (`typeof window.matchMedia === 'function'`) for Vitest/jsdom."
+  duration_min: 2.9
 - id: T127
   title: 'Rediseño Linear+Vercel: Shaders WebGPU y presencia de agente (vgpu + AgentPresence)'
   description: 'Lee AGENTS.md, web/AGENTS.md y web/DESIGN.md (v2.0 Linear + Vercel)
