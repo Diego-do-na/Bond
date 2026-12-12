@@ -18721,11 +18721,11 @@ tasks:
   agents: []
   tier: light
   kind: frontend
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T130
   claimed_at: '2026-12-12T07:00:50+00:00'
-  done_at: null
+  done_at: '2026-12-12T07:03:52+00:00'
   agent: claude
   route:
     mode: router
@@ -18736,6 +18736,108 @@ tasks:
     - unlocks 1 (+3.0)
     - light task for cost 4 agent (-1.5)
     - history on frontend (-0.1)
+  handoff:
+    files:
+    - web/src/components/CodePanel/CodePanel.module.css
+    - web/src/components/SpecPreview.tsx
+    commits:
+    - 'style(web): align spec preview radii and figures with v2 tokens'
+    - 'style(web): restyle code panel and diffs with Linear and Vercel tokens'
+    notes: "# T130 handoff: Rediseño Linear+Vercel del visor de código, diffs y specs\
+      \ (CodePanel + SpecPreview)\n\n## Built\n- `web/src/components/CodePanel/CodePanel.module.css`:\
+      \ restyled to v2 tokens. Window radius 12px (`--bond-radius-lg`), header `--bond-surface-muted`,\
+      \ body `--bond-surface`, edge highlight + `--bond-shadow-md`. Copy/mode buttons\
+      \ use 6px radius (`--bond-radius-sm`). Line numbers in Geist Mono with tabular-nums.\
+      \ Diff add/del rows at higher contrast (16% tinted row, 26% gutter, 2px inset\
+      \ edge). Folded-context strip is a rounded button. Syntax hues are explicit\
+      \ (`#66b2ff` key, `#5ee17d` string, `#ffc466` number, `#ff8080` keyword). Light\
+      \ theme has explicit readable values under `:global([data-theme=\"claro\"])`.\n\
+      - `web/src/components/SpecPreview.tsx`: table cards 12px radius with edge highlight,\
+      \ field-count/formula/view meta in tabular-nums, formula chips use primary tokens,\
+      \ headings at weight 600.\n- No changes to CodePanel.tsx, DiffPanel.tsx, parts.tsx\
+      \ or any props/signatures. Their markup and class names are unchanged, so tests\
+      \ keep matching.\n\n## Decisions\n- Success/danger states use `--bond-emerald-*`\
+      \ (`--bond-savings*` is now lavender in night and near-black in light, so it\
+      \ reads wrong as \"success\").\n- Skeleton pulse is finite (`ease-in-out 3`\
+      \ iterations, about 4.8 s) instead of infinite, so no unbounded loop needs a\
+      \ pause button.\n- Transitions: 160ms `--bond-ease-tactical` on color/border/background\
+      \ only, inside `prefers-reduced-motion: no-preference`.\n- No GSAP added: the\
+      \ panels are static data viewers with no choreography to justify it.\n\n## Left\
+      \ undone\n- `web-design-guidelines` skill audit was applied manually against\
+      \ its checklist (focus-visible, AA contrast, reduced motion, tabular-nums, touch-action;\
+      \ controls are 28-36px tall, under the 44px touch target). It was not run as\
+      \ a separate skill pass.\n- SpecPreview still uses inline `style` objects, so\
+      \ it cannot have hover states. Moving it to a CSS module would need `SpecPreview.module.css`,\
+      \ which is outside this scope.\n\n## Tests\n- Ran: `npm run test -- --run src/components/CodePanel/CodePanel.test.tsx`\
+      \ (18/18 pass); `npm run build` (tsc + vite, passes).\n- Ran, failing: `src/screens/apps/AppsScreen.test.tsx`\
+      \ (8 tests). All fail in `beforeEach` at `window.localStorage.clear()` with\
+      \ \"Cannot read properties of undefined (reading 'clear')\". This is a jsdom\
+      \ environment problem, not a style problem. I did not verify it against main.\n\
+      - Ran and passing: `src/screens/agentes/create/CreateTab.test.tsx`, `src/components/Explain`.\n\
+      - Did not run: the full suite.\n\n## Lessons\n- Run `npm ci --prefix web` in\
+      \ a fresh worktree before tests; `vitest: command not found` means deps are\
+      \ not installed.\n- A bare `cd` in a compound command can trigger a permission\
+      \ prompt. Use `git -C <path>` or stay in one directory and use relative paths;\
+      \ after `cd web`, `git add` paths are relative to `web/`.\n- In CSS modules,\
+      \ `:global([data-theme=\"claro\"]) .cls` works for light-theme overrides from\
+      \ the same module.\n- `--bond-savings*` and `--bond-emerald*` differ: savings\
+      \ is the lavender primary in night and near-black in light, and emerald is only\
+      \ defined for night. Use emerald for success states and set explicit light values\
+      \ for them.\n- `window.localStorage` is undefined in the web vitest environment,\
+      \ so `AppsScreen.test.tsx` fails in `beforeEach`. Not caused by style changes.\n\
+      \n---\n\n# (previous) T092 handoff: Consultor (preguntas con herramientas locales,\
+      \ contexto encadenado y SSE)\n\nSTATUS: code, tests and docs committed but **tests\
+      \ NOT run** (no `.venv` in the worktree; `make install` / `pytest` were denied\
+      \ approval in the agent shell). Run first:\n`make install && .venv/bin/pytest\
+      \ tests/test_consultant.py tests/test_api_v2_contract.py -q`\n\n## Built\n-\
+      \ `src/bond/agents/consultant_query.py`: `QueryEngine` (one workspace snapshot\
+      \ per question) with typed tools returning JSON-safe aggregated/redacted dicts:\n\
+      \  `spend(metric='spend'|'income'|'balance'|'tx_count', category=None, merchant=None,\
+      \ period=None)`,\n  `co"
+    card: '1. Provee: CodePanel restilizado (CodePanel.module.css, CodePanel.tsx,
+      DiffPanel.tsx, parts.tsx) y SpecPreview.tsx, sin cambios de props ni firmas.
+
+      2. Firmas (web/src/components/SpecPreview.tsx): `export interface SpecPreviewProps`,
+      `export const FIELD_TYPE_LABELS: Record<FieldType, string>`, `export const VIEW_KIND_LABELS:
+      Record<ViewKind, string>`, `export function SpecPreview`.
+
+      3. Tokens: `--bond-radius-lg` (12px) en el contenedor, `--bond-radius-sm` (6px)
+      en botones copiar/modo, `--bond-surface-muted` cabecera, `--bond-surface` cuerpo,
+      `--bond-shadow-md`, `--bond-emerald-*` para éxito/peligro.
+
+      4. No uses `--bond-savings*` para éxito: es lavanda en noche y casi negro en
+      claro. Emerald solo está definido en noche, así que fija valores claros explícitos.
+
+      5. Sintaxis fija: key `#66b2ff`, string `#5ee17d`, number `#ffc466`, keyword
+      `#ff8080`. Tema claro: `:global([data-theme="claro"]) .cls` dentro del mismo
+      módulo.
+
+      6. Transiciones: 160ms `--bond-ease-tactical`, solo color/borde/fondo, dentro
+      de `prefers-reduced-motion: no-preference`.
+
+      7. Skeleton: pulso finito (`ease-in-out 3` iteraciones, ~4.8 s), no infinito,
+      así que no necesita botón de pausa.
+
+      8. Sin GSAP en este scope: los paneles son visores estáticos sin coreografía.
+
+      9. Cautela: SpecPreview usa objetos `style` inline, así que no tiene hover.
+      Pasarlo a CSS module requiere `SpecPreview.module.css`, fuera de scope.
+
+      10. Verificado: CodePanel.test.tsx 18/18 y `npm run build` pasan. `web-design-guidelines`
+      no se corrió como skill separada (auditoría manual).
+
+      11. Cautela: AppsScreen.test.tsx falla (8 tests) en `beforeEach` por `window.localStorage`
+      undefined en jsdom. No verificado contra main.
+
+      12. En un worktree nuevo ejecuta `npm ci --prefix web` antes de testear; sin
+      deps aparece `vitest: command not found`.'
+  tokens:
+    input: 50
+    output: 25814
+    cache_read: 1817989
+    cache_write: 80896
+    sessions: 1
+  duration_min: 3.0
 - id: T131
   title: 'Rediseño Linear+Vercel: Trazabilidad, pasos del agente y carga (Explain
     + Dropzone)'
@@ -18938,81 +19040,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T05:21:23+00:00'
-- id: M087
-  text: '`web/package.json` only includes `react`, `react-dom`, and `zustand` as runtime
-    dependencies; when a task scope excludes `web/package.json`, prefer zero-dependency
-    SVG/TS implementations over adding npm packages.'
-  paths:
-  - web/src/screens/MiniApp.tsx
-  - web/src/screens/MiniApp.module.css
-  - web/src/screens/MiniApp.test.tsx
-  - web/src/components/SpecPreview.tsx
-  kinds:
-  - frontend
-  source: T068
-  at: '2026-12-11T05:54:16+00:00'
-- id: M088
-  text: '`store.editApp(instruction, specId)` in `web/src/store/run.ts` updates both
-    `spec` (with incremented `version`) and `url` atomically, so `MiniApp` gets live
-    spec + URL + QR updates without extra client calls.'
-  paths:
-  - web/src/screens/MiniApp.tsx
-  - web/src/screens/MiniApp.module.css
-  - web/src/screens/MiniApp.test.tsx
-  - web/src/components/SpecPreview.tsx
-  kinds:
-  - frontend
-  source: T068
-  at: '2026-12-11T05:54:16+00:00'
-- id: M089
-  text: Keep API error messages in Spanish and never return request input or exception
-    details in error responses.
-  paths:
-  - src/bond/api/app.py
-  - src/bond/api/__main__.py
-  - src/bond/api/errors.py
-  - docs/api.md
-  - tests/test_api_health.py
-  kinds:
-  - backend
-  source: T056
-  at: '2026-12-11T05:56:04+00:00'
-- id: M090
-  text: Use `TestClient(..., raise_server_exceptions=False)` when asserting a generated
-    500 response.
-  paths:
-  - src/bond/api/app.py
-  - src/bond/api/__main__.py
-  - src/bond/api/errors.py
-  - docs/api.md
-  - tests/test_api_health.py
-  kinds:
-  - backend
-  source: T056
-  at: '2026-12-11T05:56:04+00:00'
-- id: M091
-  text: Avoid stopping a process that already owns port 8000; verify local server
-    startup on an available port when possible.
-  paths:
-  - src/bond/api/app.py
-  - src/bond/api/__main__.py
-  - src/bond/api/errors.py
-  - docs/api.md
-  - tests/test_api_health.py
-  kinds:
-  - backend
-  source: T056
-  at: '2026-12-11T05:56:04+00:00'
-- id: M092
-  text: '`Action` in `bond.core.models` has no defaults for `executed_at` and `result`;
-    always pass `executed_at=None, result=None` explicitly.'
-  paths:
-  - src/bond/agents/negotiator.py
-  - tests/test_agents_negotiator.py
-  kinds:
-  - backend
-  source: T052
-  at: '2026-12-11T05:58:35+00:00'
 - id: M093
   text: Derive `Action.id` from `(run_id, leak_id)` (e.g. `act_<sha1[:16]>`) so it
     stays deterministic in dry mode while remaining globally unique across runs in
@@ -21327,3 +21354,64 @@ memory:
   - frontend
   source: T129
   at: '2026-12-12T07:02:33+00:00'
+- id: M285
+  text: 'Run `npm ci --prefix web` in a fresh worktree before tests; `vitest: command
+    not found` means deps are not installed.'
+  paths:
+  - web/src/components/CodePanel/
+  - web/src/components/SpecPreview.tsx
+  kinds:
+  - frontend
+  source: T130
+  at: '2026-12-12T07:03:52+00:00'
+- id: M286
+  text: A bare `cd` in a compound command can trigger a permission prompt. Use `git
+    -C <path>` or stay in one directory and use relative paths; after `cd web`, `git
+    add` paths are relative to `web/`.
+  paths:
+  - web/src/components/CodePanel/
+  - web/src/components/SpecPreview.tsx
+  kinds:
+  - frontend
+  source: T130
+  at: '2026-12-12T07:03:52+00:00'
+- id: M287
+  text: In CSS modules, `:global([data-theme="claro"]) .cls` works for light-theme
+    overrides from the same module.
+  paths:
+  - web/src/components/CodePanel/
+  - web/src/components/SpecPreview.tsx
+  kinds:
+  - frontend
+  source: T130
+  at: '2026-12-12T07:03:52+00:00'
+- id: M288
+  text: '`--bond-savings*` and `--bond-emerald*` differ: savings is the lavender primary
+    in night and near-black in light, and emerald is only defined for night. Use emerald
+    for success states and set explicit light values for them.'
+  paths:
+  - web/src/components/CodePanel/
+  - web/src/components/SpecPreview.tsx
+  kinds:
+  - frontend
+  source: T130
+  at: '2026-12-12T07:03:52+00:00'
+- id: M289
+  text: '`window.localStorage` is undefined in the web vitest environment, so `AppsScreen.test.tsx`
+    fails in `beforeEach`. Not caused by style changes.'
+  paths:
+  - web/src/components/CodePanel/
+  - web/src/components/SpecPreview.tsx
+  kinds:
+  - frontend
+  source: T130
+  at: '2026-12-12T07:03:52+00:00'
+- id: M290
+  text: --
+  paths:
+  - web/src/components/CodePanel/
+  - web/src/components/SpecPreview.tsx
+  kinds:
+  - frontend
+  source: T130
+  at: '2026-12-12T07:03:52+00:00'
