@@ -19,7 +19,6 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import type { ActivityEntry, AgentId, AgentInfo } from "../../../api/v2";
-import { AgentField } from "../../../components/vgpu";
 import { STATUS_LABELS } from "./explainHelpers";
 import { TeamMapBackground } from "./TeamMapBackground";
 import styles from "./TeamMap.module.css";
@@ -161,7 +160,9 @@ function buildCurvedEdge(x1: number, y1: number, x2: number, y2: number, bend: n
   const len = Math.hypot(dx, dy) || 1;
   const cx = Math.round(mx + (-dy / len) * bend);
   const cy = Math.round(my + (dx / len) * bend);
-  return `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`;
+  void cx;
+  void cy;
+  return `M ${x1} ${y1} L ${x2} ${y2}`;
 }
 
 export function TeamMap({
@@ -347,18 +348,7 @@ export function TeamMap({
       data-paused={paused || undefined}
     >
       <div className={`${styles.stage} ${compact ? styles.stageCompact : ""}`}>
-        {background ?? (
-          <TeamMapBackground>
-            <AgentField
-              variant="backdrop"
-              active={hasLiveActivity}
-              paused={paused}
-              eventKey={activeEvent?.key ?? activeEvent?.agentId ?? null}
-              tone={tone}
-              fallback={<div className={styles.bgDefault} />}
-            />
-          </TeamMapBackground>
-        )}
+        {background ?? <TeamMapBackground />}
 
         <div className={styles.telemetryBar}>
           <div className={styles.telemetryStatus}>
@@ -437,7 +427,7 @@ export function TeamMap({
           </defs>
 
           {/* Soft atmospheric aura behind coordinator */}
-          <circle cx={CX} cy={CY} r={96} fill={`url(#${centerAuraId})`} aria-hidden="true" />
+          
 
           {/* Orbit guides */}
           <ellipse cx={CX} cy={CY} rx={170} ry={98} className={styles.orbitRing} />

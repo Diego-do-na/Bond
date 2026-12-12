@@ -549,7 +549,7 @@
 }
 
 .tableShell :global(thead th) {
-  background: rgba(15, 16, 17, 0.92);
+  background: linear-gradient(155deg, var(--bond-glass-a), var(--bond-glass-b) 70%);
   border-bottom: 1px solid var(--bond-border);
   padding-top: 12px;
   padding-bottom: 12px;

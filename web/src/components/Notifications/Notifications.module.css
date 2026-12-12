@@ -102,7 +102,7 @@
   min-height: 58px;
   padding: var(--bond-space-12) var(--bond-space-16);
   border-bottom: 1px solid var(--bond-border);
-  background: rgba(20, 21, 22, 0.64);
+  background: linear-gradient(155deg, var(--bond-glass-a), var(--bond-glass-b) 70%);
 }
 
 .titleRow {
@@ -270,7 +270,7 @@
   gap: var(--bond-space-8);
   padding: var(--bond-space-12) var(--bond-space-16);
   border-top: 1px solid var(--bond-border);
-  background: rgba(20, 21, 22, 0.72);
+  background: linear-gradient(155deg, var(--bond-glass-a), var(--bond-glass-b) 70%);
 }
 
 .browserRow {

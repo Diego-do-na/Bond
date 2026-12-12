@@ -368,3 +368,21 @@
     transform: none;
   }
 }
+/* Conectar: estado como tarjeta grande y métricas legibles */
+.statusHeader {
+  padding: 24px 26px;
+  border: 1px solid var(--bond-glass-border);
+  border-left: 4px solid var(--bond-savings);
+  border-radius: var(--bond-radius-lg);
+  background: linear-gradient(155deg, var(--bond-glass-a), var(--bond-glass-b) 70%);
+}
+.statusTitle { font-family: var(--bond-font-display); font-size: 32px; font-weight: 600; line-height: 1.1; }
+.statusSubtitle { font-size: 15px; }
+.metaGrid { gap: 14px; }
+.metaItem {
+  padding: 18px 20px;
+  border: 1px solid var(--bond-glass-border);
+  border-radius: var(--bond-radius-lg);
+  background: linear-gradient(155deg, var(--bond-glass-a), var(--bond-glass-b) 70%);
+}
+.metaValue { font-size: 17px; }

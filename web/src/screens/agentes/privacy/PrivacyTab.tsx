@@ -594,14 +594,51 @@ export function PrivacyTab({
         subtitle="Permisos fijos de solo lectura. Ningún agente envía nada sin tu confirmación."
         action={<Badge tone="neutral">Solo lectura</Badge>}
       >
-        <Table
-          className={styles.flushTable}
-          columns={matrixColumns}
-          rows={matrixRows}
-          rowKey={(row) => row.agentId}
-          caption="Matriz de permisos de agentes de Bond"
-          emptyMessage="No hay agentes registrados."
-        />
+        <ul className={styles.permCards}>
+          {matrixRows.map((row) => {
+            const items: [string, PermissionAccess][] = [
+              ["Lee tus movimientos", row.readTransactions],
+              ["Lee tus fugas", row.readLeaks],
+              ["Propone acciones", row.proposeActions],
+              ["Envía (con tu confirmación)", row.sendWithConfirmation],
+              ["Sale a la nube", row.cloudExit],
+            ];
+            const can = items.filter(([, a]) => a !== "denied" && a !== "blocked");
+            return (
+              <li key={row.agentId} className={styles.permCard}>
+                <span className={styles.permName}>
+                  {row.agentName}
+                  {!row.builtin && <Badge tone="neutral" size="sm">Propio</Badge>}
+                </span>
+                <span className={styles.permSummary}>
+                  Puede {can.length} de {items.length} cosas
+                </span>
+                <ul className={styles.permList}>
+                  {items.map(([label, access]) => (
+                    <li key={label} data-access={access}>
+                      <span aria-hidden="true">{access === "denied" || access === "blocked" ? "🔒" : "✓"}</span>
+                      <span>{label}</span>
+                      {access !== "allowed" && access !== "denied" && (
+                        <em>{PERMISSION_LABELS[access]}</em>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
+        </ul>
+        <details className={styles.permTable}>
+          <summary>Ver como tabla</summary>
+          <Table
+            className={styles.flushTable}
+            columns={matrixColumns}
+            rows={matrixRows}
+            rowKey={(row) => row.agentId}
+            caption="Matriz de permisos de agentes de Bond"
+            emptyMessage="No hay agentes registrados."
+          />
+        </details>
       </Panel>
 
       {/* Before / after redaction preview (3 lines) */}

@@ -17,13 +17,16 @@ import { AgentPresence } from "../../../components/AgentPresence";
 import {
   Badge,
   Button,
+  Drawer,
   EmptyState,
+  formatMoney,
   ErrorState,
   Skeleton,
   Toast,
 } from "../../../components/ui";
 import { navigate } from "../../../router";
 import { AgentCard } from "./AgentCard";
+import { AgentProfile } from "./AgentProfile";
 import { TeamMap, type TeamMapEventSignal } from "./TeamMap";
 import styles from "./TeamTab.module.css";
 
@@ -47,6 +50,7 @@ export function TeamTab({ client = api }: TeamTabProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedAgentId, setSelectedAgentId] = useState<AgentId | null>(null);
+  const [openAgentId, setOpenAgentId] = useState<AgentId | null>(null);
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
 
   const load = useCallback(async () => {
@@ -129,10 +133,6 @@ export function TeamTab({ client = api }: TeamTabProps) {
     },
     [client]
   );
-
-  const handleSelectAgent = useCallback((agentId: AgentId) => {
-    setSelectedAgentId((prev) => (prev === agentId ? null : agentId));
-  }, []);
 
   const isReady = !loading && !error && agents.length > 0;
 
@@ -222,6 +222,16 @@ export function TeamTab({ client = api }: TeamTabProps) {
   const customCount = agents.filter((a) => !a.builtin).length;
   const totalUsed = agents.reduce((sum, a) => sum + a.used_tokens, 0);
   const totalBudget = agents.reduce((sum, a) => sum + a.budget_tokens, 0);
+  const workingCount = agents.filter((a) => a.status === "working").length;
+  const tokenPct = totalBudget > 0 ? Math.min(100, Math.round((totalUsed / totalBudget) * 100)) : 0;
+  const totalDecisions = agents.reduce((sum, a) => sum + a.metrics.decisions, 0);
+  const totalLeaks = agents.reduce((sum, a) => sum + a.metrics.leaks_found, 0);
+  const totalDetected = agents.reduce((sum, a) => sum + (Number(a.metrics.money_detected) || 0), 0);
+  const busiest = agents.reduce<AgentInfo | null>(
+    (best, a) => (a.metrics.decisions > (best?.metrics.decisions ?? 0) ? a : best),
+    null
+  );
+  const openAgent = agents.find((a) => a.id === openAgentId) ?? null;
 
   const visibleAgents = selectedAgentId
     ? agents.filter((a) => a.id === selectedAgentId)
@@ -240,40 +250,39 @@ export function TeamTab({ client = api }: TeamTabProps) {
         </div>
       )}
 
-      <div className={styles.summaryBar}>
-        <div className={styles.summaryStats}>
-          <div className={styles.statItem}>
-            <span className={styles.statLabel}>Equipo</span>
-            <span className={styles.statValue}>
-              {activeCount} activos · {pausedCount} pausados
-            </span>
+      <div className={styles.dashStats}>
+        <article className={styles.dashCard} data-tone="savings">
+          <span className={styles.dashLabel}>Estado ahora</span>
+          <span className={styles.dashValue}>{workingCount > 0 ? `${workingCount} trabajando` : "En espera"}</span>
+          <span className={styles.dashSub}>
+            {activeCount} activos · {pausedCount} pausados · {customCount} propios
+          </span>
+        </article>
+        <article className={styles.dashCard} data-tone="neutral">
+          <span className={styles.dashLabel}>Tokens del mes</span>
+          <span className={styles.dashValue}>{NUM_FMT.format(totalUsed)}</span>
+          <div className={styles.dashBar} aria-label={`${tokenPct}% del presupuesto`}>
+            <i style={{ width: `${tokenPct}%` }} />
           </div>
-          <span className={styles.statDivider} aria-hidden="true" />
-          <div className={styles.statItem}>
-            <span className={styles.statLabel}>Propios</span>
-            <span className={styles.statValue}>{customCount}</span>
-          </div>
-          <span className={styles.statDivider} aria-hidden="true" />
-          <div className={styles.statItem}>
-            <span className={styles.statLabel}>Tokens del mes</span>
-            <span className={styles.statValue}>
-              {NUM_FMT.format(totalUsed)} / {NUM_FMT.format(totalBudget)}
-            </span>
-          </div>
-        </div>
-        <div className={styles.summaryActions}>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate({ section: "agentes", tab: "actividad" })}
-          >
+          <span className={styles.dashSub}>
+            {tokenPct}% de {NUM_FMT.format(totalBudget)}
+          </span>
+        </article>
+        <article className={styles.dashCard} data-tone="neutral">
+          <span className={styles.dashLabel}>Decisiones</span>
+          <span className={styles.dashValue}>{NUM_FMT.format(totalDecisions)}</span>
+          <span className={styles.dashSub}>{busiest ? `Más activo: ${busiest.name}` : "Sin actividad aún"}</span>
+        </article>
+        <article className={styles.dashCard} data-tone="attention">
+          <span className={styles.dashLabel}>Dinero detectado</span>
+          <span className={styles.dashValue}>{formatMoney(totalDetected.toFixed(2), { currency: "MXN" })}</span>
+          <span className={styles.dashSub}>{NUM_FMT.format(totalLeaks)} fugas encontradas</span>
+        </article>
+        <div className={styles.dashActions}>
+          <Button variant="ghost" size="sm" onClick={() => navigate({ section: "agentes", tab: "actividad" })}>
             Ver bitácora y repetición
           </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => navigate({ section: "agentes", tab: "crear" })}
-          >
+          <Button variant="primary" size="sm" onClick={() => navigate({ section: "agentes", tab: "crear" })}>
             Crear agente propio
           </Button>
         </div>
@@ -307,7 +316,7 @@ export function TeamTab({ client = api }: TeamTabProps) {
           activeEvent={activeEvent}
           activeAgentIds={activeAgentIds}
           selectedAgentId={selectedAgentId}
-          onSelectAgent={handleSelectAgent}
+          onSelectAgent={(id) => setOpenAgentId(id)}
         />
       </section>
 
@@ -330,19 +339,66 @@ export function TeamTab({ client = api }: TeamTabProps) {
           {selectedAgentId && <Badge tone="savings">Enfocado</Badge>}
         </div>
 
-        <div className={styles.grid}>
-          {visibleAgents.map((agent) => (
+        <div className={styles.tiles}>
+          {visibleAgents.map((agent) => {
+            const pct = agent.budget_tokens > 0 ? Math.min(100, Math.round((agent.used_tokens / agent.budget_tokens) * 100)) : 0;
+            return (
+              <button
+                key={agent.id}
+                type="button"
+                className={styles.tile}
+                data-status={agent.status}
+                data-highlighted={activeEvent?.agentId === agent.id || undefined}
+                onClick={() => setOpenAgentId(agent.id)}
+                aria-label={`Abrir ${agent.name}`}
+              >
+                <span className={styles.tileHead}>
+                  <span className={styles.tileStatus} data-status={agent.status}>
+                    {agent.status === "working" ? "Trabajando" : agent.status === "paused" ? "Pausado" : "En espera"}
+                  </span>
+                  <span className={styles.tileKind}>{agent.builtin ? "Bond" : "Propio"}</span>
+                </span>
+                <span className={styles.tileName}>{agent.name}</span>
+                <span className={styles.tileRole}>{agent.role}</span>
+                <span className={styles.tileStats}>
+                  <span>
+                    <b>{NUM_FMT.format(agent.metrics.decisions)}</b> decisiones
+                  </span>
+                  <span>
+                    <b>{NUM_FMT.format(agent.metrics.leaks_found)}</b> fugas
+                  </span>
+                </span>
+                <span className={styles.tileBar} aria-hidden="true">
+                  <i style={{ width: `${pct}%` }} />
+                </span>
+                <span className={styles.tileFoot}>
+                  {NUM_FMT.format(agent.used_tokens)} / {NUM_FMT.format(agent.budget_tokens)} tokens
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <Drawer
+          open={openAgent !== null}
+          onClose={() => setOpenAgentId(null)}
+          title={openAgent?.name ?? "Agente"}
+          subtitle={openAgent?.role}
+          size="full"
+          closeLabel="Cerrar agente"
+        >
+          {openAgent && <AgentProfile agent={openAgent} />}
+          {openAgent && (
             <AgentCard
-              key={agent.id}
-              agent={agent}
-              selected={selectedAgentId === agent.id}
-              highlighted={activeEvent?.agentId === agent.id}
+              agent={openAgent}
+              selected={false}
+              highlighted={activeEvent?.agentId === openAgent.id}
               onTogglePause={handleTogglePause}
               onSaveBudget={handleSaveBudget}
-              onSelect={handleSelectAgent}
+              onSelect={() => undefined}
             />
-          ))}
-        </div>
+          )}
+        </Drawer>
       </section>
     </div>
   );

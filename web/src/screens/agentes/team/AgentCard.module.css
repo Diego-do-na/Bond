@@ -288,3 +288,31 @@
     grid-template-columns: 1fr;
   }
 }
+/* Dentro de la ventana del agente: sin caja extra, a dos columnas */
+:global([role="dialog"]) .card > div {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px 40px;
+  align-items: start;
+  width: 100%;
+}
+:global([role="dialog"]) .card > div > * { min-width: 0; }
+:global([role="dialog"]) .card > div > .header { display: none; }
+:global([role="dialog"]) .card > div > .metrics { grid-column: 1 / -1; }
+:global([role="dialog"]) .card > div > .decisions { grid-column: 2; grid-row: 2 / span 4; }
+:global([role="dialog"]) .card {
+  display: block !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+}
+:global([role="dialog"]) .card > * { min-width: 0; grid-column: auto; }
+:global([role="dialog"]) .card > .header { display: none; }
+:global([role="dialog"]) .card > .metrics { grid-column: 1 / -1; }
+:global([role="dialog"]) .metricValue { font-family: var(--bond-font-display); font-size: 36px; }
+:global([role="dialog"]) .decisions { grid-row: span 3; }
+:global([role="dialog"]) .card > div { max-width: none !important; width: 100% !important; }
+:global([role="dialog"]) .card { width: 100% !important; max-width: none !important; }

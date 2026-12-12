@@ -14,7 +14,7 @@
   overflow: hidden;
   border: 1px solid var(--bond-border);
   border-radius: var(--bond-radius-xl);
-  background: linear-gradient(180deg, rgba(15, 16, 17, 0.86) 0%, rgba(8, 9, 10, 0.72) 100%);
+  background: linear-gradient(155deg, var(--bond-glass-a), var(--bond-glass-b) 70%);
   box-shadow: var(--bond-edge-highlight), var(--bond-shadow-lg);
   backdrop-filter: blur(14px);
   transition: border-color var(--bond-duration-micro) var(--bond-ease-tactical),
@@ -425,7 +425,7 @@
   gap: var(--bond-space-12);
   padding: 10px var(--bond-space-16);
   border-top: 1px solid var(--bond-border-subtle);
-  background: rgba(15, 16, 17, 0.72);
+  background: linear-gradient(155deg, var(--bond-glass-a), var(--bond-glass-b) 70%);
   font-size: var(--bond-text-xs);
   color: var(--bond-text-secondary);
 }
@@ -525,3 +525,24 @@
     display: none;
   }
 }
+
+/* Dashboard: sin burbujas ni pulsos; rejilla recta y mapa más grande */
+.pulseOrb, .motionToggle { display: none !important; }
+[class*="radar"] { animation: none !important; opacity: 0.35; }
+.bgDefault {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--bond-border-subtle) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bond-border-subtle) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, #000 40%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, #000 40%, transparent 100%);
+}
+.stage { min-height: 460px; }
+.svg { max-height: 560px !important; width: 100%; }
+.orbitRing, .ringLabel { display: none !important; }
+/* Mapa más lejos y sin anillos sueltos */
+[class*="radar"] { display: none !important; }
+.svg { max-height: 420px !important; padding: 24px 8%; box-sizing: border-box; }
+.stage { min-height: 380px; }

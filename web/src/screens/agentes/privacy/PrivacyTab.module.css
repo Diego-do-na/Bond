@@ -526,3 +526,37 @@
     gap: var(--bond-space-4);
   }
 }
+/* Contador grande sin cortes: cifra sólida en la tipografía display */
+.counterBig {
+  font-family: var(--bond-font-display) !important;
+  font-size: clamp(110px, 12vw, 170px) !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  padding: 0.04em 0.02em 0;
+  background: none !important;
+  -webkit-text-fill-color: currentColor;
+  color: var(--bond-savings) !important;
+}
+:global([data-theme="claro"]) .counterBig { background-image: none !important; }
+.heroGrid { align-items: start; }
+/* Permisos como tarjetas por agente */
+.permCards {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px;
+}
+.permCard {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 18px 20px;
+  border: 1px solid var(--bond-glass-border);
+  border-radius: var(--bond-radius-lg);
+  background: linear-gradient(155deg, var(--bond-glass-a), var(--bond-glass-b) 70%);
+}
+.permName { display: flex; align-items: center; gap: 8px; font-family: var(--bond-font-display); font-size: 26px; font-weight: 600; line-height: 1.1; }
+.permSummary { font-size: 14px; color: var(--bond-text-muted); }
+.permList { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.permList li { display: flex; align-items: baseline; gap: 8px; font-size: 15px; color: var(--bond-text); }
+.permList li > span:first-child { width: 16px; color: var(--bond-savings); font-size: 13px; }
+.permList li[data-access="denied"], .permList li[data-access="blocked"] { color: var(--bond-text-muted); }
+.permList em { margin-left: auto; font-style: normal; font-size: 12px; font-family: var(--bond-font-mono); color: var(--bond-attention-text); }
+.permTable { margin-top: 16px; }
+.permTable summary { cursor: pointer; font-size: 14px; color: var(--bond-text-secondary); }

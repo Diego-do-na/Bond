@@ -169,7 +169,7 @@
   width: 100%;
   border: 1px solid var(--bond-border);
   border-radius: var(--bond-radius-xl);
-  background: linear-gradient(180deg, rgba(15, 16, 17, 0.72) 0%, rgba(10, 11, 13, 0.45) 100%);
+  background: linear-gradient(155deg, var(--bond-glass-a), var(--bond-glass-b) 70%);
   box-shadow: var(--bond-edge-highlight), var(--bond-shadow-md);
   backdrop-filter: blur(12px);
   overflow: hidden;
@@ -513,7 +513,7 @@
   padding: var(--bond-space-24);
   border: 1px solid var(--bond-border);
   border-radius: var(--bond-radius-lg);
-  background: rgba(15, 16, 17, 0.6);
+  background: linear-gradient(155deg, var(--bond-glass-a), var(--bond-glass-b) 70%);
   color: var(--bond-text-secondary);
   font-size: var(--bond-text-sm);
 }
