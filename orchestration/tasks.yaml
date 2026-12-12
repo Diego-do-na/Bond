@@ -14904,11 +14904,21 @@ tasks:
   agents: []
   tier: heavy
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T107
+  claimed_at: '2026-12-12T01:19:20+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 3.288
+    tier: heavy
+    kind: frontend
+    reasons:
+    - unlocks 3 (+6.0)
+    - heavy task for cost 4 agent (-0.5)
+    - history on frontend (-0.1)
 - id: T108
   title: 'Fugas: bandeja con estados, panel de evidencia, correo y reclamo formal'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
