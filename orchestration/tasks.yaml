@@ -15848,11 +15848,21 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-agy
+  branch: task/T113
+  claimed_at: '2026-12-12T01:46:28+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 4.814
+    tier: standard
+    kind: frontend
+    reasons:
+    - unlocks 2 (+4.8)
+    - frontend is a strength (+2.5)
+    - history on frontend (-0.2)
 - id: T114
   title: Paleta ⌘K y notificaciones
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
