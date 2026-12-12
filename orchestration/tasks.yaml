@@ -13816,11 +13816,22 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T099
+  claimed_at: '2026-12-12T01:15:56+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 5.733
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 3 (+6.0)
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
+    - history on backend (-0.3)
 - id: T100
   title: 'E2E v2: del archivo soltado a la respuesta del Consultor, sin red'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
