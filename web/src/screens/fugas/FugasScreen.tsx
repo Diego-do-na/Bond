@@ -1,7 +1,12 @@
 /**
- * FugasScreen — Money-leak inbox with status tabs, KPI row (including
- * verified savings with 3-level Explain), type filter (all 7 kinds),
- * amount/ease sorting, dense table, and `#/fugas/:id` evidence/action Drawer.
+ * FugasScreen — Money-leak inbox with Linear + Vercel v2.0 visual system and GSAP choreography.
+ *
+ * Features:
+ * - Spacious header with subtle atmospheric glow & next-avoidable pill
+ * - 12px rounded KPI row with smooth GSAP count-up (tabular-nums) & 3-level Explain
+ * - Pill status tabs, 7-type leak filter pills + accessible select, and pill sort toggle
+ * - Clean charcoal table surface with luminous highlight sweep on detected/proposed leaks
+ * - `#/fugas/:id` LeakDrawer with Timeline, calibrated confidence, email preview & PROFECO claim
  *
  * Implements all 5 required screen states:
  * - Loading (AgentPresence + Skeleton)
@@ -10,7 +15,9 @@
  * - Data (KPIs, Tabs, Table, Drawer)
  * - Success (Toast + row moves to target tab + KPIs refresh)
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import { confirmAction as v1ConfirmAction } from "../../api/client";
 import {
   api as defaultApi,
@@ -30,7 +37,7 @@ import {
   Button,
   EmptyState,
   ErrorState,
-  KPI,
+  formatMoney,
   LEAK_KIND_LABELS,
   Money,
   Skeleton,
@@ -125,6 +132,8 @@ export function FugasScreen({
 }: FugasScreenProps) {
   const route = useRoute();
   const period = usePeriod();
+  const screenRef = useRef<HTMLElement>(null);
+  const tableShellRef = useRef<HTMLDivElement>(null);
 
   const [activeTab, setActiveTab] = useState<FugasTabId>("pending");
   const [kindFilter, setKindFilter] = useState<LeakKind | "">("");
@@ -390,6 +399,121 @@ export function FugasScreen({
   const activeTabConfig =
     FUGAS_TABS.find((t) => t.id === activeTab) ?? FUGAS_TABS[0];
 
+  const hasLoadedData = !error && Boolean(leakList && overview);
+
+  // GSAP entrance choreography + smooth KPI count-up (respects prefers-reduced-motion)
+  useGSAP(
+    () => {
+      const root = screenRef.current;
+      if (!root || typeof window === "undefined" || typeof window.matchMedia !== "function") {
+        return;
+      }
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const headerItems = root.querySelectorAll("[data-fugas-reveal]");
+        if (headerItems.length > 0) {
+          gsap.from(headerItems, {
+            opacity: 0,
+            y: 12,
+            duration: 0.42,
+            stagger: 0.055,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          });
+        }
+      });
+      return () => mm.revert();
+    },
+    { scope: screenRef }
+  );
+
+  useGSAP(
+    () => {
+      const root = screenRef.current;
+      if (
+        !root ||
+        !hasLoadedData ||
+        !overview ||
+        typeof window === "undefined" ||
+        typeof window.matchMedia !== "function"
+      ) {
+        return;
+      }
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const cards = root.querySelectorAll("[data-kpi-card]");
+        if (cards.length > 0) {
+          gsap.from(cards, {
+            opacity: 0,
+            y: 10,
+            duration: 0.38,
+            stagger: 0.06,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          });
+        }
+
+        const counters = root.querySelectorAll<HTMLElement>("[data-kpi-count]");
+        counters.forEach((el) => {
+          const target = Number(el.dataset.kpiCount ?? "0");
+          if (!Number.isFinite(target) || target <= 0) return;
+          const proxy = { val: 0 };
+          gsap.to(proxy, {
+            val: target,
+            duration: 0.75,
+            ease: "power2.out",
+            onUpdate: () => {
+              el.textContent = formatMoney(proxy.val, { currency: "MXN" });
+            },
+            onComplete: () => {
+              el.textContent = formatMoney(target, { currency: "MXN" });
+            },
+          });
+        });
+      });
+      return () => mm.revert();
+    },
+    {
+      scope: screenRef,
+      dependencies: [
+        hasLoadedData,
+        overview?.detected_annual,
+        overview?.confirmed_annual,
+        overview?.achieved_annual,
+      ],
+    }
+  );
+
+  useGSAP(
+    () => {
+      const shell = tableShellRef.current;
+      if (
+        !shell ||
+        visibleRows.length === 0 ||
+        typeof window === "undefined" ||
+        typeof window.matchMedia !== "function"
+      ) {
+        return;
+      }
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const rows = shell.querySelectorAll("tbody tr");
+        if (rows.length > 0) {
+          gsap.from(rows, {
+            opacity: 0,
+            y: 8,
+            duration: 0.32,
+            stagger: 0.035,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          });
+        }
+      });
+      return () => mm.revert();
+    },
+    { scope: tableShellRef, dependencies: [activeTab, kindFilter, sortMode, visibleRows.length] }
+  );
+
   const columns: TableColumn<LeakV2>[] = useMemo(
     () => [
       {
@@ -514,13 +638,26 @@ export function FugasScreen({
   );
 
   return (
-    <section aria-labelledby="fugas-title" data-screen="fugas" className={styles.screen}>
+    <section
+      ref={screenRef}
+      aria-labelledby="fugas-title"
+      data-screen="fugas"
+      className={styles.screen}
+    >
       <header className={styles.header}>
         <div className={styles.titleGroup}>
-          <h2 id="fugas-title" className={styles.title}>
+          <div className={styles.eyebrow} data-fugas-reveal>
+            <span className={styles.sectionIndex} aria-hidden="true">
+              02
+            </span>
+            <span className={styles.eyebrowText} translate="no">
+              AUDITOR BOND · BANDEJA DE FUGAS
+            </span>
+          </div>
+          <h2 id="fugas-title" className={styles.title} data-fugas-reveal>
             Fugas
           </h2>
-          <p className={styles.subtitle}>
+          <p className={styles.subtitle} data-fugas-reveal>
             Bandeja de cobros detectados, evidencia de cargos, correos con confirmación y reclamos formales.
           </p>
         </div>
@@ -529,6 +666,7 @@ export function FugasScreen({
           <button
             type="button"
             className={styles.nextAvoidable}
+            data-fugas-reveal
             onClick={() =>
               navigate({ section: "fugas", id: overview.next_avoidable!.leak_id })
             }
@@ -579,36 +717,64 @@ export function FugasScreen({
       {/* State 3 & 4: Data or Global Empty */}
       {!error && leakList && overview && (
         <>
-          {/* KPI Row */}
+          {/* KPI Row (12px rounded cards + GSAP count-up + tabular-nums) */}
           <div className={styles.kpiGrid} aria-label="Resumen de ahorro en fugas">
-            <KPI
-              label="Ahorro detectado"
-              value={overview.detected_annual}
-              format="money"
-              suffix="/año"
-              tone="attention"
-              delta={`${overview.leaks_open} abiertas`}
-              deltaTone="attention"
-              deltaLabel={`${overview.actions_pending} por aprobar`}
-              hint={`Equivale a $${Number(overview.detected_monthly).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/mes`}
-            />
-            <KPI
-              label="Ahorro confirmado"
-              value={overview.confirmed_annual}
-              format="money"
-              suffix="/año"
-              tone="default"
-              hint="Suma anual de fugas enviadas, resueltas y verificadas."
-            />
-            <div className={styles.achievedWrap}>
-              <KPI
-                label="Ahorro conseguido (verificado)"
-                value={overview.achieved_annual}
-                format="money"
-                suffix="/año"
-                tone="savings"
-                hint="Confirmado con un estado de cuenta posterior."
-              />
+            <article className={styles.kpiCard} data-tone="attention" data-kpi-card>
+              <span className={styles.kpiLabel}>Ahorro detectado</span>
+              <div className={styles.kpiValueRow}>
+                <span
+                  className={styles.kpiValue}
+                  data-tone="attention"
+                  data-kpi-count={overview.detected_annual}
+                >
+                  {formatMoney(overview.detected_annual, { currency: "MXN" })}
+                </span>
+                <span className={styles.kpiSuffix}>/año</span>
+              </div>
+              <div className={styles.kpiMetaRow}>
+                <span className={styles.kpiDelta}>{overview.leaks_open} abiertas</span>
+                <span className={styles.kpiDeltaLabel}>
+                  {overview.actions_pending} por aprobar
+                </span>
+              </div>
+              <span className={styles.kpiHint}>
+                Equivale a {formatMoney(overview.detected_monthly, { currency: "MXN" })}/mes
+              </span>
+            </article>
+
+            <article className={styles.kpiCard} data-tone="primary" data-kpi-card>
+              <span className={styles.kpiLabel}>Ahorro confirmado</span>
+              <div className={styles.kpiValueRow}>
+                <span
+                  className={styles.kpiValue}
+                  data-kpi-count={overview.confirmed_annual}
+                >
+                  {formatMoney(overview.confirmed_annual, { currency: "MXN" })}
+                </span>
+                <span className={styles.kpiSuffix}>/año</span>
+              </div>
+              <span className={styles.kpiHint}>
+                Suma anual de fugas enviadas, resueltas y verificadas.
+              </span>
+            </article>
+
+            <div className={styles.achievedWrap} data-kpi-card>
+              <article className={styles.kpiCard} data-tone="savings">
+                <span className={styles.kpiLabel}>Ahorro conseguido (verificado)</span>
+                <div className={styles.kpiValueRow}>
+                  <span
+                    className={styles.kpiValue}
+                    data-tone="savings"
+                    data-kpi-count={overview.achieved_annual}
+                  >
+                    {formatMoney(overview.achieved_annual, { currency: "MXN" })}
+                  </span>
+                  <span className={styles.kpiSuffix}>/año</span>
+                </div>
+                <span className={styles.kpiHint}>
+                  Confirmado con un estado de cuenta posterior.
+                </span>
+              </article>
               {achievedExplain && (
                 <Explain
                   explain={achievedExplain}
@@ -640,20 +806,23 @@ export function FugasScreen({
               }
             />
           ) : (
-            <>
-              {/* Tabs + Type Filter + Sort */}
+            <div className={styles.controlsStack}>
+              {/* Status Tabs + Select + Sort */}
               <div className={styles.toolbar}>
-                <Tabs
-                  items={tabItems}
-                  value={activeTab}
-                  onChange={(id) => setActiveTab(id as FugasTabId)}
-                  ariaLabel="Estados de fugas"
-                />
+                <div className={styles.tabsHost}>
+                  <Tabs
+                    items={tabItems}
+                    value={activeTab}
+                    onChange={(id) => setActiveTab(id as FugasTabId)}
+                    ariaLabel="Estados de fugas"
+                  />
+                </div>
 
                 <div className={styles.filtersRow}>
                   <label className={styles.filterField}>
                     <span className={styles.filterLabel}>Tipo</span>
                     <select
+                      name="leak_kind_filter"
                       className={styles.select}
                       aria-label="Filtrar por tipo de fuga"
                       value={kindFilter}
@@ -695,7 +864,36 @@ export function FugasScreen({
                 </div>
               </div>
 
-              {/* Dense Table or Tab/Filter Empty State */}
+              {/* 7 Leak-Kind Quick-Filter Pills (9999px) */}
+              <div
+                className={styles.kindPills}
+                role="group"
+                aria-label="Filtros rápidos por tipo de fuga"
+              >
+                <button
+                  type="button"
+                  className={styles.kindPill}
+                  aria-pressed={kindFilter === ""}
+                  onClick={() => setKindFilter("")}
+                >
+                  <span className={styles.kindPillDot} aria-hidden="true" />
+                  <span>Todos</span>
+                </button>
+                {ALL_LEAK_KINDS.map((kind) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    className={styles.kindPill}
+                    aria-pressed={kindFilter === kind}
+                    onClick={() => setKindFilter(kindFilter === kind ? "" : kind)}
+                  >
+                    <span className={styles.kindPillDot} aria-hidden="true" />
+                    <span>{LEAK_KIND_LABELS[kind]}</span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Clean Charcoal Table or Tab/Filter Empty State */}
               {visibleRows.length === 0 ? (
                 <EmptyState
                   compact
@@ -722,16 +920,23 @@ export function FugasScreen({
                   }
                 />
               ) : (
-                <Table
-                  columns={columns}
-                  rows={visibleRows}
-                  rowKey={(leak) => leak.id}
-                  selectedKey={selectedId}
-                  onRowSelect={handleOpenLeak}
-                  caption={`Fugas en estado ${activeTabConfig.label}`}
-                />
+                <div
+                  key={`${activeTab}-${kindFilter}`}
+                  ref={tableShellRef}
+                  className={styles.tableShell}
+                  data-highlight={activeTab === "pending" ? "pending" : undefined}
+                >
+                  <Table
+                    columns={columns}
+                    rows={visibleRows}
+                    rowKey={(leak) => leak.id}
+                    selectedKey={selectedId}
+                    onRowSelect={handleOpenLeak}
+                    caption={`Fugas en estado ${activeTabConfig.label}`}
+                  />
+                </div>
               )}
-            </>
+            </div>
           )}
         </>
       )}
