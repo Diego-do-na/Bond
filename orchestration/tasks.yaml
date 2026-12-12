@@ -13144,11 +13144,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T096
   claimed_at: '2026-12-12T01:05:09+00:00'
-  done_at: null
+  done_at: '2026-12-12T01:09:13+00:00'
   agent: claude
   route:
     mode: router
@@ -13160,6 +13160,125 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (-0.3)
+  handoff:
+    files:
+    - docs/propuestas.md
+    - src/bond/api/v2/routes_proposals.py
+    - src/bond/product/proposals.py
+    - tests/test_proposals.py
+    commits:
+    - 'feat(proposals): proactive Bond notó proposals with dedupe, suppression and
+      create_agent'
+    notes: '# T096 handoff: propuestas "Bond notó"
+
+
+      ## Built
+
+      - `src/bond/product/proposals.py`: generators `upcoming_charge(txs, leaks, today)`,
+      `anomaly(txs, today)`, `new_leak()`, `budget(now=None)`, `create_agent(txs,
+      now=None)` (each returns candidate dicts); `generate(now=None) -> list[Proposal]`
+      (stores, dedupes by key, honors suppression/snooze); `regenerate(now=None)`
+      (never raises, also calls `sync_weekly()`); `on_run_finished(run_id="", leaks_found=0)`;
+      `sync_weekly() -> bool`; `suggested_threshold(txs, merchant=None, category=None)
+      -> Decimal|None`; `list_open()`, `accept(id) -> dict`, `dismiss(id, *, suppress=False)`;
+      errors `ProposalNotFound`, `ProposalClosed`.
+
+      - `src/bond/api/v2/routes_proposals.py`: GET /v2/proposals (regenerates first),
+      POST accept, POST dismiss `{suppress}`; 404 not_found, 409 invalid_transition.
+
+      - `docs/propuestas.md`, `tests/test_proposals.py` (18 tests, pass).
+
+
+      ## Decisions
+
+      - Dismiss without suppress = 7-day snooze (counted from creation); `suppress:
+      true` = permanent row in `proposal_suppression`.
+
+      - create_agent accept: `custom_agents.create(spec)` then `agents_registry.pause(id)`
+      so the UI''s resume (PATCH paused=false) activates it.
+
+      - "Today" = latest transaction date (reproducible on a fixed statement); budget
+      keys use the real clock''s month.
+
+
+      ## Left undone (outside my scope)
+
+      - `agents/runs.py` should call `proposals.on_run_finished(run_id, leaks_found)`
+      after `custom_agents.on_run_finished` (I could not edit it). Until then proposals
+      are regenerated on `GET /v2/proposals` and weekly.
+
+      - Weekly callback is registered only once data exists (called from `regenerate()`);
+      tests that regenerate must `scheduler.unregister_callback("weekly", proposals._weekly)`
+      in teardown.
+
+
+      ## Tests
+
+      Ran: tests/test_proposals.py, test_api_v2_contract.py, test_watch.py, test_custom_agents.py
+      (all green). Not run: full suite.
+
+
+      ## Lessons
+
+      - `python3 -m pytest tests/<file> -q` works in this worktree without approval,
+      but heredocs, `python3 -` and `/tmp` scripts need approval; use Write/Edit instead.
+
+      - Conversation turns store `context={"intent","slots"}`; slots hold `merchant`/`category`
+      already as catalog names.
+
+      - `ProposalRow.created_at` is naive in SQLite: compare with `.replace(tzinfo=None)`
+      UTC values.
+
+      - Synthetic data yields at least one upcoming leak charge and a CFE anomaly;
+      tests derive dates from `upcoming.charges`/`anomalies` instead of hard-coding
+      them.'
+    card: '**INTERFACE CARD: T096 Bond notó proposals** (kinds: upcoming_charge, anomaly,
+      new_leak, budget, create_agent; dedupe by key, suppression, snooze)
+
+      - Core: `generate(now=None) -> list[Proposal]`; `regenerate(now=None)` (never
+      raises, also calls `sync_weekly()`); `on_run_finished(run_id="", leaks_found=0)`;
+      `sync_weekly() -> bool`
+
+      - Generators (return candidate dicts): `upcoming_charge(txs, leaks, today: date)`,
+      `anomaly(txs, today: date)`, `new_leak()`, `budget(now=None)`, `create_agent(txs,
+      now=None)`, `suggested_threshold(txs, merchant=None, category=None) -> Decimal|None`
+
+      - Store: `list_open()`; `accept(id) -> dict`; `dismiss(id, *, suppress=False)`;
+      errors `ProposalNotFound`, `ProposalClosed`
+
+      - HTTP (`src/bond/api/v2/routes_proposals.py`): `list_proposals()` = GET /v2/proposals
+      (regenerates first); `accept_proposal(proposal_id: str)`; `dismiss_proposal(proposal_id:
+      str, body: DismissRequest | None)` with body `{suppress: bool}`; 404 `not_found`,
+      409 `invalid_transition`
+
+      - Dismiss: without suppress = 7-day snooze from creation (`SNOOZE_DAYS`); `suppress:
+      true` = permanent row in `proposal_suppression`
+
+      - accept(create_agent): `custom_agents.create(spec)` then `agents_registry.pause(id)`;
+      the UI''s resume (PATCH paused=false) activates it
+
+      - "Today" = latest transaction date; budget keys use the real clock''s month.
+      Constants (names only): UPCOMING_DAYS, BUDGET_RATIO, ASK_THRESHOLD, ASK_WINDOW_DAYS,
+      MAX_NEW_LEAKS, MAX_ANOMALIES, OPEN_LEAK_STATES, KINDS
+
+      - CAUTION: `agents/runs.py` does not yet call `proposals.on_run_finished(run_id,
+      leaks_found)` after `custom_agents.on_run_finished` (outside T096 scope); until
+      it does, refresh happens on GET and weekly
+
+      - CAUTION: the weekly callback registers only once data exists; tests that regenerate
+      must `scheduler.unregister_callback("weekly", proposals._weekly)` in teardown
+
+      - CAUTION: `ProposalRow.created_at` is naive in SQLite; compare with `.replace(tzinfo=None)`
+      UTC values
+
+      - Test: `python3 -m pytest tests/test_proposals.py -q`'
+  tokens:
+    input: 52
+    output: 31850
+    cache_read: 2176411
+    cache_write: 107195
+    sessions: 1
+  duration_min: 4.1
 - id: T097
   title: 'Ahorro verificado: cerrar el ciclo cuando el cargo desaparece'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
@@ -14566,79 +14685,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T04:35:30+00:00'
-- id: M030
-  text: Run `assert_valid` on every generated or edited MiniAppSpec before materializing
-    it.
-  paths:
-  - src/bond/replace/validator.py
-  - tests/test_replace_validator.py
-  kinds:
-  - backend
-  source: T035
-  at: '2026-12-11T05:13:52+00:00'
-- id: M031
-  text: '`npm --prefix web run build && npm --prefix web test -- --run && npm --prefix
-    web run lint` all pass cleanly from repo root.'
-  paths:
-  - web/package.json
-  - web/package-lock.json
-  - web/tsconfig.json
-  - web/tsconfig.node.json
-  - web/vite.config.ts
-  - web/index.html
-  - web/src/main.tsx
-  - web/src/App.tsx
-  - web/src/App.test.tsx
-  - web/src/vite-env.d.ts
-  - web/.gitignore
-  - web/README.md
-  - web/vitest.setup.ts
-  kinds:
-  - frontend
-  source: T002
-  at: '2026-12-11T05:15:07+00:00'
-- id: M032
-  text: '`web/package.json` uses `tsc --noEmit && vite build` instead of `tsc -b`
-    to avoid emitting `.tsbuildinfo` or `.d.ts` files into `web/`.'
-  paths:
-  - web/package.json
-  - web/package-lock.json
-  - web/tsconfig.json
-  - web/tsconfig.node.json
-  - web/vite.config.ts
-  - web/index.html
-  - web/src/main.tsx
-  - web/src/App.tsx
-  - web/src/App.test.tsx
-  - web/src/vite-env.d.ts
-  - web/.gitignore
-  - web/README.md
-  - web/vitest.setup.ts
-  kinds:
-  - frontend
-  source: T002
-  at: '2026-12-11T05:15:07+00:00'
-- id: M033
-  text: Dev proxy in `web/vite.config.ts` strips the `/api` prefix when forwarding
-    to `http://localhost:8000` (e.g., `/api/health` -> `http://localhost:8000/health`).
-  paths:
-  - web/package.json
-  - web/package-lock.json
-  - web/tsconfig.json
-  - web/tsconfig.node.json
-  - web/vite.config.ts
-  - web/index.html
-  - web/src/main.tsx
-  - web/src/App.tsx
-  - web/src/App.test.tsx
-  - web/src/vite-env.d.ts
-  - web/.gitignore
-  - web/README.md
-  - web/vitest.setup.ts
-  kinds:
-  - frontend
-  source: T002
-  at: '2026-12-11T05:15:07+00:00'
 - id: M034
   text: '`bond` is importable in pytest but not in a bare `python3`; add `src` to
     `sys.path`.'
@@ -16977,3 +17023,52 @@ memory:
   - backend
   source: T094
   at: '2026-12-12T01:05:00+00:00'
+- id: M229
+  text: '`python3 -m pytest tests/<file> -q` works in this worktree without approval,
+    but heredocs, `python3 -` and `/tmp` scripts need approval; use Write/Edit instead.'
+  paths:
+  - src/bond/product/proposals.py
+  - docs/propuestas.md
+  - src/bond/api/v2/routes_proposals.py
+  - tests/test_proposals.py
+  kinds:
+  - backend
+  source: T096
+  at: '2026-12-12T01:09:13+00:00'
+- id: M230
+  text: Conversation turns store `context={"intent","slots"}`; slots hold `merchant`/`category`
+    already as catalog names.
+  paths:
+  - src/bond/product/proposals.py
+  - docs/propuestas.md
+  - src/bond/api/v2/routes_proposals.py
+  - tests/test_proposals.py
+  kinds:
+  - backend
+  source: T096
+  at: '2026-12-12T01:09:13+00:00'
+- id: M231
+  text: '`ProposalRow.created_at` is naive in SQLite: compare with `.replace(tzinfo=None)`
+    UTC values.'
+  paths:
+  - src/bond/product/proposals.py
+  - docs/propuestas.md
+  - src/bond/api/v2/routes_proposals.py
+  - tests/test_proposals.py
+  kinds:
+  - backend
+  source: T096
+  at: '2026-12-12T01:09:13+00:00'
+- id: M232
+  text: Synthetic data yields at least one upcoming leak charge and a CFE anomaly;
+    tests derive dates from `upcoming.charges`/`anomalies` instead of hard-coding
+    them.
+  paths:
+  - src/bond/product/proposals.py
+  - docs/propuestas.md
+  - src/bond/api/v2/routes_proposals.py
+  - tests/test_proposals.py
+  kinds:
+  - backend
+  source: T096
+  at: '2026-12-12T01:09:13+00:00'
