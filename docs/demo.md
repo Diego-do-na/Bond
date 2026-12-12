@@ -50,3 +50,51 @@ y mueve el archivo a `bandeja/procesados/`. Si falla, va a `bandeja/con_error/`.
 
 Además, cada `BOND_REANALYZE_MINUTES` minutos (por defecto 30) Bond reanaliza el workspace completo.
 Para apagar la bandeja y el reanálisis, deja `BOND_WATCH_DIR=` vacío en `.env`.
+
+## Demo viva (para el video)
+
+### Preparación
+
+```bash
+make demo-video      # BOND_DEMO=1: siembra el historial y levanta API + web
+```
+
+`scripts/seed_demo.py` borra todo el estado local y deja, con datos sintéticos y sin red:
+
+- Historial de cinco meses (2026-06 a 2026-10) como corridas `demo-AAAA-MM`.
+- `data/demo_drop/2026-11.csv`: el estado de cuenta que se suelta en la bandeja durante el video.
+- Tres widgets fijados: gasto en comida este mes, suscripciones del trimestre e ingresos vs gastos.
+- El agente propio «Uber > $1,500», el cotizador publicado y dos conversaciones de ejemplo.
+- Sports World como `resolved_verified`, con su verificación de ahorro.
+- Propuestas de «Bond notó» ya generadas.
+
+`scripts/demo.sh` crea la bandeja (`./bandeja`) y exporta `BOND_WATCH_DIR` para que la API la vigile.
+Solo siembra, sin levantar nada: `BOND_DEMO=1 .venv/bin/python scripts/seed_demo.py`.
+
+**Reinicio en un clic** (entre tomas, con la API corriendo con `BOND_DEMO=1`):
+
+```bash
+curl -X POST http://localhost:8000/v2/demo/reset
+```
+
+Es idempotente: responde `{"status": "ok", "seeded": {…}}` y deja la demo como al inicio. Sin
+`BOND_DEMO=1` responde `403 demo_disabled`. Recarga la web después del reinicio.
+
+### Guion paso a paso
+
+1. **Inicio.** Muestra el panel: dinero detectado al año, el ahorro ya confirmado de Sports World y los
+   tres widgets fijados. Di: «Bond ya lleva cinco meses de historial».
+2. **Fugas.** Abre Sports World: aparece como ahorro verificado (el cargo desapareció). Abre otra fuga
+   (Netflix o Spotify) para enseñar cómo se ve una por resolver.
+3. **Soltar el estado de cuenta.** Arrastra `data/demo_drop/2026-11.csv` a la carpeta `bandeja/`. En unos
+   4 segundos pasa a `bandeja/procesados/` y Bond lo analiza solo, sin botones.
+4. **Ver el efecto.** Regresa a Inicio: los widgets «este mes» saltan a noviembre y aparecen propuestas
+   nuevas en «Bond notó».
+5. **Preguntar al Consultor.** Pregunta «¿Cuánto gasté en comida este mes?» y luego «¿Y el mes pasado?».
+   Muestra «¿Cómo lo calculé?» y fija la respuesta como widget.
+6. **Agente propio.** En Agentes enseña «Uber > $1,500»: avisa cuando los cargos de Uber pasan de $1,500
+   al mes. Pulsa «Probar con mi historial» para ver cuándo habría saltado.
+7. **Reemplazar un SaaS.** En Apps abre el cotizador ya publicado y agrega un registro.
+8. **Cierre.** Privacidad: muestra qué salió de tu equipo (nada sin tachar) y el modo avión.
+9. **Repetir.** `POST /v2/demo/reset` y vuelve a empezar; el archivo de noviembre queda de nuevo en
+   `data/demo_drop/`.
