@@ -6,9 +6,11 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { AgentPresence } from "./components/AgentPresence";
 import { BondMark } from "./components/BondMark";
+import { CommandPalette } from "./components/CommandPalette";
+import { Notifications } from "./components/Notifications";
 import { Button } from "./components/ui";
 import { api as defaultApi } from "./api/v2";
-import type { BondV2Client, PeriodKind, PrivacySummary, Proposal } from "./api/v2/types";
+import type { AirplaneState, BondV2Client, PeriodKind, PrivacySummary } from "./api/v2/types";
 import { buildHash, navigate, useRoute, type SectionId } from "./router";
 import { shortPeriodLabel, usePeriod, usePeriodStore } from "./store/period";
 import { useRunStore, type RunStore } from "./store/run";
@@ -96,6 +98,7 @@ export default function App({ store = useRunStore, v2 = defaultApi, presentation
   const status = store((state) => state.status);
   const errors = store((state) => state.errors);
   const reset = store((state) => state.reset);
+  const startRun = store((state) => state.startRun);
 
   const route = useRoute();
   const period = usePeriod();
@@ -106,9 +109,8 @@ export default function App({ store = useRunStore, v2 = defaultApi, presentation
   const [collapsed, setCollapsed] = useState(
     () => readPref("bond.sidebar", "") === "collapsed" || isNarrow()
   );
-  const [bellOpen, setBellOpen] = useState(false);
   const [privacy, setPrivacy] = useState<PrivacySummary | null | undefined>(undefined);
-  const [proposals, setProposals] = useState<Proposal[]>([]);
+  const [airplaneOverride, setAirplaneOverride] = useState<boolean | null>(null);
   const [leaksOpen, setLeaksOpen] = useState<number | null>(null);
 
   useEffect(() => {
@@ -133,8 +135,8 @@ export default function App({ store = useRunStore, v2 = defaultApi, presentation
 
   useEffect(() => {
     let alive = true;
+    setAirplaneOverride(null);
     attempt(() => v2.privacySummary()).then((res) => alive && setPrivacy(res));
-    attempt(() => v2.listProposals()).then((res) => alive && setProposals(res?.items ?? []));
     return () => {
       alive = false;
     };
@@ -148,7 +150,7 @@ export default function App({ store = useRunStore, v2 = defaultApi, presentation
     };
   }, [v2, period.kind, period.ref]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ⌘K / Ctrl+K opens the search palette (handled by another task).
+  // ⌘K / Ctrl+K opens the search palette.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -160,23 +162,8 @@ export default function App({ store = useRunStore, v2 = defaultApi, presentation
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  useEffect(() => {
-    if (!bellOpen) return;
-    const close = (event: Event) => {
-      if (event instanceof KeyboardEvent && event.key !== "Escape") return;
-      if (event instanceof MouseEvent && (event.target as Element | null)?.closest("[data-bell]")) return;
-      setBellOpen(false);
-    };
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", close);
-    return () => {
-      document.removeEventListener("mousedown", close);
-      document.removeEventListener("keydown", close);
-    };
-  }, [bellOpen]);
-
   const night = theme === "noche";
-  const airplane = privacy?.airplane === true;
+  const airplane = airplaneOverride ?? privacy?.airplane === true;
   const localAi = privacy?.local_model_available === true;
   const redactedLabel = privacy
     ? `Esta compu: local · ${privacy.mode} · ${privacy.redacted_total} tachados`
@@ -184,6 +171,16 @@ export default function App({ store = useRunStore, v2 = defaultApi, presentation
   const running = status === "uploading" || status === "redacting" || status === "running";
 
   const openSearch = () => window.dispatchEvent(new CustomEvent(SEARCH_EVENT));
+
+  const handleAirplaneChange = (next: AirplaneState) => {
+    setAirplaneOverride(next.airplane);
+    setPrivacy((prev) => (prev ? { ...prev, airplane: next.airplane, mode: next.mode } : prev));
+  };
+
+  const handleRunDemo = () => {
+    navigate({ section: "inicio" });
+    void startRun("demo");
+  };
 
   return (
     <div className={styles.shell} data-collapsed={collapsed || undefined}>
@@ -286,43 +283,7 @@ export default function App({ store = useRunStore, v2 = defaultApi, presentation
                   ? "IA local activa"
                   : "IA local no disponible"}
           </span>
-          <div className={styles.bellWrap} data-bell>
-            <button
-              type="button"
-              className={styles.bell}
-              aria-label={`Propuestas de los agentes: ${proposals.length}`}
-              aria-haspopup="true"
-              aria-expanded={bellOpen}
-              onClick={() => setBellOpen((value) => !value)}
-            >
-              <Icon d="M6 9a6 6 0 1 1 12 0c0 5 2 7 2 7H4s2-2 2-7M10 20a2 2 0 0 0 4 0" />
-              {proposals.length > 0 && <span className={styles.count}>{proposals.length}</span>}
-            </button>
-            {bellOpen && (
-              <div className={styles.pop} role="menu" aria-label="Propuestas de los agentes">
-                <p className={styles.popHead}>Esperan tu aprobación</p>
-                {proposals.length === 0 ? (
-                  <p className={styles.popEmpty}>No hay propuestas pendientes.</p>
-                ) : (
-                  proposals.map((proposal) => (
-                    <button
-                      key={proposal.id}
-                      type="button"
-                      role="menuitem"
-                      className={styles.popItem}
-                      onClick={() => {
-                        setBellOpen(false);
-                        navigate({ section: "inicio" });
-                      }}
-                    >
-                      <AgentPresence state="waiting" size={18} />
-                      <span>{proposal.title}</span>
-                    </button>
-                  ))
-                )}
-              </div>
-            )}
-          </div>
+          <Notifications api={v2} />
         </header>
 
         {status === "error" && (
@@ -352,6 +313,15 @@ export default function App({ store = useRunStore, v2 = defaultApi, presentation
           Tus datos se tachan en tu compu antes de salir a internet. Nada se envía sin tu confirmación.
         </footer>
       </div>
+
+      <CommandPalette
+        api={v2}
+        airplane={airplane}
+        onAirplaneChange={handleAirplaneChange}
+        onRunDemo={handleRunDemo}
+        eventName={SEARCH_EVENT}
+        listenShortcut={false}
+      />
     </div>
   );
 }
