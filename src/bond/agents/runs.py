@@ -107,6 +107,7 @@ async def execute_run(
         )
         if active_store is storage:
             _run_custom_agents(run_id, len(result.report.leaks))
+            _verify_savings(run_id)
         return result
     except Exception as exc:
         active_store.save_run(run_id, status="failed")
@@ -133,6 +134,16 @@ def _run_custom_agents(run_id: str, leaks_found: int) -> None:
         custom_agents.on_run_finished(run_id, leaks_found)
     except Exception as exc:
         logger.warning("Custom agents hook failed (%s)", type(exc).__name__)
+
+
+def _verify_savings(run_id: str) -> None:
+    """Confirm savings for cancelled charges that no longer appear; never fails the run."""
+    try:
+        from bond.product import verify_savings
+
+        verify_savings.on_run_finished(run_id)
+    except Exception as exc:
+        logger.warning("Savings verification hook failed (%s)", type(exc).__name__)
 
 
 def replay(run_id: str, *, store: Any = storage) -> list[AgentEvent]:
