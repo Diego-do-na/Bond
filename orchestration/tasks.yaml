@@ -13076,10 +13076,10 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
-  owner: Angel Landin-claude
+  status: todo
+  owner: null
   branch: task/T093
-  claimed_at: '2026-12-12T01:24:11+00:00'
+  claimed_at: null
   done_at: null
   agent: claude
   route:
@@ -13092,6 +13092,7 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (-0.3)
+  released_from: Angel Landin-claude
 - id: T094
   title: 'Agentes propios: lenguaje natural → spec, YAML, prueba contra historial
     y ejecución por disparador'
