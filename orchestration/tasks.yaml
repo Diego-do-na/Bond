@@ -11892,11 +11892,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T089
   claimed_at: '2026-12-12T00:14:14+00:00'
-  done_at: null
+  done_at: '2026-12-12T00:16:51+00:00'
   agent: claude
   route:
     mode: router
@@ -11908,6 +11908,116 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (-0.4)
+  handoff:
+    files:
+    - src/bond/api/v2/routes_leaks.py
+    - src/bond/insights/calibration.py
+    - src/bond/product/leak_state.py
+    - tests/test_leaks_api.py
+    commits:
+    - 'feat(leaks): add v2 leak states, calibrated confidence and /v2/leaks API'
+    notes: '# T089 handoff: Fugas v2
+
+
+      ## Built
+
+      - `product/leak_state.py`: `can_transition(current, new, *, by="user") -> bool`,
+      `set_status(leak_id, new, *, by, note, run_id) -> (status, at)` (raises `InvalidTransition`),
+      `get_state(leak_id)`, `get_states()`, `mark_sent(leak_id, *, by) -> str`.
+
+      - `insights/calibration.py`: `calibrate(confidence, decisions: list[(conf, accepted)])
+      -> Calibrated(confidence, decisions)`, `explain(result, original) -> str`. 5
+      bins, prior weight 4.
+
+      - `api/v2/routes_leaks.py`: GET /v2/leaks, GET/PATCH /v2/leaks/{id}; docstring
+      with examples.
+
+      - `tests/test_leaks_api.py`.
+
+
+      ## Decisions
+
+      - `resolved_verified` only by non-user (`by != "user"`); PATCH asking for it
+      -> 409 (contract §3.2).
+
+      - `sort` accepts `amount`, `ease` and `easy` (contract says easy, task says
+      ease).
+
+      - Associated action appears as a `tool="action"` step in `explain.trace` (LeakV2
+      is frozen, no action field).
+
+      - `status_changed_at` is "now" for leaks without a leak_state row.
+
+
+      ## Left undone
+
+      - NOT VERIFIED: pytest could not be run (venv and pytest need approval/aren''t
+      available in the agent shell). Run `pytest tests/test_leaks_api.py tests/test_api_v2_contract.py
+      -q`.
+
+      - "Confirming a v1 action -> sent" needs a call to `leak_state.mark_sent(action.leak_id)`
+      in `actions/executor.py` or `api/routes_actions.py` (outside scope).
+
+      - No merchant in `data/cancel_steps.yaml` has `email_contact`, so ease 1 never
+      occurs in real data.
+
+
+      ## Lessons
+
+      - `.venv/bin/pytest` and `python3 -m pytest` are unavailable without approval
+      in agent shells.
+
+      - Heredocs with braces/quotes are rejected by the shell guard: use the Write
+      tool.'
+    card: 'INTERFACE CARD: Fugas v2 (T089)
+
+      1. `product/leak_state.py`: `can_transition(current, new, *, by="user") -> bool`;
+      `set_status(leak_id, new, *, by="user", note=None, run_id=None) -> tuple[str,
+      datetime]` (raises `InvalidTransition`); `get_state(leak_id) -> tuple[str, datetime
+      | None]`; `get_states() -> dict[str, tuple[str, datetime]]`; `mark_sent(leak_id,
+      *, by="agent:negotiator") -> str`.
+
+      2. Chain: detected→proposed→sent→resolved|ignored. `resolved_verified` is reachable
+      only from sent/resolved and only when `by != "user"`; a user PATCH requesting
+      it returns 409.
+
+      3. `insights/calibration.py`: `BINS` (5 intervals), `PRIOR_WEIGHT` (4), `bin_of(confidence:
+      float) -> int`, `calibrate(confidence, decisions) -> Calibrated(confidence,
+      decisions)`, `explain(result, original: float) -> str` (states how many decisions
+      were used).
+
+      4. Per the handoff, `calibrate` takes `decisions` as `list[(conf, accepted)]`,
+      but the contract signature says `list[Decision]`. Reconcile before reuse.
+
+      5. `src/bond/api/v2/routes_leaks.py`: GET `/v2/leaks?status=&kind=&sort=amount|ease|easy`
+      → `list_leaks(status, kind, sort)`; GET `/v2/leaks/{id}` → `get_leak(leak_id)`;
+      PATCH `/v2/leaks/{id}` with body `LeakPatch{status}` → `patch_leak(leak_id,
+      body)`.
+
+      6. `get_leak` returns LeakV2 with the charge timeline and a 3-level explain.
+      The associated action appears as a `tool="action"` step in `explain.trace`,
+      because LeakV2 is frozen and has no action field.
+
+      7. `ease`: 1 if `email_contact` is in cancel_steps, 2 if there are web steps,
+      3 otherwise. The handoff accepts `easy` as well as `ease`.
+
+      8. `status_changed_at` is "now" for leaks that have no leak_state row.
+
+      9. Tests: `tests/test_leaks_api.py` (fixtures `memory_db`, `client`, `make_leak`,
+      `seed`). NOT RUN yet: `pytest tests/test_leaks_api.py tests/test_api_v2_contract.py
+      -q`.
+
+      10. `mark_sent` is not wired into `actions/executor.py` or `api/routes_actions.py`
+      (out of scope), so v1 action confirmation does not yet move a leak to sent.
+
+      11. No merchant in `'
+  tokens:
+    input: 34
+    output: 16680
+    cache_read: 892241
+    cache_write: 56788
+    sessions: 1
+  duration_min: 2.6
 - id: T090
   title: 'Dinero v2: resumen, tendencia, próximos cargos, pronóstico, anomalías, hábitos
     y fuentes'
@@ -15371,3 +15481,27 @@ memory:
   - backend
   source: T083
   at: '2026-12-12T00:14:09+00:00'
+- id: M193
+  text: '`.venv/bin/pytest` and `python3 -m pytest` are unavailable without approval
+    in agent shells.'
+  paths:
+  - src/bond/product/leak_state.py
+  - src/bond/insights/calibration.py
+  - src/bond/api/v2/routes_leaks.py
+  - tests/test_leaks_api.py
+  kinds:
+  - backend
+  source: T089
+  at: '2026-12-12T00:16:51+00:00'
+- id: M194
+  text: 'Heredocs with braces/quotes are rejected by the shell guard: use the Write
+    tool.'
+  paths:
+  - src/bond/product/leak_state.py
+  - src/bond/insights/calibration.py
+  - src/bond/api/v2/routes_leaks.py
+  - tests/test_leaks_api.py
+  kinds:
+  - backend
+  source: T089
+  at: '2026-12-12T00:16:51+00:00'
