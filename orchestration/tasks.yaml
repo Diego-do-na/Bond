@@ -12946,11 +12946,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T102
   claimed_at: '2026-12-12T00:31:12+00:00'
-  done_at: null
+  done_at: '2026-12-12T00:36:53+00:00'
   agent: claude
   route:
     mode: router
@@ -12960,6 +12960,165 @@ tasks:
     reasons:
     - unlocks 15 (+12.0)
     - standard task for cost 4 agent (-0.5)
+  handoff:
+    files:
+    - web/README.md
+    - web/src/App.module.css
+    - web/src/App.test.tsx
+    - web/src/App.tsx
+    - web/src/globals.css
+    - web/src/router.ts
+    - web/src/screens/agentes/activity/ActivityTab.tsx
+    - web/src/screens/agentes/connect/ConnectTab.tsx
+    - web/src/screens/agentes/create/CreateTab.tsx
+    - web/src/screens/agentes/index.tsx
+    - web/src/screens/agentes/privacy/PrivacyTab.tsx
+    - web/src/screens/agentes/team/TeamTab.tsx
+    - web/src/screens/apps/AppsScreen.tsx
+    - web/src/screens/dinero/DineroScreen.tsx
+    - web/src/screens/fugas/FugasScreen.tsx
+    - web/src/screens/home/HomeScreen.tsx
+    - web/src/store/period.ts
+    - web/src/theme.ts
+    commits:
+    - 'feat(web): v2 shell with hash router, global period and straight-edge tokens'
+    notes: '# T102 handoff: Shell v2
+
+
+      ## Estado de verificación (leer primero)
+
+      NO pude correr nada: `npm --prefix web ci` pidió aprobación y no se concedió,
+      así que no hay `node_modules`.
+
+      Sin ejecutar: `vitest` (App.test.tsx, a11y.test.tsx), `npm run build` (tsc),
+      revisión visual con VITE_BOND_MOCK=1 en 1440/900 px, oscuro/claro.
+
+      Antes de fusionar: `npm --prefix web ci && npm --prefix web run build && npm
+      --prefix web test -- --run src/App.test.tsx src/a11y.test.tsx`.
+
+
+      ## Qué hay
+
+      - `web/src/App.tsx`: shell v2. `App({ store?, v2?, presentationSlot? })`; `export
+      const SEARCH_EVENT = "bond:search"` (evento `window` que dispara el botón Buscar
+      y ⌘K/Ctrl+K; otra tarea abre la paleta).
+
+      - `web/src/router.ts`: `parseHash(hash): Route`, `buildHash(route)`, `navigate(string
+      | route)`, `useRoute(): {section,id,tab,conversationId}`, `SECTION_IDS`, `AGENT_TABS`,
+      `DINERO_TABS` (`resumen`, `fuentes`).
+
+      - `web/src/store/period.ts`: `usePeriodStore` (`kind`, `anchor`, `setKind`,
+      `shift`, `setPeriod`, `reset`), `usePeriod(): Period`, `selectPeriod`, `toPeriod`,
+      `shortPeriodLabel` ("T4 2026").
+
+      - `globals.css` / `theme.ts`: tokens v2 (noche por defecto, claro con `[data-theme="claro"]`),
+      radius 0, `--bond-radius-round`, `--bond-glass-border`, `--bond-bg-gradient`,
+      `--bond-space-*`, `--bond-text-*`. Clase global `.bond-tabs` para tiras de pestañas
+      con `role="tab"`.
+
+      - Stubs a reemplazar (mantener nombre de archivo y exportación): `screens/home/HomeScreen.tsx`,
+      `fugas/FugasScreen.tsx`, `dinero/DineroScreen.tsx`, `apps/AppsScreen.tsx`, `agentes/index.tsx`
+      (`AgentesScreen`, pestañas reales) y `agentes/{team/TeamTab,activity/ActivityTab,create/CreateTab,privacy/PrivacyTab,connect/ConnectTab}.tsx`.
+      Los stubs no reciben props; leen el tab/id con `useRoute()` y el periodo con
+      `usePeriod()`.
+
+      - `web/README.md`: estructura v2, ruteo, uso del mock.
+
+
+      ## Decisiones
+
+      - Navegación con `<a href="#/...">` (no botones). Los tests viejos que buscaban
+      botones de sección o pasos del flujo se reescribieron.
+
+      - Contador de Fugas = `overview(period).leaks_open`; campana = `listProposals()`;
+      pie e indicador salen de `privacySummary()`. Todo con `attempt()` (nunca lanza):
+      si falla muestra "IA local no disponible".
+
+      - Estado de `store/run.ts`: error → aviso con "Reintentar" (no usa ErrorScreen,
+      que trae su propio `<main>`); running/uploading/redacting → AgentPresence en
+      el aviso.
+
+      - Radius 0 vía tokens, no con regla global `!important`: los módulos CSS viejos
+      con radios fijos (Badge, etc.) siguen redondeados hasta que se migren; los componentes
+      de `ui/` están fuera de mi scope.
+
+      - Los 7 pasos viejos (`screens/Upload.tsx`, etc.) siguen en el repo pero ya
+      no se montan.
+
+
+      ## Falta / fuera de scope
+
+      - `a11y.test.tsx` (fuera de scope, no editado) renderiza `App` con `store` y
+      pasos viejos; debería seguir pasando porque el shell ignora `step`, pero no
+      lo verifiqué. Sus pares de contraste usan hex fijos, no tokens.
+
+      - `components/ui/*.module.css` y `Kitchen.tsx` aún usan colores/radios viejos;
+      el contraste AA de los tokens nuevos lo calculé a ojo, no con herramienta.
+
+      - Panel de Buscar, controles de modo presentación, detalle de fuga/app: otras
+      tareas.
+
+      - Revisión visual a 1440/900 px pendiente.
+
+
+      ## Lessons
+
+      - Sin `node_modules` en un worktree nuevo: `npm --prefix web ci` (puede requerir
+      aprobación del usuario).
+
+      - Las pantallas leen el periodo con `usePeriod()` de `store/period.ts` y navegan
+      con `buildHash`/`navigate` de `router.ts`; no usar `store/run.ts` para navegar.
+
+      - `role="status"` lo usan AgentPresence y `<output>`: evita `<output>` si los
+      tests usan `getByRole("status")`.
+
+      - En este entorno, comandos Bash compuestos (`cd && ...`, heredocs con llaves
+      y comillas) piden aprobación; usa Write/Edit para archivos.'
+    card: '1. Provides: v2 shell (`App.tsx`, `router.ts`, `store/period.ts`, `globals.css`/`theme.ts`
+      tokens) and 5 section stubs. Nothing was run: no `node_modules`, so build and
+      tests are unverified.
+
+      2. `App.tsx`: `export interface AppProps` (`{ store?, v2?, presentationSlot?
+      }`), `export const SEARCH_EVENT = "bond:search"` (window event fired by the
+      Buscar button and ⌘K/Ctrl+K), `export default function App`.
+
+      3. `router.ts`: `parseHash(hash: string): Route`, `buildHash(route: Partial<Route>)`,
+      `navigate(target: string | Partial<Route>)`, `useRoute(): {section, id, tab,
+      conversationId}`, consts `SECTION_IDS`, `AGENT_TABS`, `DINERO_TABS` (`resumen`,
+      `fuentes`).
+
+      4. Hash routes: `#/fugas/:id`, `#/apps/:id`, `#/agentes/:tab`, `#/dinero/:tab`,
+      `#/inicio/c/:conversationId`. Navigate with `<a href="#/...">`, not buttons.
+      Don''t navigate via `store/run.ts`.
+
+      5. `store/period.ts`: `usePeriodStore` (`kind`, `anchor`, `setKind`, `shift`,
+      `setPeriod`, `reset`), `usePeriod(): Period`, `selectPeriod`, `toPeriod`, `shortPeriodLabel`
+      (e.g. "T4 2026").
+
+      6. Stubs to replace (keep file and export names): `screens/home/HomeScreen.tsx`,
+      `fugas/FugasScreen.tsx`, `dinero/DineroScreen.tsx`, `apps/AppsScreen.tsx`, `agentes/index.tsx`
+      (`AgentesScreen`), and `agentes/{team/TeamTab,activity/ActivityTab,create/CreateTab,privacy/PrivacyTab,connect/ConnectTab}.tsx`
+      (`export function XTab()`). Stubs take no props: read the route with `useRoute()`
+      and the period with `usePeriod()`.
+
+      7. Data only via `web/src/api/v2`, through `attempt()` (never throws; failure
+      shows "IA local no disponible"): `overview(period).leaks_open` feeds the Fugas
+      counter, `listProposals()` the bell, `privacySummary()` the footer and local-AI
+      indicator.
+
+      8. Mock: `VITE_BOND_MOCK=1 npm --prefix web run dev`. Every screen must render
+      fully with it.
+
+      9. Old 7-step screens (`screens/Upload.tsx` etc.) remain in the repo but are
+      unmounted. `store/run.ts` stays for launching analyses; its error state shows
+      a "Reintentar" banner, not `ErrorScreen`.'
+  tokens:
+    input: 78
+    output: 54275
+    cache_read: 3161963
+    cache_write: 110814
+    sessions: 1
+  duration_min: 5.7
 - id: T103
   title: 'UI kit v2 de bordes rectos: botones, tablas, pestañas, panel lateral, estados'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
@@ -13590,53 +13749,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T04:35:30+00:00'
-- id: M009
-  text: '`make install` needs approval in agent sessions; if the venv is missing,
-    `python3 -m pytest` works when the deps are importable from the system python.'
-  paths:
-  - src/bond/core/config.py
-  - tests/test_core_config.py
-  - src/bond/core/ledger.py
-  - tests/test_core_ledger.py
-  kinds:
-  - backend
-  source: T005
-  at: '2026-12-11T04:38:17+00:00'
-- id: M010
-  text: Config tests must `monkeypatch.chdir(tmp_path)`. Otherwise a developer's real
-    `.env` leaks into the environment and makes dry/live tests fail.
-  paths:
-  - src/bond/core/config.py
-  - tests/test_core_config.py
-  - src/bond/core/ledger.py
-  - tests/test_core_ledger.py
-  kinds:
-  - backend
-  source: T005
-  at: '2026-12-11T04:38:17+00:00'
-- id: M011
-  text: Call `config.reset_settings()` after changing env vars, because `get_settings()`
-    is cached.
-  paths:
-  - src/bond/core/config.py
-  - tests/test_core_config.py
-  - src/bond/core/ledger.py
-  - tests/test_core_ledger.py
-  kinds:
-  - backend
-  source: T005
-  at: '2026-12-11T04:38:17+00:00'
-- id: M012
-  text: '`Ledger` is a process-wide singleton: tests need unique run_ids or `Ledger.get().reset()`.'
-  paths:
-  - src/bond/core/config.py
-  - tests/test_core_config.py
-  - src/bond/core/ledger.py
-  - tests/test_core_ledger.py
-  kinds:
-  - backend
-  source: T005
-  at: '2026-12-11T04:38:17+00:00'
 - id: M013
   text: Secrets must use `field(repr=False)` in Set
   paths:
@@ -15942,3 +16054,91 @@ memory:
   - backend
   source: T090
   at: '2026-12-12T00:31:06+00:00'
+- id: M208
+  text: 'Sin `node_modules` en un worktree nuevo: `npm --prefix web ci` (puede requerir
+    aprobación del usuario).'
+  paths:
+  - web/src/App.tsx
+  - web/src/App.module.css
+  - web/src/App.test.tsx
+  - web/src/main.tsx
+  - web/src/globals.css
+  - web/src/theme.ts
+  - web/src/router.ts
+  - web/src/store/period.ts
+  - web/src/screens/home/
+  - web/src/screens/fugas/
+  - web/src/screens/dinero/
+  - web/src/screens/apps/
+  - web/src/screens/agentes/
+  - web/README.md
+  kinds:
+  - frontend
+  source: T102
+  at: '2026-12-12T00:36:53+00:00'
+- id: M209
+  text: Las pantallas leen el periodo con `usePeriod()` de `store/period.ts` y navegan
+    con `buildHash`/`navigate` de `router.ts`; no usar `store/run.ts` para navegar.
+  paths:
+  - web/src/App.tsx
+  - web/src/App.module.css
+  - web/src/App.test.tsx
+  - web/src/main.tsx
+  - web/src/globals.css
+  - web/src/theme.ts
+  - web/src/router.ts
+  - web/src/store/period.ts
+  - web/src/screens/home/
+  - web/src/screens/fugas/
+  - web/src/screens/dinero/
+  - web/src/screens/apps/
+  - web/src/screens/agentes/
+  - web/README.md
+  kinds:
+  - frontend
+  source: T102
+  at: '2026-12-12T00:36:53+00:00'
+- id: M210
+  text: '`role="status"` lo usan AgentPresence y `<output>`: evita `<output>` si los
+    tests usan `getByRole("status")`.'
+  paths:
+  - web/src/App.tsx
+  - web/src/App.module.css
+  - web/src/App.test.tsx
+  - web/src/main.tsx
+  - web/src/globals.css
+  - web/src/theme.ts
+  - web/src/router.ts
+  - web/src/store/period.ts
+  - web/src/screens/home/
+  - web/src/screens/fugas/
+  - web/src/screens/dinero/
+  - web/src/screens/apps/
+  - web/src/screens/agentes/
+  - web/README.md
+  kinds:
+  - frontend
+  source: T102
+  at: '2026-12-12T00:36:53+00:00'
+- id: M211
+  text: En este entorno, comandos Bash compuestos (`cd && ...`, heredocs con llaves
+    y comillas) piden aprobación; usa Write/Edit para archivos.
+  paths:
+  - web/src/App.tsx
+  - web/src/App.module.css
+  - web/src/App.test.tsx
+  - web/src/main.tsx
+  - web/src/globals.css
+  - web/src/theme.ts
+  - web/src/router.ts
+  - web/src/store/period.ts
+  - web/src/screens/home/
+  - web/src/screens/fugas/
+  - web/src/screens/dinero/
+  - web/src/screens/apps/
+  - web/src/screens/agentes/
+  - web/README.md
+  kinds:
+  - frontend
+  source: T102
+  at: '2026-12-12T00:36:53+00:00'
