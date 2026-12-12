@@ -12764,11 +12764,22 @@ tasks:
   agents: []
   tier: heavy
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T094
+  claimed_at: '2026-12-12T00:53:56+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 8.207
+    tier: heavy
+    kind: backend
+    reasons:
+    - unlocks 6 (+8.4)
+    - backend is a strength (+2.5)
+    - heavy task for cost 4 agent (-0.5)
+    - history on backend (-0.4)
 - id: T095
   title: 'Widgets fijados: respuestas del Consultor convertidas en tarjetas vivas'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
