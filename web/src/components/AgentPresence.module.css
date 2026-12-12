@@ -31,13 +31,24 @@
 
 .dot,
 .lead {
-  fill: var(--bond-savings);
+  fill: var(--bond-primary, #5e6ad2);
   transform-box: fill-box;
   transform-origin: 50% 100%;
+  transition:
+    fill var(--bond-duration-micro, 160ms) var(--bond-ease-tactical, ease),
+    opacity var(--bond-duration-micro, 160ms) var(--bond-ease-tactical, ease);
 }
 
 .lead {
-  fill: var(--bond-text);
+  fill: var(--bond-signal-cyan, #50e3c2);
+}
+
+:global([data-theme="claro"]) .dot {
+  fill: #5e6ad2;
+}
+
+:global([data-theme="claro"]) .lead {
+  fill: #0f766e;
 }
 
 .text {
@@ -50,11 +61,14 @@
 .text b {
   font-size: 13px;
   font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--bond-text);
 }
 
 .text small {
   font-size: 12px;
-  color: var(--bond-text-secondary);
+  color: var(--bond-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 [data-state="idle"] .dot,
@@ -64,7 +78,7 @@
 
 [data-state="working"] .dot,
 [data-state="working"] .lead {
-  animation: bond-rise 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: bond-rise 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 [data-state="waiting"] .dot {
@@ -74,6 +88,11 @@
 [data-state="waiting"] .lead {
   fill: var(--bond-attention);
   animation: bond-wait 1.8s ease-in-out infinite;
+}
+
+[data-state="done"] .dot,
+[data-state="done"] .lead {
+  opacity: 1;
 }
 
 [data-state="error"] .dot,
