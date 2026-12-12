@@ -11113,11 +11113,11 @@ tasks:
   agents: []
   tier: light
   kind: backend
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T081
   claimed_at: '2026-12-12T00:22:47+00:00'
-  done_at: null
+  done_at: '2026-12-12T00:26:54+00:00'
   agent: claude
   route:
     mode: router
@@ -11129,6 +11129,145 @@ tasks:
     - backend is a strength (+2.5)
     - light task for cost 4 agent (-1.5)
     - history on backend (-0.4)
+  handoff:
+    files:
+    - src/bond/insights/merchants_norm.py
+    - tests/test_merchants_norm.py
+    commits:
+    - 'feat(insights): group merchant variants into canonical names'
+    notes: '# T081 handoff: agrupar variantes de comercio
+
+
+      **Estado: código y tests escritos; NO ejecutados.** Falta correr `tests/test_merchants_norm.py`
+      (ver abajo). Las expectativas se verificaron leyendo el código, no con pytest.
+
+
+      ## Built
+
+      - `src/bond/insights/merchants_norm.py`: normalización + agrupación de comercios.
+      Reglas y umbral (0.82) en el docstring del módulo.
+
+      - `tests/test_merchants_norm.py`: 25 casos de nombre canónico (sintéticos, con
+      formas reales de estado de cuenta) más pruebas de agrupación, orden, explain
+      y privacidad.
+
+
+      ## Public API
+
+      - `resolve(description: str) -> Resolution` where `Resolution(name: str, method:
+      Literal["catalogo","catalogo_normalizado","normalizado","sin_clave"], category:
+      str | None, key: str)`
+
+      - `canonical(description: str) -> str`
+
+      - `cluster(transactions: Iterable[Transaction]) -> list[MerchantGroup]` where
+      `MerchantGroup(name, variants: tuple[str,...], tx_ids: tuple[str,...], count:
+      int, method, category: str | None, explain: str)`; sorted by count desc, then
+      name
+
+      - `similarity(a: str, b: str) -> float` (difflib ratio), `SIMILARITY_THRESHOLD
+      = 0.82`
+
+
+      ## Decisions
+
+      - Catalog first: `bond.ingest.merchants.classify` on the raw normalized description,
+      then on the normalized key. Similarity only applies to keys the catalog does
+      not recognize.
+
+      - Key normalization: dates, punctuation (`*`, `.`, `#`, …) → spaces, trailing
+      SA/SAPI/SRL/SC/DE CV removed, tokens with digits removed, noise words removed,
+      `ALIASES` (`UBR`→`UBER`, `WMT`→`WALMART`).
+
+      - Clustering: greedy leader clustering over keys sorted by frequency, then alphabetically.
+      Canonical name for normalized clusters = title case of the representative key
+      (accents not restored).
+
+      - `variants` are normalized keys, not raw descriptions. Only `sin_clave` (nothing
+      left after normalization) falls back to raw text. `explain` never includes raw
+      text or keys.
+
+      - No changes to `ingest/merchants.py`: the catalog is used as is. `UBR` is handled
+      by a local alias, not by the catalog.
+
+
+      ## Left undone
+
+      - Tests not run (see Lessons). Run the declared test before merging.
+
+      - Not wired into `insights/categorize.py`, `MerchantAmount` or the `top_merchants`
+      endpoint. That integration belongs to a later task.
+
+      - `ALIASES` only covers UBR and WMT. Add more abbreviations to `ALIASES` if
+      real statements show them.
+
+
+      ## Lessons
+
+      - Running Python or pytest in an agent shell needs user approval. The worktree
+      has no `.venv`, and `make install` also needs approval, so the tests were not
+      run in this task.
+
+      - `bond.insights.merchants_norm` imports `bond.core.models` (pydantic) and `bond.ingest.merchants`
+      / `bond.ingest.normalize`. Those are pure modules with no DB or network access.
+
+      - Catalog order matters: `UBER~EATS` before `\bUBER\b`; `OXXO~GAS` before `\bOXXO\b`;
+      `PEMEX` before `GASOLINER`. A new merchant pattern must go before any generic
+      one that would also match it.
+
+      - Clustering and similarity apply only to descriptions the catalog does not
+      recognize; never merge catalog canonicals with similarity.
+
+      - `Transaction.description` is the raw statement text. Keep raw text out of
+      logs and out of `explain`.'
+    card: '**INTERFACE CARD: T081 merchants_norm (`src/bond/insights/merchants_norm.py`)**
+
+      1. **Provides:** Catalog-first merchant name resolution and grouping of statement
+      variants. Not wired into `insights/categorize.py`, `MerchantAmount`, or the
+      `top_merchants` endpoint (later task).
+
+      2. **`resolve(description: str) -> Resolution`**: `Resolution(name, method,
+      category: str | None, key)`, where method is `"catalogo"`, `"catalogo_normalizado"`,
+      `"normalizado"`, or `"sin_clave"`.
+
+      3. **`canonical(description: str) -> str`**: name only, same resolution logic.
+
+      4. **`cluster(transactions: Iterable[Transaction]) -> list[MerchantGroup]`**:
+      `MerchantGroup(name, variants, tx_ids, count, method, category, explain)`, sorted
+      by count desc, then name.
+
+      5. **`similarity(a: str, b: str) -> float`**: difflib ratio. `SIMILARITY_THRESHOLD
+      = 0.82`.
+
+      6. **Order:** catalog first (`bond.ingest.merchants.classify`) on the normalized
+      raw text, then on the normalized key. Similarity applies only to keys the catalog
+      does not recognize. Never merge catalog canonicals by similarity.
+
+      7. **Key normalization:** dates, punctuation (`*`, `.`, `#`) to spaces, trailing
+      SA/SAPI/SRL/SC/DE CV removed, digit tokens and `NOISE_WORDS` removed, then `ALIASES`
+      (`UBR`→`UBER`, `WMT`→`WALMART`). Rules and threshold are in the module docstring.
+
+      8. **Clustering:** greedy leader clustering over keys sorted by frequency, then
+      alphabetically. Normalized-cluster canonical = title case of the representative
+      key (accents not restored).
+
+      9. **Catalog order matters:** `UBER~EATS` before `\bUBER\b`, `OXXO~GAS` before
+      `\bOXXO\b`, `PEMEX` before `GASOLINER`. A new pattern must go before any generic
+      one it would also match.
+
+      10. **Privacy:** `variants` are normalized keys, not raw text. Only `sin_clave`
+      falls back to raw text. Never put `Transaction.description` (raw statement text)
+      in logs or `explain`.
+
+      11. **Status:** tests NOT run. Run `pytest tests/test_merchants_norm.py -q`
+      (25 cases) before merging; no `.venv` exists, and `make insta'
+  tokens:
+    input: 44
+    output: 45359
+    cache_read: 1438156
+    cache_write: 86594
+    sessions: 1
+  duration_min: 4.1
 - id: T082
   title: 'insights/anomalies.py y changepoints.py: z robusto y cambios de régimen'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
@@ -13290,95 +13429,6 @@ tasks:
   claimed_at: null
   done_at: null
 memory:
-- id: M001
-  text: 'Do not `pip install` with the bare `pip` in agent sessions: it is Cauce''s
-    own venv; use `make install` (.venv).'
-  paths:
-  - pyproject.toml
-  - requirements.txt
-  - requirements-dev.txt
-  - conftest.py
-  - Makefile
-  - .env.example
-  - .gitignore
-  - scripts/check_all.sh
-  - tests/test_smoke.py
-  - src/bond/__init__.py
-  - src/bond/core/__init__.py
-  - src/bond/ingest/__init__.py
-  - src/bond/privacy/__init__.py
-  - src/bond/leaks/__init__.py
-  - src/bond/actions/__init__.py
-  - src/bond/replace/__init__.py
-  - src/bond/replace/examples/__init__.py
-  - src/bond/agents/__init__.py
-  - src/bond/api/__init__.py
-  - host/__init__.py
-  - tests/__init__.py
-  - AGENTS.md
-  kinds:
-  - infra
-  source: T001
-  at: '2026-12-11T04:32:30+00:00'
-- id: M002
-  text: 'pytest works without installing bond: pyproject sets pythonpath = ["src",
-    "."].'
-  paths:
-  - pyproject.toml
-  - requirements.txt
-  - requirements-dev.txt
-  - conftest.py
-  - Makefile
-  - .env.example
-  - .gitignore
-  - scripts/check_all.sh
-  - tests/test_smoke.py
-  - src/bond/__init__.py
-  - src/bond/core/__init__.py
-  - src/bond/ingest/__init__.py
-  - src/bond/privacy/__init__.py
-  - src/bond/leaks/__init__.py
-  - src/bond/actions/__init__.py
-  - src/bond/replace/__init__.py
-  - src/bond/replace/examples/__init__.py
-  - src/bond/agents/__init__.py
-  - src/bond/api/__init__.py
-  - host/__init__.py
-  - tests/__init__.py
-  - AGENTS.md
-  kinds:
-  - infra
-  source: T001
-  at: '2026-12-11T04:32:30+00:00'
-- id: M003
-  text: Run commands from the worktree root without a `cd &&` prefix.
-  paths:
-  - pyproject.toml
-  - requirements.txt
-  - requirements-dev.txt
-  - conftest.py
-  - Makefile
-  - .env.example
-  - .gitignore
-  - scripts/check_all.sh
-  - tests/test_smoke.py
-  - src/bond/__init__.py
-  - src/bond/core/__init__.py
-  - src/bond/ingest/__init__.py
-  - src/bond/privacy/__init__.py
-  - src/bond/leaks/__init__.py
-  - src/bond/actions/__init__.py
-  - src/bond/replace/__init__.py
-  - src/bond/replace/examples/__init__.py
-  - src/bond/agents/__init__.py
-  - src/bond/api/__init__.py
-  - host/__init__.py
-  - tests/__init__.py
-  - AGENTS.md
-  kinds:
-  - infra
-  source: T001
-  at: '2026-12-11T04:32:30+00:00'
 - id: M004
   text: 'Transaction.id debe incluir el número de ocurrencia de la línea dentro de
     su archivo (fecha|monto|descripcion|source|n): dos cargos idénticos el mismo día
@@ -15696,3 +15746,56 @@ memory:
   - backend
   source: T085
   at: '2026-12-12T00:22:42+00:00'
+- id: M199
+  text: Running Python or pytest in an agent shell needs user approval. The worktree
+    has no `.venv`, and `make install` also needs approval, so the tests were not
+    run in this task.
+  paths:
+  - src/bond/insights/merchants_norm.py
+  - tests/test_merchants_norm.py
+  kinds:
+  - backend
+  source: T081
+  at: '2026-12-12T00:26:54+00:00'
+- id: M200
+  text: '`bond.insights.merchants_norm` imports `bond.core.models` (pydantic) and
+    `bond.ingest.merchants` / `bond.ingest.normalize`. Those are pure modules with
+    no DB or network access.'
+  paths:
+  - src/bond/insights/merchants_norm.py
+  - tests/test_merchants_norm.py
+  kinds:
+  - backend
+  source: T081
+  at: '2026-12-12T00:26:54+00:00'
+- id: M201
+  text: 'Catalog order matters: `UBER~EATS` before `\bUBER\b`; `OXXO~GAS` before `\bOXXO\b`;
+    `PEMEX` before `GASOLINER`. A new merchant pattern must go before any generic
+    one that would also match it.'
+  paths:
+  - src/bond/insights/merchants_norm.py
+  - tests/test_merchants_norm.py
+  kinds:
+  - backend
+  source: T081
+  at: '2026-12-12T00:26:54+00:00'
+- id: M202
+  text: Clustering and similarity apply only to descriptions the catalog does not
+    recognize; never merge catalog canonicals with similarity.
+  paths:
+  - src/bond/insights/merchants_norm.py
+  - tests/test_merchants_norm.py
+  kinds:
+  - backend
+  source: T081
+  at: '2026-12-12T00:26:54+00:00'
+- id: M203
+  text: '`Transaction.description` is the raw statement text. Keep raw text out of
+    logs and out of `explain`.'
+  paths:
+  - src/bond/insights/merchants_norm.py
+  - tests/test_merchants_norm.py
+  kinds:
+  - backend
+  source: T081
+  at: '2026-12-12T00:26:54+00:00'
