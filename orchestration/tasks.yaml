@@ -12248,11 +12248,20 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-agy
+  branch: task/T088
+  claimed_at: '2026-12-12T01:00:35+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 6.461
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 4 (+7.0)
+    - history on backend (+1.2)
 - id: T089
   title: 'Fugas v2: estados, confianza calibrada, línea de tiempo y API'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
