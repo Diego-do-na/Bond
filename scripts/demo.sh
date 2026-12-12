@@ -33,6 +33,10 @@ if ! command -v curl >/dev/null 2>&1; then
     exit 1
 fi
 
+# Bandeja: la API vigila esta carpeta; en el video se suelta aquí data/demo_drop/2026-11.csv.
+export BOND_WATCH_DIR="${BOND_WATCH_DIR:-$ROOT_DIR/bandeja}"
+mkdir -p "$BOND_WATCH_DIR"
+
 API_PID=""
 WEB_PID=""
 
@@ -88,6 +92,7 @@ else
 fi
 
 printf '%s\n' "Demo lista en http://localhost:5173. Presiona Ctrl+C para detenerla."
+printf 'Bandeja vigilada: %s\n' "$BOND_WATCH_DIR"
 while kill -0 "$API_PID" 2>/dev/null && kill -0 "$WEB_PID" 2>/dev/null; do
     sleep 1
 done
