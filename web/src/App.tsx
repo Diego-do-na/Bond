@@ -8,6 +8,7 @@ import { AgentPresence } from "./components/AgentPresence";
 import { BondMark } from "./components/BondMark";
 import { CommandPalette } from "./components/CommandPalette";
 import { Notifications } from "./components/Notifications";
+import { PresentationControls } from "./components/PresentationControls";
 import { Button } from "./components/ui";
 import { api as defaultApi } from "./api/v2";
 import type { AirplaneState, BondV2Client, PeriodKind, PrivacySummary } from "./api/v2/types";
@@ -271,7 +272,7 @@ export default function App({ store = useRunStore, v2 = defaultApi, presentation
           </div>
           <span className={styles.grow} />
           <div className={styles.presentation} data-slot="presentation">
-            {presentationSlot}
+            {presentationSlot ?? <PresentationControls api={v2} />}
           </div>
           <span className={styles.chip} data-on={airplane || localAi || undefined} data-airplane={airplane || undefined}>
             <i className={styles.led} data-on={airplane || localAi || undefined} aria-hidden="true" />
