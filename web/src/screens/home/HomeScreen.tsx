@@ -380,8 +380,11 @@ export function HomeScreen({ api = defaultApi, store = useRunStore }: HomeScreen
             {firstTime ? (
               <FirstRun store={store} onDone={finishFirstRun} />
             ) : hasData === null ? (
-              <div className={styles.inlineState}>
-                <AgentPresence state="working" label="Coordinador" detail="Revisando tus datos…" />
+              <div className={styles.inlineState} aria-busy="true">
+                {/* Decorativo: el estado del análisis ya lo anuncia el role="status" del shell. */}
+                <span aria-hidden="true">
+                  <AgentPresence state="working" label="Coordinador" detail="Revisando tus datos…" />
+                </span>
               </div>
             ) : (
               <>

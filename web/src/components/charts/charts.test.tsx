@@ -61,7 +61,9 @@ describe("charts with v2 fixtures", () => {
   });
 
   it("Donut renders legend, center total and accessible table", () => {
-    const slices = summary.by_category.map((c) => ({ label: c.category, value: Number(c.amount) }));
+    // La fixture está indexada por periodo ("month:2026-06", …): toma el primero.
+    const first = Object.values(summary as unknown as Record<string, { by_category: { category: string; amount: string }[] }>)[0];
+    const slices = first.by_category.map((c) => ({ label: c.category, value: Number(c.amount) }));
     render(<Donut title="Gasto por categoría" slices={slices} />);
     expect(screen.getByRole("img", { name: "Gasto por categoría" })).toBeInTheDocument();
     expect(screen.getAllByRole("button").length).toBe(slices.filter((s) => s.value > 0).length);
