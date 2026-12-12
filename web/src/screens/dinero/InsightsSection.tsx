@@ -2,6 +2,9 @@
  * InsightsSection — Anomalies and Habit (changepoint) cards, each with
  * TraceLink backing movements and 3-level Explain.
  */
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import type { Anomaly, Habit, Transaction } from "../../api/v2";
 import { Explain, TraceLink } from "../../components/Explain";
 import { Badge, Card, Money } from "../../components/ui";
@@ -19,9 +22,42 @@ export function InsightsSection({
   habits,
   allTransactions,
 }: InsightsSectionProps) {
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const root = sectionRef.current;
+      if (
+        !root ||
+        (anomalies.length === 0 && habits.length === 0) ||
+        typeof window === "undefined" ||
+        typeof window.matchMedia !== "function"
+      ) {
+        return;
+      }
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const cards = root.querySelectorAll("[data-insight-card]");
+        if (cards.length > 0) {
+          gsap.from(cards, {
+            opacity: 0,
+            y: 12,
+            duration: 0.38,
+            stagger: 0.045,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          });
+        }
+      });
+      return () => mm.revert();
+    },
+    { scope: sectionRef, dependencies: [anomalies.length, habits.length] }
+  );
+
   return (
-    <div className={styles.twoColEqual}>
+    <div ref={sectionRef} className={styles.twoColEqual}>
       <Card
+        className={styles.panelCard}
         surface="glass"
         title="Anomalías detectadas"
         subtitle="Cargos fuera de tu rango habitual por comercio."
@@ -36,6 +72,7 @@ export function InsightsSection({
               <article
                 key={anomaly.id}
                 className={`${styles.insightCard} ${styles.insightCardDanger}`}
+                data-insight-card
               >
                 <div className={styles.insightTop}>
                   <div className={styles.insightTitleGroup}>
@@ -79,6 +116,7 @@ export function InsightsSection({
       </Card>
 
       <Card
+        className={styles.panelCard}
         surface="glass"
         title="Cambios de hábito"
         subtitle="Categorías donde tu gasto mensual cambió de nivel."
@@ -102,6 +140,7 @@ export function InsightsSection({
                   className={`${styles.insightCard} ${
                     isUp ? styles.insightCardAttention : styles.insightCardSavings
                   }`}
+                  data-insight-card
                 >
                   <div className={styles.insightTop}>
                     <div className={styles.insightTitleGroup}>

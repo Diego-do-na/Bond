@@ -12,7 +12,9 @@
  *   on every figure)
  * - Success (Toast "Bond aprendió" on category correction, upload confirmation)
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import { createRun } from "../../api/client";
 import {
   api as defaultApi,
@@ -411,23 +413,89 @@ export function DineroScreen({
       Number(summary.expenses) === 0 &&
       summary.by_category.length === 0);
 
+  const screenRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const root = screenRef.current;
+      if (!root || typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const heroEls = root.querySelectorAll("[data-dinero-hero]");
+        if (heroEls.length > 0) {
+          gsap.from(heroEls, {
+            opacity: 0,
+            y: 12,
+            duration: 0.4,
+            stagger: 0.045,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          });
+        }
+      });
+      return () => mm.revert();
+    },
+    { scope: screenRef }
+  );
+
+  useGSAP(
+    () => {
+      const root = screenRef.current;
+      if (
+        !root ||
+        activeTab !== "resumen" ||
+        loadingResumen ||
+        !summary ||
+        typeof window === "undefined" ||
+        typeof window.matchMedia !== "function"
+      ) {
+        return;
+      }
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const kpis = root.querySelectorAll("[data-dinero-kpi]");
+        if (kpis.length > 0) {
+          gsap.from(kpis, {
+            opacity: 0,
+            y: 12,
+            duration: 0.38,
+            stagger: 0.045,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          });
+        }
+      });
+      return () => mm.revert();
+    },
+    { scope: screenRef, dependencies: [activeTab, loadingResumen, summary?.period.kind, summary?.period.ref] }
+  );
+
   return (
     <section
+      ref={screenRef}
       className={styles.screen}
       aria-labelledby="dinero-title"
       data-screen="dinero"
     >
       <header className={styles.header}>
         <div className={styles.headerTitles}>
-          <h2 id="dinero-title" className={styles.title}>
+          <div className={styles.headerEyebrow} data-dinero-hero>
+            <span className={styles.sectionIndex} aria-hidden="true">
+              02
+            </span>
+            <span className={styles.eyebrowText}>
+              DINERO · PANORAMA FINANCIERO
+            </span>
+          </div>
+          <h2 id="dinero-title" className={styles.title} data-dinero-hero>
             Dinero
           </h2>
-          <p className={styles.subtitle}>
+          <p className={styles.subtitle} data-dinero-hero>
             Ingresos, gastos, categorías aprendibles, pronóstico y fuentes ·{" "}
             <strong>{shortPeriodLabel(period)}</strong>
           </p>
         </div>
-        <div className={styles.headerMeta}>
+        <div className={styles.headerMeta} data-dinero-hero>
           <Badge tone="neutral" size="sm">
             {shortPeriodLabel(period)}
           </Badge>
@@ -498,12 +566,13 @@ export function DineroScreen({
           }
         />
       ) : (
-        <>
+        <div className={styles.sectionsStack}>
           {/* KPIs + Summary Explain */}
           <div className={styles.kpiSection}>
             <div className={styles.kpiGrid}>
-              <div className={styles.kpiCardWrap}>
+              <div className={styles.kpiCardWrap} data-dinero-kpi>
                 <KPI
+                  className={styles.kpiInner}
                   label="Ingresos"
                   value={summary.income}
                   format="money"
@@ -532,8 +601,9 @@ export function DineroScreen({
                 </div>
               </div>
 
-              <div className={styles.kpiCardWrap}>
+              <div className={styles.kpiCardWrap} data-dinero-kpi>
                 <KPI
+                  className={styles.kpiInner}
                   label="Gastos"
                   value={summary.expenses}
                   format="money"
@@ -562,8 +632,9 @@ export function DineroScreen({
                 </div>
               </div>
 
-              <div className={styles.kpiCardWrap}>
+              <div className={styles.kpiCardWrap} data-dinero-kpi>
                 <KPI
+                  className={styles.kpiInner}
                   label="Balance"
                   value={summary.balance}
                   format="money"
@@ -596,8 +667,9 @@ export function DineroScreen({
                 </div>
               </div>
 
-              <div className={styles.kpiCardWrap}>
+              <div className={styles.kpiCardWrap} data-dinero-kpi>
                 <KPI
+                  className={styles.kpiInner}
                   label="Tasa de ahorro"
                   value={formatPercent(summary.savings_rate)}
                   tone={summary.savings_rate >= 0.2 ? "savings" : "attention"}
@@ -639,6 +711,7 @@ export function DineroScreen({
           {/* Trend 6 periods + Forecast with interval band & Top normalized merchants */}
           <div className={styles.twoCol}>
             <Card
+              className={styles.panelCard}
               surface="glass"
               title="Tendencia y pronóstico"
               subtitle="6 periodos recientes con proyección Holt e intervalo del 80 %."
@@ -722,6 +795,7 @@ export function DineroScreen({
             </Card>
 
             <Card
+              className={styles.panelCard}
               surface="glass"
               title="Top comercios normalizados"
               subtitle="Variantes del estado de cuenta agrupadas bajo un mismo comercio."
@@ -746,7 +820,7 @@ export function DineroScreen({
             habits={habits?.items ?? []}
             allTransactions={allTransactions}
           />
-        </>
+        </div>
       )}
 
       {toasts.length > 0 && (

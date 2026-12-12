@@ -2,7 +2,9 @@
  * UpcomingSection — UpcomingCalendar of recurring charges + projected balance
  * LineChart with the lowest-margin day explicitly marked, plus 3-level Explain.
  */
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import type { MoneyUpcoming, UpcomingCharge } from "../../api/v2";
 import { LineChart, UpcomingCalendar, type CalendarCharge } from "../../components/charts";
 import { Explain } from "../../components/Explain";
@@ -67,14 +69,41 @@ export function UpcomingSection({ upcoming }: UpcomingSectionProps) {
     [upcoming.projected_balance, lowestMargin]
   );
 
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const root = sectionRef.current;
+      if (!root || typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const els = root.querySelectorAll("[data-upcoming-reveal]");
+        if (els.length > 0) {
+          gsap.from(els, {
+            opacity: 0,
+            y: 12,
+            duration: 0.38,
+            stagger: 0.045,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          });
+        }
+      });
+      return () => mm.revert();
+    },
+    { scope: sectionRef, dependencies: [upcoming.items.length] }
+  );
+
   return (
-    <Card
-      surface="glass"
-      title="Próximos cargos y saldo proyectado"
-      subtitle="Cargos recurrentes estimados a 30 días y día con menor colchón."
-    >
-      <div className={styles.upcomingLayout}>
-        <div className={styles.calendarColumn}>
+    <div ref={sectionRef}>
+      <Card
+        className={styles.panelCard}
+        surface="glass"
+        title="Próximos cargos y saldo proyectado"
+        subtitle="Cargos recurrentes estimados a 30 días y día con menor colchón."
+      >
+        <div className={styles.upcomingLayout}>
+          <div className={styles.calendarColumn} data-upcoming-reveal>
           {months.length > 1 && (
             <div className={styles.monthSwitch}>
               <span className={styles.fieldLabel}>Mes en calendario</span>
@@ -142,7 +171,7 @@ export function UpcomingSection({ upcoming }: UpcomingSectionProps) {
 
         <div className={styles.balanceColumn}>
           {lowestMargin && (
-            <div className={styles.lowestMarginBox} data-testid="lowest-margin-day">
+            <div className={styles.lowestMarginBox} data-testid="lowest-margin-day" data-upcoming-reveal>
               <div className={styles.lowestMarginMeta}>
                 <span className={styles.lowestMarginLabel}>Día de menor margen</span>
                 <span className={styles.lowestMarginDate}>
@@ -153,16 +182,19 @@ export function UpcomingSection({ upcoming }: UpcomingSectionProps) {
             </div>
           )}
 
-          <LineChart
-            points={balancePoints}
-            height={220}
-            title="Saldo proyectado a 30 días"
-            emptyText="Sin suficientes datos para proyectar tu saldo."
-          />
+          <div data-upcoming-reveal>
+            <LineChart
+              points={balancePoints}
+              height={220}
+              title="Saldo proyectado a 30 días"
+              emptyText="Sin suficientes datos para proyectar tu saldo."
+            />
+          </div>
 
           <Explain explain={upcoming.explain} compact />
         </div>
       </div>
-    </Card>
+      </Card>
+    </div>
   );
 }
