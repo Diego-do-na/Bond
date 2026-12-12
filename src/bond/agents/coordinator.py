@@ -104,6 +104,7 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Any
 
+from bond.actions import formal_claim
 from bond.actions.cancel_email import UserProfile
 from bond.agents import narrate
 from bond.agents.auditor import Auditor
@@ -159,6 +160,7 @@ class CoordinatorResult:
     report: Report
     actions: list[Action] = field(default_factory=list)
     specs: list[MiniAppSpec] = field(default_factory=list)
+    formal_claims: list[dict[str, Any]] = field(default_factory=list)
 
 
 class _RecordingBus:
@@ -265,7 +267,9 @@ async def run_coordinator(
     # 2) Decide per leak & 3) Build mini-app replacements in parallel (semaphore 3)
     semaphore = asyncio.Semaphore(CONCURRENCY_LIMIT)
 
-    async def _process_leak(leak: Leak) -> tuple[Action | None, MiniAppSpec | None]:
+    async def _process_leak(
+        leak: Leak,
+    ) -> tuple[Action | None, MiniAppSpec | None, dict[str, Any] | None]:
         async with semaphore:
             normalized_leak = _ensure_category(leak)
             feasibility: Feasibility | None = None
@@ -309,7 +313,7 @@ async def run_coordinator(
                             "merchant": normalized_leak.merchant,
                         },
                     )
-                return None, None
+                return None, None, None
 
             if active_store is not storage and hasattr(active_store, "save_action"):
                 active_store.save_action(run_id, action)
@@ -356,32 +360,84 @@ async def run_coordinator(
                             },
                         )
 
+            formal_record: dict[str, Any] | None = None
+            if formal_claim.is_eligible(normalized_leak):
+                try:
+                    formal_payload = await asyncio.to_thread(
+                        formal_claim.build_formal_claim,
+                        normalized_leak,
+                        user,
+                        transactions=transactions,
+                        write_file=True,
+                    )
+                    updated_payload = {**action.payload, "formal_claim": formal_payload}
+                    action = action.model_copy(update={"payload": updated_payload})
+                    if hasattr(active_store, "save_action"):
+                        active_store.save_action(run_id, action)
+                    if active_store is not storage:
+                        storage.save_action(run_id, action)
+                    formal_record = {
+                        "id": f"{action.id}-formal",
+                        "leak_id": normalized_leak.id,
+                        "kind": formal_claim.FORMAL_CLAIM_KIND,
+                        "status": "proposed",
+                        "dry_only": True,
+                        "sendable": False,
+                        "rationale": formal_payload["explain"]["short"],
+                        "explain": formal_payload["explain"],
+                        "payload": formal_payload,
+                    }
+                except Exception as exc:
+                    await _emit_specialist_error(
+                        coordinator_bus,
+                        run_id,
+                        agent="negotiator",
+                        exc=exc,
+                        extra={
+                            "leak_id": normalized_leak.id,
+                            "merchant": normalized_leak.merchant,
+                            "stage": "formal_claim",
+                        },
+                    )
+
             explain = neg_out.get("explain") or narrate.explain_action(
                 normalized_leak, action, feasibility
             )
+            decision_data: dict[str, Any] = {
+                "explain": explain,
+                "leak_id": normalized_leak.id,
+                "merchant": normalized_leak.merchant,
+                "kind": action.kind.value,
+                "action_kind": action.kind.value,
+                "action_id": action.id,
+                "rationale": action.rationale,
+                "confidence": neg_out.get("confidence", normalized_leak.confidence),
+                "annual_amount": normalized_leak.annual_amount,
+                "app_spec_id": action.payload.get("app_spec_id"),
+            }
+            if formal_record is not None:
+                decision_data["formal_claim"] = {
+                    "id": formal_record["id"],
+                    "kind": formal_record["kind"],
+                    "dry_only": True,
+                    "sendable": False,
+                    "markdown_path": formal_record["payload"].get("markdown_path"),
+                    "missing_fields": formal_record["payload"].get("missing_fields", []),
+                    "explain": formal_record["explain"],
+                }
             await _emit(
                 coordinator_bus,
                 run_id,
                 "decision",
                 explain["short"],
-                {
-                    "explain": explain,
-                    "leak_id": normalized_leak.id,
-                    "merchant": normalized_leak.merchant,
-                    "kind": action.kind.value,
-                    "action_kind": action.kind.value,
-                    "action_id": action.id,
-                    "rationale": action.rationale,
-                    "confidence": neg_out.get("confidence", normalized_leak.confidence),
-                    "annual_amount": normalized_leak.annual_amount,
-                    "app_spec_id": action.payload.get("app_spec_id"),
-                },
+                decision_data,
             )
-            return action, spec
+            return action, spec, formal_record
 
     outcomes = await asyncio.gather(*(_process_leak(leak) for leak in leaks))
-    actions = [action for action, _ in outcomes if action is not None]
-    specs = [spec for _, spec in outcomes if spec is not None]
+    actions = [action for action, _, _ in outcomes if action is not None]
+    specs = [spec for _, spec, _ in outcomes if spec is not None]
+    formal_claims = [fc for _, _, fc in outcomes if fc is not None]
 
     report = Report(
         run_id=run_id,
@@ -425,7 +481,12 @@ async def run_coordinator(
         },
     )
 
-    return CoordinatorResult(report=report, actions=actions, specs=specs)
+    return CoordinatorResult(
+        report=report,
+        actions=actions,
+        specs=specs,
+        formal_claims=formal_claims,
+    )
 
 
 # --- helpers -----------------------------------------------------------------
