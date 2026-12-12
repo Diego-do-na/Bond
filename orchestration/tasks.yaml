@@ -12092,11 +12092,22 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T087
+  claimed_at: '2026-12-12T00:51:52+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 8.914
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 7 (+9.0)
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
+    - history on backend (-0.4)
 - id: T088
   title: 'Apps v2: plantillas, presupuesto alimentado por Bond, comparativa honesta,
     versiones y diff'
