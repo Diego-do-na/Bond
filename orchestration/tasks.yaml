@@ -13164,11 +13164,21 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-agy
+  branch: task/T103
+  claimed_at: '2026-12-12T00:51:48+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 11.199
+    tier: standard
+    kind: frontend
+    reasons:
+    - unlocks 12 (+11.1)
+    - frontend is a strength (+2.5)
+    - history on frontend (-0.4)
 - id: T104
   title: 'Gráficas SVG propias: barras, línea con banda de pronóstico, dona, sparkline,
     calendario'
