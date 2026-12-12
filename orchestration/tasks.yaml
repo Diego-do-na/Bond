@@ -16446,11 +16446,21 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-agy
+  branch: task/T116
+  claimed_at: '2026-12-12T02:12:59+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 3.026
+    tier: standard
+    kind: frontend
+    reasons:
+    - unlocks 1 (+3.0)
+    - frontend is a strength (+2.5)
+    - history on frontend (-0.2)
 - id: T117
   title: 'Integración final: web v2 contra el backend real, limpieza y revisión de
     calidad'
