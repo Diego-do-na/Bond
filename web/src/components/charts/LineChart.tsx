@@ -144,12 +144,11 @@ export function LineChart({
         {points.map((p, i) => {
           const v = valueOf(p);
           return v === null ? null : (
-            <rect
+            <circle
               key={i}
-              x={x(i) - 3}
-              y={y(v) - 3}
-              width={6}
-              height={6}
+              cx={x(i)}
+              cy={y(v)}
+              r={3}
               fill={has(p.actual) ? "var(--bond-savings)" : "var(--bond-surface)"}
               stroke="var(--bond-savings)"
               strokeWidth={2}
