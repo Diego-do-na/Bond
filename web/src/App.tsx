@@ -10,7 +10,7 @@ import { CommandPalette } from "./components/CommandPalette";
 import { Notifications } from "./components/Notifications";
 import { PresentationControls } from "./components/PresentationControls";
 import { Button } from "./components/ui";
-import { api as defaultApi } from "./api/v2";
+import { api as defaultApi, BondApiError } from "./api/v2";
 import type { AirplaneState, BondV2Client, PeriodKind, PrivacySummary } from "./api/v2/types";
 import { buildHash, navigate, useRoute, type SectionId } from "./router";
 import { shortPeriodLabel, usePeriod, usePeriodStore } from "./store/period";
@@ -89,12 +89,6 @@ function isNarrow(): boolean {
 }
 
 /** Run a client call; never throws synchronously and never rejects. */
-function attempt<T>(call: () => Promise<T>): Promise<T | null> {
-  return Promise.resolve()
-    .then(call)
-    .catch(() => null);
-}
-
 export default function App({ store = useRunStore, v2 = defaultApi, presentationSlot }: AppProps) {
   const status = store((state) => state.status);
   const errors = store((state) => state.errors);
@@ -111,8 +105,12 @@ export default function App({ store = useRunStore, v2 = defaultApi, presentation
     () => readPref("bond.sidebar", "") === "collapsed" || isNarrow()
   );
   const [privacy, setPrivacy] = useState<PrivacySummary | null | undefined>(undefined);
+  const [privacyError, setPrivacyError] = useState(false);
+  const [privacyRetry, setPrivacyRetry] = useState(0);
   const [airplaneOverride, setAirplaneOverride] = useState<boolean | null>(null);
   const [leaksOpen, setLeaksOpen] = useState<number | null>(null);
+  const [overviewError, setOverviewError] = useState(false);
+  const [overviewRetry, setOverviewRetry] = useState(0);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -137,19 +135,39 @@ export default function App({ store = useRunStore, v2 = defaultApi, presentation
   useEffect(() => {
     let alive = true;
     setAirplaneOverride(null);
-    attempt(() => v2.privacySummary()).then((res) => alive && setPrivacy(res));
+    setPrivacy(undefined);
+    setPrivacyError(false);
+    v2
+      .privacySummary()
+      .then((res) => alive && setPrivacy(res))
+      .catch(() => {
+        if (!alive) return;
+        setPrivacy(null);
+        setPrivacyError(true);
+      });
     return () => {
       alive = false;
     };
-  }, [v2]);
+  }, [v2, privacyRetry]);
 
   useEffect(() => {
     let alive = true;
-    attempt(() => v2.overview(period)).then((res) => alive && setLeaksOpen(res?.leaks_open ?? null));
+    setOverviewError(false);
+    v2
+      .overview(period)
+      .then((res) => alive && setLeaksOpen(res.leaks_open))
+      .catch((err: unknown) => {
+        if (!alive) return;
+        if (err instanceof BondApiError && err.code === "no_data") {
+          setLeaksOpen(0);
+          return;
+        }
+        setOverviewError(true);
+      });
     return () => {
       alive = false;
     };
-  }, [v2, period.kind, period.ref]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [v2, period.kind, period.ref, overviewRetry]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ⌘K / Ctrl+K opens the search palette.
   useEffect(() => {
@@ -278,11 +296,13 @@ export default function App({ store = useRunStore, v2 = defaultApi, presentation
             <i className={styles.led} data-on={airplane || localAi || undefined} aria-hidden="true" />
             {airplane
               ? "Modo avión"
-              : privacy === undefined
-                ? "Revisando IA local…"
-                : localAi
-                  ? "IA local activa"
-                  : "IA local no disponible"}
+              : privacyError
+                ? "Estado local no disponible"
+                : privacy === undefined
+                  ? "Revisando IA local…"
+                  : localAi
+                    ? "IA local activa"
+                    : "IA local no disponible"}
           </span>
           <Notifications api={v2} />
         </header>
@@ -292,6 +312,22 @@ export default function App({ store = useRunStore, v2 = defaultApi, presentation
             <span>{errors[errors.length - 1]?.message ?? "No pudimos completar el análisis."}</span>
             <Button type="button" variant="secondary" onClick={reset}>
               Reintentar
+            </Button>
+          </div>
+        )}
+        {privacyError && (
+          <div className={styles.runBanner} role="alert">
+            <span>No pude revisar el estado de privacidad local.</span>
+            <Button type="button" variant="secondary" onClick={() => setPrivacyRetry((value) => value + 1)}>
+              Reintentar estado local
+            </Button>
+          </div>
+        )}
+        {overviewError && (
+          <div className={styles.runBanner} role="alert">
+            <span>No pude actualizar el contador de fugas.</span>
+            <Button type="button" variant="secondary" onClick={() => setOverviewRetry((value) => value + 1)}>
+              Reintentar resumen
             </Button>
           </div>
         )}
