@@ -1,0 +1,331 @@
+/* PrivacyTab — Straight-edged (radius 0) privacy & permissions dashboard */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-16);
+}
+
+/* Loading state */
+.loadingWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-16);
+}
+
+.loadingGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--bond-space-12);
+}
+
+/* Top bar */
+.topBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-12);
+}
+
+.statusPills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bond-space-8);
+}
+
+.topActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bond-space-8);
+}
+
+/* Airplane active banner */
+.airplaneBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-12);
+  padding: var(--bond-space-12) var(--bond-space-16);
+  background: var(--bond-attention-soft);
+  border: 1px solid var(--bond-attention-border);
+  border-radius: 0;
+}
+
+.airplaneBannerText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-2);
+}
+
+.airplaneTitle {
+  font-size: var(--bond-text-sm);
+  font-weight: 600;
+  color: var(--bond-attention-text);
+}
+
+.airplaneDesc {
+  font-size: var(--bond-text-sm);
+  color: var(--bond-text-secondary);
+}
+
+/* Hero grid: PII counter + Airplane control */
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--bond-space-16);
+}
+
+.counterWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-12);
+}
+
+.counterLabel {
+  font-size: var(--bond-text-sm);
+  font-weight: 600;
+  color: var(--bond-text);
+}
+
+.counterRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--bond-space-12);
+}
+
+.counterBig {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xxl);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--bond-savings);
+  font-variant-numeric: tabular-nums;
+}
+
+.counterNote {
+  font-size: var(--bond-text-sm);
+  color: var(--bond-text-secondary);
+}
+
+.redactedStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bond-space-8);
+  padding-top: var(--bond-space-8);
+  border-top: 1px solid var(--bond-border);
+}
+
+.redactedItem {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--bond-space-4);
+  padding: var(--bond-space-4) var(--bond-space-8);
+  background: var(--bond-surface-muted);
+  border: 1px solid var(--bond-border);
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-secondary);
+}
+
+.redactedItem strong {
+  font-family: var(--bond-font-mono);
+  color: var(--bond-text);
+  font-weight: 600;
+}
+
+.airplaneBox {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--bond-space-12);
+  height: 100%;
+}
+
+.localMeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-4);
+  padding-top: var(--bond-space-8);
+  border-top: 1px solid var(--bond-border);
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-muted);
+}
+
+.localMetaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-8);
+}
+
+.mono {
+  font-family: var(--bond-font-mono);
+  color: var(--bond-text-secondary);
+}
+
+/* KPI strip */
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--bond-space-12);
+}
+
+/* Permission matrix cells */
+.agentCell {
+  display: flex;
+  align-items: center;
+  gap: var(--bond-space-8);
+}
+
+.agentName {
+  font-weight: 500;
+  color: var(--bond-text);
+}
+
+.permCell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bond-space-4);
+  font-size: var(--bond-text-xs);
+  font-family: var(--bond-font-mono);
+  white-space: nowrap;
+}
+
+.permAllowed {
+  color: var(--bond-savings-text);
+}
+
+.permConfirm {
+  color: var(--bond-attention-text);
+}
+
+.permRedacted {
+  color: var(--bond-info-text);
+}
+
+.permBlocked {
+  color: var(--bond-attention-text);
+}
+
+.permLocal {
+  color: var(--bond-text-secondary);
+}
+
+.permDenied {
+  color: var(--bond-text-muted);
+}
+
+/* Diff section */
+.diffNote {
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-muted);
+  margin-bottom: var(--bond-space-8);
+}
+
+/* Outbound table */
+.previewText {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-secondary);
+  word-break: break-word;
+  max-width: 460px;
+}
+
+/* Danger zone: Delete all */
+.dangerContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-12);
+}
+
+.dangerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--bond-space-12);
+}
+
+.confirmInputWrap {
+  flex: 1 1 240px;
+  max-width: 340px;
+}
+
+.dangerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bond-space-8);
+}
+
+/* Delete receipt */
+.receipt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-12);
+  padding: var(--bond-space-12);
+  background: var(--bond-savings-soft);
+  border: 1px solid var(--bond-savings-border);
+}
+
+.receiptHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-8);
+}
+
+.receiptTitle {
+  font-size: var(--bond-text-sm);
+  font-weight: 600;
+  color: var(--bond-savings-text);
+}
+
+.receiptTs {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-secondary);
+}
+
+.receiptList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--bond-space-8);
+}
+
+.receiptItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--bond-space-8);
+  background: var(--bond-surface);
+  border: 1px solid var(--bond-border);
+  font-size: var(--bond-text-xs);
+}
+
+.receiptCount {
+  font-family: var(--bond-font-mono);
+  font-weight: 600;
+  color: var(--bond-text);
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .heroGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .kpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .kpiGrid {
+    grid-template-columns: 1fr;
+  }
+}
