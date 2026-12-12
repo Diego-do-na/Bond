@@ -18882,11 +18882,11 @@ tasks:
   agents: []
   tier: light
   kind: frontend
-  status: claimed
+  status: done
   owner: AaronHero03-agy
   branch: task/T131
   claimed_at: '2026-12-12T07:00:57+00:00'
-  done_at: null
+  done_at: '2026-12-12T07:04:22+00:00'
   agent: agy
   route:
     mode: router
@@ -18898,6 +18898,118 @@ tasks:
     - frontend is a strength (+2.5)
     - light task for cost 3 agent (-1.0)
     - history on frontend (-0.3)
+  handoff:
+    files:
+    - web/src/components/Dropzone.tsx
+    - web/src/components/Explain/AgentSteps.tsx
+    - web/src/components/Explain/Explain.module.css
+    - web/src/components/Explain/Explain.tsx
+    commits:
+    - 'style(web): redesign Explain, AgentSteps, TraceLink, and Dropzone with Linear+Vercel
+      system'
+    notes: '# T131 Handoff — Linear + Vercel Redesign (Explain + Dropzone)
+
+
+      ## Built
+
+      - **`web/src/components/Explain/Explain.module.css`**: Rebuilt all styles for
+      `Explain`, `TraceLink`, and `AgentSteps` using the Linear + Vercel v2.0 tokens
+      (`--bond-surface`, `--bond-surface-muted`, `--bond-border`, `--bond-edge-highlight`,
+      `--bond-shadow-sm`, `12px`/`8px`/`9999px` radii, `#5e6ad2` lavender-blue + `#50e3c2`
+      cyan luminous indicators). Removed all `border-radius: 0` and forest-green leftovers.
+      Preserved `[data-theme="claro"]`, `tabular-nums`, `focus-visible`, `touch-action:
+      manipulation`, and `prefers-reduced-motion`.
+
+      - **`web/src/components/Explain/Explain.tsx`**: Added luminous eyebrow indicator
+      dot and `useGSAP` + `gsap.matchMedia()` entrance choreography for Level 2 detail
+      panel and Level 3 trace rows (guarded with `typeof window.matchMedia === "function"`).
+      All props, ARIA roles, and es-MX texts unchanged.
+
+      - **`web/src/components/Explain/AgentSteps.tsx`**: Added `useGSAP` + `gsap.matchMedia()`
+      entrance for newly appended live steps, luminous status dots (`done` cyan, `working`
+      lavender-blue pulse, `error` red), and glow states on the card. All 5 states,
+      props, and ARIA labels unchanged.
+
+      - **`web/src/components/Dropzone.tsx`**: Updated to `16px` radius (`--bond-radius-xl`),
+      stacked shadow + edge highlight, `#5e6ad2` lavender-blue drag-over halo and
+      icon lift (`160ms` tactical easing), `touch-action: manipulation`, and `text-wrap:
+      balance`. All exports and props unchanged.
+
+
+      ## Public API (unchanged signatures)
+
+      - `Explain(props: ExplainProps)`
+
+      - `AgentSteps(props: AgentStepsProps)`
+
+      - `TraceLink(props: TraceLinkProps)`
+
+      - `Dropzone(props: DropzoneProps)`, `validateFiles`, `formatFileSize`, `ALLOWED_EXTENSIONS`,
+      `DEFAULT_ACCEPT`, `MAX_FILE_SIZE_BYTES`
+
+
+      ## Verification
+
+      - `npm --prefix web run test -- --run src/components/Explain/Explain.test.tsx
+      src/screens/dinero/DineroScreen.test.tsx`: **16/16 passed**
+
+      - `npm --prefix web run build` (`tsc --noEmit && vite build`): **passed**
+
+      - Did not run the full test suite or Python/Docker tests per policy.
+
+
+      ## Left undone
+
+      - Nothing; all scoped files updated, tested, built, and committed.
+
+
+      ## Lessons
+
+      - Worktrees without `web/node_modules` can symlink `../Bond/web/node_modules`
+      to run Vitest and Vite builds cleanly without polluting `git status`.
+
+      - In `Explain.module.css`, explicit `#5e6ad2` and `#0d9488` overrides under
+      `:global([data-theme="claro"])` keep lavender-blue and cyan accents crisp in
+      light mode where `--bond-primary` resolves to `#171717`.'
+    card: '**Provides**: Linear + Vercel v2.0 redesign for traceability, agent steps,
+      and file upload UI (`Explain`, `AgentSteps`, `TraceLink`, `Dropzone`) with GSAP
+      entrance choreography and dark/`[data-theme="claro"]` support.
+
+      **Files & Exports**:
+
+      - `web/src/components/Explain/Explain.tsx`: `Explain(props: ExplainProps)` (+
+      `ExplainProps`)
+
+      - `web/src/components/Explain/AgentSteps.tsx`: `AgentSteps(props: AgentStepsProps)`
+      (+ `AgentStepItem`, `AgentStepsProps`)
+
+      - `web/src/components/Explain/TraceLink.tsx`: `TraceLink(props: TraceLinkProps)`
+      (styles in `web/src/components/Explain/Explain.module.css`)
+
+      - `web/src/components/Dropzone.tsx`: `Dropzone(props: DropzoneProps)`, `validateFiles`,
+      `formatFileSize(bytes: number): string`, `ALLOWED_EXTENSIONS`, `DEFAULT_ACCEPT`,
+      `MAX_FILE_SIZE_BYTES` (+ `FileValidationOptions`, `FileValidationResult`, `DropzoneProps`)
+
+      **Usage**: Import and call with unchanged props; all 5 UI states, ARIA roles/selectors,
+      `tabular-nums`, and es-MX copy (`''¿Cómo lo calculé?''`, `''Lista de pasos del
+      agente''`, `[N mov.]`) remain compatible with existing tests.
+
+      **Verify**: `npm --prefix web run test -- --run src/components/Explain/Explain.test.tsx
+      src/screens/dinero/DineroScreen.test.tsx` and `npm --prefix web run build`.
+
+      **Cautions**:
+
+      - Keep `typeof window.matchMedia === "function"` guard around `gsap.matchMedia()`
+      and `(prefers-reduced-motion: no-preference)` for Vitest/jsdom compatibility.
+
+      - In `Explain.module.css`, `:global([data-theme="claro"])` relies on explicit
+      `#5e6ad2` and `#0d9488` overrides because `--bond-primary` resolves to `#171717`
+      in light mode.
+
+      - Do not reintroduce `border-radius: 0` or forest-green colors; in worktrees
+      without `web/node_modules`, symlink `../Bond/web/node_modules` to run Vitest/Vite
+      cleanly.'
+  duration_min: 3.4
 - id: T132
   title: 'Rediseño Linear+Vercel: Controles de modo presentación (PresentationControls)'
   description: 'Lee AGENTS.md, web/AGENTS.md y web/DESIGN.md (v2.0 Linear + Vercel)
@@ -19040,28 +19152,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T05:21:23+00:00'
-- id: M093
-  text: Derive `Action.id` from `(run_id, leak_id)` (e.g. `act_<sha1[:16]>`) so it
-    stays deterministic in dry mode while remaining globally unique across runs in
-    SQLite.
-  paths:
-  - src/bond/agents/negotiator.py
-  - tests/test_agents_negotiator.py
-  kinds:
-  - backend
-  source: T052
-  at: '2026-12-11T05:58:35+00:00'
-- id: M094
-  text: When polishing emails in live mode, mask `UserProfile` fields before calling
-    `llm.complete` so no unredacted user PII leaves the machine, and verify template
-    placeholders survive the rewrite before accepting the output.
-  paths:
-  - src/bond/agents/negotiator.py
-  - tests/test_agents_negotiator.py
-  kinds:
-  - backend
-  source: T052
-  at: '2026-12-11T05:58:35+00:00'
 - id: M095
   text: '`AgentEvent.data` is extensible, but current mock/SPEC event shapes do not
     include ledger totals; do not present invented usage.'
@@ -21415,3 +21505,24 @@ memory:
   - frontend
   source: T130
   at: '2026-12-12T07:03:52+00:00'
+- id: M291
+  text: Worktrees without `web/node_modules` can symlink `../Bond/web/node_modules`
+    to run Vitest and Vite builds cleanly without polluting `git status`.
+  paths:
+  - web/src/components/Explain/
+  - web/src/components/Dropzone.tsx
+  kinds:
+  - frontend
+  source: T131
+  at: '2026-12-12T07:04:22+00:00'
+- id: M292
+  text: In `Explain.module.css`, explicit `#5e6ad2` and `#0d9488` overrides under
+    `:global([data-theme="claro"])` keep lavender-blue and cyan accents crisp in light
+    mode where `--bond-primary` resolves to `#171717`.
+  paths:
+  - web/src/components/Explain/
+  - web/src/components/Dropzone.tsx
+  kinds:
+  - frontend
+  source: T131
+  at: '2026-12-12T07:04:22+00:00'
