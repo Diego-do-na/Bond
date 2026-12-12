@@ -13691,11 +13691,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: Genaro Mercado-claude
   branch: task/T105
   claimed_at: '2026-12-12T00:54:35+00:00'
-  done_at: null
+  done_at: '2026-12-12T01:01:28+00:00'
   agent: claude
   route:
     mode: router
@@ -13706,6 +13706,61 @@ tasks:
     - unlocks 11 (+10.8)
     - standard task for cost 4 agent (-0.5)
     - history on frontend (-0.3)
+  handoff:
+    files:
+    - web/src/components/CodePanel/CodePanel.module.css
+    - web/src/components/CodePanel/CodePanel.test.tsx
+    - web/src/components/CodePanel/CodePanel.tsx
+    - web/src/components/CodePanel/DiffPanel.tsx
+    - web/src/components/CodePanel/diff.ts
+    - web/src/components/CodePanel/highlight.ts
+    - web/src/components/CodePanel/index.ts
+    - web/src/components/CodePanel/parts.tsx
+    commits:
+    - 'feat(web): add VS Code style CodePanel and DiffPanel'
+    notes: "# T105 handoff\n\nVS Code style code panel and diff panel in `web/src/components/CodePanel/`,\
+      \ no new dependencies. Commit `3f25304`.\n\n## Public interfaces\n\nImport from\
+      \ `web/src/components/CodePanel` (index.ts):\n\n- `<CodePanel files={CodeFile[]}\
+      \ title? initialFile?={number|string} maxHeight?={number|string} loading? theme?={\"\
+      noche\"|\"claro\"} emptyLabel? className? />`\n  - `CodeFile = { name: string;\
+      \ language?: \"json\" | \"yaml\" | \"text\" | string; content: string }`\n-\
+      \ `<DiffPanel name from to language? mode?={\"unified\"|\"split\"} context?={number}\
+      \ maxHeight? theme? className? />`\n- `diffLines(from: string, to: string):\
+      \ DiffLine[]`: LCS line diff, `DiffLine = { type: \"context\"|\"add\"|\"del\"\
+      ; text; oldNo?; newNo? }`\n- `groupDiff(lines: DiffLine[], context = 3): DiffSegment[]`:\
+      \ `{kind:\"lines\"|\"gap\", lines}`\n- `toSideBySide(lines: DiffLine[]): SideBySideRow[]`,\
+      \ `diffStats(lines): {added, removed}`, `toUnifiedText(name, lines): string`\n\
+      - `tokenizeLine(line: string, language?: string): Token[]`, `normalizeLanguage(lang)`,\
+      \ `splitLines(content)`\n\n## Decisions\n\n- Highlighting is per line (json,\
+      \ yaml; anything else is plain text), so it composes with line numbers and the\
+      \ diff. Tokens are rendered as spans with `data-token=\"key|string|number|keyword|comment|punct\"\
+      `; colors come from the v2 info, savings, attention and danger text tokens.\n\
+      - Diff: common prefix and suffix are trimmed before the O(n·m) LCS. Above 4M\
+      \ cells, the middle block is shown as a full replacement. Deletions are listed\
+      \ before additions in each change block.\n- Unchanged runs longer than `context`\
+      \ fold into a \"Mostrar N líneas sin cambios\" button. A gap is only made when\
+      \ it hides 2 or more lines.\n- Copy uses `navigator.clipboard.writeText` and\
+      \ announces \"Copiado\" or \"No se pudo copiar\" in a polite live region. DiffPanel\
+      \ copies unified-diff text (`--- a/name`, `+++ b/name`).\n- Rows carry `data-diff=\"\
+      add|del|context|empty\"` so tests and screens do not depend on CSS module class\
+      \ names.\n- Built its own small buttons instead of `components/ui/Button`, so\
+      \ it does not depend on the T103 UI kit rewrite that was in flight.\n- Theme:\
+      \ inherits `data-theme` from ancestors; `theme` forces it on the panel itself.\n\
+      \n## Verification\n\n- `npx vitest run src/components/CodePanel`: 18 tests (highlighting,\
+      \ LCS diff, gaps, side by side, tabs and arrow keys, copy ok and failure, empty,\
+      \ loading, theme).\n- `npm --prefix web run build` passes; the full web suite\
+      \ passed (92 tests).\n- Checked visually through a temporary preview page (not\
+      \ committed) in night and day, at 1440 px and 900 px: alignment, the split view,\
+      \ gap expansion and max-height scroll.\n\n## Remaining\n\n- No screen uses it\
+      \ yet: T110 (Apps diff), T111/T112 (agent YAML) and T106 (trace) should import\
+      \ it.\n\n## Lessons\n\n- In CSS modules, an `inline-block` line-number gutter\
+      \ needs `box-sizing: content-box` with a fixed `width`. `min-width` under the\
+      \ global `border-box` reset makes empty cells narrower and misaligns diff columns.\n\
+      - Inside `white-space: pre`, do not add a `\"\\n\"` text node after a block-level\
+      \ button: it renders an extra blank line.\n- On Windows the worktree needs its\
+      \ own `npm ci --prefix web` (about 1 minute); `node_modules` is not shared with\
+      \ the main checkout."
+  duration_min: 6.9
 - id: T106
   title: '''¿Cómo lo calculé?'' y ''¿De dónde sale?'': explicaciones en 3 niveles
     y traza'
@@ -14223,35 +14278,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T04:35:30+00:00'
-- id: M021
-  text: Tests that call llm.py must `monkeypatch.chdir(tmp_path)` and unset `ANTHROPIC_API_KEY`,
-    or a real `.env` turns them live.
-  paths:
-  - src/bond/core/llm.py
-  - tests/test_core_llm.py
-  kinds:
-  - backend
-  source: T006
-  at: '2026-12-11T04:58:40+00:00'
-- id: M022
-  text: 'Computed formulas: `evaluate` returns unrounded Decimal and does not resolve
-    computed-to-computed dependencies; the caller does that.'
-  paths:
-  - src/bond/replace/formulas.py
-  - tests/test_replace_formulas.py
-  kinds:
-  - backend
-  source: T034
-  at: '2026-12-11T05:00:49+00:00'
-- id: M023
-  text: '`await` `bus.publish(...)` and `bus.close(...)`; without it nothing is published.'
-  paths:
-  - src/bond/core/events.py
-  - tests/test_core_events.py
-  kinds:
-  - backend
-  source: T008
-  at: '2026-12-11T05:02:24+00:00'
 - id: M024
   text: An SSE client must stop on `data.closed == true`, not on `type == "finished"`.
   paths:
@@ -16632,3 +16658,31 @@ memory:
   - frontend
   source: T103
   at: '2026-12-12T01:00:32+00:00'
+- id: M220
+  text: 'In CSS modules, an `inline-block` line-number gutter needs `box-sizing: content-box`
+    with a fixed `width`. `min-width` under the global `border-box` reset makes empty
+    cells narrower and misaligns diff columns.'
+  paths:
+  - web/src/components/CodePanel/
+  kinds:
+  - frontend
+  source: T105
+  at: '2026-12-12T01:01:28+00:00'
+- id: M221
+  text: 'Inside `white-space: pre`, do not add a `"\n"` text node after a block-level
+    button: it renders an extra blank line.'
+  paths:
+  - web/src/components/CodePanel/
+  kinds:
+  - frontend
+  source: T105
+  at: '2026-12-12T01:01:28+00:00'
+- id: M222
+  text: On Windows the worktree needs its own `npm ci --prefix web` (about 1 minute);
+    `node_modules` is not shared with the main checkout.
+  paths:
+  - web/src/components/CodePanel/
+  kinds:
+  - frontend
+  source: T105
+  at: '2026-12-12T01:01:28+00:00'
