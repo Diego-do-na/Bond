@@ -14642,11 +14642,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T106
   claimed_at: '2026-12-12T01:12:02+00:00'
-  done_at: null
+  done_at: '2026-12-12T01:16:52+00:00'
   agent: agy
   route:
     mode: router
@@ -14657,6 +14657,102 @@ tasks:
     - unlocks 7 (+9.0)
     - frontend is a strength (+2.5)
     - history on frontend (-0.4)
+  handoff:
+    files:
+    - web/src/components/Explain/AgentSteps.tsx
+    - web/src/components/Explain/Explain.module.css
+    - web/src/components/Explain/Explain.test.tsx
+    - web/src/components/Explain/Explain.tsx
+    - web/src/components/Explain/TraceLink.tsx
+    - web/src/components/Explain/index.ts
+    commits:
+    - 'feat(web): add Explain, TraceLink, and AgentSteps components'
+    notes: "# T106 handoff\n\nBuilt the 3-level explanation, transaction-reference\
+      \ popover, and live SSE agent-steps module in `web/src/components/Explain/`\
+      \ with unit tests in `Explain.test.tsx`.\n\n## Public interfaces\n\nImport from\
+      \ `web/src/components/Explain`:\n\n- `Explain(props: ExplainProps)`\n  - `explain:\
+      \ Explain | null | undefined` (`{ short, detail, method, trace }`)\n  - `label?:\
+      \ string` (default `\"¿Cómo lo calculé?\"`)\n  - `defaultOpen?: boolean` (default\
+      \ `false`)\n  - `defaultTraceOpen?: boolean` (default `false`)\n  - `traceTitle?:\
+      \ string` (default `\"Traza técnica\"`)\n  - `compact?: boolean` (default `false`)\n\
+      \  - `className?: string`\n  - Level 1 (`short`) is always visible; Level 2\
+      \ reveals `detail` and `method`; Level 3 (\"Ver traza\") lists each `TraceStep`\
+      \ (`tool`, `input`, `output_summary`, `ms`) and renders `traza.json` inside\
+      \ `<CodePanel />`.\n- `TraceLink(props: TraceLinkProps)`\n  - `txRefs: readonly\
+      \ string[]`\n  - `children?: ReactNode`\n  - `transactions?: readonly Transaction[]\
+      \ | Readonly<Record<string, Transaction>>`\n  - `resolveTransactions?: (ids:\
+      \ readonly string[]) => readonly Transaction[] | Promise<readonly Transaction[]>`\n\
+      \  - `align?: PopoverAlign` (default `\"start\"`)\n  - `title?: string` (default\
+      \ `\"¿De dónde sale?\"`)\n  - `maxVisible?: number` (default `6`)\n  - `className?:\
+      \ string`\n  - Wraps `children` with `[N mov.]` and opens a `Popover` showing\
+      \ backing transactions, total backed amount, \"Ver todos\" expansion, loading\
+      \ (`AgentPresence`), error + retry, and graceful fallback for unresolved IDs.\n\
+      - `AgentSteps(props: AgentStepsProps)`\n  - `steps: readonly AgentStepItem[]`\
+      \ (directly accepts `AskStep[]` from `web/src/api/v2`)\n  - `live?: boolean`\
+      \ (default `false`)\n  - `agentLabel?: string`\n  - `error?: string | null`\n\
+      \  - `onRetry?: () => void`\n  - `emptyLabel?: string`\n  - `collapsible?: boolean`\
+      \ (default `false`)\n  - `className?: string`\n  - Pairs `<AgentPresence />`\
+      \ (`idle` / `working` / `done` / `error`) with a live step list for SSE streams.\n\
+      \n## Decisions & notes\n\n- `TraceLink` resolves `txRefs` in order: explicit\
+      \ `transactions` prop → `resolveTransactions` callback → `fixture<{ items: Transaction[]\
+      \ }>(\"transactions\")` from `web/src/api/v2`. The frozen v2 API contract does\
+      \ not yet define a `GET /v2/transactions?ids=...` endpoint; once added, screens\
+      \ can pass `resolveTransactions` (or wire it inside `TraceLink` in a follow-up\
+      \ task).\n- `npm --prefix web run build` runs `tsc --noEmit && vite build`:\
+      \ `web/src/components/Explain/` has 0 TypeScript errors and `vite build web`\
+      \ succeeds cleanly, while `tsc --noEmit` currently fails on a pre-existing out-of-scope\
+      \ test file (`web/src/components/charts/charts.test.tsx:64`, where `money_summary.json`\
+      \ is keyed by period).\n- Visual check via headless browser/dev server was not\
+      \ run because no screen imports `Explain` yet (it is a standalone library module\
+      \ for downstream screens).\n\n## Lessons\n\n- In git worktrees on macOS, `git`\
+      \ commands need `BypassSandbox: true` because `.git` points to the parent repo\
+      \ outside the sandbox.\n- `web/src/components/charts/charts.test.tsx:64` currently\
+      \ breaks `tsc --noEmit` (`money_summary.json` is a period-keyed map, not a flat\
+      \ `MoneySummary`); keep that in mind when running `npm --prefix web run build`.\n\
+      - `web/src/api/v2/types.ts` exports `Explain` as an interface; alias it (`import\
+      \ type { Explain as ExplainData } from \"../../api/v2\"`) when also importing\
+      \ the `<Explain />` component."
+    card: 'INTERFACE CARD: T106 Explain / TraceLink / AgentSteps (`web/src/components/Explain/`,
+      import from `web/src/components/Explain`)
+
+      1. `Explain(props: ExplainProps)`: `explain: Explain | null | undefined` (`{short,
+      detail, method, trace}`). Optional: `label` ("¿Cómo lo calculé?"), `defaultOpen`,
+      `defaultTraceOpen` (both false), `traceTitle` ("Traza técnica"), `compact`,
+      `className`.
+
+      2. Explain levels: L1 `short` is always visible; L2 shows `detail` and `method`;
+      L3 "Ver traza" lists each `TraceStep` (`tool`, `input`, `output_summary`, `ms`)
+      and renders `traza.json` in `<CodePanel />`.
+
+      3. `TraceLink(props: TraceLinkProps)`: `txRefs: readonly string[]` (required),
+      `children`. Optional: `transactions`, `resolveTransactions(ids) => Transaction[]
+      | Promise<Transaction[]>`, `align` ("start"), `title` ("¿De dónde sale?"), `maxVisible`
+      (6), `className`.
+
+      4. TraceLink resolves refs in this order: `transactions` prop, then `resolveTransactions`,
+      then `fixture<{ items: Transaction[] }>("transactions")` from `web/src/api/v2`.
+      It renders `[N mov.]` and a Popover with the total, "Ver todos", loading (AgentPresence),
+      and error with retry.
+
+      5. `AgentSteps(props: AgentStepsProps)`: `steps: readonly AgentStepItem[]` (accepts
+      `AskStep[]` from `web/src/api/v2`). Optional: `live` (false), `agentLabel`,
+      `error`, `onRetry`, `emptyLabel`, `collapsible` (false), `className`.
+
+      6. AgentSteps pairs `<AgentPresence />` (idle/working/done/error) with the live
+      step list for SSE streams.
+
+      7. Caution: the frozen v2 contract has no `GET /v2/transactions?ids=...` yet.
+      Pass `resolveTransactions` until it exists.
+
+      8. Caution: `Explain` is both a type and a component. Import the type as `import
+      type { Explain as ExplainData } from "../../api/v2"`.
+
+      9. Caution: `npm --prefix web run build` (`tsc --noEmit && vite build`) fails
+      on pre-existing `web/src/components/charts/charts.test.tsx:64` (`money_summary.json`
+      is period-keyed). `Explain/` itself has 0 TS errors.
+
+      10. Tests: `npm --prefix web run test -- web/src/comp'
+  duration_min: 4.8
 - id: T107
   title: 'Inicio estilo Gemini: Consultor, respuestas en bloques, encadenadas, widgets
     fijados y ''Bond notó'''
@@ -15146,37 +15242,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T05:21:23+00:00'
-- id: M046
-  text: Before sending, check `Email.missing_fields` is empty; placeholders are visible
-    in the body.
-  paths:
-  - src/bond/actions/templates.py
-  - docs/acciones.md
-  - tests/test_actions_templates.py
-  kinds:
-  - backend
-  source: T029
-  at: '2026-12-11T05:24:30+00:00'
-- id: M047
-  text: To fake Ollama in tests, monkeypatch `bond.core.ollama.generate` and call
-    it as `ollama.generate` (import the module, not the function).
-  paths:
-  - src/bond/privacy/llm_redact.py
-  - tests/test_privacy_llm.py
-  kinds:
-  - backend
-  source: T018
-  at: '2026-12-11T05:25:23+00:00'
-- id: M048
-  text: '`Recurring.transactions` can hold several charges per month; count months
-    with `len(rec.months)`, not transactions.'
-  paths:
-  - src/bond/leaks/ghost.py
-  - tests/test_leaks_ghost.py
-  kinds:
-  - backend
-  source: T022
-  at: '2026-12-11T05:26:59+00:00'
 - id: M049
   text: There is no `.venv` inside task worktrees; `python3 -m pytest <file> -q` works
     from the worktree root.
@@ -17549,3 +17614,32 @@ memory:
   - backend
   source: T098
   at: '2026-12-12T01:15:52+00:00'
+- id: M244
+  text: 'In git worktrees on macOS, `git` commands need `BypassSandbox: true` because
+    `.git` points to the parent repo outside the sandbox.'
+  paths:
+  - web/src/components/Explain/
+  kinds:
+  - frontend
+  source: T106
+  at: '2026-12-12T01:16:52+00:00'
+- id: M245
+  text: '`web/src/components/charts/charts.test.tsx:64` currently breaks `tsc --noEmit`
+    (`money_summary.json` is a period-keyed map, not a flat `MoneySummary`); keep
+    that in mind when running `npm --prefix web run build`.'
+  paths:
+  - web/src/components/Explain/
+  kinds:
+  - frontend
+  source: T106
+  at: '2026-12-12T01:16:52+00:00'
+- id: M246
+  text: '`web/src/api/v2/types.ts` exports `Explain` as an interface; alias it (`import
+    type { Explain as ExplainData } from "../../api/v2"`) when also importing the
+    `<Explain />` component.'
+  paths:
+  - web/src/components/Explain/
+  kinds:
+  - frontend
+  source: T106
+  at: '2026-12-12T01:16:52+00:00'
