@@ -383,7 +383,9 @@ export function FugasScreen({
     const items = leakList?.items ?? [];
     if (!overview || items.length === 0) return null;
     const amount = (l: LeakV2) => Number(l.annual_amount) || 0;
-    const top = items.reduce((a, b) => (amount(b) > amount(a) ? b : a));
+    const open = items.filter((l) => !String(l.status).startsWith("resolved") && l.status !== "ignored");
+    const pool = open.length > 0 ? open : items;
+    const top = pool.reduce((a, b) => (amount(b) > amount(a) ? b : a));
     const byKind = new Map<string, number>();
     items.forEach((l) => byKind.set(l.kind, (byKind.get(l.kind) ?? 0) + 1));
     const [kind, kindCount] = [...byKind.entries()].sort((a, b) => b[1] - a[1])[0];
@@ -727,89 +729,47 @@ export function FugasScreen({
           {/* KPI Row (12px rounded cards + GSAP count-up + tabular-nums) */}
           <div className={styles.kpiGrid} aria-label="Resumen de ahorro en fugas">
             <article className={styles.kpiCard} data-tone="attention" data-kpi-card>
-              <span className={styles.kpiLabel}>Ahorro detectado</span>
+              <span className={styles.kpiLabel}>Se te va al año</span>
               <div className={styles.kpiValueRow}>
-                <span
-                  className={styles.kpiValue}
-                  data-tone="attention"
-                  data-kpi-count={overview.detected_annual}
-                >
+                <span className={styles.kpiValue} data-tone="attention" data-kpi-count={overview.detected_annual}>
                   {formatMoney(overview.detected_annual, { currency: "MXN" })}
                 </span>
-                <span className={styles.kpiSuffix}>/año</span>
               </div>
-              <div className={styles.kpiMetaRow}>
-                <span className={styles.kpiDelta}>{overview.leaks_open} abiertas</span>
-                <span className={styles.kpiDeltaLabel}>
-                  {overview.actions_pending} por aprobar
-                </span>
-              </div>
-              <span className={styles.kpiHint}>
-                Equivale a {formatMoney(overview.detected_monthly, { currency: "MXN" })}/mes
-              </span>
+              <span className={styles.kpiDelta}>{overview.leaks_open} fugas abiertas</span>
             </article>
 
-            <article className={styles.kpiCard} data-tone="primary" data-kpi-card>
-              <span className={styles.kpiLabel}>Ahorro confirmado</span>
+            <article className={styles.kpiCard} data-tone="savings" data-kpi-card>
+              <span className={styles.kpiLabel}>Ya recuperaste</span>
               <div className={styles.kpiValueRow}>
-                <span
-                  className={styles.kpiValue}
-                  data-kpi-count={overview.confirmed_annual}
-                >
-                  {formatMoney(overview.confirmed_annual, { currency: "MXN" })}
+                <span className={styles.kpiValue} data-tone="savings" data-kpi-count={overview.achieved_annual}>
+                  {formatMoney(overview.achieved_annual, { currency: "MXN" })}
                 </span>
-                <span className={styles.kpiSuffix}>/año</span>
               </div>
-              <span className={styles.kpiHint}>
-                Suma anual de fugas enviadas, resueltas y verificadas.
-              </span>
+              {leakStats && (
+                <div className={styles.kpiBar} aria-label={`${leakStats.recoveredPct}% recuperado`}>
+                  <i style={{ width: `${leakStats.recoveredPct}%` }} />
+                  <span>{leakStats.recoveredPct}% recuperado</span>
+                </div>
+              )}
             </article>
 
-            <div className={styles.achievedWrap} data-kpi-card>
-              <article className={styles.kpiCard} data-tone="savings">
-                <span className={styles.kpiLabel}>Ahorro conseguido (verificado)</span>
-                <div className={styles.kpiValueRow}>
-                  <span
-                    className={styles.kpiValue}
-                    data-tone="savings"
-                    data-kpi-count={overview.achieved_annual}
-                  >
-                    {formatMoney(overview.achieved_annual, { currency: "MXN" })}
-                  </span>
-                  <span className={styles.kpiSuffix}>/año</span>
-                </div>
-                <span className={styles.kpiHint}>
-                  Ya se refleja en tu estado de cuenta.
+            {leakStats && (
+              <article className={styles.kpiCard} data-tone="danger" data-kpi-card>
+                <span className={styles.kpiLabel}>Fuga más cara</span>
+                <span className={styles.kpiValue}>{leakStats.top.merchant}</span>
+                <span className={styles.kpiDelta}>
+                  {formatMoney(leakStats.top.annual_amount, { currency: "MXN" })} al año
                 </span>
               </article>
-              {leakStats && (
-                <article className={styles.statsCard} aria-label="Estadística de tus fugas">
-                  <span className={styles.kpiLabel}>Lo que dicen tus números</span>
-                  <dl className={styles.statsList}>
-                    <div>
-                      <dt>Recuperado</dt>
-                      <dd>{leakStats.recoveredPct}% del total identificado</dd>
-                    </div>
-                    <div>
-                      <dt>Fuga más cara</dt>
-                      <dd>
-                        {leakStats.top.merchant} · {formatMoney(leakStats.top.annual_amount, { currency: "MXN" })}/año
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Tipo más común</dt>
-                      <dd>
-                        {leakStats.kindLabel} · {leakStats.kindCount} de {leakStats.total}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Promedio por fuga</dt>
-                      <dd>{formatMoney(leakStats.avg, { currency: "MXN" })}/año</dd>
-                    </div>
-                  </dl>
-                </article>
-              )}
-            </div>
+            )}
+
+            {leakStats && (
+              <article className={styles.kpiCard} data-tone="primary" data-kpi-card>
+                <span className={styles.kpiLabel}>Lo más común</span>
+                <span className={styles.kpiValue}>{leakStats.kindCount} de {leakStats.total}</span>
+                <span className={styles.kpiDelta}>{leakStats.kindLabel}</span>
+              </article>
+            )}
           </div>
 
           {totalCount === 0 ? (

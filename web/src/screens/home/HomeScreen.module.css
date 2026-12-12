@@ -1333,3 +1333,68 @@
 .modalDialog .traced > :not(:first-child) {
   display: none;
 }
+
+/* Aviso flotante (notificación) */
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 900;
+  margin: 0;
+  max-width: 360px;
+  padding: 14px 18px;
+  border: 1px solid var(--bond-glass-border);
+  border-left: 3px solid var(--bond-savings);
+  border-radius: var(--bond-radius-lg);
+  background: linear-gradient(155deg, var(--bond-glass-a), var(--bond-glass-b) 70%), var(--bond-bg-2);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--bond-shadow-lg);
+  color: var(--bond-text);
+  font-size: 15px;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+.toast[data-tone="error"] { border-left-color: var(--bond-danger, #c0453a); }
+.toast[data-show] { opacity: 1; transform: none; }
+
+.notoMute { display: none; }
+.notoMore { position: relative; margin-left: auto; }
+.notoMore summary {
+  list-style: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--bond-border);
+  border-radius: var(--bond-radius);
+  color: var(--bond-text-secondary);
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+}
+.notoMore summary::-webkit-details-marker { display: none; }
+.notoMore[open] summary { border-color: var(--bond-border-strong); color: var(--bond-text); }
+.notoMore > button {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+  white-space: nowrap;
+  padding: 10px 14px;
+  border: 1px solid var(--bond-glass-border);
+  border-radius: var(--bond-radius-lg);
+  background: linear-gradient(155deg, var(--bond-glass-a), var(--bond-glass-b) 70%), var(--bond-bg-2);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--bond-shadow-md);
+  color: var(--bond-text);
+  font-size: 14px;
+  cursor: pointer;
+}
+.notoMore > button:hover { border-color: var(--bond-border-strong); }
+.notoCard { overflow: visible !important; }
+.notoList { overflow: visible; }
+.notoCard:has(details[open]) { position: relative; z-index: 30; }

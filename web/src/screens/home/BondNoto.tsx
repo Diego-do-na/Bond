@@ -39,6 +39,12 @@ export function BondNoto({ api }: BondNotoProps) {
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
+  useEffect(() => {
+    if (!notice) return;
+    const t = window.setTimeout(() => setNotice(null), 3500);
+    return () => window.clearTimeout(t);
+  }, [notice]);
+
   const fetchAll = useCallback(() => {
     setLoad({ state: "loading" });
     api
@@ -136,23 +142,26 @@ export function BondNoto({ api }: BondNotoProps) {
                 <Button size="sm" variant="ghost" disabled={busy !== null} onClick={() => hide(p)}>
                   Descartar
                 </Button>
-                <button
-                  type="button"
-                  className={styles.notoMute}
-                  disabled={busy !== null}
-                  onClick={() => suppress(p)}
-                  aria-label={`No vuelvas a sugerir: ${p.title}`}
-                  title="No vuelvas a sugerir"
-                >
-                  ⊘
-                </button>
+                <details className={styles.notoMore}>
+                  <summary aria-label={`Más opciones: ${p.title}`} title="Más opciones">
+                    ⋯
+                  </summary>
+                  <button
+                    type="button"
+                    disabled={busy !== null}
+                    onClick={() => suppress(p)}
+                    aria-label={`No vuelvas a sugerir: ${p.title}`}
+                  >
+                    No vuelvas a sugerir esto
+                  </button>
+                </details>
               </div>
             </li>
           ))}
         </ul>
       )}
 
-      <p className={notice?.tone === "error" ? styles.errorText : styles.success} aria-live="polite">
+      <p className={styles.toast} data-tone={notice?.tone} data-show={notice ? "" : undefined} aria-live="polite">
         {notice?.text ?? ""}
       </p>
     </section>

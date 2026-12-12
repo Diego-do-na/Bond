@@ -548,6 +548,8 @@ a:hover {
   --bond-attention-soft: rgba(201, 168, 122, 0.09);
   --bond-attention-border: rgba(201, 168, 122, 0.28);
   --bond-attention-text: #d8c09c;
+  --bond-danger: #d0675c;
+  --bond-danger-soft: rgba(208, 103, 92, 0.12);
 }
 [data-theme="claro"] {
   --bond-bg: #f6f7f6;
@@ -605,6 +607,8 @@ a:hover {
   --bond-attention-soft: rgba(138, 106, 62, 0.08);
   --bond-attention-border: rgba(138, 106, 62, 0.24);
   --bond-attention-text: #7a5c33;
+  --bond-danger: #b4483d;
+  --bond-danger-soft: rgba(180, 72, 61, 0.10);
   --bond-font-display: "Barlow Condensed", "Arial Narrow", "Geist", sans-serif;
   --bond-font-serif: var(--bond-font-display);
   --bond-radius-sm: 2px;

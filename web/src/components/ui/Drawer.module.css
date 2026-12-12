@@ -141,3 +141,18 @@
 @media (prefers-reduced-motion: reduce) {
   .full { animation: none; }
 }
+/* Ventana completa: aire y título grande */
+.panel.full .header {
+  padding: 32px 44px 24px;
+  align-items: center;
+}
+.panel.full .title {
+  font-family: var(--bond-font-display);
+  font-size: clamp(40px, 3.6vw, 56px);
+  font-weight: 600;
+  line-height: 1.1;
+}
+.panel.full .subtitle { font-size: 14px; margin-top: 6px; }
+.panel.full .body { padding: 32px 44px 40px; gap: 28px; }
+.panel.full .footer { padding: 18px 44px; justify-content: flex-start; }
+.panel.full .closeBtn { width: 40px; height: 40px; font-size: 18px; }

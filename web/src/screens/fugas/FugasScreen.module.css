@@ -1189,3 +1189,75 @@
 }
 .drawerMetrics { gap: 0; }
 .metricCell + .metricCell { border-left: 1px solid var(--bond-border); }
+/* KPIs v3: compactos y con un dato cada uno */
+.kpiCard {
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  padding: 20px 22px !important;
+}
+.kpiValue {
+  font-size: clamp(30px, 2.5vw, 40px) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.kpiDelta {
+  align-self: flex-start;
+  font-size: 14px;
+}
+.kpiCard[data-tone="danger"] { border-top-color: var(--bond-danger, #c0453a) !important; }
+.kpiCard[data-tone="danger"] .kpiValue { color: var(--bond-text); }
+.kpiBar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--bond-text-secondary);
+}
+.kpiBar::before {
+  content: "";
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bond-border);
+}
+.kpiBar i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bond-savings);
+}
+/* Detalle de fuga: dos columnas que llenan el espacio */
+.drawerTitleRow { display: inline-flex; align-items: center; gap: 14px; }
+.drawerId { font-family: var(--bond-font-mono); font-size: 13px; font-weight: 400; letter-spacing: 0; }
+.drawerStack {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 36px !important;
+  align-items: start;
+}
+.drawerStack > * { grid-column: 1 / -1; min-width: 0; }
+.drawerStack > [aria-labelledby="fuga-timeline-heading"] { grid-column: 1; }
+.drawerStack > [aria-labelledby="fuga-confidence-heading"] { grid-column: 2; }
+.drawerStack > [aria-label="Explicación del agente"] { display: none; }
+.drawerSummary { font-size: 18px; color: var(--bond-text); }
+.drawerSection { gap: 14px; }
+.metricCell { padding: 22px 24px; }
+.metricCell [class*="money"], .metricCell [class*="Money"] { font-size: 40px; }
+@media (max-width: 1000px) {
+  .drawerStack { grid-template-columns: 1fr; }
+  .drawerStack > * { grid-column: 1 !important; }
+}
+/* KPI: el dato secundario como texto, sin chip; no cortar descendentes */
+.kpiDelta {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  font-family: var(--bond-font-sans) !important;
+  font-size: 15px !important;
+  color: var(--bond-text-secondary) !important;
+}
+.kpiValue { line-height: 1.15 !important; padding-bottom: 2px; }
