@@ -77,8 +77,12 @@ def test_dry_run_synthetic_matches_expected_and_emits_decision_per_leak(dry_mode
     assert all(isinstance(leak, Leak) for leak in leaks)
     assert isinstance(totals, Totals)
 
-    # Matches expected.json (leaks + rule_candidates, 0 extras).
-    expected_entries = expected["leaks"] + expected.get("rule_candidates", [])
+    # Matches expected.json (leaks + rule_candidates, v1 and v2 plants, 0 extras).
+    v2 = expected.get("expected_v2", {})
+    expected_entries = (
+        expected["leaks"] + expected.get("rule_candidates", [])
+        + v2.get("leaks", []) + v2.get("rule_candidates", [])
+    )
     expected_counts = Counter((item["kind"], item["merchant"]) for item in expected_entries)
     detected_counts = Counter(_expected_key(leak.kind.value, leak.merchant) for leak in leaks)
     assert detected_counts == expected_counts

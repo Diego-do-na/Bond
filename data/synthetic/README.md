@@ -57,8 +57,8 @@ Se generan con un RNG aparte (semilla `"<seed>:v2"`), así que las fugas v1 y su
 
 Notas:
 - `NOMINA ACME SA` se suma a `NOMINA QUINCENAL`, no la reemplaza: `test_synthetic_gen` exige 2 de esta última por mes.
-- `leaks.fees` también ve la comisión por divisas como comisión genérica no evitable (8.90 × 3).
-- `rule_candidates` de `expected_v2` lista Duolingo y Apple Music, que la regla de SPEC 5.4 también marca como fantasma.
+- `leaks.fees` también ve la comisión por divisas como comisión genérica (8.90 × 3). Está en `v1_rules_only` de `expected_v2`: lo reporta `bond.leaks.report`, que solo corre las reglas v1. El Auditor la sustituye por la fuga `fx_fee`.
+- `rule_candidates` de `expected_v2` lista Duolingo, Apple Music y AWS (218.24, el último cargo), que la regla de SPEC 5.4 también marca como fantasma.
 - La prueba gratis es de 1.00 y no de 0.00 porque el generador omite los montos en cero.
 
 ## PII plantada (cada valor aparece una sola vez)

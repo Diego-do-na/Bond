@@ -208,7 +208,11 @@ def test_dry_run_unmodified_synthetic_csvs_matches_expected_leaks_and_follows_ev
     )
 
     assert result.report.transactions_count == expected["total_transactions"]
-    expected_entries = expected["leaks"] + expected.get("rule_candidates", [])
+    v2 = expected.get("expected_v2", {})
+    expected_entries = (
+        expected["leaks"] + expected.get("rule_candidates", [])
+        + v2.get("leaks", []) + v2.get("rule_candidates", [])
+    )
     assert len(result.report.leaks) == len(expected_entries)
     assert len(result.actions) == len(result.report.leaks)
 
@@ -348,7 +352,8 @@ def test_evaluator_only_called_for_software_category_and_survives_error(env, mon
         run_coordinator(run_id, txs, _user(), bus=bus, store=storage)
     )
 
-    assert set(evaluated_merchants) == {"Canva", "Microsoft 365"}
+    # Software leaks of the v1 corpus plus the v2 plants (Alegra, Duolingo, AWS).
+    assert set(evaluated_merchants) == {"Canva", "Microsoft 365", "Alegra", "Duolingo", "AWS"}
     assert len(result.actions) == len(result.report.leaks)
 
     error_events = [e for e in bus.history(run_id) if e.type == "error"]

@@ -70,3 +70,24 @@ def test_credential_patterns_and_env_filename_are_reported(tmp_path):
         "password assignment",
         "environment file",
     }
+
+
+def test_documented_fakes_are_ignored_but_real_looking_values_are_not(tmp_path):
+    source = tmp_path / "docs" / "notes.md"
+    source.parent.mkdir()
+    lines = [
+        "Patrón: `sk-ant" + "-` (solo el prefijo, describe la regla)",
+        "CLABE sintética 012180001234567897 y tarjeta sintética 4152313412345678",
+        "ID de ejemplo 111111111111111111",
+        "COMPRA 4111 1111 1111 1111  # check-secrets: allow",
+        "otra 123456789012345678",
+        "clave sk-ant" + "-api03-ABCDEFGHIJKLMNOP  # check-secrets: allow",
+    ]
+    source.write_text("\n".join(lines), encoding="utf-8")
+
+    findings = scan_paths([source], root=tmp_path)
+
+    assert [(finding.line, finding.reason) for finding in findings] == [
+        (5, "18-digit financial identifier"),
+        (6, "Anthropic API key"),
+    ]
