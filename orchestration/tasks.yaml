@@ -13076,22 +13076,20 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
+  status: claimed
+  owner: AaronHero03-agy
   branch: task/T093
-  claimed_at: null
+  claimed_at: '2026-12-12T03:48:28+00:00'
   done_at: null
-  agent: claude
+  agent: agy
   route:
     mode: router
-    score: 5.861
+    score: 5.071
     tier: standard
     kind: backend
     reasons:
     - unlocks 3 (+6.0)
-    - backend is a strength (+2.5)
-    - standard task for cost 4 agent (-0.5)
-    - history on backend (-0.3)
+    - history on backend (+0.9)
   released_from: Angel Landin-claude
 - id: T094
   title: 'Agentes propios: lenguaje natural → spec, YAML, prueba contra historial
