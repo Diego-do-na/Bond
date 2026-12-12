@@ -1,0 +1,245 @@
+/* ConnectTab — Straight-edged (radius 0) MCP server status & Claude Desktop setup */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-16);
+}
+
+/* Loading state */
+.loadingWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-16);
+}
+
+.loadingGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--bond-space-12);
+}
+
+/* Status header card */
+.statusHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-12);
+}
+
+.statusLead {
+  display: flex;
+  align-items: center;
+  gap: var(--bond-space-12);
+}
+
+/* Status dots are one of the only allowed circles (--bond-radius-round) */
+.statusDot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--bond-radius-round);
+  flex-shrink: 0;
+}
+
+.dotRunning {
+  background: var(--bond-savings);
+}
+
+.dotReady {
+  background: var(--bond-info);
+}
+
+.dotUnavailable {
+  background: var(--bond-attention);
+}
+
+.statusTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-2);
+}
+
+.statusTitle {
+  font-size: var(--bond-text-md);
+  font-weight: 600;
+  color: var(--bond-text);
+}
+
+.statusSubtitle {
+  font-size: var(--bond-text-sm);
+  color: var(--bond-text-secondary);
+}
+
+.statusBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bond-space-8);
+}
+
+/* Metadata grid */
+.metaGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--bond-space-12);
+  margin-top: var(--bond-space-12);
+  padding-top: var(--bond-space-12);
+  border-top: 1px solid var(--bond-border);
+}
+
+.metaItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-4);
+}
+
+.metaLabel {
+  font-size: var(--bond-text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--bond-text-muted);
+}
+
+.metaValue {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-sm);
+  color: var(--bond-text);
+  word-break: break-word;
+}
+
+/* Two-column middle layout: Tools + Config */
+.mainGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: var(--bond-space-16);
+  align-items: start;
+}
+
+/* Tool list */
+.toolList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8);
+}
+
+.toolRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-4);
+  padding: var(--bond-space-12);
+  background: var(--bond-surface-muted);
+  border: 1px solid var(--bond-border);
+}
+
+.toolTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-8);
+}
+
+.toolName {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-sm);
+  font-weight: 600;
+  color: var(--bond-text);
+}
+
+.toolDesc {
+  font-size: var(--bond-text-sm);
+  color: var(--bond-text-secondary);
+}
+
+/* Claude Desktop setup steps */
+.setupSteps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8);
+  margin-bottom: var(--bond-space-12);
+  font-size: var(--bond-text-sm);
+  color: var(--bond-text-secondary);
+}
+
+.setupSteps li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--bond-space-8);
+}
+
+.stepNum {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  font-weight: 600;
+  color: var(--bond-savings-text);
+  background: var(--bond-savings-soft);
+  border: 1px solid var(--bond-savings-border);
+  padding: 1px 6px;
+  flex-shrink: 0;
+}
+
+.inlineCode {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  padding: 1px 5px;
+  background: var(--bond-surface-muted);
+  border: 1px solid var(--bond-border);
+  color: var(--bond-text);
+}
+
+/* Example questions */
+.examplesGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--bond-space-12);
+}
+
+.exampleCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--bond-space-12);
+  padding: var(--bond-space-12);
+  background: var(--bond-surface-muted);
+  border: 1px solid var(--bond-border);
+}
+
+.exampleQuote {
+  font-size: var(--bond-text-sm);
+  color: var(--bond-text);
+  line-height: 1.5;
+}
+
+.exampleFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-8);
+  padding-top: var(--bond-space-8);
+  border-top: 1px solid var(--bond-border);
+}
+
+.exampleTools {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-muted);
+}
+
+/* Responsive */
+@media (max-width: 1080px) {
+  .mainGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .examplesGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .metaGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
