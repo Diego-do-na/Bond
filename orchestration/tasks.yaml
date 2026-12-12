@@ -12946,11 +12946,20 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: Angel Landin-claude
+  branch: task/T102
+  claimed_at: '2026-12-12T00:31:12+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 9.48
+    tier: standard
+    kind: frontend
+    reasons:
+    - unlocks 15 (+12.0)
+    - standard task for cost 4 agent (-0.5)
 - id: T103
   title: 'UI kit v2 de bordes rectos: botones, tablas, pestañas, panel lateral, estados'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
