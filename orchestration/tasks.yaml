@@ -15342,11 +15342,21 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-agy
+  branch: task/T109
+  claimed_at: '2026-12-12T01:59:08+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 3.159
+    tier: standard
+    kind: frontend
+    reasons:
+    - unlocks 1 (+3.0)
+    - frontend is a strength (+2.5)
+    - history on frontend (-0.2)
 - id: T110
   title: 'Apps: galería, catálogo con comparativa honesta, editar con lenguaje natural
     mostrando el diff'
