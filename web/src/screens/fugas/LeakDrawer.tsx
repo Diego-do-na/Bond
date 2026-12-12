@@ -326,7 +326,7 @@ export function LeakDrawer({
       title={drawerTitle}
       subtitle={drawerSubtitle}
       footer={drawerFooter}
-      size="lg"
+      size="full"
       closeLabel="Cerrar detalle de fuga"
     >
       {loading && !leak && (

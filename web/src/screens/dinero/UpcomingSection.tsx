@@ -51,6 +51,13 @@ export function UpcomingSection({ upcoming }: UpcomingSectionProps) {
     return upcoming.items.filter((item) => item.date === selectedDate);
   }, [upcoming.items, selectedDate]);
 
+  const biggest = useMemo(
+    () => chargesOnly.reduce<(typeof chargesOnly)[number] | null>((a, c) => (!a || Number(c.amount) > Number(a.amount) ? c : a), null),
+    [chargesOnly]
+  );
+  const fmtMXN = (n: number) =>
+    new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(n);
+
   const lowestMargin = useMemo(
     () => findLowestMarginPoint(upcoming.projected_balance),
     [upcoming.projected_balance]
@@ -190,6 +197,28 @@ export function UpcomingSection({ upcoming }: UpcomingSectionProps) {
               emptyText="Sin suficientes datos para proyectar tu saldo."
             />
           </div>
+
+          <dl className={styles.upStats} data-upcoming-reveal>
+            <div>
+              <dt>Cargos en 30 días</dt>
+              <dd>{chargesOnly.length}</dd>
+            </div>
+            <div>
+              <dt>Total a pagar</dt>
+              <dd>{fmtMXN(chargesOnly.reduce((t, c) => t + Number(c.amount), 0))}</dd>
+            </div>
+            <div data-tone="danger">
+              <dt>Son fugas</dt>
+              <dd>
+                {chargesOnly.filter((c) => c.leak_id).length}
+                <small> · {fmtMXN(chargesOnly.filter((c) => c.leak_id).reduce((t, c) => t + Number(c.amount), 0))}</small>
+              </dd>
+            </div>
+            <div>
+              <dt>Cargo más grande</dt>
+              <dd>{biggest ? biggest.merchant : "—"}</dd>
+            </div>
+          </dl>
 
           <Explain explain={upcoming.explain} compact />
         </div>

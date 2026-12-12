@@ -61,6 +61,7 @@ export function ActivityTab({ client = api }: ActivityTabProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [agents, setAgents] = useState<AgentInfo[]>([]);
   const [entries, setEntries] = useState<ActivityEntry[]>([]);
+  const [hoverEntry, setHoverEntry] = useState<ActivityEntry | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -180,6 +181,14 @@ export function ActivityTab({ client = api }: ActivityTabProps) {
   const currentReplayKey = currentReplayEvent ? eventKey(currentReplayEvent) : null;
 
   const activeMapSignal: TeamMapEventSignal | null = useMemo(() => {
+    if (hoverEntry) {
+      return {
+        agentId: hoverEntry.agent,
+        type: hoverEntry.type,
+        message: hoverEntry.message,
+        key: `hover-${hoverEntry.ts}-${hoverEntry.agent}`,
+      };
+    }
     if (!currentReplayEvent) return null;
     return {
       agentId: currentReplayEvent.agent,
@@ -187,7 +196,7 @@ export function ActivityTab({ client = api }: ActivityTabProps) {
       message: currentReplayEvent.message,
       key: `${replayIndex}-${currentReplayEvent.ts}`,
     };
-  }, [currentReplayEvent, replayIndex]);
+  }, [currentReplayEvent, replayIndex, hoverEntry]);
 
   const visitedAgents = useMemo(() => {
     const set = new Set<AgentId>();
@@ -208,6 +217,21 @@ export function ActivityTab({ client = api }: ActivityTabProps) {
       return true;
     });
   }, [entries, agentFilter, runFilter]);
+
+  const runGroups = useMemo(() => {
+    const groups: { id: string; items: ActivityEntry[] }[] = [];
+    const index = new Map<string, number>();
+    for (const e of filteredEntries) {
+      const id = e.run_id ?? "_none";
+      if (!index.has(id)) {
+        index.set(id, groups.length);
+        groups.push({ id, items: [] });
+      }
+      groups[index.get(id)!].items.push(e);
+    }
+    return groups;
+  }, [filteredEntries]);
+
 
   const handleReplayRunChange = (nextRun: string) => {
     setPlaying(false);
@@ -465,8 +489,26 @@ export function ActivityTab({ client = api }: ActivityTabProps) {
             />
           </div>
         ) : (
-          <ul className={styles.logList}>
-            {filteredEntries.map((entry, idx) => {
+          <div className={styles.runGroups}>
+            {runGroups.map((group, gi) => {
+              const first = group.items[group.items.length - 1];
+              const last = group.items[0];
+              const ms = Math.max(0, Date.parse(last.ts) - Date.parse(first.ts));
+              const agentsInRun = Array.from(new Set(group.items.map((e) => agentMap.get(e.agent)?.name ?? e.agent)));
+              const decision = group.items.find((e) => e.type === "decision");
+              const hasError = group.items.some((e) => e.type === "error");
+              return (
+                <details key={group.id} className={styles.runGroup} open={gi === 0} data-error={hasError || undefined}>
+                  <summary className={styles.runSummary}>
+                    <span className={styles.runTitle}>{agentsInRun.join(" · ")}</span>
+                    <span className={styles.runMeta}>
+                      {group.items.length} {group.items.length === 1 ? "paso" : "pasos"} · {(ms / 1000).toFixed(1)} s
+                    </span>
+                    <span className={styles.runResult}>{(decision ?? last).message}</span>
+                    <span className={styles.runId}>{group.id === "_none" ? "Sin corrida" : group.id}</span>
+                  </summary>
+                  <ul className={styles.logList}>
+                    {group.items.map((entry, idx) => {
               const key = eventKey(entry);
               const isCurrentReplay = currentReplayKey === key;
               const agentInfo = agentMap.get(entry.agent);
@@ -477,7 +519,10 @@ export function ActivityTab({ client = api }: ActivityTabProps) {
                   key={`${key}-${idx}`}
                   className={`${styles.logItem} ${isCurrentReplay ? styles.logItemActive : ""}`}
                   data-activity-entry={entry.agent}
+                  data-type={entry.type}
                   data-replay-active={isCurrentReplay ? "true" : "false"}
+                  onMouseEnter={() => setHoverEntry(entry)}
+                  onMouseLeave={() => setHoverEntry(null)}
                 >
                   <div className={styles.logHeader}>
                     <div className={styles.logHeaderLeft}>
@@ -488,6 +533,15 @@ export function ActivityTab({ client = api }: ActivityTabProps) {
                       <Badge tone={eventBadgeTone(entry.type)}>
                         {EVENT_TYPE_LABELS[entry.type] ?? entry.type}
                       </Badge>
+                    </div>
+
+                    <div className={styles.logExplain}>
+                      <Explain
+                        compact
+                        label="¿Qué pasó aquí?"
+                        explain={activityToExplain(entry, agentInfo)}
+                        traceTitle={`Traza · ${agentName}`}
+                      />
                     </div>
 
                     {entry.run_id ? (
@@ -505,16 +559,14 @@ export function ActivityTab({ client = api }: ActivityTabProps) {
                     )}
                   </div>
 
-                  <Explain
-                    compact
-                    label="¿Qué pasó aquí?"
-                    explain={activityToExplain(entry, agentInfo)}
-                    traceTitle={`Traza · ${agentName}`}
-                  />
                 </li>
               );
+                    })}
+                  </ul>
+                </details>
+              );
             })}
-          </ul>
+          </div>
         )}
       </section>
     </div>

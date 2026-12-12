@@ -8,7 +8,7 @@
   padding: 20px;
   border: 1px solid var(--bond-border);
   border-radius: var(--bond-radius-lg);
-  background: linear-gradient(180deg, #141516 0%, #0f1011 100%);
+  background: var(--bond-surface);
   box-shadow: var(--bond-edge-highlight), var(--bond-shadow-sm);
   transition: transform var(--bond-duration-micro) var(--bond-ease-tactical),
     border-color var(--bond-duration-micro) var(--bond-ease-tactical),
@@ -45,7 +45,7 @@
 
 .cardHighlighted {
   border-color: var(--bond-primary-border);
-  box-shadow: inset 0 1px 0 rgba(124, 135, 242, 0.35), var(--bond-shadow-md);
+  box-shadow: inset 0 1px 0 rgba(var(--bond-primary-rgb), 0.35), var(--bond-shadow-md);
 }
 
 .header {
@@ -91,7 +91,7 @@
 
 .sectionLabel {
   font-family: var(--bond-font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--bond-text-muted);
   text-transform: uppercase;
@@ -110,7 +110,7 @@
   padding: 3px 9px;
   border: 1px solid var(--bond-border);
   border-radius: var(--bond-radius-sm);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bond-surface-muted);
   color: var(--bond-text-secondary);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-xs);
@@ -128,7 +128,7 @@
   padding: 12px 14px;
   border: 1px solid var(--bond-border-subtle);
   border-radius: var(--bond-radius);
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--bond-surface-muted);
 }
 
 :global([data-theme="claro"]) .metrics {
@@ -144,7 +144,7 @@
 
 .metricLabel {
   font-family: var(--bond-font-mono);
-  font-size: 11px;
+  font-size: 13px;
   color: var(--bond-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -178,7 +178,7 @@
   border: 1px solid var(--bond-border-subtle);
   border-left: 2px solid var(--bond-primary-border);
   border-radius: var(--bond-radius);
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--bond-surface-muted);
 }
 
 :global([data-theme="claro"]) .decisionItem {
@@ -205,7 +205,7 @@
   background: var(--bond-primary-soft);
   color: var(--bond-primary-text);
   font-family: var(--bond-font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   text-decoration: none;
   touch-action: manipulation;
@@ -216,7 +216,7 @@
 
 .refLink:hover {
   border-color: var(--bond-primary-hover);
-  background: rgba(94, 106, 210, 0.22);
+  background: rgba(var(--bond-primary-rgb), 0.22);
   color: var(--bond-text);
 }
 
@@ -227,7 +227,7 @@
 
 .refBadge {
   font-family: var(--bond-font-mono);
-  font-size: 11px;
+  font-size: 13px;
   color: var(--bond-text-muted);
 }
 
@@ -288,3 +288,31 @@
     grid-template-columns: 1fr;
   }
 }
+/* Dentro de la ventana del agente: sin caja extra, a dos columnas */
+:global([role="dialog"]) .card > div {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px 40px;
+  align-items: start;
+  width: 100%;
+}
+:global([role="dialog"]) .card > div > * { min-width: 0; }
+:global([role="dialog"]) .card > div > .header { display: none; }
+:global([role="dialog"]) .card > div > .metrics { grid-column: 1 / -1; }
+:global([role="dialog"]) .card > div > .decisions { grid-column: 2; grid-row: 2 / span 4; }
+:global([role="dialog"]) .card {
+  display: block !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+}
+:global([role="dialog"]) .card > * { min-width: 0; grid-column: auto; }
+:global([role="dialog"]) .card > .header { display: none; }
+:global([role="dialog"]) .card > .metrics { grid-column: 1 / -1; }
+:global([role="dialog"]) .metricValue { font-family: var(--bond-font-display); font-size: 36px; }
+:global([role="dialog"]) .decisions { grid-row: span 3; }
+:global([role="dialog"]) .card > div { max-width: none !important; width: 100% !important; }
+:global([role="dialog"]) .card { width: 100% !important; max-width: none !important; }

@@ -28,7 +28,7 @@
   width: min(680px, 85vw);
   height: 260px;
   background:
-    radial-gradient(ellipse at 38% 38%, rgba(94, 106, 210, 0.18), transparent 68%),
+    radial-gradient(ellipse at 38% 38%, rgba(var(--bond-primary-rgb), 0.18), transparent 68%),
     radial-gradient(ellipse at 72% 54%, rgba(80, 227, 194, 0.08), transparent 70%);
   content: "";
   filter: blur(28px);
@@ -99,7 +99,7 @@
   padding: 14px 16px;
   border: 1px solid var(--bond-border-subtle);
   border-radius: var(--bond-radius-lg);
-  background: rgba(15, 16, 17, 0.56);
+  background: linear-gradient(155deg, var(--bond-glass-a), var(--bond-glass-b) 70%);
   color: var(--bond-text-muted);
   box-shadow: var(--bond-edge-highlight);
 }
@@ -148,9 +148,9 @@
 
 .stepCurrent {
   border-color: var(--bond-primary-border);
-  background: linear-gradient(135deg, var(--bond-primary-soft), rgba(15, 16, 17, 0.76) 72%);
+  background: linear-gradient(155deg, var(--bond-glass-a), var(--bond-glass-b) 70%);
   color: var(--bond-text);
-  box-shadow: var(--bond-edge-highlight), 0 6px 24px -16px rgba(94, 106, 210, 0.8);
+  box-shadow: var(--bond-edge-highlight), 0 6px 24px -16px rgba(var(--bond-primary-rgb), 0.8);
 }
 
 .stepCurrent .stepNum {
@@ -245,7 +245,7 @@
   padding: 12px 16px;
   border: 1px solid var(--bond-border);
   border-radius: var(--bond-radius-pill);
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--bond-surface-muted);
   color: var(--bond-text);
   text-align: left;
   cursor: pointer;
@@ -304,7 +304,7 @@
   padding: 20px;
   border: 1px solid var(--bond-border);
   border-radius: var(--bond-radius-xl);
-  background: linear-gradient(145deg, rgba(20, 21, 22, 0.84), rgba(15, 16, 17, 0.64));
+  background: linear-gradient(155deg, var(--bond-glass-a), var(--bond-glass-b) 70%);
   box-shadow: var(--bond-edge-highlight), var(--bond-shadow-sm);
 }
 
@@ -377,7 +377,7 @@
   padding: var(--bond-space-16);
   border: 1px solid var(--bond-border-strong);
   border-radius: var(--bond-radius);
-  background: #0b0c0e;
+  background: var(--bond-surface);
   color: var(--bond-text);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-sm);
@@ -393,7 +393,7 @@
   border-color: var(--bond-focus-ring);
   outline: 2px solid var(--bond-focus-ring);
   outline-offset: 2px;
-  box-shadow: 0 0 24px -10px rgba(94, 106, 210, 0.7);
+  box-shadow: 0 0 24px -10px rgba(var(--bond-primary-rgb), 0.7);
 }
 
 .yamlEditorInvalid {
@@ -686,7 +686,7 @@
   }
 
   .stepSub {
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .templateBtn {

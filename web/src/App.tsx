@@ -10,6 +10,7 @@ import { CommandPalette } from "./components/CommandPalette";
 import { Notifications } from "./components/Notifications";
 import { PresentationControls } from "./components/PresentationControls";
 import { Button } from "./components/ui";
+import { WaveField } from "./components/WaveField";
 import { api as defaultApi, BondApiError } from "./api/v2";
 import type { AirplaneState, BondV2Client, PeriodKind, PrivacySummary } from "./api/v2/types";
 import { buildHash, navigate, useRoute, type SectionId } from "./router";
@@ -20,6 +21,7 @@ import AppsScreen from "./screens/apps/AppsScreen";
 import DineroScreen from "./screens/dinero/DineroScreen";
 import FugasScreen from "./screens/fugas/FugasScreen";
 import HomeScreen from "./screens/home/HomeScreen";
+import HistorialScreen from "./screens/historial/HistorialScreen";
 import type { StoreApi, UseBoundStore } from "zustand";
 import styles from "./App.module.css";
 
@@ -38,6 +40,7 @@ export const SEARCH_EVENT = "bond:search";
 
 const SECTIONS: ReadonlyArray<{ id: SectionId; label: string; icon: string }> = [
   { id: "inicio", label: "Inicio", icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
+  { id: "historial", label: "Historial", icon: "M12 7v5l3 2M3 12a9 9 0 1 0 3-6.7M3 4v4h4" },
   { id: "fugas", label: "Fugas", icon: "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" },
   { id: "dinero", label: "Dinero", icon: "M4 20h16M7 16v-6M12 16V5M17 16v-9" },
   { id: "apps", label: "Apps", icon: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" },
@@ -46,6 +49,7 @@ const SECTIONS: ReadonlyArray<{ id: SectionId; label: string; icon: string }> = 
 
 const SCREENS: Record<SectionId, () => ReactNode> = {
   inicio: () => <HomeScreen />,
+  historial: () => <HistorialScreen />,
   fugas: () => <FugasScreen />,
   dinero: () => <DineroScreen />,
   apps: () => <AppsScreen />,
@@ -96,11 +100,12 @@ export default function App({ store = useRunStore, v2 = defaultApi, presentation
   const startRun = store((state) => state.startRun);
 
   const route = useRoute();
+  const showPeriod = route.section === "fugas" || route.section === "dinero";
   const period = usePeriod();
   const setKind = usePeriodStore((state) => state.setKind);
   const shift = usePeriodStore((state) => state.shift);
 
-  const [theme, setTheme] = useState(() => readPref("bond.theme", "noche"));
+  const [theme, setTheme] = useState(() => readPref("bond.theme.v3", "noche"));
   const [collapsed, setCollapsed] = useState(
     () => readPref("bond.sidebar", "") === "collapsed" || isNarrow()
   );
@@ -114,7 +119,7 @@ export default function App({ store = useRunStore, v2 = defaultApi, presentation
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    writePref("bond.theme", theme);
+    writePref("bond.theme.v3", theme);
   }, [theme]);
 
   useEffect(() => {
@@ -203,6 +208,7 @@ export default function App({ store = useRunStore, v2 = defaultApi, presentation
 
   return (
     <div className={styles.shell} data-collapsed={collapsed || undefined}>
+      <WaveField />
       <aside className={styles.side}>
         <div className={styles.sideTop}>
           <h1 className={styles.brand} aria-label="Bond">
@@ -241,9 +247,28 @@ export default function App({ store = useRunStore, v2 = defaultApi, presentation
         </nav>
 
         <div className={styles.foot}>
+          <button
+            type="button"
+            className={`${styles.footBtn} ${styles.addData}`}
+            onClick={() => navigate({ section: "dinero", tab: "fuentes" })}
+            title="Subir estados de cuenta (.csv o .pdf)"
+          >
+            <Icon d="M12 4v12M6 10l6-6 6 6M4 20h16" />
+            <span className={styles.label}>Agregar estados de cuenta</span>
+          </button>
           <p className={styles.status} title={redactedLabel}>
-            <i className={styles.led} data-on aria-hidden="true" />
-            <span className={styles.label}>{redactedLabel}</span>
+            <i className={styles.led} data-on={airplane || localAi || undefined} aria-hidden="true" />
+            <span className={styles.label}>
+              {airplane
+                ? "Modo avión"
+                : privacyError
+                  ? "Estado local no disponible"
+                  : privacy === undefined
+                    ? "Revisando IA local…"
+                    : localAi
+                      ? "IA local activa"
+                      : "IA local no disponible"}
+            </span>
           </p>
           <button type="button" className={styles.footBtn} onClick={openSearch} title="Buscar (⌘K)">
             <Icon d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM21 21l-5-5" />
@@ -270,6 +295,7 @@ export default function App({ store = useRunStore, v2 = defaultApi, presentation
 
       <div className={styles.main}>
         <header className={styles.top}>
+          {showPeriod && (<>
           <div className={styles.seg} role="group" aria-label="Periodo">
             {PERIOD_KINDS.map(([kind, label]) => (
               <button key={kind} type="button" aria-pressed={period.kind === kind} onClick={() => setKind(kind)}>
@@ -288,22 +314,11 @@ export default function App({ store = useRunStore, v2 = defaultApi, presentation
               <Icon d="M9 5l7 7-7 7" />
             </button>
           </div>
+          </>)}
           <span className={styles.grow} />
           <div className={styles.presentation} data-slot="presentation">
             {presentationSlot ?? <PresentationControls api={v2} />}
           </div>
-          <span className={styles.chip} data-on={airplane || localAi || undefined} data-airplane={airplane || undefined}>
-            <i className={styles.led} data-on={airplane || localAi || undefined} aria-hidden="true" />
-            {airplane
-              ? "Modo avión"
-              : privacyError
-                ? "Estado local no disponible"
-                : privacy === undefined
-                  ? "Revisando IA local…"
-                  : localAi
-                    ? "IA local activa"
-                    : "IA local no disponible"}
-          </span>
           <Notifications api={v2} />
         </header>
 

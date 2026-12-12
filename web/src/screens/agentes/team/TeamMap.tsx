@@ -8,7 +8,7 @@
  *
  * Choreography (GSAP + MotionPathPlugin):
  * - Draws curved connecting paths and reveals nodes on mount.
- * - Sends luminous pulses (#50e3c2 cyan, #5e6ad2 lavender, #f5a623 amber) along edges.
+ * - Sends luminous pulses (#50e3c2 cyan, #78dba8 lavender, #f5a623 amber) along edges.
  * - Radiates a radar halo around active/working agents.
  * - Respects `prefers-reduced-motion` via `gsap.matchMedia()` and provides an
  *   accessible Pausar/Reanudar button for the continuous loop (> 5 s).
@@ -19,7 +19,6 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import type { ActivityEntry, AgentId, AgentInfo } from "../../../api/v2";
-import { AgentField } from "../../../components/vgpu";
 import { STATUS_LABELS } from "./explainHelpers";
 import { TeamMapBackground } from "./TeamMapBackground";
 import styles from "./TeamMap.module.css";
@@ -161,7 +160,9 @@ function buildCurvedEdge(x1: number, y1: number, x2: number, y2: number, bend: n
   const len = Math.hypot(dx, dy) || 1;
   const cx = Math.round(mx + (-dy / len) * bend);
   const cy = Math.round(my + (dx / len) * bend);
-  return `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`;
+  void cx;
+  void cy;
+  return `M ${x1} ${y1} L ${x2} ${y2}`;
 }
 
 export function TeamMap({
@@ -347,18 +348,7 @@ export function TeamMap({
       data-paused={paused || undefined}
     >
       <div className={`${styles.stage} ${compact ? styles.stageCompact : ""}`}>
-        {background ?? (
-          <TeamMapBackground>
-            <AgentField
-              variant="backdrop"
-              active={hasLiveActivity}
-              paused={paused}
-              eventKey={activeEvent?.key ?? activeEvent?.agentId ?? null}
-              tone={tone}
-              fallback={<div className={styles.bgDefault} />}
-            />
-          </TeamMapBackground>
-        )}
+        {background ?? <TeamMapBackground />}
 
         <div className={styles.telemetryBar}>
           <div className={styles.telemetryStatus}>
@@ -408,7 +398,7 @@ export function TeamMap({
               y2={CY}
             >
               <stop offset="0%" stopColor="#50e3c2" stopOpacity="0.65" />
-              <stop offset="50%" stopColor="#5e6ad2" stopOpacity="0.85" />
+              <stop offset="50%" stopColor="#78dba8" stopOpacity="0.85" />
               <stop offset="100%" stopColor="#50e3c2" stopOpacity="0.65" />
             </linearGradient>
             <linearGradient
@@ -421,7 +411,7 @@ export function TeamMap({
             >
               <stop offset="0%" stopColor="#f5a623" stopOpacity="0.85" />
               <stop offset="50%" stopColor="#ffc466" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#5e6ad2" stopOpacity="0.6" />
+              <stop offset="100%" stopColor="#78dba8" stopOpacity="0.6" />
             </linearGradient>
             <radialGradient
               id={centerAuraId}
@@ -430,14 +420,14 @@ export function TeamMap({
               cy={CY}
               r="96"
             >
-              <stop offset="0%" stopColor="#5e6ad2" stopOpacity="0.22" />
+              <stop offset="0%" stopColor="#78dba8" stopOpacity="0.22" />
               <stop offset="55%" stopColor="#50e3c2" stopOpacity="0.07" />
-              <stop offset="100%" stopColor="#5e6ad2" stopOpacity="0" />
+              <stop offset="100%" stopColor="#78dba8" stopOpacity="0" />
             </radialGradient>
           </defs>
 
           {/* Soft atmospheric aura behind coordinator */}
-          <circle cx={CX} cy={CY} r={96} fill={`url(#${centerAuraId})`} aria-hidden="true" />
+          
 
           {/* Orbit guides */}
           <ellipse cx={CX} cy={CY} rx={170} ry={98} className={styles.orbitRing} />

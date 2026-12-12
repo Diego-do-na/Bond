@@ -28,7 +28,7 @@
   flex-direction: column;
   border: 1px solid var(--bond-border-strong);
   border-radius: var(--bond-radius-xl);
-  background: rgba(15, 16, 17, 0.92);
+  background: linear-gradient(155deg, var(--bond-glass-a), var(--bond-glass-b) 70%);
   color: var(--bond-text);
   box-shadow:
     var(--bond-edge-highlight),
@@ -39,7 +39,7 @@
 }
 
 :global([data-theme="claro"]) .dialog {
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--bond-surface-muted);
   box-shadow:
     var(--bond-edge-highlight),
     0 2px 4px rgba(0, 0, 0, 0.05),

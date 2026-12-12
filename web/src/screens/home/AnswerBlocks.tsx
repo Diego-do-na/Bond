@@ -197,20 +197,25 @@ function LeakView({ block, onOpenLeak }: { block: LeakBlock; onOpenLeak?: (id: s
     <article ref={cardRef} className={styles.leakCard} aria-label={`Fuga ${block.leak_id}: ${block.merchant}`}>
       <div className={styles.leakHead}>
         <Badge kind={block.kind} />
-        <Badge tone={block.status === "resolved_verified" ? "savings" : "neutral"} size="sm">
-          {LEAK_STATUS_LABELS[block.status]}
-        </Badge>
         <code className={styles.mono} translate="no">
           {block.leak_id}
         </code>
       </div>
-      <div className={styles.leakBody}>
-        <strong className={styles.leakMerchant}>{block.merchant}</strong>
-        <span className={styles.leakAmount}>
-          {formatMoney(block.annual_amount)}
-          <span className={styles.muted}> /año</span>
-        </span>
-      </div>
+      <strong className={styles.leakMerchant}>{block.merchant}</strong>
+      <dl className={styles.leakBreakdown}>
+        <div>
+          <dt>Al mes</dt>
+          <dd>{formatMoney((Number(block.annual_amount) / 12).toFixed(2))}</dd>
+        </div>
+        <div>
+          <dt>Al año</dt>
+          <dd className={styles.leakAmount}>{formatMoney(block.annual_amount)}</dd>
+        </div>
+        <div>
+          <dt>Estado</dt>
+          <dd>{LEAK_STATUS_LABELS[block.status]}</dd>
+        </div>
+      </dl>
       <p className={styles.leakSummary}>{block.summary}</p>
       <Button variant="secondary" size="sm" onClick={() => onOpenLeak?.(block.leak_id)}>
         Ver fuga

@@ -20,9 +20,10 @@
  * ```
  */
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import styles from "./Drawer.module.css";
 
-export type DrawerSize = "sm" | "md" | "lg";
+export type DrawerSize = "sm" | "md" | "lg" | "full";
 
 export interface DrawerProps {
   open: boolean;
@@ -115,7 +116,7 @@ export function Drawer({
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
       className={styles.backdrop}
       onMouseDown={(event) => {
@@ -130,7 +131,7 @@ export function Drawer({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`${styles.panel} ${styles[size]}`}
+        className={`${styles.panel} ${styles.full} ${styles[size]}`}
       >
         <div className={styles.header}>
           <div className={styles.headerText}>
@@ -155,5 +156,7 @@ export function Drawer({
         {footer && <div className={styles.footer}>{footer}</div>}
       </div>
     </div>
+  ,
+    document.body
   );
 }

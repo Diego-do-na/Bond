@@ -148,7 +148,7 @@
   border: 1px solid var(--bond-border-subtle);
   border-radius: var(--bond-radius-lg);
   background:
-    linear-gradient(110deg, rgba(94, 106, 210, 0.035), transparent 34%),
+    linear-gradient(110deg, rgba(var(--bond-primary-rgb), 0.035), transparent 34%),
     var(--bond-glass-a);
   box-shadow: var(--bond-edge-highlight);
   transition:
@@ -175,7 +175,7 @@
 .logItem:hover {
   border-color: var(--bond-border);
   background:
-    linear-gradient(110deg, rgba(94, 106, 210, 0.055), transparent 38%),
+    linear-gradient(110deg, rgba(var(--bond-primary-rgb), 0.055), transparent 38%),
     var(--bond-glass-a);
 }
 
@@ -188,7 +188,7 @@
 
 .logItemActive::before {
   background: var(--bond-primary);
-  box-shadow: 0 0 0 4px var(--bond-surface), 0 0 14px rgba(94, 106, 210, 0.55);
+  box-shadow: 0 0 0 4px var(--bond-surface), 0 0 14px rgba(var(--bond-primary-rgb), 0.55);
 }
 
 .logHeader {
@@ -327,3 +327,80 @@
     transition-duration: 0.01ms;
   }
 }
+/* Bitácora compacta: una línea por evento, el detalle en la ventana de "Ver cómo" */
+.logList { gap: 0 !important; border: 1px solid var(--bond-glass-border); border-radius: var(--bond-radius-lg); overflow: hidden;
+  background: linear-gradient(155deg, var(--bond-glass-a), var(--bond-glass-b) 70%); }
+.logItem {
+  position: relative;
+  padding: 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--bond-border-subtle) !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+.logItem::before { display: none !important; }
+.logItem:hover { background: var(--bond-surface-muted) !important; }
+.logItem[data-replay-active="true"] { background: var(--bond-primary-soft) !important; }
+.logHeader {
+  display: grid !important;
+  grid-template-columns: minmax(260px, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 18px 12px 22px;
+  border-left: 3px solid var(--bond-border-strong);
+}
+.logItem[data-type="decision"] .logHeader { border-left-color: var(--bond-savings); }
+.logItem[data-type="error"] .logHeader { border-left-color: var(--bond-danger); }
+.logItem[data-type="started"] .logHeader, .logItem[data-type="finished"] .logHeader { border-left-color: var(--bond-text-muted); }
+.logHeaderLeft { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.logTime { font-size: 13px; white-space: nowrap; }
+.logAgent { font-weight: 600; }
+.logExplain { min-width: 0; }
+.logExplain section {
+  border: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.logExplain [class*="explainEyebrow"] { display: none; }
+.logExplain [class*="explainShort"] {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; color: var(--bond-text);
+}
+.logExplain button[aria-expanded] { padding: 0 !important; background: none !important; border: 0 !important; width: 100%; }
+.runChip { font-size: 12px !important; }
+.logItem[data-type="budget"] .logHeader { border-left-color: var(--bond-attention); }
+.logItem[data-type^="tool"] .logHeader { border-left-color: var(--bond-info); }
+.heroGrid { align-items: start; }
+/* Bitácora agrupada por corrida */
+.runGroups { display: flex; flex-direction: column; gap: 12px; }
+.runGroup {
+  border: 1px solid var(--bond-glass-border);
+  border-left: 3px solid var(--bond-savings);
+  border-radius: var(--bond-radius-lg);
+  background: linear-gradient(155deg, var(--bond-glass-a), var(--bond-glass-b) 70%);
+  overflow: hidden;
+}
+.runGroup[data-error] { border-left-color: var(--bond-danger); }
+.runSummary {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 20px;
+  cursor: pointer;
+  list-style: none;
+}
+.runSummary::-webkit-details-marker { display: none; }
+.runSummary::before { content: "▸"; color: var(--bond-text-muted); margin-right: -8px; transition: transform 160ms ease; }
+.runGroup[open] > .runSummary::before { transform: rotate(90deg); }
+.runSummary { grid-template-columns: 12px auto auto minmax(0, 1fr) auto; }
+.runTitle { font-family: var(--bond-font-display); font-size: 22px; font-weight: 600; }
+.runMeta { font-family: var(--bond-font-mono); font-size: 13px; color: var(--bond-text-muted); white-space: nowrap; }
+.runResult { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bond-text-secondary); }
+.runId { font-family: var(--bond-font-mono); font-size: 12px; color: var(--bond-text-muted); }
+.runGroup .logList { border: 0 !important; border-top: 1px solid var(--bond-border-subtle) !important; border-radius: 0 !important; background: none !important; }
+.runChip { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.runId { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

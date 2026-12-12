@@ -90,11 +90,11 @@ export const theme = {
     textMuted: "#8a8f98",
     textInverse: "#08090a",
 
-    savings: "#5e6ad2",
-    savingsHover: "#7c87f2",
-    savingsSoft: "rgba(94, 106, 210, 0.14)",
-    savingsBorder: "rgba(94, 106, 210, 0.38)",
-    savingsText: "#a5b0ff",
+    savings: "#78dba8",
+    savingsHover: "#9ae8bf",
+    savingsSoft: "rgba(120, 219, 168, 0.14)",
+    savingsBorder: "rgba(120, 219, 168, 0.38)",
+    savingsText: "#9ae8bf",
 
     attention: "#f5a623",
     attentionHover: "#ffbe4f",
@@ -108,12 +108,12 @@ export const theme = {
     dangerBorder: "rgba(238, 68, 68, 0.38)",
     dangerText: "#ff8080",
 
-    info: "#0070f3",
+    info: "#8fb8a6",
     infoSoft: "rgba(0, 112, 243, 0.14)",
     infoBorder: "rgba(0, 112, 243, 0.35)",
-    infoText: "#66b2ff",
+    infoText: "#b5d3c5",
 
-    focusRing: "#7c87f2",
+    focusRing: "#9ae8bf",
   },
   light: {
     bg: "#fafafa",
@@ -135,8 +135,8 @@ export const theme = {
     savingsText: "#171717",
     attention: "#ab570a",
     danger: "#c50000",
-    info: "#0070f3",
-    focusRing: "#5e6ad2",
+    info: "#8fb8a6",
+    focusRing: "#78dba8",
   },
   typography: {
     fontFamily: {

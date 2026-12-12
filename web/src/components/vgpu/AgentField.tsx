@@ -49,8 +49,8 @@ const MAX_FPS = 30;
 /** Normalized RGB colors matching Bond's Linear+Vercel dark ("noche") and light ("claro") tokens. */
 const TONE_RGB: Record<BondThemeMode, Record<AgentFieldTone, readonly [number, number, number]>> = {
   noche: {
-    savings: [0.369, 0.416, 0.824], // #5e6ad2 (Linear lavender-blue)
-    info: [0.0, 0.439, 0.953], // #0070f3 (Vercel signal blue)
+    savings: [0.47, 0.86, 0.66], // #78dba8 (Bond mint)
+    info: [0.62, 0.8, 0.86], // #9eccdb (ice)
     attention: [0.961, 0.651, 0.137], // #f5a623
     danger: [0.933, 0.267, 0.267], // #ee4444
   },

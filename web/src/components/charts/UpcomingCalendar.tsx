@@ -90,6 +90,7 @@ export function UpcomingCalendar({
               key={i}
               type="button"
               className={cls}
+              style={{ animationDelay: `${i * 18}ms` }}
               aria-pressed={selectedDate === date}
               aria-label={`${n} de ${FULL_MONTHS[mon - 1]}: ${list.length} ${list.length === 1 ? "cargo" : "cargos"}, ${fmtMoney(sum, true)}${list.some((c) => c.leak) ? ", incluye fuga" : ""}`}
               onClick={() => onSelectDay?.(date, list)}
@@ -97,7 +98,7 @@ export function UpcomingCalendar({
               {inner}
             </button>
           ) : (
-            <div key={i} className={cls}>
+            <div key={i} className={cls} style={{ animationDelay: `${i * 18}ms` }}>
               {inner}
             </div>
           );

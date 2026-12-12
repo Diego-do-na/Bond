@@ -184,7 +184,7 @@ export function AgentConstellation({ active = false, activeNodeId }: AgentConste
           </filter>
           <linearGradient id="bond-edge-grad" gradientUnits="userSpaceOnUse" x1="76" y1="52" x2="684" y2="52">
             <stop offset="0%" stopColor="#50e3c2" stopOpacity="0.55" />
-            <stop offset="50%" stopColor="#5e6ad2" stopOpacity="0.65" />
+            <stop offset="50%" stopColor="#78dba8" stopOpacity="0.65" />
             <stop offset="100%" stopColor="#50e3c2" stopOpacity="0.55" />
           </linearGradient>
         </defs>

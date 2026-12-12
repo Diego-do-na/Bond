@@ -35,7 +35,7 @@
   width: 100%;
   height: 100%;
   background:
-    radial-gradient(ellipse 64% 58% at 50% 48%, rgba(94, 106, 210, 0.2), transparent 66%),
+    radial-gradient(ellipse 64% 58% at 50% 48%, rgba(var(--bond-primary-rgb), 0.2), transparent 66%),
     radial-gradient(ellipse 42% 36% at 68% 36%, rgba(80, 227, 194, 0.1), transparent 62%),
     linear-gradient(to right, var(--bond-border-subtle) 1px, transparent 1px),
     linear-gradient(to bottom, var(--bond-border-subtle) 1px, transparent 1px);
@@ -50,7 +50,7 @@
 
 :global([data-theme="claro"]) .fallbackBackdrop {
   background:
-    radial-gradient(ellipse 64% 58% at 50% 48%, rgba(94, 106, 210, 0.1), transparent 66%),
+    radial-gradient(ellipse 64% 58% at 50% 48%, rgba(var(--bond-primary-rgb), 0.1), transparent 66%),
     radial-gradient(ellipse 42% 36% at 68% 36%, rgba(80, 227, 194, 0.08), transparent 62%),
     linear-gradient(to right, var(--bond-border-subtle) 1px, transparent 1px),
     linear-gradient(to bottom, var(--bond-border-subtle) 1px, transparent 1px);
@@ -64,7 +64,7 @@
   border-radius: var(--bond-radius-round);
   background: radial-gradient(
     circle at 50% 50%,
-    rgba(94, 106, 210, 0.34) 0%,
+    rgba(var(--bond-primary-rgb), 0.34) 0%,
     rgba(80, 227, 194, 0.14) 44%,
     transparent 74%
   );
@@ -74,7 +74,7 @@
 :global([data-theme="claro"]) .fallbackOrb {
   background: radial-gradient(
     circle at 50% 50%,
-    rgba(94, 106, 210, 0.22) 0%,
+    rgba(var(--bond-primary-rgb), 0.22) 0%,
     rgba(80, 227, 194, 0.1) 46%,
     transparent 74%
   );

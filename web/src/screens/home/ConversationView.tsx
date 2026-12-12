@@ -5,7 +5,7 @@
 import { useEffect, useRef } from "react";
 import type { Answer, AskStep, SuggestionBlock } from "../../api/v2";
 import { AgentSteps, Explain } from "../../components/Explain";
-import { Button, Skeleton } from "../../components/ui";
+import { Button } from "../../components/ui";
 import { AnswerBlocks } from "./AnswerBlocks";
 import styles from "./HomeScreen.module.css";
 
@@ -51,32 +51,40 @@ export function ConversationView({ turns, onSuggestion, onOpenLeak, onPin, onRet
         <article key={turn.key} className={styles.turn} data-status={turn.status} aria-label={`Pregunta: ${turn.question}`}>
           <p className={styles.question}>{turn.question}</p>
 
-          {(turn.steps.length > 0 || turn.status !== "done") && (
+          {turn.status === "streaming" && !turn.answer && (
+            <div className={styles.thinking}>
+              <span className={styles.thinkingDots} aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span>Pensando…</span>
+            </div>
+          )}
+
+          {turn.status === "error" && (
             <AgentSteps
               steps={turn.steps}
-              live={turn.status === "streaming"}
+              live={false}
               agentLabel="Consultor"
-              error={turn.status === "error" ? turn.error : null}
-              onRetry={turn.status === "error" ? () => onRetry(turn) : undefined}
+              error={turn.error}
+              onRetry={() => onRetry(turn)}
               emptyLabel="Leyendo tu pregunta…"
               collapsible
             />
           )}
 
-          {turn.status === "streaming" && !turn.answer && (
-            <div className={styles.answerSkeleton} aria-hidden="true">
-              <Skeleton lines={3} />
-            </div>
-          )}
 
           {turn.answer && (
             <div className={styles.answer}>
               <AnswerBlocks
-                blocks={turn.answer.blocks}
+                blocks={turn.answer.blocks.filter((b) => b.type !== "suggestion")}
                 onSuggestion={(block) => onSuggestion(block, turn)}
                 onOpenLeak={onOpenLeak}
               />
-              <Explain explain={turn.answer.explain} compact />
+              {turn.answer.blocks.some((b) => b.type !== "text" && b.type !== "suggestion") && (
+                <Explain explain={turn.answer.explain} compact />
+              )}
               {turn.answer.pinnable && (
                 <div className={styles.turnActions}>
                   <Button

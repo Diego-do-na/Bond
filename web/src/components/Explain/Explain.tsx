@@ -22,7 +22,8 @@
  * ```
  */
 
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import type { Explain as ExplainData, TraceStep } from "../../api/v2";
@@ -102,6 +103,15 @@ export function Explain({
     { scope: rootRef, dependencies: [open, traceOpen] }
   );
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   const trace = explain?.trace ?? [];
   const totalMs = useMemo(() => totalTraceMs(trace), [trace]);
   const traceJson = useMemo(
@@ -151,12 +161,31 @@ export function Explain({
           <span className={styles.explainShort}>{explain.short}</span>
         </span>
         <span className={styles.explainChevron} aria-hidden="true">
-          <span>{open ? "Ocultar" : "Detalle"}</span>
+          <span>Ver cómo</span>
           <span className={`${styles.chevronIcon} ${open ? styles.chevronOpen : ""}`}>▸</span>
         </span>
       </button>
 
-      {open && (
+      {open &&
+        createPortal(
+          <div className={styles.overlay} onClick={() => setOpen(false)}>
+            <div
+              className={styles.dialog}
+              role="dialog"
+              aria-modal="true"
+              aria-label={label}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <header className={styles.dialogHead}>
+                <span className={styles.explainEyebrow}>
+                  <span className={styles.explainEyebrowDot} aria-hidden="true" />
+                  {label}
+                </span>
+                <button type="button" className={styles.dialogClose} onClick={() => setOpen(false)} aria-label="Cerrar">
+                  ×
+                </button>
+              </header>
+              <p className={styles.dialogShort}>{explain.short}</p>
         <div id={detailId} data-explain-detail className={styles.explainDetailPanel}>
           <p className={styles.explainDetailText}>{explain.detail}</p>
 
@@ -216,7 +245,10 @@ export function Explain({
             </div>
           )}
         </div>
-      )}
+            </div>
+          </div>,
+          document.body
+        )}
     </section>
   );
 }

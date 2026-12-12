@@ -3,14 +3,32 @@
  * and can be reloaded, removed or moved (order is kept on this device).
  */
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import type { BondV2Client, Widget, WidgetData } from "../../api/v2";
 import { AgentPresence } from "../../components/AgentPresence";
-import { Explain } from "../../components/Explain";
 import { Button, ErrorState } from "../../components/ui";
 import { navigate } from "../../router";
 import { AnswerBlocks } from "./AnswerBlocks";
 import { errorMessage, shortDate } from "./homeUtils";
 import styles from "./HomeScreen.module.css";
+
+/** Lo importante: cifra grande, una línea de contexto, la fecha en la esquina y la gráfica. Click → todo. */
+function WidgetSummary({ title, data, onOpen }: { title: string; data: WidgetData; onOpen: () => void }) {
+  const metric = data.blocks.find((b) => b.type === "metric");
+  const chart = data.blocks.find((b) => b.type === "chart");
+  const text = data.blocks.find((b) => b.type === "text");
+  const main = [metric ?? text, chart].filter(Boolean) as WidgetData["blocks"];
+  return (
+    <div className={styles.widgetSummary}>
+      <div className={styles.widgetSummaryBody}>
+        <AnswerBlocks blocks={main.length ? main : data.blocks.slice(0, 1)} compact />
+      </div>
+      <button type="button" className={styles.widgetOpen} onClick={onOpen} aria-label={`Ver detalle: ${title}`}>
+        Ver detalle →
+      </button>
+    </div>
+  );
+}
 
 type Load = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; data: WidgetData };
 
@@ -27,6 +45,16 @@ function WidgetCard({ api, widget, index, total, onRemove, onMove }: WidgetCardP
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [removing, setRemoving] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setExpanded(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [expanded]);
 
   const fetchData = useCallback(() => {
     setLoad({ state: "loading" });
@@ -53,6 +81,7 @@ function WidgetCard({ api, widget, index, total, onRemove, onMove }: WidgetCardP
     <li className={styles.widget} aria-label={`Widget: ${widget.title}`}>
       <header className={styles.widgetHead}>
         <h4 className={styles.widgetTitle}>{widget.title}</h4>
+        {load.state === "ready" && <span className={styles.widgetDate}>{shortDate(load.data.computed_at)}</span>}
         <div className={styles.widgetTools}>
           <button
             type="button"
@@ -104,14 +133,38 @@ function WidgetCard({ api, widget, index, total, onRemove, onMove }: WidgetCardP
       )}
       {load.state === "error" && <ErrorState compact message={load.message} onRetry={fetchData} />}
       {load.state === "ready" && (
-        <>
-          <AnswerBlocks blocks={load.data.blocks} compact onOpenLeak={(id) => navigate({ section: "fugas", id })} />
-          <footer className={styles.widgetFoot}>
-            <Explain explain={load.data.explain} compact />
-            <span className={styles.muted}>Calculado {shortDate(load.data.computed_at)}</span>
-          </footer>
-        </>
+        <WidgetSummary title={widget.title} data={load.data} onOpen={() => setExpanded(true)} />
       )}
+      {expanded &&
+        load.state === "ready" &&
+        createPortal(
+          <div className={styles.modalOverlay} onClick={() => setExpanded(false)}>
+            <div
+              className={styles.modalDialog}
+              role="dialog"
+              aria-modal="true"
+              aria-label={widget.title}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <header className={styles.modalHead}>
+                <h3 className={styles.modalTitle}>{widget.title}</h3>
+                <span className={styles.widgetDate}>{shortDate(load.data.computed_at)}</span>
+                <button type="button" className={styles.modalClose} onClick={() => setExpanded(false)} aria-label="Cerrar">
+                  ×
+                </button>
+              </header>
+              <AnswerBlocks blocks={load.data.blocks} compact onOpenLeak={(id) => navigate({ section: "fugas", id })} />
+              {load.data.explain && (
+                <section className={styles.modalExplain} aria-label="Cómo lo calculé">
+                  <h4>Cómo lo calculé</h4>
+                  <p>{load.data.explain.detail || load.data.explain.short}</p>
+                  {load.data.explain.method && <p className={styles.muted}>{load.data.explain.method}</p>}
+                </section>
+              )}
+            </div>
+          </div>,
+          document.body
+        )}
       {removeError && <p className={styles.errorText}>{removeError}</p>}
     </li>
   );

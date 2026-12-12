@@ -67,6 +67,8 @@ export function BarChart({
   const pad = Math.min(16, slot * 0.2);
   const groupW = slot - pad * 2;
   const barW = mode === "stacked" ? groupW : groupW / series.length;
+  const labelStep = Math.max(1, Math.ceil(categories.length / Math.max(2, Math.floor(iw / 64))));
+  const uid = title.replace(/[^a-z0-9]/gi, "").slice(0, 16) || "bar";
 
   return (
     <div className={styles.wrap} ref={ref}>
@@ -78,6 +80,14 @@ export function BarChart({
         aria-label={title}
         onMouseLeave={() => setHover(null)}
       >
+        <defs>
+          {series.map((sr, k) => (
+            <linearGradient key={sr.name} id={`bar-${uid}-${k}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={sr.color ?? colorAt(k)} stopOpacity={1} />
+              <stop offset="100%" stopColor={sr.color ?? colorAt(k)} stopOpacity={0.55} />
+            </linearGradient>
+          ))}
+        </defs>
         <g className={styles.axis}>
           {ticks.map((t) => (
             <g key={t}>
@@ -87,17 +97,19 @@ export function BarChart({
               </text>
             </g>
           ))}
-          {categories.map((c, i) => (
-            <text key={i} x={M.left + slot * i + slot / 2} y={height - 8} textAnchor="middle">
-              {c}
-            </text>
-          ))}
+          {categories.map((c, i) =>
+            i % labelStep === 0 || i === categories.length - 1 ? (
+              <text key={i} x={M.left + slot * i + slot / 2} y={height - 8} textAnchor="middle">
+                {c}
+              </text>
+            ) : null
+          )}
         </g>
         {categories.map((c, i) => {
           const x0 = M.left + slot * i + pad;
           let acc = 0;
           return (
-            <g key={i} opacity={hover === null || hover === i ? 1 : 0.55}>
+            <g key={i} opacity={hover === null || hover === i ? 1 : 0.45} style={{ transition: "opacity 160ms ease" }}>
               {series.map((s, k) => {
                 const v = Math.max(0, s.values[i] ?? 0);
                 const base = mode === "stacked" ? acc : 0;
@@ -108,13 +120,13 @@ export function BarChart({
                   <rect
                     key={s.name}
                     className={reduced ? undefined : styles.rise}
-                    style={reduced ? undefined : { animationDelay: `${i * 25}ms` }}
+                    style={reduced ? undefined : { animationDelay: `${i * 70 + k * 40}ms` }}
                     x={mode === "stacked" ? x0 : x0 + barW * k}
                     y={yTop}
                     width={Math.max(1, barW - (mode === "grouped" ? 2 : 0))}
                     height={h}
                     rx={Math.min(4, barW / 2, h / 2)}
-                    fill={s.color ?? colorAt(k)}
+                    fill={`url(#bar-${uid}-${k})`}
                   />
                 );
               })}

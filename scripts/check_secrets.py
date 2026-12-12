@@ -42,7 +42,11 @@ def _is_financial_exempt(path: Path, root: Path) -> bool:
     except ValueError:
         return False
     parts = relative.parts
-    return bool(parts and (parts[0] == "tests" or parts[:2] == ("data", "synthetic")))
+    # `.agents/` holds vendored third-party agent skills (see skills-lock.json); their demo
+    # assets ship sample card-like numbers. Credential patterns are still checked there.
+    return bool(
+        parts and (parts[0] in {"tests", ".agents"} or parts[:2] == ("data", "synthetic"))
+    )
 
 
 def _has_luhn_checksum(value: str) -> bool:

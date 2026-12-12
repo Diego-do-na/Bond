@@ -192,7 +192,7 @@ export function CategoriesSection({
                               : styles.deltaFlat
                         }`}
                       >
-                        {formatPercent(cat.delta_pct, true)}
+                        {formatPercent(cat.delta_pct / 100, true)}
                       </span>
                     ) : (
                       <span className={`${styles.categoryDelta} ${styles.deltaFlat}`}>—</span>
