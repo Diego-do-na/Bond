@@ -13414,11 +13414,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T103
   claimed_at: '2026-12-12T00:51:48+00:00'
-  done_at: null
+  done_at: '2026-12-12T01:00:32+00:00'
   agent: agy
   route:
     mode: router
@@ -13429,6 +13429,180 @@ tasks:
     - unlocks 12 (+11.1)
     - frontend is a strength (+2.5)
     - history on frontend (-0.4)
+  handoff:
+    files:
+    - web/src/components/ui/Badge.module.css
+    - web/src/components/ui/Badge.tsx
+    - web/src/components/ui/Button.module.css
+    - web/src/components/ui/Button.tsx
+    - web/src/components/ui/Card.module.css
+    - web/src/components/ui/Card.tsx
+    - web/src/components/ui/Drawer.module.css
+    - web/src/components/ui/Drawer.tsx
+    - web/src/components/ui/EmptyState.module.css
+    - web/src/components/ui/EmptyState.tsx
+    - web/src/components/ui/ErrorState.module.css
+    - web/src/components/ui/ErrorState.tsx
+    - web/src/components/ui/Input.module.css
+    - web/src/components/ui/Input.tsx
+    - web/src/components/ui/KPI.module.css
+    - web/src/components/ui/KPI.tsx
+    - web/src/components/ui/Meter.module.css
+    - web/src/components/ui/Meter.tsx
+    - web/src/components/ui/Money.module.css
+    - web/src/components/ui/Money.tsx
+    - web/src/components/ui/Progress.module.css
+    - web/src/components/ui/Progress.tsx
+    - web/src/components/ui/Skeleton.module.css
+    - web/src/components/ui/Skeleton.tsx
+    - web/src/components/ui/StepIndicator.module.css
+    - web/src/components/ui/StepIndicator.tsx
+    - web/src/components/ui/Table.module.css
+    - web/src/components/ui/Table.tsx
+    - web/src/components/ui/Tabs.module.css
+    - web/src/components/ui/Tabs.tsx
+    - web/src/components/ui/Toast.module.css
+    - web/src/components/ui/Toast.tsx
+    - web/src/components/ui/Toggle.module.css
+    - web/src/components/ui/Toggle.tsx
+    - web/src/components/ui/Tooltip.module.css
+    - web/src/components/ui/Tooltip.tsx
+    - web/src/components/ui/index.ts
+    - web/src/components/ui/ui.test.tsx
+    - web/src/screens/Kitchen.tsx
+    commits:
+    - 'test(ui): expand UI kit tests and update Kitchen catalog'
+    - 'feat(ui): rewrite v2 straight-edged UI kit components'
+    notes: '# Handoff — T103: UI kit v2 de bordes rectos
+
+
+      ## What was built
+
+      Rewrote `web/src/components/ui/` to Bond v2 design tokens (`globals.css`), straight
+      edges (`border-radius: 0` everywhere except circular status dots), AA contrast
+      in dark (`noche`) and light (`claro`) themes, es-MX copy, `prefers-reduced-motion`
+      support, and header JSDoc comments with props and examples on every component.
+      Updated `web/src/screens/Kitchen.tsx` as a live interactive catalog with a night/light
+      theme toggle.
+
+
+      ## Public exports (`web/src/components/ui/index.ts`)
+
+      - `Button({ variant?: "primary" | "secondary" | "ghost" | "danger", size?: "sm"
+      | "md" | "lg", loading?, loadingLabel?, icon?, fullWidth?, ... })`
+
+      - `Card({ surface?: "glass" | "solid", tone?: "default" | "savings" | "attention"
+      | "danger", padding?: "none" | "sm" | "md" | "lg", title?, subtitle?, headerAction?,
+      footer?, as?, ... })` and `Panel` (shorthand with `surface="solid"` default)
+
+      - `Badge({ kind?: LeakKind, tone?: "neutral" | "savings" | "attention" | "danger"
+      | "info", size?: "sm" | "md", dot?, ... })`, `Tag` (alias), and `LEAK_KIND_LABELS`
+      covering all 7 v2 `LeakKind` values (`ghost_subscription`, `price_increase`,
+      `duplicate_charge`, `avoidable_fee`, `free_trial_converted`, `fx_fee`, `overlapping_service`)
+
+      - `Tabs({ items: TabItem[], value?, defaultValue?, onChange?, ariaLabel? })`
+      (keyboard arrows, Home/End, optional counts, tabpanel)
+
+      - `Table<T>({ columns: TableColumn<T>[], rows, rowKey, selectedKey?, onRowSelect?,
+      stickyHeader?, maxHeight?, defaultSort?, caption?, emptyMessage? })` (dense,
+      sortable with `aria-sort`, keyboard/click selectable rows, sticky header)
+
+      - `Drawer({ open, onClose, title, subtitle?, headerAction?, footer?, size?:
+      "sm" | "md" | "lg", closeLabel? })` (right-side panel, trapped Tab/Shift+Tab
+      focus, Escape + backdrop close, focus restoration)
+
+      - `Tooltip({ content, placement?: "top" | "bottom" | "left" | "right", children
+      })` and `Popover({ trigger, align?: "start" | "end", ariaLabel?, open?, onOpenChange?,
+      children })` (safe when `trigger` is `<Button>` or `<button>`, avoids nested
+      `<button>`)
+
+      - `Toggle({ label, description?, checked?, defaultChecked?, onChange?, disabled?
+      })` (`role="switch"`)
+
+      - `Input({ label?, hint?, error?, prefix?, suffix?, mono?, ... })` and `Textarea({
+      label?, hint?, error?, mono?, ... })`
+
+      - `Meter({ value, max, label, valueLabel?, unit?, caption?, tone?, warnAt?,
+      dangerAt? })` (`role="meter"`, auto tone thresholds 75%/95%)
+
+      - `Skeleton({ variant?: "text" | "block" | "row" | "kpi", lines?, width?, height?
+      })`
+
+      - `EmptyState({ title, description?, media?, action?, secondaryAction?, compact?
+      })`
+
+      - `ErrorState({ title?, message, code?, onRetry?, retryLabel?, retrying?, compact?
+      })` (`role="alert"`)
+
+      - `Toast({ title, description?, tone?: "info" | "savings" | "attention" | "danger",
+      action?, onClose?, duration?, closeLabel? })` and `ToastStack`
+
+      - `KPI({ label, value, format?: "raw" | "money", currency?, suffix?, tone?,
+      delta?, deltaTone?, deltaLabel?, hint?, surface?: "glass" | "solid", compact?
+      })`
+
+      - Preserved and updated to v2 tokens/radius 0: `Money`, `formatMoney`, `Progress`,
+      `StepIndicator`
+
+
+      ## Decisions & notes
+
+      - `Badge` defines `LEAK_KIND_LABELS` locally against `LeakKind` from `web/src/api/v2/types.ts`
+      because `web/src/theme.ts` (outside scope) only lists the 4 v1 kinds.
+
+      - `Toast` uses `role="alert"` for `danger`/`attention` and `aria-live="polite"`
+      (without `role="status"`) for `info`/`savings` to avoid colliding with `AgentPresence`.
+
+      - Visual check in a live browser at 1440px/900px was not executed from this
+      headless CLI environment; responsive CSS grids (`auto-fit, minmax(...)`) and
+      both themes were verified via unit tests and `vite build`.
+
+
+      ## Lessons
+
+      * `web/src/theme.ts` only has the 4 v1 `LeakKind` keys; import `LeakKind` from
+      `web/src/api/v2/types.ts` and `LEAK_KIND_LABELS` from `web/src/components/ui`
+      for all 7 v2 leak kinds.
+
+      * `Popover` clones `aria-*` and `onClick` onto `<Button>`/`<button>` triggers
+      so callers can pass `<Bu'
+    card: '- Provides: UI kit v2 with straight edges (radius 0) in `web/src/components/ui`
+      (barrel `index.ts`), catalog in `web/src/screens/Kitchen.tsx` (night/light toggle).
+      Also `Money`, `formatMoney`, `Progress`, `StepIndicator`.
+
+      - `Button({variant?: primary|secondary|ghost|danger, size?: sm|md|lg, loading?,
+      loadingLabel?, icon?, fullWidth?})`
+
+      - `Card({surface?: glass|solid, tone?: default|savings|attention|danger, padding?:
+      none|sm|md|lg, title?, subtitle?, headerAction?, footer?, as?})`; `Panel` =
+      Card with `surface="solid"`.
+
+      - `Badge({kind?: LeakKind, tone?: neutral|savings|attention|danger|info, size?:
+      sm|md, dot?})`; `Tag` is an alias; `LEAK_KIND_LABELS` covers the 7 v2 kinds.
+
+      - `Tabs({items: TabItem[], value?, defaultValue?, onChange?, ariaLabel?})`;
+      `Table<T>({columns: TableColumn<T>[], rows, rowKey, selectedKey?, onRowSelect?,
+      stickyHeader?, maxHeight?, defaultSort?, caption?, emptyMessage?})`.
+
+      - `Drawer({open, onClose, title, subtitle?, headerAction?, footer?, size?: sm|md|lg,
+      closeLabel?})`: right-side, focus trapped, Esc closes, focus restored.
+
+      - `Tooltip({content, placement?, children})`; `Popover({trigger, align?: start|end,
+      ariaLabel?, open?, onOpenChange?, children})`; `Toggle({label, description?,
+      checked?, defaultChecked?, onChange?, disabled?})` (`role="switch"`).
+
+      - `Input({label?, hint?, error?, prefix?, suffix?, mono?})`; `Textarea({label?,
+      hint?, error?, mono?})`; `Meter({value, max, label, valueLabel?, unit?, caption?,
+      tone?, warnAt?, dangerAt?})` (`role="meter"`, auto tone at 75%/95%).
+
+      - `Skeleton({variant?: text|block|row|kpi, lines?, width?, height?})`; `EmptyState({title,
+      description?, media?, action?, secondaryAction?, compact?})`; `ErrorState({title?,
+      message, code?, onRetry?, retryLabel?, retrying?, compact?})` (`role="alert"`).
+
+      - `Toast({title, description?, tone?: info|savings|attention|danger, action?,
+      onClose?, duration?, closeLabel?})` plus `ToastStack`; `KPI({label, value, format?:
+      raw|money, currency?, suffix?, tone?, delta?, deltaTone?, '
+  duration_min: 8.7
 - id: T104
   title: 'Gráficas SVG propias: barras, línea con banda de pronóstico, dona, sparkline,
     calendario'
@@ -14040,26 +14214,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T04:35:30+00:00'
-- id: M019
-  text: 'In dry mode with `json_schema`, the result carries an extra `"stub": true`
-    key; drop it before validating with `extra="forbid"` models.'
-  paths:
-  - src/bond/core/llm.py
-  - tests/test_core_llm.py
-  kinds:
-  - backend
-  source: T006
-  at: '2026-12-11T04:58:40+00:00'
-- id: M020
-  text: Transaction ids (hex) or long floats can trip the PII guard; it only skips
-    with `already_redacted=True`.
-  paths:
-  - src/bond/core/llm.py
-  - tests/test_core_llm.py
-  kinds:
-  - backend
-  source: T006
-  at: '2026-12-11T04:58:40+00:00'
 - id: M021
   text: Tests that call llm.py must `monkeypatch.chdir(tmp_path)` and unset `ANTHROPIC_API_KEY`,
     or a real `.env` turns them live.
@@ -16448,3 +16602,24 @@ memory:
   - backend
   source: T092
   at: '2026-12-12T01:00:17+00:00'
+- id: M218
+  text: '`web/src/theme.ts` only has the 4 v1 `LeakKind` keys; import `LeakKind` from
+    `web/src/api/v2/types.ts` and `LEAK_KIND_LABELS` from `web/src/components/ui`
+    for all 7 v2 leak kinds.'
+  paths:
+  - web/src/components/ui/
+  - web/src/screens/Kitchen.tsx
+  kinds:
+  - frontend
+  source: T103
+  at: '2026-12-12T01:00:32+00:00'
+- id: M219
+  text: '`Popover` clones `aria-*` and `onClick` onto `<Button>`/`<button>` triggers
+    so callers can pass `<Bu'
+  paths:
+  - web/src/components/ui/
+  - web/src/screens/Kitchen.tsx
+  kinds:
+  - frontend
+  source: T103
+  at: '2026-12-12T01:00:32+00:00'
