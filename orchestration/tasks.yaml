@@ -15069,11 +15069,21 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-agy
+  branch: task/T108
+  claimed_at: '2026-12-12T01:24:44+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 4.733
+    tier: standard
+    kind: frontend
+    reasons:
+    - unlocks 2 (+4.8)
+    - frontend is a strength (+2.5)
+    - history on frontend (-0.4)
 - id: T109
   title: 'Dinero: ingresos y gastos, categorías corregibles, tendencia con pronóstico,
     calendario y fuentes'
