@@ -48,6 +48,11 @@ con 10 dígitos seguidos); redondea o usa montos `Decimal` antes de enviar.
 
 Modos y modelos
 ---------------
+Modo avión (`BOND_AIRPLANE=1` o `bond.privacy.outbound.set_airplane(True)`):
+`complete` responde como dry, emite un aviso en el log y nunca toca la red.
+Cada llamada live deja una entrada en `outbound_log` (caracteres y vista
+previa tachada de 120).
+
 Sin `ANTHROPIC_API_KEY` el modo es `dry`: sin red y determinista. Con
 `json_schema` devuelve un objeto de ejemplo que cumple el schema, más
 `"stub": true`; si no, con `tools` devuelve `"[dry]"` y cero tool_calls; si no,
@@ -64,6 +69,7 @@ from __future__ import annotations
 
 import inspect
 import json
+import logging
 import os
 import re
 import time
@@ -75,6 +81,9 @@ import anthropic
 
 from bond.core.config import Settings, get_settings
 from bond.core.ledger import Ledger
+from bond.privacy import outbound
+
+logger = logging.getLogger(__name__)
 
 TIMEOUT_SECONDS = 60.0
 MAX_RETRIES = 3
@@ -276,7 +285,10 @@ def _call(
 ) -> tuple[LLMResult, list]:
     """Devuelve el resultado y los bloques de contenido del asistente."""
     settings = get_settings()
-    if settings.llm_mode == "dry":
+    airplane = outbound.is_airplane()
+    if airplane and settings.anthropic_api_key:
+        logger.warning("Modo avión activo: la llamada a Claude se atiende en modo dry y no sale a la red.")
+    if airplane or settings.llm_mode == "dry":
         Ledger.get().record(run_id or NO_RUN_ID, agent, "dry", 0, 0)
         return _dry_result(messages[0]["content"], tools, json_schema), []
 
@@ -292,6 +304,8 @@ def _call(
             "format": {"type": "json_schema", "schema": anthropic.transform_schema(json_schema)}
         }
 
+    sent = "\n".join(_serialize(part) for part in (system, messages, tools, json_schema) if part)
+    outbound.record(agent, "claude", sent)
     response = _send(settings.anthropic_api_key, request)
 
     raw = response.usage
