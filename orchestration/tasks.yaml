@@ -13649,11 +13649,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T098
   claimed_at: '2026-12-12T01:13:33+00:00'
-  done_at: null
+  done_at: '2026-12-12T01:15:52+00:00'
   agent: claude
   route:
     mode: router
@@ -13665,6 +13665,121 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (-0.3)
+  handoff:
+    files:
+    - docs/mcp.md
+    - requirements.txt
+    - src/bond/api/v2/routes_mcp.py
+    - src/bond/mcp/__init__.py
+    - src/bond/mcp/__main__.py
+    - src/bond/mcp/server.py
+    - tests/test_mcp.py
+    commits:
+    - 'feat(mcp): read-only MCP server with status route and docs'
+    notes: '# T098 handoff: servidor MCP de solo lectura
+
+
+      ## Built
+
+      - `src/bond/mcp/server.py`: `TOOLS` (dict name -> fn), `TOOL_NAMES`, `COMMAND`,
+      `build_server()` (FastMCP, lazy `import mcp`), `main()`; `python -m bond.mcp`
+      via `__main__.py`.
+
+      - Tools (all return `str`, JSON for the first four): `resumen_dinero(periodo=None)`,
+      `gasto(categoria=None, comercio=None, periodo=None)`, `listar_fugas(estado=None)`,
+      `proximos_cargos(dias=30)`, `preguntar(pregunta)` (Consultor `ask`, joins block
+      texts).
+
+      - `parse_periodo`: `AAAA-MM` | `AAAA-Qn` | `AAAA` | `kind:ref`.
+
+      - Every output: regex redact -> `verify.enforce` -> `outbound.record("mcp:<tool>",
+      "mcp_client", text)`.
+
+      - `GET /v2/mcp/status` (`routes_mcp.py`): `available` (= `mcp` importable),
+      `running` (call within 10 min), `clients_seen` (1 if any mcp_client entry, else
+      0), `last_call_at`, `config_snippet` (JSON for claude_desktop_config). `config_snippet()`
+      is importable.
+
+      - `docs/mcp.md`; `requirements.txt` has `mcp>=1.2`.
+
+
+      ## Tests
+
+      - Ran `python3 -m pytest tests/test_mcp.py -q`: 19 passed, 1 skipped. The skip
+      is `test_sdk_server_registers_same_tools`: the `mcp` SDK is not installed here
+      (pip install needs approval), so `build_server()` and the stdio transport were
+      NOT exercised. Run it after `make install`.
+
+      - Did not run the full suite or `test_api_v2_contract.py`.
+
+
+      ## Left / outside scope
+
+      - `pyproject.toml` dependencies lack `mcp` (outside scope): add `"mcp>=1.2"`
+      if the package is installed from it.
+
+      - The stdio process and the API share data only through the same `BOND_DB_URL`;
+      set it in the Claude Desktop `env` if not the default.
+
+
+      ## Lessons
+
+      - `python3 -m pytest tests/<file> -q` works in this worktree without `.venv`,
+      but pip install of new deps is blocked pending approval; guard SDK-dependent
+      tests with `pytest.importorskip`.
+
+      - Don''t chain `cd x && cat relative` in Bash: the shell guard asks for approval;
+      use absolute paths.
+
+      - `outbound.entries()` returns newest first with `ts` as datetime; filter by
+      `destination`.'
+    card: '1. **Qué es:** servidor MCP de solo lectura de Bond (SDK `mcp`, FastMCP,
+      transporte stdio). Arranque: `python -m bond.mcp` (`src/bond/mcp/__main__.py`).
+      No tiene herramientas de escritura.
+
+      2. **Herramientas** (`TOOL_NAMES`, dict `TOOLS` en `src/bond/mcp/server.py`):
+      `resumen_dinero(periodo: str | None=None) -> str`; `gasto(categoria: str | None=None,
+      comercio: str | None=None, periodo: str | None=None) -> str`; `listar_fugas(estado:
+      str | None=None) -> str`; `proximos_cargos(dias: int=30) -> str`; `preguntar(pregunta:
+      str) -> str`.
+
+      3. **Llamadas:** `gasto` exige exactamente uno de `categoria` o `comercio`.
+      Las cuatro primeras devuelven JSON; `preguntar` usa el Consultor (`ask`) y une
+      el texto de los bloques.
+
+      4. **Periodos:** `parse_periodo(periodo: str | None) -> Any` acepta `AAAA-MM`,
+      `AAAA-Qn`, `AAAA` o `kind:ref`. Un periodo inválido es un error, no un crash.
+
+      5. **Salida:** cada resultado pasa por redact (regex) → `verify.enforce` → `outbound.record("mcp:<tool>",
+      "mcp_client", text)`.
+
+      6. **Status:** `GET /v2/mcp/status` (`src/bond/api/v2/routes_mcp.py`, `mcp_status()`)
+      devuelve `available`, `running` (llamada en 10 min), `clients_seen` (1 o 0),
+      `last_call_at` y `config_snippet`. `config_snippet() -> str` da el JSON para
+      claude_desktop_config.
+
+      7. **Tests:** `python3 -m pytest tests/test_mcp.py -q` → 19 passed, 1 skipped.
+      No se ejecutaron la suite completa ni `test_api_v2_contract.py`.
+
+      8. **Sin verificar:** `build_server()` y el transporte stdio no se probaron,
+      porque el SDK `mcp` no está instalado en el entorno. El skip es `test_sdk_server_registers_same_tools`.
+      Volver a correr tras `make install`.
+
+      9. **Dependencias:** `requirements.txt` tiene `mcp>=1.2`. `pyproject.toml` no
+      lo tiene (fuera de scope): añadir `"mcp>=1.2"` si el paquete se instala desde
+      ahí.
+
+      10. **Datos:** el proceso stdio y la API comparten datos solo mediante `BOND_DB_URL`.
+      Configurarla en `env` de Claude Desktop si no es el default.
+
+      11. **Auditoría:** `outbound.entries()` devuelve lo más reciente'
+  tokens:
+    input: 40
+    output: 15171
+    cache_read: 1144614
+    cache_write: 65039
+    sessions: 1
+  duration_min: 2.3
 - id: T099
   title: 'Demo viva: historial sembrado, bandeja para el video y reinicio en un clic'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
@@ -15020,36 +15135,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T05:21:23+00:00'
-- id: M043
-  text: 'Ollama: `generate` nunca lanza excepción de red; siempre revisa `None` antes
-    de usar el texto.'
-  paths:
-  - src/bond/core/ollama.py
-  - tests/test_core_ollama.py
-  kinds:
-  - backend
-  source: T007
-  at: '2026-12-11T05:23:07+00:00'
-- id: M044
-  text: Para probar código con httpx, monkeypatch la fábrica de cliente (`_new_client`)
-    en vez de `httpx.Client` directamente.
-  paths:
-  - src/bond/core/ollama.py
-  - tests/test_core_ollama.py
-  kinds:
-  - backend
-  source: T007
-  at: '2026-12-11T05:23:07+00:00'
-- id: M045
-  text: 'Pasar el prompt a logs es un error de privacidad: loguea solo tipo de error
-    o código HTTP.'
-  paths:
-  - src/bond/core/ollama.py
-  - tests/test_core_ollama.py
-  kinds:
-  - backend
-  source: T007
-  at: '2026-12-11T05:23:07+00:00'
 - id: M046
   text: Before sending, check `Email.missing_fields` is empty; placeholders are visible
     in the body.
@@ -17413,3 +17498,43 @@ memory:
   - backend
   source: T097
   at: '2026-12-12T01:13:29+00:00'
+- id: M241
+  text: '`python3 -m pytest tests/<file> -q` works in this worktree without `.venv`,
+    but pip install of new deps is blocked pending approval; guard SDK-dependent tests
+    with `pytest.importorskip`.'
+  paths:
+  - src/bond/mcp/
+  - requirements.txt
+  - src/bond/api/v2/routes_mcp.py
+  - docs/mcp.md
+  - tests/test_mcp.py
+  kinds:
+  - backend
+  source: T098
+  at: '2026-12-12T01:15:52+00:00'
+- id: M242
+  text: 'Don''t chain `cd x && cat relative` in Bash: the shell guard asks for approval;
+    use absolute paths.'
+  paths:
+  - src/bond/mcp/
+  - requirements.txt
+  - src/bond/api/v2/routes_mcp.py
+  - docs/mcp.md
+  - tests/test_mcp.py
+  kinds:
+  - backend
+  source: T098
+  at: '2026-12-12T01:15:52+00:00'
+- id: M243
+  text: '`outbound.entries()` returns newest first with `ts` as datetime; filter by
+    `destination`.'
+  paths:
+  - src/bond/mcp/
+  - requirements.txt
+  - src/bond/api/v2/routes_mcp.py
+  - docs/mcp.md
+  - tests/test_mcp.py
+  kinds:
+  - backend
+  source: T098
+  at: '2026-12-12T01:15:52+00:00'
