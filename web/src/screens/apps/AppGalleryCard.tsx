@@ -43,7 +43,7 @@ export function AppGalleryCard({
     >
       <div className={styles.thumbFrame}>
         <div className={styles.thumbBar}>
-          <span className={styles.thumbUrl} title={app.url ?? "Borrador local"}>
+          <span className={styles.thumbUrl} translate="no" title={app.url ?? "Borrador local"}>
             {app.url ? app.url.replace(/^https?:\/\//, "") : `borrador · ${app.family}`}
           </span>
           <span className={styles.thumbVersion}>v{app.version}</span>
@@ -70,7 +70,7 @@ export function AppGalleryCard({
       <div className={styles.appBody}>
         <div className={styles.appHeaderRow}>
           <div className={styles.appTitleGroup}>
-            <h3 className={styles.appName}>{app.name}</h3>
+            <h4 className={styles.appName}>{app.name}</h4>
             <span className={styles.appFamily}>
               {APP_FAMILY_LABELS[app.family] ?? app.family} · {formatShortDate(app.updated_at)}
             </span>

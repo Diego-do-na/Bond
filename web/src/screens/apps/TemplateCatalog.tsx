@@ -31,9 +31,9 @@ export function TemplateCatalog({
     >
       <div className={styles.sectionHeader}>
         <div>
-          <h2 id="apps-catalog-title" className={styles.sectionTitle}>
+          <h3 id="apps-catalog-title" className={styles.sectionTitle}>
             Bond puede construir
-          </h2>
+          </h3>
           <p className={styles.sectionSubtitle}>
             Plantillas locales sin renta mensual. Te decimos con honestidad qué cubren y qué no.
           </p>
@@ -59,7 +59,7 @@ export function TemplateCatalog({
             >
               <div className={styles.templateTop}>
                 <div className={styles.templateHeading}>
-                  <h3 className={styles.templateName}>{template.name}</h3>
+                  <h4 className={styles.templateName}>{template.name}</h4>
                   {template.uses_categories && (
                     <Badge tone="info" size="sm">
                       Usa tus categorías
@@ -108,7 +108,7 @@ export function TemplateCatalog({
 
                 <div className={styles.compareColumns}>
                   <div className={styles.compareCol}>
-                    <h4 className={styles.compareColTitleCovers}>Cubre</h4>
+                    <h5 className={styles.compareColTitleCovers}>Cubre</h5>
                     <ul className={styles.compareList}>
                       {compare.covers.map((item) => (
                         <li key={item} className={styles.compareItem}>
@@ -122,7 +122,7 @@ export function TemplateCatalog({
                   </div>
 
                   <div className={styles.compareCol}>
-                    <h4 className={styles.compareColTitleMissing}>No cubre</h4>
+                    <h5 className={styles.compareColTitleMissing}>No cubre</h5>
                     <ul className={styles.compareList}>
                       {compare.missing.map((item) => (
                         <li key={item} className={styles.compareItem}>

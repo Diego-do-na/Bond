@@ -10,6 +10,8 @@
  *   rendered in `DiffPanel`.
  */
 
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type {
   AppCard,
@@ -34,6 +36,7 @@ import {
   parseUnifiedDiff,
   type ProposedEditDiff,
 } from "./appMeta";
+import { revealIn } from "./appsMotion";
 import styles from "./AppsScreen.module.css";
 
 export interface AppDetailViewProps {
@@ -96,6 +99,55 @@ export function AppDetailView({
   const [diffLoading, setDiffLoading] = useState(false);
   const [diffError, setDiffError] = useState<string | null>(null);
   const [cachedStepDiffs, setCachedStepDiffs] = useState<SpecDiffText[]>([]);
+
+  const rootRef = useRef<HTMLElement | null>(null);
+
+  useGSAP(() => revealIn(rootRef.current, "[data-reveal]"), {
+    scope: rootRef,
+    dependencies: [app.id],
+    revertOnUpdate: true,
+  });
+
+  // Proposed diff: lavender→cyan sweep, then header and diff rise in
+  useGSAP(
+    () => {
+      const root = rootRef.current;
+      if (!root || !proposal || typeof window.matchMedia !== "function") return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const box = root.querySelector("[data-proposal]");
+        if (!box) return;
+        gsap
+          .timeline({ defaults: { ease: "power3.out" } })
+          .from(box.querySelector("[data-sweep]"), { scaleX: 0, duration: 0.7 })
+          .from(
+            box.querySelectorAll(":scope > :not([data-sweep])"),
+            { opacity: 0, y: 12, duration: 0.42, stagger: 0.08, clearProps: "opacity,transform" },
+            0.08
+          );
+      });
+      return () => mm.revert();
+    },
+    { scope: rootRef, dependencies: [proposal], revertOnUpdate: true }
+  );
+
+  // Applied change: the confirmation banner settles in once…
+  useGSAP(
+    () => {
+      if (appliedVersion === null) return;
+      return revealIn(rootRef.current, "[data-applied]");
+    },
+    { scope: rootRef, dependencies: [appliedVersion], revertOnUpdate: true }
+  );
+
+  // …and the new version entry follows when the history finishes reloading
+  useGSAP(
+    () => {
+      if (appliedVersion === null || versionsLoading) return;
+      return revealIn(rootRef.current, "[data-current]");
+    },
+    { scope: rootRef, dependencies: [appliedVersion, versionsLoading], revertOnUpdate: true }
+  );
 
   // Reset preview mode when switching between published/draft apps
   useEffect(() => {
@@ -300,12 +352,13 @@ export function AppDetailView({
 
   return (
     <section
+      ref={rootRef}
       className={styles.detailScreen}
       aria-labelledby="app-detail-title"
       data-screen="app-detail"
       data-app-id={app.id}
     >
-      <header className={styles.detailHeader}>
+      <header className={styles.detailHeader} data-reveal>
         <div className={styles.detailHeaderLeft}>
           <Button type="button" variant="ghost" size="sm" onClick={onBack}>
             ← Todas las apps
@@ -352,7 +405,7 @@ export function AppDetailView({
 
       <div className={styles.detailLayout}>
         {/* Left column: Embedded app / SpecPreview + Natural-language editor */}
-        <div className={styles.detailMainCol}>
+        <div className={styles.detailMainCol} data-reveal>
           <Card
             surface="glass"
             padding="none"
@@ -361,7 +414,7 @@ export function AppDetailView({
           >
             <div className={styles.embedBar}>
               <div className={styles.embedBarLeft}>
-                <span className={styles.embedUrl} title={app.url ?? "Borrador sin publicar"}>
+                <span className={styles.embedUrl} translate="no" title={app.url ?? "Borrador sin publicar"}>
                   {app.url ?? "Borrador local · publica para obtener enlace"}
                 </span>
               </div>
@@ -465,6 +518,8 @@ export function AppDetailView({
             <form className={styles.editForm} onSubmit={handleProposeEdit}>
               <Textarea
                 ref={editInputRef}
+                name="instruction"
+                autoComplete="off"
                 label="¿Qué quieres cambiar?"
                 placeholder="Ej. Agrega campo de descuento por cliente o columna de notas…"
                 value={instruction}
@@ -525,7 +580,12 @@ export function AppDetailView({
             )}
 
             {appliedVersion !== null && !proposal && !applying && (
-              <div className={styles.successBanner} data-testid="edit-applied-banner">
+              <div
+                className={styles.successBanner}
+                data-testid="edit-applied-banner"
+                data-applied
+                aria-live="polite"
+              >
                 <span className={styles.successDot} aria-hidden="true" />
                 <span>
                   Versión {appliedVersion} aplicada correctamente. Puedes comparar los cambios en el historial.
@@ -534,7 +594,8 @@ export function AppDetailView({
             )}
 
             {proposal && (
-              <div className={styles.proposalBox} data-testid="edit-proposal-diff">
+              <div className={styles.proposalBox} data-testid="edit-proposal-diff" data-proposal>
+                <span className={styles.proposalSweep} data-sweep aria-hidden="true" />
                 <div className={styles.proposalHeader}>
                   <div>
                     <strong className={styles.proposalTitle}>
@@ -578,7 +639,7 @@ export function AppDetailView({
         </div>
 
         {/* Right column: Versions + arbitrary diff + Honest comparison */}
-        <aside className={styles.detailSideCol}>
+        <aside className={styles.detailSideCol} data-reveal>
           <Card
             surface="glass"
             padding="md"
@@ -618,6 +679,7 @@ export function AppDetailView({
                       key={ver.version}
                       className={styles.versionItem}
                       data-testid={`version-item-${ver.version}`}
+                      data-current={ver.version === app.version || undefined}
                     >
                       <div className={styles.versionRowTop}>
                         <span className={styles.versionTag}>v{ver.version}</span>
@@ -637,6 +699,7 @@ export function AppDetailView({
                       <label className={styles.versionSelectField}>
                         <span className={styles.versionSelectLabel}>Desde</span>
                         <select
+                          name="from-version"
                           aria-label="Versión inicial"
                           className={styles.select}
                           value={fromVer}
@@ -664,6 +727,7 @@ export function AppDetailView({
                       <label className={styles.versionSelectField}>
                         <span className={styles.versionSelectLabel}>Hasta</span>
                         <select
+                          name="to-version"
                           aria-label="Versión final"
                           className={styles.select}
                           value={toVer}
