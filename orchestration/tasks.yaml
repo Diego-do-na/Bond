@@ -16881,11 +16881,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: AaronHero03-agy
   branch: task/T118
   claimed_at: '2026-12-12T06:40:52+00:00'
-  done_at: null
+  done_at: '2026-12-12T06:46:11+00:00'
   agent: agy
   route:
     mode: router
@@ -16896,6 +16896,102 @@ tasks:
     - unlocks 1 (+3.0)
     - frontend is a strength (+2.5)
     - history on frontend (-0.2)
+  handoff:
+    files:
+    - web/src/screens/fugas/FugasScreen.module.css
+    - web/src/screens/fugas/FugasScreen.tsx
+    - web/src/screens/fugas/LeakDrawer.tsx
+    commits:
+    - 'feat(fugas): redesign FugasScreen and LeakDrawer with Linear+Vercel system
+      and GSAP'
+    notes: "# T118 handoff: Rediseño Linear+Vercel + GSAP de Fugas y LeakDrawer\n\n\
+      ## Built\n- `web/src/screens/fugas/FugasScreen.tsx`:\n  - `export interface\
+      \ FugasScreenProps { v2?: BondV2Client; onConfirmAction?: (actionId: string,\
+      \ payload: Record<string, unknown>) => Promise<unknown>; }`\n  - `export function\
+      \ FugasScreen(props: FugasScreenProps)` (and default export)\n  - Redesigned\
+      \ with Linear+Vercel v2.0 visual language: spacious header with eyebrow (`02\
+      \ · AUDITOR BOND · BANDEJA DE FUGAS`), gradient `h2`, subtle atmospheric radial\
+      \ glow, and pill `nextAvoidable` button.\n  - 3 rounded (`12px`) KPI cards with\
+      \ `tabular-nums`, semantic top-edge highlights, and 3-level `Explain` on verified\
+      \ savings.\n  - Pill-styled status `Tabs`, 7-type leak quick-filter pills (`9999px`)\
+      \ synced with the accessible `<select aria-label=\"Filtrar por tipo de fuga\"\
+      >`, and pill segmented sort toggle (`Mayor monto` / `Más fácil primero`).\n\
+      \  - Clean charcoal `16px` table shell with one-shot luminous sweep (`bond-leak-sweep`)\
+      \ on pending leaks (`detected`/`proposed`).\n- `web/src/screens/fugas/LeakDrawer.tsx`:\n\
+      \  - `export interface LeakDrawerProps`\n  - `export function LeakDrawer(props:\
+      \ LeakDrawerProps)`\n  - Redesigned inner panels with `16px` rounded charcoal\
+      \ surfaces (metrics grid, timeline card, calibrated confidence card, email preview\
+      \ box, confirmation token box, PROFECO/CONDUSEF formal claim card), `overscroll-behavior:\
+      \ contain` on scrollable `<pre>` blocks, `aria-live=\"polite\"` on action feedback,\
+      \ and complete form `name`/`autoComplete`/`spellCheck` attributes.\n- `web/src/screens/fugas/FugasScreen.module.css`:\n\
+      \  - Replaced all legacy `border-radius: 0` rules with Linear+Vercel radii (`6px`/`8px`/`12px`/`16px`/`9999px`),\
+      \ translucent borders, `--bond-edge-highlight`, stacked shadows, dark default\
+      \ + `[data-theme=\"claro\"]` overrides, explicit CSS transitions (`160ms`),\
+      \ `touch-action: manipulation`, and `@media (prefers-reduced-motion: reduce)`.\n\
+      \n## GSAP Animations\n- All GSAP hooks use `useGSAP({ scope })` + `gsap.matchMedia()`\
+      \ checking `(prefers-reduced-motion: no-preference)` and guarding `typeof window.matchMedia\
+      \ === \"function\"` for Vitest/jsdom:\n  - Header stagger reveal (`[data-fugas-reveal]`).\n\
+      \  - KPI card entrance (`[data-kpi-card]`) and smooth monetary count-up (`[data-kpi-count]`\
+      \ via `formatMoney`).\n  - Table row stagger entrance (`tbody tr` inside `tableShellRef`)\
+      \ on tab/filter/sort changes.\n  - LeakDrawer section entrance (`[data-drawer-reveal]`)\
+      \ when opening or switching leaks.\n- No continuous loops > 5s (the table pending\
+      \ sweep is a 1-iteration 1100ms CSS keyframe).\n\n## Verification\n- Ran: `NODE_OPTIONS=\"\
+      --no-experimental-webstorage\" npm --prefix web run test -- --run src/screens/fugas/FugasScreen.test.tsx`\
+      \ (9/9 passed).\n- Ran: `npm --prefix web run build` (`tsc --noEmit && vite\
+      \ build` passed).\n- Not run: full test suite (`pytest` / all `web/` tests outside\
+      \ `FugasScreen.test.tsx`), per Cauce test policy.\n\n## Left Undone / Out of\
+      \ Scope\n- `web/src/components/ui/Drawer.module.css` and `Table.module.css`\
+      \ were not modified (out of scope); inner containers in `FugasScreen.module.css`\
+      \ apply the `16px` Linear+Vercel styling within scope.\n\n## Lessons\n- On Node\
+      \ 25+, Vitest/jsdom `window.localStorage.clear()` can fail with `ExperimentalWarning:\
+      \ localStorage is not available because --localstorage-file was not provided`;\
+      \ pass `NODE_OPTIONS=\"--no-experimental-webstorage\"` when running Vitest.\n\
+      - When adding quick-filter pills for leak kinds in `FugasScreen`, keep `<select\
+      \ aria-label=\"Filtrar por tipo de fuga\">` synced to the same state so existing\
+      \ tests using `getByRole(\"option\")` and `fireEvent.change` stay 100% compatible."
+    card: '**Provides**: Linear+Vercel v2.0 + GSAP redesign of the Fugas screen and
+      LeakDrawer with dark/`[data-theme="claro"]` themes, `tabular-nums`, ES-MX copy,
+      and full ARIA/test compatibility.
+
+      **Files & Signatures**:
+
+      - `web/src/screens/fugas/FugasScreen.tsx`: `export interface FugasScreenProps
+      { v2?: BondV2Client; onConfirmAction?: (actionId: string, payload: Record<string,
+      unknown>) => Promise<unknown>; }`; `export function FugasScreen(props: FugasScreenProps)`
+      (and default export).
+
+      - `web/src/screens/fugas/LeakDrawer.tsx`: `export interface LeakDrawerProps`;
+      `export function LeakDrawer(props: LeakDrawerProps)`.
+
+      - `web/src/screens/fugas/FugasScreen.module.css`: Linear+Vercel tokens/radii
+      (`6px`/`8px`/`12px`/`16px`/`9999px`), `--bond-edge-highlight`, `160ms` transitions,
+      `bond-leak-sweep` 1-shot keyframe, `[data-theme="claro"]`, and `prefers-reduced-motion`.
+
+      **How to Call & Verify**:
+
+      - Render `<FugasScreen v2={client} onConfirmAction={handler} />`; includes 3
+      KPI cards with GSAP count-up, status `Tabs`, 7-type filter pills + synced `<select>`,
+      sort toggle, table shell, and `LeakDrawer` (metrics, timeline, confidence, email/PROFECO
+      preview, confirmation).
+
+      - Test: `NODE_OPTIONS="--no-experimental-webstorage" npm --prefix web run test
+      -- --run src/screens/fugas/FugasScreen.test.tsx`; Build: `npm --prefix web run
+      build`.
+
+      **Cautions**:
+
+      - Keep `<select aria-label="Filtrar por tipo de fuga">` synced with leak-type
+      filter pills so tests using `getByRole("option")` and `fireEvent.change` do
+      not break.
+
+      - Guard `typeof window.matchMedia === "function"` around `gsap.matchMedia()`
+      for Vitest/jsdom, and pass `NODE_OPTIONS="--no-experimental-webstorage"` on
+      Node 25+.
+
+      - `web/src/components/ui/Drawer.module.css` and `Table.module.css` were left
+      untouched (out of scope); `16px` surface styling is applied to inner containers
+      in `FugasScreen.module.css`.'
+  duration_min: 5.3
 - id: T119
   title: 'Rediseño Linear+Vercel + GSAP: Pantalla Dinero y secciones financieras'
   description: 'Lee AGENTS.md, web/AGENTS.md y web/DESIGN.md (v2.0 Linear + Vercel)
@@ -17657,25 +17753,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T05:21:23+00:00'
-- id: M066
-  text: Run the declared test with `.venv/bin/pytest tests/test_leaks_fees.py -q`;
-    global `pytest` may point to a different worktree environment.
-  paths:
-  - src/bond/leaks/fees.py
-  - tests/test_leaks_fees.py
-  kinds:
-  - backend
-  source: T025
-  at: '2026-12-11T05:41:19+00:00'
-- id: M067
-  text: Normalize accents before matching Spanish fee descriptions.
-  paths:
-  - src/bond/leaks/fees.py
-  - tests/test_leaks_fees.py
-  kinds:
-  - backend
-  source: T025
-  at: '2026-12-11T05:41:19+00:00'
 - id: M068
   text: Tests that touch `storage` must call `storage.init_db("sqlite:///:memory:")`
     in the fixture; `publish` reuses that engine for the app tables.
@@ -20090,3 +20167,23 @@ memory:
   - tests
   source: T100
   at: '2026-12-12T03:58:10+00:00'
+- id: M264
+  text: 'On Node 25+, Vitest/jsdom `window.localStorage.clear()` can fail with `ExperimentalWarning:
+    localStorage is not available because --localstorage-file was not provided`; pass
+    `NODE_OPTIONS="--no-experimental-webstorage"` when running Vitest.'
+  paths:
+  - web/src/screens/fugas/
+  kinds:
+  - frontend
+  source: T118
+  at: '2026-12-12T06:46:11+00:00'
+- id: M265
+  text: When adding quick-filter pills for leak kinds in `FugasScreen`, keep `<select
+    aria-label="Filtrar por tipo de fuga">` synced to the same state so existing tests
+    using `getByRole("option")` and `fireEvent.change` stay 100% compatible.
+  paths:
+  - web/src/screens/fugas/
+  kinds:
+  - frontend
+  source: T118
+  at: '2026-12-12T06:46:11+00:00'
