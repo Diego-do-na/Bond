@@ -933,6 +933,7 @@ export function createV2MockClient(options: V2MockOptions = {}): BondV2Client {
       }),
 
     mcpStatus: () => respond(() => fixture<McpStatus>("mcp_status")),
+    demoStatus: () => respond(() => ({ enabled: true })),
     demoReset: () =>
       respond(() => ({
         status: "ok" as const,

@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { BondApiError, createV2MockClient } from "../../api/v2";
+import { createV2MockClient } from "../../api/v2";
 import { AGENT_DRAFT_KEY } from "../../screens/home/homeUtils";
 import { usePeriodStore } from "../../store/period";
 import {
@@ -26,7 +26,7 @@ afterEach(() => {
 });
 
 describe("presentation store & script (mock)", () => {
-  it("reports available when /v2/demo/reset responds and unavailable when disabled", async () => {
+  it("reports available when /v2/demo/status is enabled and unavailable when disabled", async () => {
     const store = createPresentationStore();
     const okApi = createV2MockClient({ latencyMs: 0, stepIntervalMs: 0 });
     expect(await store.getState().checkAvailability(okApi)).toBe(true);
@@ -36,8 +36,7 @@ describe("presentation store & script (mock)", () => {
     const disabledStore = createPresentationStore();
     const disabledApi = {
       ...createV2MockClient({ latencyMs: 0, stepIntervalMs: 0 }),
-      demoReset: () =>
-        Promise.reject(new BondApiError("El modo demo está apagado.", 403, "demo_disabled")),
+      demoStatus: () => Promise.resolve({ enabled: false }),
     };
     expect(await disabledStore.getState().checkAvailability(disabledApi)).toBe(false);
     expect(disabledStore.getState().available).toBe(false);
@@ -184,12 +183,11 @@ describe("presentation store & script (mock)", () => {
 });
 
 describe("PresentationControls UI & shortcuts", () => {
-  it("hides the button when /v2/demo/reset is disabled", async () => {
+  it("hides the button when /v2/demo/status is disabled", async () => {
     const store = createPresentationStore();
     const disabledApi = {
       ...createV2MockClient({ latencyMs: 0, stepIntervalMs: 0 }),
-      demoReset: () =>
-        Promise.reject(new BondApiError("El modo demo está apagado.", 403, "demo_disabled")),
+      demoStatus: () => Promise.resolve({ enabled: false }),
     };
     const { container } = render(
       createElement(PresentationControls, { api: disabledApi, store, autoAdvance: false })

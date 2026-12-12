@@ -1,5 +1,7 @@
 """`POST /v2/demo/reset` -> `DemoResetResult`, only with `BOND_DEMO=1` (docs/contratos-v2.md §3.12).
 
+`GET /v2/demo/status` -> `{"enabled": bool}` is the side-effect-free probe the web uses.
+
 Without `BOND_DEMO=1` it answers `403 demo_disabled`. With it, the route runs
 `scripts/seed_demo.py`: wipes local state, loads the 2026-06..2026-10 history and
 leaves 2026-11.csv in `data/demo_drop/` for the video.
@@ -31,6 +33,13 @@ def _load_seed():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+@router.get("/demo/status")
+def demo_status() -> dict[str, bool]:
+    """Read-only probe for the web's Presentar button. Never touches local state
+    (probing with POST /demo/reset wiped the demo on every page load)."""
+    return {"enabled": bool(get_settings().bond_demo)}
 
 
 @router.post("/demo/reset", response_model=DemoResetResult)

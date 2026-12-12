@@ -1,7 +1,7 @@
 /**
  * PresentationControls — top-bar trigger + floating playback dock for Bond v2 demo mode.
  *
- * - Renders ONLY when `/v2/demo/reset` responds (probed via `api.demoReset()`).
+ * - Renders ONLY when `GET /v2/demo/status` says the demo is enabled (probed via `api.demoStatus()`).
  * - Clicking "Presentar" resets the demo via `POST /v2/demo/reset` and plays the 10-step script
  *   with controllable pauses.
  * - Keyboard shortcuts while active: Space (pause/resume), ArrowRight (next), ArrowLeft (prev),

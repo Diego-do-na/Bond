@@ -224,6 +224,7 @@ ROUTES = [
     ("POST", "/v2/privacy/airplane", {"enabled": True}),
     ("DELETE", "/v2/data?confirm=BORRAR", None),
     ("GET", "/v2/mcp/status", None),
+    ("GET", "/v2/demo/status", None),
     ("POST", "/v2/demo/reset", None),
 ]
 
@@ -300,6 +301,7 @@ CONTRACT_ROUTES = {
     ("POST", "/v2/privacy/airplane"),
     ("DELETE", "/v2/data"),
     ("GET", "/v2/mcp/status"),
+    ("GET", "/v2/demo/status"),
     ("POST", "/v2/demo/reset"),
 }
 

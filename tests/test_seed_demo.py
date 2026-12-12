@@ -135,3 +135,24 @@ def test_reset_route_seeds_with_bond_demo(client, monkeypatch, tmp_path):
     second = client.post("/v2/demo/reset")
     assert second.status_code == 200 and second.json() == body
     assert len(client.get("/v2/widgets").json()["items"]) == 3
+
+
+def test_demo_status_is_read_only_probe(monkeypatch):
+    """GET /v2/demo/status answers without seeding (the web probes it on every load)."""
+    from fastapi.testclient import TestClient
+
+    import bond.api.v2.routes_demo as routes_demo
+    from bond.api.app import create_app
+    from bond.core.config import get_settings
+
+    calls = []
+    monkeypatch.setattr(routes_demo, "_load_seed", lambda: calls.append("seed"))
+    for flag, expected in (("1", True), ("0", False)):
+        monkeypatch.setenv("BOND_DEMO", flag)
+        get_settings.cache_clear()
+        with TestClient(create_app()) as client:
+            resp = client.get("/v2/demo/status")
+        assert resp.status_code == 200
+        assert resp.json() == {"enabled": expected}
+    get_settings.cache_clear()
+    assert calls == []

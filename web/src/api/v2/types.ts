@@ -744,6 +744,10 @@ export interface McpStatus {
   config_snippet: string;
 }
 
+export interface DemoStatus {
+  enabled: boolean;
+}
+
 export interface DemoResetResult {
   status: "ok";
   seeded: Record<string, number>;
@@ -807,5 +811,6 @@ export interface BondV2Client {
   deleteAllData(): Promise<DataDeleted>;
 
   mcpStatus(): Promise<McpStatus>;
+  demoStatus(): Promise<DemoStatus>;
   demoReset(): Promise<DemoResetResult>;
 }

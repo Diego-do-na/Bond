@@ -118,6 +118,7 @@ La edición de una mini-app sigue usando la ruta v1 `POST /apps/{spec_id}/edit`.
 | `POST /v2/privacy/airplane` | `AirplaneRequest`: `{"enabled": bool}`. | `AirplaneState`; el modo queda en `dry` mientras el modo avión está activo. |
 | `DELETE /v2/data?confirm=BORRAR` | Confirmación requerida. | `DataDeleted`, con conteos por tabla/ubicación; 400 `confirm_required` si falta o no coincide. |
 | `GET /v2/mcp/status` | — | `McpStatus`: disponibilidad, actividad reciente, transporte, herramientas y fragmento de configuración. |
+| `GET /v2/demo/status` | Sin cuerpo. | `{"enabled": bool}`. Solo lectura: la web lo usa para mostrar «Presentar» sin reiniciar la demo. |
 | `POST /v2/demo/reset` | Sin cuerpo. | `DemoResetResult`; 403 `demo_disabled` si `BOND_DEMO` no está habilitado, 500 `demo_reset_failed` si no se puede sembrar. |
 
 El servidor MCP es aparte de la API HTTP: se inicia con `python -m bond.mcp`

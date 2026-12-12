@@ -317,12 +317,12 @@ export function createPresentationStore(
       checkAvailability: async (api) => {
         set({ status: "checking" });
         try {
-          const result = await api.demoReset();
-          const ok = result?.status === "ok";
+          // Read-only probe: resetting here would wipe the demo on every page load.
+          const result = await api.demoStatus();
+          const ok = result?.enabled === true;
           set({
             available: ok,
             status: ok ? "idle" : "unavailable",
-            lastResetSeeded: ok ? result.seeded : null,
           });
           return ok;
         } catch {

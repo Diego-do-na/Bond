@@ -39,6 +39,7 @@ import {
   type CustomAgentSpec,
   type DataDeleted,
   type DemoResetResult,
+  type DemoStatus,
   type HabitList,
   type LeakFilters,
   type LeakList,
@@ -293,6 +294,7 @@ export function createV2Client(options: V2ClientOptions = {}): BondV2Client {
       (await (await send("/v2/data?confirm=BORRAR", { method: "DELETE" })).json()) as DataDeleted,
 
     mcpStatus: () => get<McpStatus>("/v2/mcp/status"),
+    demoStatus: () => get<DemoStatus>("/v2/demo/status"),
     demoReset: () => withBody<DemoResetResult>("POST", "/v2/demo/reset"),
   };
 }
