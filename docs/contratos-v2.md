@@ -389,6 +389,7 @@ data: {}
 | POST | `/v2/widgets` | `WidgetCreate {title (1–80), query: WidgetQuery}` | `201 Widget` |
 | DELETE | `/v2/widgets/{id}` | — | `204` · `404 not_found` |
 | GET | `/v2/widgets/{id}/data` | — | `WidgetData` recalculado con los datos actuales · `404 not_found` |
+| PATCH | `/v2/widgets/order` | `{ids: [str] (≤100)}` | `WidgetList` con esos widgets primero, en ese orden (añadida por T095) |
 
 ### 3.7 Propuestas ("Bond notó" y campana)
 

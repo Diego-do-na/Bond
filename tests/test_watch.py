@@ -72,7 +72,10 @@ def test_other_extensions_are_ignored(env):
     assert note.exists()
 
 
-def test_scheduler_callbacks_fire_and_survive_errors():
+def test_scheduler_callbacks_fire_and_survive_errors(monkeypatch):
+    # Other modules (own agents, proposals) register weekly callbacks in the global
+    # registry; start from an empty one so the count only covers this test's callbacks.
+    monkeypatch.setattr(scheduler, "_callbacks", {})
     calls: list[str] = []
 
     def bad():
