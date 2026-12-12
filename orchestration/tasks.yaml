@@ -12757,6 +12757,27 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (-0.4)
+  attempts: 1
+  last_failure: "[2026-12-12T01:19:50+00:00] declared tests failed:\neskathon/task-T091/tests/test_narrate.py:134:\
+    \ \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\
+    \ _ _ _ \n\nexplain = {'short': 'Cancela Microsoft 365: pagas $129 al mes y no\
+    \ hay señales de uso que lo justifiquen.', 'detail': 'Es un car...d': '300', 'ghost_confidence_threshold_pct':\
+    \ 60, 'category': 'software', ...}, 'output_summary': 'cancel_email', ...}]}\n\
+    \n    def _assert_clean(explain: dict) -> None:\n        assert set(explain) ==\
+    \ {\"short\", \"detail\", \"method\", \"trace\"}\n        short = explain[\"short\"\
+    ]\n        assert short and \"porque La\" not in short and \"confianza es 0.\"\
+    \ not in short\n>       assert not BIG_NUMBER.search(short), short\nE       AssertionError:\
+    \ Cancela Microsoft 365: pagas $129 al mes y no hay señales de uso que lo justifiquen.\n\
+    E       assert not <re.Match object; span=(18, 21), match='365'>\nE        + \
+    \ where <re.Match object; span=(18, 21), match='365'> = <built-in method search\
+    \ of re.Pattern object at 0x7f8e913c1300>('Cancela Microsoft 365: pagas $129 al\
+    \ mes y no hay señales de uso que lo justifiquen.')\nE        +    where <built-in\
+    \ method search of re.Pattern object at 0x7f8e913c1300> = re.compile('(?<![\\\\\
+    $\\\\d,.])\\\\d[\\\\d,]*\\\\.\\\\d+|(?<![\\\\$\\\\d,.])\\\\d{3,}').search\n\n\
+    /home/TropicGecko/Desktop/Deskathon/task-T091/tests/test_narrate.py:44: AssertionError\n\
+    =========================== short test summary info ============================\n\
+    FAILED tests/test_narrate.py::test_demo_run_events_carry_explain - AssertionE...\n\
+    1 failed, 17 passed in 3.13s"
 - id: T092
   title: 'Agente Consultor: preguntas sobre tu dinero con herramientas locales, contexto
     encadenado y SSE'
