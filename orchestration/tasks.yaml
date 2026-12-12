@@ -16838,6 +16838,403 @@ tasks:
       \ `regex_redact` + `verify.enforce`.\n- `llm_redact.needs_llm(text)` is a cheap\
       \ local \"may contain a person's name\" check; use it to replace labels/"
   duration_min: 7.7
+- id: T118
+  title: 'Rediseño Linear+Vercel + GSAP: Fugas y drawer de resolución'
+  description: 'Lee AGENTS.md, web/AGENTS.md y web/DESIGN.md (v2.0 Linear + Vercel)
+    antes de empezar, y revisa la pantalla piloto web/src/screens/home/ (HomeScreen.tsx,
+    HomeScreen.module.css, AgentConstellation.tsx) como referencia visual y de animación.
+    Aplica el skill ui-redesign-flow (.claude/skills/ui-redesign-flow o .agents/skills/ui-redesign-flow)
+    encadenando: (1) web/DESIGN.md, (2) design-taste-frontend (Taste Skill: PAGE_KIND=tech/software,
+    DESIGN_VARIANCE=6, VISUAL_DENSITY=5, MOTION_INTENSITY=8), y (3) auditoría final
+    con web-design-guidelines (Vercel Web Design Guidelines). REGLA DE PARALELISMO:
+    toca ÚNICAMENTE los archivos de tu scope. NO edites web/src/globals.css, web/src/theme.ts,
+    web/src/App.tsx, web/src/components/ui/* ni web/package.json (gsap y @gsap/react
+    ya están instalados en main). Si necesitas algo fuera de tu scope, anótalo en
+    .cauce-handoff.md. SISTEMA VISUAL: elimina todo rastro del diseño anterior (prohibido
+    border-radius: 0 y colores verde-bosque). Usa los tokens Linear + Vercel de globals.css
+    (#010102 canvas, superficies #0f1011/#141516/#18191a, bordes translúcidos rgba(255,255,255,0.08),
+    --bond-edge-highlight, sombras apiladas, radios 8px/12px/16px/9999px, acento lavanda-azul
+    #5e6ad2 + señal cyan #50e3c2 y ritmo vertical amplio de 24px a 64px). ANIMACIÓN:
+    micro-interacciones en CSS (160ms, solo transform/opacity/border-color/background-color);
+    coreografías y escenas con gsap + useGSAP({ scope }) + gsap.matchMedia() verificando
+    ''(prefers-reduced-motion: no-preference)'' y protegiendo typeof window.matchMedia
+    === ''function'' para Vitest/jsdom. Cualquier loop continuo > 5 s debe incluir
+    botón accesible para pausar/reanudar. Conserva los 5 estados de UI (vacío útil,
+    cargando con AgentPresence, con datos, error con reintento y éxito), modo oscuro
+    y [data-theme=''claro''], español de México, font-variant-numeric: tabular-nums
+    en cifras y 100 % de compatibilidad con los selectores, roles ARIA y textos que
+    validan los tests existentes. Commits en inglés sin atribución de IA. (a) BUILD
+    — Rediseña FugasScreen.tsx, LeakDrawer.tsx y FugasScreen.module.css con jerarquía
+    visual estilo Linear + Vercel: encabezado espacioso con resplandor atmosférico
+    sutil, fila de KPIs redondeados (12px) con conteo numérico suave en GSAP (tabular-nums)
+    para el ahorro verificado y potencial, barra de filtros por estado y los 7 tipos
+    de fuga con chips pill (9999px) y transiciones táctiles, tabla densa y limpia
+    sobre superficies charcoal con resaltado luminoso (barrido GSAP / highlight) en
+    las fugas detectadas o por aprobar, y LeakDrawer con acabado 16px, Timeline clara,
+    confianza calibrada, vista previa de correo/reclamo PROFECO y confirmación de
+    envío. (b) VERIFY — Audita tus archivos con web-design-guidelines; ejecuta npm
+    --prefix web run test -- --run src/screens/fugas/FugasScreen.test.tsx y npm --prefix
+    web run build (ambos en verde); verifica visualmente con VITE_BOND_MOCK=1 npm
+    --prefix web run dev en oscuro y claro a 1440 px y 900 px. (c) DOCS — Deja .cauce-handoff.md
+    con firmas públicas, coreografías GSAP aplicadas y sección ## Lessons.'
+  scope:
+  - web/src/screens/fugas/
+  depends_on:
+  - T117
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
+- id: T119
+  title: 'Rediseño Linear+Vercel + GSAP: Dinero, categorías, próximos cargos y fuentes'
+  description: 'Lee AGENTS.md, web/AGENTS.md y web/DESIGN.md (v2.0 Linear + Vercel)
+    antes de empezar, y revisa la pantalla piloto web/src/screens/home/ (HomeScreen.tsx,
+    HomeScreen.module.css, AgentConstellation.tsx) como referencia visual y de animación.
+    Aplica el skill ui-redesign-flow (.claude/skills/ui-redesign-flow o .agents/skills/ui-redesign-flow)
+    encadenando: (1) web/DESIGN.md, (2) design-taste-frontend (Taste Skill: PAGE_KIND=tech/software,
+    DESIGN_VARIANCE=6, VISUAL_DENSITY=5, MOTION_INTENSITY=8), y (3) auditoría final
+    con web-design-guidelines (Vercel Web Design Guidelines). REGLA DE PARALELISMO:
+    toca ÚNICAMENTE los archivos de tu scope. NO edites web/src/globals.css, web/src/theme.ts,
+    web/src/App.tsx, web/src/components/ui/* ni web/package.json (gsap y @gsap/react
+    ya están instalados en main). Si necesitas algo fuera de tu scope, anótalo en
+    .cauce-handoff.md. SISTEMA VISUAL: elimina todo rastro del diseño anterior (prohibido
+    border-radius: 0 y colores verde-bosque). Usa los tokens Linear + Vercel de globals.css
+    (#010102 canvas, superficies #0f1011/#141516/#18191a, bordes translúcidos rgba(255,255,255,0.08),
+    --bond-edge-highlight, sombras apiladas, radios 8px/12px/16px/9999px, acento lavanda-azul
+    #5e6ad2 + señal cyan #50e3c2 y ritmo vertical amplio de 24px a 64px). ANIMACIÓN:
+    micro-interacciones en CSS (160ms, solo transform/opacity/border-color/background-color);
+    coreografías y escenas con gsap + useGSAP({ scope }) + gsap.matchMedia() verificando
+    ''(prefers-reduced-motion: no-preference)'' y protegiendo typeof window.matchMedia
+    === ''function'' para Vitest/jsdom. Cualquier loop continuo > 5 s debe incluir
+    botón accesible para pausar/reanudar. Conserva los 5 estados de UI (vacío útil,
+    cargando con AgentPresence, con datos, error con reintento y éxito), modo oscuro
+    y [data-theme=''claro''], español de México, font-variant-numeric: tabular-nums
+    en cifras y 100 % de compatibilidad con los selectores, roles ARIA y textos que
+    validan los tests existentes. Commits en inglés sin atribución de IA. (a) BUILD
+    — Rediseña DineroScreen.tsx, CategoriesSection.tsx, UpcomingSection.tsx, InsightsSection.tsx,
+    FuentesTab.tsx y DineroScreen.module.css: encabezado con jerarquía clara y ritmo
+    vertical amplio (48-64px entre secciones), tarjetas charcoal redondeadas (12px/16px)
+    sin bordes duros opacos, revelación escalonada en GSAP (useGSAP + stagger 45ms)
+    para desglose de categorías, próximos cargos e insights, cifras alineadas con
+    tabular-nums, y pestaña Fuentes con tarjetas limpias para estados de cuenta cargados
+    y carga de nuevos archivos. (b) VERIFY — Audita tus archivos con web-design-guidelines;
+    ejecuta npm --prefix web run test -- --run src/screens/dinero/DineroScreen.test.tsx
+    y npm --prefix web run build (ambos en verde); verifica con VITE_BOND_MOCK=1 npm
+    --prefix web run dev en oscuro y claro a 1440 px y 900 px. (c) DOCS — Deja .cauce-handoff.md
+    con firmas públicas, decisiones visuales y ## Lessons.'
+  scope:
+  - web/src/screens/dinero/
+  depends_on:
+  - T117
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
+- id: T120
+  title: 'Rediseño Linear+Vercel + GSAP: Apps, galería de mini-apps y editor con diff'
+  description: 'Lee AGENTS.md, web/AGENTS.md y web/DESIGN.md (v2.0 Linear + Vercel)
+    antes de empezar, y revisa la pantalla piloto web/src/screens/home/ (HomeScreen.tsx,
+    HomeScreen.module.css, AgentConstellation.tsx) como referencia visual y de animación.
+    Aplica el skill ui-redesign-flow (.claude/skills/ui-redesign-flow o .agents/skills/ui-redesign-flow)
+    encadenando: (1) web/DESIGN.md, (2) design-taste-frontend (Taste Skill: PAGE_KIND=tech/software,
+    DESIGN_VARIANCE=6, VISUAL_DENSITY=5, MOTION_INTENSITY=8), y (3) auditoría final
+    con web-design-guidelines (Vercel Web Design Guidelines). REGLA DE PARALELISMO:
+    toca ÚNICAMENTE los archivos de tu scope. NO edites web/src/globals.css, web/src/theme.ts,
+    web/src/App.tsx, web/src/components/ui/* ni web/package.json (gsap y @gsap/react
+    ya están instalados en main). Si necesitas algo fuera de tu scope, anótalo en
+    .cauce-handoff.md. SISTEMA VISUAL: elimina todo rastro del diseño anterior (prohibido
+    border-radius: 0 y colores verde-bosque). Usa los tokens Linear + Vercel de globals.css
+    (#010102 canvas, superficies #0f1011/#141516/#18191a, bordes translúcidos rgba(255,255,255,0.08),
+    --bond-edge-highlight, sombras apiladas, radios 8px/12px/16px/9999px, acento lavanda-azul
+    #5e6ad2 + señal cyan #50e3c2 y ritmo vertical amplio de 24px a 64px). ANIMACIÓN:
+    micro-interacciones en CSS (160ms, solo transform/opacity/border-color/background-color);
+    coreografías y escenas con gsap + useGSAP({ scope }) + gsap.matchMedia() verificando
+    ''(prefers-reduced-motion: no-preference)'' y protegiendo typeof window.matchMedia
+    === ''function'' para Vitest/jsdom. Cualquier loop continuo > 5 s debe incluir
+    botón accesible para pausar/reanudar. Conserva los 5 estados de UI (vacío útil,
+    cargando con AgentPresence, con datos, error con reintento y éxito), modo oscuro
+    y [data-theme=''claro''], español de México, font-variant-numeric: tabular-nums
+    en cifras y 100 % de compatibilidad con los selectores, roles ARIA y textos que
+    validan los tests existentes. Commits en inglés sin atribución de IA. (a) BUILD
+    — Rediseña AppsScreen.tsx, AppGalleryCard.tsx, AppDetailView.tsx, TemplateCatalog.tsx
+    y AppsScreen.module.css: galería de mini-apps estilo showcase de Vercel/Linear
+    con tarjetas 12px (elevación por superficie + brillo superior inset + hover -2px),
+    catálogo de plantillas con jerarquía tipográfica limpia y badges pill, vista de
+    detalle (#/apps/:id) con marco protagonista 16px para la mini-app embebida, selector
+    de versiones pulido y animación GSAP al proponer/aplicar cambios en lenguaje natural
+    y mostrar el DiffPanel. (b) VERIFY — Audita tus archivos con web-design-guidelines;
+    ejecuta npm --prefix web run test -- --run src/screens/apps/AppsScreen.test.tsx
+    y npm --prefix web run build (ambos en verde); verifica con VITE_BOND_MOCK=1 npm
+    --prefix web run dev en oscuro y claro a 1440 px y 900 px. (c) DOCS — Deja .cauce-handoff.md
+    con firmas públicas, decisiones de animación y ## Lessons.'
+  scope:
+  - web/src/screens/apps/
+  depends_on:
+  - T117
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
+- id: T121
+  title: 'Rediseño Linear+Vercel + GSAP: Agentes (Mapa de equipo en vivo y Actividad)'
+  description: 'Lee AGENTS.md, web/AGENTS.md y web/DESIGN.md (v2.0 Linear + Vercel)
+    antes de empezar, y revisa la pantalla piloto web/src/screens/home/ (HomeScreen.tsx,
+    HomeScreen.module.css, AgentConstellation.tsx) como referencia visual y de animación.
+    Aplica el skill ui-redesign-flow (.claude/skills/ui-redesign-flow o .agents/skills/ui-redesign-flow)
+    encadenando: (1) web/DESIGN.md, (2) design-taste-frontend (Taste Skill: PAGE_KIND=tech/software,
+    DESIGN_VARIANCE=6, VISUAL_DENSITY=5, MOTION_INTENSITY=8), y (3) auditoría final
+    con web-design-guidelines (Vercel Web Design Guidelines). REGLA DE PARALELISMO:
+    toca ÚNICAMENTE los archivos de tu scope. NO edites web/src/globals.css, web/src/theme.ts,
+    web/src/App.tsx, web/src/components/ui/* ni web/package.json (gsap y @gsap/react
+    ya están instalados en main). Si necesitas algo fuera de tu scope, anótalo en
+    .cauce-handoff.md. SISTEMA VISUAL: elimina todo rastro del diseño anterior (prohibido
+    border-radius: 0 y colores verde-bosque). Usa los tokens Linear + Vercel de globals.css
+    (#010102 canvas, superficies #0f1011/#141516/#18191a, bordes translúcidos rgba(255,255,255,0.08),
+    --bond-edge-highlight, sombras apiladas, radios 8px/12px/16px/9999px, acento lavanda-azul
+    #5e6ad2 + señal cyan #50e3c2 y ritmo vertical amplio de 24px a 64px). ANIMACIÓN:
+    micro-interacciones en CSS (160ms, solo transform/opacity/border-color/background-color);
+    coreografías y escenas con gsap + useGSAP({ scope }) + gsap.matchMedia() verificando
+    ''(prefers-reduced-motion: no-preference)'' y protegiendo typeof window.matchMedia
+    === ''function'' para Vitest/jsdom. Cualquier loop continuo > 5 s debe incluir
+    botón accesible para pausar/reanudar. Conserva los 5 estados de UI (vacío útil,
+    cargando con AgentPresence, con datos, error con reintento y éxito), modo oscuro
+    y [data-theme=''claro''], español de México, font-variant-numeric: tabular-nums
+    en cifras y 100 % de compatibilidad con los selectores, roles ARIA y textos que
+    validan los tests existentes. Commits en inglés sin atribución de IA. (a) BUILD
+    — Rediseña el shell de pestañas en screens/agentes/index.tsx, el Mapa de equipo
+    (TeamTab.tsx, TeamMap.tsx, TeamMap.module.css, TeamTab.module.css, AgentCard.tsx,
+    AgentCard.module.css, TeamMapBackground.tsx) y Actividad (ActivityTab.tsx, ActivityTab.module.css,
+    ReplayBar.tsx, ReplayBar.module.css). El TeamMap es la escena protagonista de
+    conexión de nodos: usa GSAP (useGSAP + MotionPathPlugin con gradientUnits=''userSpaceOnUse''
+    en gradientes SVG para que aristas rectas no desaparezcan) para dibujar conexiones
+    curvas/limpias entre agentes, animar pulsos luminosos (#50e3c2 cyan, #5e6ad2 lavanda
+    y #f5a623 ámbar) viajando entre nodos según actividad, halo radar en el nodo activo,
+    control accesible de Pausar/Reanudar para loops > 5 s y preservación del slot
+    data-slot=''team-map-background'' para AgentField. AgentCard y ReplayBar con radios
+    12px/16px y jerarquía Linear. (b) VERIFY — Audita tus archivos con web-design-guidelines;
+    ejecuta npm --prefix web run test -- --run src/screens/agentes/team/TeamTab.test.tsx
+    src/screens/agentes/activity/ActivityTab.test.tsx y npm --prefix web run build
+    (ambos en verde); verifica con VITE_BOND_MOCK=1 npm --prefix web run dev. (c)
+    DOCS — Deja .cauce-handoff.md con firmas públicas, coreografía del grafo de nodos
+    y ## Lessons.'
+  scope:
+  - web/src/screens/agentes/index.tsx
+  - web/src/screens/agentes/team/
+  - web/src/screens/agentes/activity/
+  depends_on:
+  - T117
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
+- id: T122
+  title: 'Rediseño Linear+Vercel + GSAP: Agentes (Crear agente, Privacidad y Conectar
+    MCP)'
+  description: 'Lee AGENTS.md, web/AGENTS.md y web/DESIGN.md (v2.0 Linear + Vercel)
+    antes de empezar, y revisa la pantalla piloto web/src/screens/home/ (HomeScreen.tsx,
+    HomeScreen.module.css, AgentConstellation.tsx) como referencia visual y de animación.
+    Aplica el skill ui-redesign-flow (.claude/skills/ui-redesign-flow o .agents/skills/ui-redesign-flow)
+    encadenando: (1) web/DESIGN.md, (2) design-taste-frontend (Taste Skill: PAGE_KIND=tech/software,
+    DESIGN_VARIANCE=6, VISUAL_DENSITY=5, MOTION_INTENSITY=8), y (3) auditoría final
+    con web-design-guidelines (Vercel Web Design Guidelines). REGLA DE PARALELISMO:
+    toca ÚNICAMENTE los archivos de tu scope. NO edites web/src/globals.css, web/src/theme.ts,
+    web/src/App.tsx, web/src/components/ui/* ni web/package.json (gsap y @gsap/react
+    ya están instalados en main). Si necesitas algo fuera de tu scope, anótalo en
+    .cauce-handoff.md. SISTEMA VISUAL: elimina todo rastro del diseño anterior (prohibido
+    border-radius: 0 y colores verde-bosque). Usa los tokens Linear + Vercel de globals.css
+    (#010102 canvas, superficies #0f1011/#141516/#18191a, bordes translúcidos rgba(255,255,255,0.08),
+    --bond-edge-highlight, sombras apiladas, radios 8px/12px/16px/9999px, acento lavanda-azul
+    #5e6ad2 + señal cyan #50e3c2 y ritmo vertical amplio de 24px a 64px). ANIMACIÓN:
+    micro-interacciones en CSS (160ms, solo transform/opacity/border-color/background-color);
+    coreografías y escenas con gsap + useGSAP({ scope }) + gsap.matchMedia() verificando
+    ''(prefers-reduced-motion: no-preference)'' y protegiendo typeof window.matchMedia
+    === ''function'' para Vitest/jsdom. Cualquier loop continuo > 5 s debe incluir
+    botón accesible para pausar/reanudar. Conserva los 5 estados de UI (vacío útil,
+    cargando con AgentPresence, con datos, error con reintento y éxito), modo oscuro
+    y [data-theme=''claro''], español de México, font-variant-numeric: tabular-nums
+    en cifras y 100 % de compatibilidad con los selectores, roles ARIA y textos que
+    validan los tests existentes. Commits en inglés sin atribución de IA. (a) BUILD
+    — Rediseña CreateTab (CreateTab.tsx, CreateTab.module.css), PrivacyTab (PrivacyTab.tsx,
+    PrivacyTab.module.css) y ConnectTab (ConnectTab.tsx, ConnectTab.module.css) con
+    estética Linear + Vercel: en CreateTab, flujo limpio de creación desde lenguaje
+    natural con vista previa YAML redondeada (12px/16px) y transición GSAP al generar
+    el borrador; en PrivacyTab, protagonismo visual al contador ''Datos personales
+    que salieron de tu compu: 0'' con tipografía display de alto contraste, matriz
+    agente × permiso limpia sin bordes duros, animación GSAP de barrido de tachado
+    PII en la muestra antes/después, banner de modo avión (conservando data-airplane-banner=''true'')
+    y recibo de borrado (conservando data-delete-receipt=''true''); en ConnectTab,
+    tarjetas 12px para estado MCP, herramientas read-only y snippet en CodePanel con
+    preguntas copiables en pills. (b) VERIFY — Audita tus archivos con web-design-guidelines;
+    ejecuta npm --prefix web run test -- --run src/screens/agentes/create/CreateTab.test.tsx
+    src/screens/agentes/privacy/PrivacyTab.test.tsx src/screens/agentes/connect/ConnectTab.test.tsx
+    y npm --prefix web run build (ambos en verde). (c) DOCS — Deja .cauce-handoff.md
+    con firmas públicas, detalles de animación y ## Lessons.'
+  scope:
+  - web/src/screens/agentes/create/
+  - web/src/screens/agentes/privacy/
+  - web/src/screens/agentes/connect/
+  depends_on:
+  - T117
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
+- id: T123
+  title: 'Rediseño Linear+Vercel: Componentes transversales (charts, CodePanel, ⌘K,
+    Explain, Notifications, Presentation, vgpu)'
+  description: 'Lee AGENTS.md, web/AGENTS.md y web/DESIGN.md (v2.0 Linear + Vercel)
+    antes de empezar, y revisa la pantalla piloto web/src/screens/home/ (HomeScreen.tsx,
+    HomeScreen.module.css, AgentConstellation.tsx) como referencia visual y de animación.
+    Aplica el skill ui-redesign-flow (.claude/skills/ui-redesign-flow o .agents/skills/ui-redesign-flow)
+    encadenando: (1) web/DESIGN.md, (2) design-taste-frontend (Taste Skill: PAGE_KIND=tech/software,
+    DESIGN_VARIANCE=6, VISUAL_DENSITY=5, MOTION_INTENSITY=8), y (3) auditoría final
+    con web-design-guidelines (Vercel Web Design Guidelines). REGLA DE PARALELISMO:
+    toca ÚNICAMENTE los archivos de tu scope. NO edites web/src/globals.css, web/src/theme.ts,
+    web/src/App.tsx, web/src/components/ui/* ni web/package.json (gsap y @gsap/react
+    ya están instalados en main). Si necesitas algo fuera de tu scope, anótalo en
+    .cauce-handoff.md. SISTEMA VISUAL: elimina todo rastro del diseño anterior (prohibido
+    border-radius: 0 y colores verde-bosque). Usa los tokens Linear + Vercel de globals.css
+    (#010102 canvas, superficies #0f1011/#141516/#18191a, bordes translúcidos rgba(255,255,255,0.08),
+    --bond-edge-highlight, sombras apiladas, radios 8px/12px/16px/9999px, acento lavanda-azul
+    #5e6ad2 + señal cyan #50e3c2 y ritmo vertical amplio de 24px a 64px). ANIMACIÓN:
+    micro-interacciones en CSS (160ms, solo transform/opacity/border-color/background-color);
+    coreografías y escenas con gsap + useGSAP({ scope }) + gsap.matchMedia() verificando
+    ''(prefers-reduced-motion: no-preference)'' y protegiendo typeof window.matchMedia
+    === ''function'' para Vitest/jsdom. Cualquier loop continuo > 5 s debe incluir
+    botón accesible para pausar/reanudar. Conserva los 5 estados de UI (vacío útil,
+    cargando con AgentPresence, con datos, error con reintento y éxito), modo oscuro
+    y [data-theme=''claro''], español de México, font-variant-numeric: tabular-nums
+    en cifras y 100 % de compatibilidad con los selectores, roles ARIA y textos que
+    validan los tests existentes. Commits en inglés sin atribución de IA. (a) BUILD
+    — Actualiza el acabado visual de los componentes compartidos en tu scope sin cambiar
+    NINGUNA prop, firma exportada ni contrato DOM/ARIA (las pantallas se están rediseñando
+    en paralelo): elimina cualquier border-radius: 0 o color verde-bosque hardcodeado;
+    en charts/ usa la paleta Linear+Vercel (#5e6ad2, #50e3c2, #f5a623, #0070f3, #ee4444)
+    con tooltips redondeados 8px y ejes sutiles; en vgpu/ (shaders.ts y *.module.css)
+    cambia los tonos verde-bosque a lavanda-azul/cyan conservando prepareShader(),
+    límite 30 fps y respaldos CSS; en CommandPalette (⌘K), Notifications (conservando
+    role=''menu'' y role=''menuitem''), PresentationControls, CodePanel/DiffPanel,
+    Explain (AgentSteps, TraceLink), AgentPresence.module.css, Dropzone.tsx y SpecPreview.tsx
+    aplica radios 8px/12px/16px, backdrop-filter, sombras apiladas y bordes translúcidos
+    estilo Linear + Vercel. (b) VERIFY — Audita tus archivos con web-design-guidelines;
+    ejecuta npm --prefix web run test -- --run src/components/charts/charts.test.tsx
+    src/components/CodePanel/CodePanel.test.tsx src/components/CommandPalette/CommandPalette.test.tsx
+    src/components/Explain/Explain.test.tsx src/components/Notifications/Notifications.test.tsx
+    src/components/PresentationControls/presentation.test.ts src/components/vgpu/vgpu.test.tsx
+    y npm --prefix web run build (ambos en verde). (c) DOCS — Deja .cauce-handoff.md
+    confirmando que ninguna firma pública cambió y ## Lessons.'
+  scope:
+  - web/src/components/charts/
+  - web/src/components/CodePanel/
+  - web/src/components/CommandPalette/
+  - web/src/components/Explain/
+  - web/src/components/Notifications/
+  - web/src/components/PresentationControls/
+  - web/src/components/vgpu/
+  - web/src/components/AgentPresence.module.css
+  - web/src/components/Dropzone.tsx
+  - web/src/components/SpecPreview.tsx
+  depends_on:
+  - T117
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: standard
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
+- id: T124
+  title: Integración y pulido visual final Linear+Vercel en las 5 secciones
+  description: 'Lee AGENTS.md, web/AGENTS.md y web/DESIGN.md (v2.0 Linear + Vercel)
+    antes de empezar, y revisa la pantalla piloto web/src/screens/home/ (HomeScreen.tsx,
+    HomeScreen.module.css, AgentConstellation.tsx) como referencia visual y de animación.
+    Aplica el skill ui-redesign-flow (.claude/skills/ui-redesign-flow o .agents/skills/ui-redesign-flow)
+    encadenando: (1) web/DESIGN.md, (2) design-taste-frontend (Taste Skill: PAGE_KIND=tech/software,
+    DESIGN_VARIANCE=6, VISUAL_DENSITY=5, MOTION_INTENSITY=8), y (3) auditoría final
+    con web-design-guidelines (Vercel Web Design Guidelines). REGLA DE PARALELISMO:
+    toca ÚNICAMENTE los archivos de tu scope. NO edites web/src/globals.css, web/src/theme.ts,
+    web/src/App.tsx, web/src/components/ui/* ni web/package.json (gsap y @gsap/react
+    ya están instalados en main). Si necesitas algo fuera de tu scope, anótalo en
+    .cauce-handoff.md. SISTEMA VISUAL: elimina todo rastro del diseño anterior (prohibido
+    border-radius: 0 y colores verde-bosque). Usa los tokens Linear + Vercel de globals.css
+    (#010102 canvas, superficies #0f1011/#141516/#18191a, bordes translúcidos rgba(255,255,255,0.08),
+    --bond-edge-highlight, sombras apiladas, radios 8px/12px/16px/9999px, acento lavanda-azul
+    #5e6ad2 + señal cyan #50e3c2 y ritmo vertical amplio de 24px a 64px). ANIMACIÓN:
+    micro-interacciones en CSS (160ms, solo transform/opacity/border-color/background-color);
+    coreografías y escenas con gsap + useGSAP({ scope }) + gsap.matchMedia() verificando
+    ''(prefers-reduced-motion: no-preference)'' y protegiendo typeof window.matchMedia
+    === ''function'' para Vitest/jsdom. Cualquier loop continuo > 5 s debe incluir
+    botón accesible para pausar/reanudar. Conserva los 5 estados de UI (vacío útil,
+    cargando con AgentPresence, con datos, error con reintento y éxito), modo oscuro
+    y [data-theme=''claro''], español de México, font-variant-numeric: tabular-nums
+    en cifras y 100 % de compatibilidad con los selectores, roles ARIA y textos que
+    validan los tests existentes. Commits en inglés sin atribución de IA. (a) BUILD
+    — Una vez integradas las tareas paralelas de rediseño (T118, T119, T120, T121,
+    T122, T123), realiza una revisión y pulido transversal en las 5 secciones (Inicio,
+    Fugas, Dinero, Apps, Agentes) y el modo Presentación: verifica que no quede ningún
+    border-radius: 0 ni color verde-bosque heredado, homologa alturas de encabezados,
+    ritmo vertical (24-64px), contraste WCAG AA tanto en modo noche (#010102) como
+    en [data-theme=''claro''] (#fafafa), foco visible, sidebar colapsada a 900 px
+    y fluidez de animaciones GSAP + prefers-reduced-motion. (b) VERIFY — Ejecuta auditoría
+    completa con web-design-guidelines; corre npm --prefix web run build, npm --prefix
+    web run test -- --run src/a11y.test.tsx src/App.test.tsx y el resto de tests de
+    web/ en verde; valida navegación completa con VITE_BOND_MOCK=1 npm --prefix web
+    run dev. (c) DOCS — Actualiza web/README.md (sistema Linear+Vercel, skills en
+    .agents/.claude y uso de GSAP + vgpu) y docs/ux-checklist-v2.md.'
+  scope:
+  - web/src/
+  - web/README.md
+  - docs/ux-checklist-v2.md
+  depends_on:
+  - T118
+  - T119
+  - T120
+  - T121
+  - T122
+  - T123
+  test_paths: []
+  suggested_model: ''
+  agents: []
+  tier: heavy
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M004
   text: 'Transaction.id debe incluir el número de ocurrencia de la línea dentro de
