@@ -1,3 +1,17 @@
+/**
+ * StepIndicator — Straight-edged multi-step progress indicator (radius 0).
+ * Accepts either a 1-based step number or a `StepId`.
+ *
+ * Props:
+ * - `currentStep`: `number | StepId` (active step).
+ * - `steps`: optional list of `{ id, label }` (defaults to `BOND_STEPS`).
+ * - `onStepClick`: optional callback when a completed step is clicked.
+ *
+ * Example:
+ * ```tsx
+ * <StepIndicator currentStep="report" onStepClick={(n) => setStep(n)} />
+ * ```
+ */
 import { BOND_STEPS, type BondStep, type StepId } from "../../theme";
 import styles from "./StepIndicator.module.css";
 

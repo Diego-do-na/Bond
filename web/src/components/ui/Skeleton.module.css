@@ -1,0 +1,60 @@
+@keyframes bond-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8, 8px);
+  width: 100%;
+}
+
+.skeleton {
+  display: block;
+  border-radius: 0;
+  border: 1px solid var(--bond-border);
+  background: linear-gradient(
+    90deg,
+    var(--bond-surface-muted) 25%,
+    var(--bond-surface) 50%,
+    var(--bond-surface-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: bond-shimmer 1.6s ease-in-out infinite;
+}
+
+.text {
+  height: 13px;
+  width: 100%;
+}
+
+.shortLine {
+  width: 68%;
+}
+
+.block {
+  height: 96px;
+  width: 100%;
+}
+
+.row {
+  height: 36px;
+  width: 100%;
+}
+
+.kpi {
+  height: 82px;
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    background: var(--bond-surface-muted);
+  }
+}

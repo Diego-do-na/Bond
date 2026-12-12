@@ -1,3 +1,20 @@
+/**
+ * Progress — Straight-edged progress bar (radius 0) supporting determinate
+ * and indeterminate states with accessible `role="progressbar"` attributes.
+ *
+ * Props:
+ * - `value`: current numeric value (`0..max`). Omit for indeterminate animation.
+ * - `max`: upper bound (default `100`).
+ * - `label`: accessible label, also rendered above the bar.
+ * - `showValue`: displays the percentage in Geist Mono beside `label`.
+ * - `tone`: `"savings" | "attention" | "danger"` (default `"savings"`).
+ * - `size`: `"sm" | "md"` (default `"md"`).
+ *
+ * Example:
+ * ```tsx
+ * <Progress value={68} label="Analizando estados de cuenta" showValue />
+ * ```
+ */
 import type { HTMLAttributes } from "react";
 import styles from "./Progress.module.css";
 

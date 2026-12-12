@@ -1,0 +1,112 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(4, 8, 6, 0.56);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.panel {
+  position: relative;
+  height: 100%;
+  max-width: 100vw;
+  background-color: var(--bond-surface);
+  border-left: 1px solid var(--bond-border-strong);
+  border-radius: 0;
+  box-shadow: var(--bond-shadow-lg);
+  color: var(--bond-text);
+  display: flex;
+  flex-direction: column;
+  outline: none;
+}
+
+.sm {
+  width: 360px;
+}
+
+.md {
+  width: 480px;
+}
+
+.lg {
+  width: 640px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--bond-space-12, 12px);
+  padding: var(--bond-space-16, 16px) var(--bond-space-24, 24px);
+  border-bottom: 1px solid var(--bond-border);
+  flex-shrink: 0;
+}
+
+.headerText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--bond-text-lg, 18px);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--bond-text);
+}
+
+.subtitle {
+  font-size: var(--bond-text-sm, 13px);
+  color: var(--bond-text-secondary);
+}
+
+.headerControls {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bond-space-8, 8px);
+  flex-shrink: 0;
+}
+
+.closeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--bond-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--bond-text-secondary);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.closeBtn:hover {
+  background-color: var(--bond-side-hover);
+  color: var(--bond-text);
+  border-color: var(--bond-border-strong);
+}
+
+.body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--bond-space-16, 16px) var(--bond-space-24, 24px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-16, 16px);
+}
+
+.footer {
+  padding: var(--bond-space-12, 12px) var(--bond-space-24, 24px);
+  border-top: 1px solid var(--bond-border);
+  background-color: var(--bond-surface-muted);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--bond-space-8, 8px);
+  flex-shrink: 0;
+}

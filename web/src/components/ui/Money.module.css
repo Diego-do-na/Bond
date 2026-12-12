@@ -1,56 +1,58 @@
 .money {
+  font-family: var(--bond-font-mono);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   white-space: nowrap;
+  letter-spacing: -0.02em;
 }
 
 .sm {
-  font-size: var(--bond-text-sm, 14px);
+  font-size: var(--bond-text-sm, 13px);
 }
 
 .base {
-  font-size: var(--bond-text-base, 16px);
+  font-size: var(--bond-text-base, 14px);
 }
 
 .lg {
-  font-size: var(--bond-text-lg, 20px);
+  font-size: var(--bond-text-lg, 18px);
 }
 
 .xl {
-  font-size: var(--bond-text-xl, 28px);
-  line-height: 1.2;
+  font-size: var(--bond-text-xl, 26px);
+  line-height: 1.15;
   font-weight: 700;
 }
 
 .xxl {
-  font-size: var(--bond-text-xxl, 40px);
-  line-height: 1.1;
+  font-size: var(--bond-text-xxl, 36px);
+  line-height: 1.08;
   font-weight: 700;
 }
 
 .default {
-  color: var(--bond-text, #0F172A);
+  color: var(--bond-text);
 }
 
 .savings {
-  color: var(--bond-savings, #047857);
+  color: var(--bond-savings-text);
 }
 
 .attention {
-  color: var(--bond-attention, #B45309);
+  color: var(--bond-attention-text);
 }
 
 .danger {
-  color: var(--bond-danger, #B91C1C);
+  color: var(--bond-danger-text);
 }
 
 .muted {
-  color: var(--bond-text-secondary, #475569);
+  color: var(--bond-text-secondary);
 }
 
 .suffix {
   font-size: 0.7em;
   font-weight: 500;
-  color: var(--bond-text-secondary, #475569);
-  margin-left: 2px;
+  color: var(--bond-text-muted);
+  margin-left: 3px;
 }

@@ -1,7 +1,7 @@
 .wrapper {
   display: flex;
   flex-direction: column;
-  gap: var(--bond-space-8, 8px);
+  gap: var(--bond-space-4, 4px);
   width: 100%;
 }
 
@@ -10,16 +10,17 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--bond-space-8, 8px);
-  font-size: var(--bond-text-sm, 14px);
+  font-size: var(--bond-text-sm, 13px);
 }
 
 .label {
-  color: var(--bond-text-secondary, #475569);
+  color: var(--bond-text-secondary);
   font-weight: 500;
 }
 
 .percent {
-  color: var(--bond-text, #0F172A);
+  color: var(--bond-text);
+  font-family: var(--bond-font-mono);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -28,9 +29,9 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  border-radius: var(--bond-radius-pill, 9999px);
-  background-color: var(--bond-surface-muted, #F1F5F9);
-  border: 1px solid var(--bond-border, #E2E8F0);
+  border-radius: 0;
+  background-color: var(--bond-surface-muted);
+  border: 1px solid var(--bond-border);
 }
 
 .sm {
@@ -38,12 +39,12 @@
 }
 
 .md {
-  height: 10px;
+  height: 8px;
 }
 
 .bar {
   height: 100%;
-  border-radius: var(--bond-radius-pill, 9999px);
+  border-radius: 0;
   transition: width 220ms ease;
 }
 
@@ -53,13 +54,13 @@
 }
 
 .savings {
-  background-color: var(--bond-savings, #047857);
+  background-color: var(--bond-savings);
 }
 
 .attention {
-  background-color: var(--bond-attention, #B45309);
+  background-color: var(--bond-attention);
 }
 
 .danger {
-  background-color: var(--bond-danger, #B91C1C);
+  background-color: var(--bond-danger);
 }

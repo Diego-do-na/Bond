@@ -13,17 +13,18 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  font-size: var(--bond-text-sm, 14px);
+  font-size: var(--bond-text-sm, 13px);
 }
 
 .mobileCounter {
-  color: var(--bond-text-secondary, #475569);
+  color: var(--bond-text-secondary);
+  font-family: var(--bond-font-mono);
   font-weight: 500;
 }
 
 .mobileLabel {
-  color: var(--bond-text, #0F172A);
-  font-weight: 700;
+  color: var(--bond-text);
+  font-weight: 600;
 }
 
 .mobileSegments {
@@ -33,18 +34,18 @@
 }
 
 .segment {
-  height: 6px;
-  border-radius: var(--bond-radius-pill, 9999px);
-  background-color: var(--bond-border, #E2E8F0);
+  height: 5px;
+  border-radius: 0;
+  background-color: var(--bond-border);
 }
 
 .segmentCompleted {
-  background-color: var(--bond-savings, #047857);
+  background-color: var(--bond-savings);
 }
 
 .segmentCurrent {
-  background-color: var(--bond-savings, #047857);
-  box-shadow: 0 0 0 2px var(--bond-savings-soft, #ECFDF5);
+  background-color: var(--bond-savings);
+  outline: 1px solid var(--bond-savings-border);
 }
 
 /* Desktop horizontal stepper (>= 640px) */
@@ -81,12 +82,12 @@
   align-items: center;
   gap: var(--bond-space-8, 8px);
   cursor: pointer;
-  border-radius: var(--bond-radius-sm, 8px);
+  border-radius: 0;
   padding: 2px 4px;
 }
 
 .stepButton:focus-visible {
-  outline: 2px solid var(--bond-focus-ring, #047857);
+  outline: 2px solid var(--bond-focus-ring);
   outline-offset: 2px;
 }
 
@@ -99,47 +100,48 @@
 }
 
 .circle {
-  width: 28px;
-  height: 28px;
-  border-radius: 9999px;
+  width: 26px;
+  height: 26px;
+  border-radius: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--bond-text-sm, 14px);
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs, 11px);
   font-weight: 700;
-  border: 2px solid var(--bond-border-strong, #CBD5E1);
-  background-color: var(--bond-surface, #FFFFFF);
-  color: var(--bond-text-muted, #64748B);
+  border: 1px solid var(--bond-border-strong);
+  background-color: var(--bond-surface);
+  color: var(--bond-text-muted);
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease;
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
 }
 
 .completed .circle {
-  background-color: var(--bond-savings, #047857);
-  border-color: var(--bond-savings, #047857);
-  color: var(--bond-text-inverse, #FFFFFF);
+  background-color: var(--bond-savings);
+  border-color: var(--bond-savings);
+  color: var(--bond-text-inverse);
 }
 
 .current .circle {
-  background-color: var(--bond-savings-soft, #ECFDF5);
-  border-color: var(--bond-savings, #047857);
-  color: var(--bond-savings-text, #065F46);
+  background-color: var(--bond-savings-soft);
+  border-color: var(--bond-savings);
+  color: var(--bond-savings-text);
 }
 
 .label {
-  font-size: var(--bond-text-sm, 14px);
+  font-size: var(--bond-text-xs, 11px);
   line-height: 1.25;
-  color: var(--bond-text-muted, #64748B);
+  color: var(--bond-text-muted);
   font-weight: 500;
 }
 
 .completed .label {
-  color: var(--bond-text-secondary, #475569);
+  color: var(--bond-text-secondary);
 }
 
 .current .label {
-  color: var(--bond-text, #0F172A);
-  font-weight: 700;
+  color: var(--bond-text);
+  font-weight: 600;
 }
