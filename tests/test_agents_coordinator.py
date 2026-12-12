@@ -164,7 +164,7 @@ def test_dry_run_synthetic_corpus_produces_all_action_kinds_and_event_sequence(e
     assert "propose_miniapp" in builder_tools
     assert "publish_miniapp" not in builder_tools
 
-    # One coordinator decision summary per leak, formatted "{merchant}: {kind} porque {rationale}".
+    # One coordinator decision per leak; since T091 the message is the human narration (explain.short).
     coord_leak_decisions = [
         e
         for e in events
@@ -178,8 +178,7 @@ def test_dry_run_synthetic_corpus_produces_all_action_kinds_and_event_sequence(e
         lid = decision_event.data["leak_id"]
         leak = leak_by_id[lid]
         action = action_by_leak[lid]
-        expected_msg = f"{leak.merchant}: {action.kind.value} porque {action.rationale}"
-        assert decision_event.message == expected_msg
+        assert decision_event.message == decision_event.data["explain"]["short"]
         assert decision_event.data["merchant"] == leak.merchant
         assert decision_event.data["kind"] == action.kind.value
         assert decision_event.data["action_kind"] == action.kind.value
