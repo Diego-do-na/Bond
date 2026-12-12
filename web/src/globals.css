@@ -25,97 +25,117 @@
   font-display: swap;
 }
 
-/* v2 tokens. Night is the default (:root); day lives under [data-theme="claro"].
-   Straight edges: every radius token is 0. Only agent orbs and status dots are circles (--bond-radius-round). */
+/* Linear + Vercel design tokens. Night (#010102) is the default (:root); day lives under [data-theme="claro"]. */
 :root,
 [data-theme="noche"] {
   color-scheme: dark;
 
-  /* Background: gradient between deep forest tones */
-  --bond-bg: #0A0F0D;
-  --bond-bg-2: #0D1511;
-  --bond-bg-3: #112019;
-  --bond-bg-gradient: linear-gradient(135deg, #0A0F0D 0%, #0D1511 50%, #112019 100%);
-  --bond-blob-1: #1D3A2E;
-  --bond-blob-2: #1C2421;
+  /* Background: Linear deepest dark canvas with subtle atmospheric top glow */
+  --bond-bg: #010102;
+  --bond-bg-2: #08090a;
+  --bond-bg-3: #0f1011;
+  --bond-bg-gradient: radial-gradient(ellipse 80% 50% at 50% -15%, rgba(94, 106, 210, 0.16), transparent 65%),
+    radial-gradient(ellipse 45% 35% at 75% 0%, rgba(80, 227, 194, 0.08), transparent 60%),
+    #010102;
+  --bond-blob-1: rgba(94, 106, 210, 0.25);
+  --bond-blob-2: rgba(80, 227, 194, 0.14);
 
   /* Sidebar */
-  --bond-side-bg: rgba(12, 18, 15, 0.86);
-  --bond-side-border: #243029;
-  --bond-side-text: #E9EDEB;
-  --bond-side-text-2: #A7B2AC;
-  --bond-side-hover: rgba(255, 255, 255, 0.07);
-  --bond-side-active: rgba(143, 181, 160, 0.16);
-  --bond-side-a: #070B09;
-  --bond-side-b: #0E1813;
-  --bond-side-c: #17281F;
-  --bond-on-dark: #EDF1EF;
-  --bond-on-dark-2: #B6C1BC;
+  --bond-side-bg: rgba(8, 9, 10, 0.88);
+  --bond-side-border: rgba(255, 255, 255, 0.08);
+  --bond-side-text: #f7f8f8;
+  --bond-side-text-2: #8a8f98;
+  --bond-side-hover: rgba(255, 255, 255, 0.05);
+  --bond-side-active: rgba(94, 106, 210, 0.16);
+  --bond-side-a: #010102;
+  --bond-side-b: #08090a;
+  --bond-side-c: #0f1011;
+  --bond-on-dark: #f7f8f8;
+  --bond-on-dark-2: #8a8f98;
 
-  /* Glass: translucent surface with a 1px border */
-  --bond-glass-a: rgba(23, 29, 26, 0.88);
-  --bond-glass-b: rgba(19, 25, 22, 0.78);
+  /* Glass & layered charcoal surfaces (Linear 4-step ladder) */
+  --bond-glass-a: rgba(15, 16, 17, 0.82);
+  --bond-glass-b: rgba(20, 21, 22, 0.72);
   --bond-glass-hi: rgba(255, 255, 255, 0.08);
-  --bond-glass-border: rgba(180, 210, 195, 0.16);
+  --bond-glass-border: rgba(255, 255, 255, 0.09);
 
-  --bond-surface: #151B18;
-  --bond-surface-muted: #101512;
-  --bond-border: #26302B;
-  --bond-border-strong: #3A463F;
+  --bond-surface: #0f1011;
+  --bond-surface-muted: #141516;
+  --bond-surface-3: #18191a;
+  --bond-surface-4: #1e2022;
+  --bond-border-subtle: rgba(255, 255, 255, 0.06);
+  --bond-border: rgba(255, 255, 255, 0.09);
+  --bond-border-strong: rgba(255, 255, 255, 0.18);
+  --bond-edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 
-  --bond-text: #E9EDEB;
-  --bond-text-secondary: #B3BCB7;
-  --bond-text-muted: #8E9893;
-  --bond-text-inverse: #0B1410;
+  --bond-text: #f7f8f8;
+  --bond-text-secondary: #d0d6e0;
+  --bond-text-muted: #8a8f98;
+  --bond-text-inverse: #08090a;
 
-  /* Forest: savings and the primary action */
-  --bond-savings: #8FB5A0;
-  --bond-savings-hover: #A5C4B3;
-  --bond-savings-soft: #17231D;
-  --bond-savings-border: #34493E;
-  --bond-savings-text: #A9C9B8;
+  /* Primary accent (Linear lavender-blue) + Vercel cyan signal */
+  --bond-primary: #5e6ad2;
+  --bond-primary-hover: #7c87f2;
+  --bond-primary-soft: rgba(94, 106, 210, 0.14);
+  --bond-primary-border: rgba(94, 106, 210, 0.38);
+  --bond-primary-text: #a5b0ff;
+  --bond-signal-cyan: #50e3c2;
+  --bond-signal-blue: #0070f3;
 
-  --bond-attention: #D9B26A;
-  --bond-attention-hover: #E4C285;
-  --bond-attention-soft: #2A2316;
-  --bond-attention-border: #5A4826;
-  --bond-attention-text: #E0C088;
+  /* Mapped primary/savings tokens so all existing buttons and highlights inherit Linear/Vercel */
+  --bond-savings: #5e6ad2;
+  --bond-savings-hover: #7c87f2;
+  --bond-savings-soft: rgba(94, 106, 210, 0.14);
+  --bond-savings-border: rgba(94, 106, 210, 0.38);
+  --bond-savings-text: #a5b0ff;
 
-  --bond-danger: #E5928A;
-  --bond-danger-hover: #EDA9A2;
-  --bond-danger-soft: #2C1A18;
-  --bond-danger-border: #5D3531;
-  --bond-danger-text: #EBA59E;
+  --bond-emerald: #27a644;
+  --bond-emerald-soft: rgba(39, 166, 68, 0.14);
+  --bond-emerald-border: rgba(39, 166, 68, 0.35);
+  --bond-emerald-text: #5ee17d;
 
-  --bond-info: #93B9D2;
-  --bond-info-soft: #17222A;
-  --bond-info-border: #34495A;
-  --bond-info-text: #A8C8DD;
+  --bond-attention: #f5a623;
+  --bond-attention-hover: #ffbe4f;
+  --bond-attention-soft: rgba(245, 166, 35, 0.13);
+  --bond-attention-border: rgba(245, 166, 35, 0.35);
+  --bond-attention-text: #ffc466;
 
-  --bond-focus-ring: #8FB5A0;
+  --bond-danger: #ee4444;
+  --bond-danger-hover: #ff6363;
+  --bond-danger-soft: rgba(238, 68, 68, 0.14);
+  --bond-danger-border: rgba(238, 68, 68, 0.38);
+  --bond-danger-text: #ff8080;
 
-  /* Minimal shadows: hierarchy comes from borders, tone and space */
-  --bond-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --bond-shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
-  --bond-shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.5);
+  --bond-info: #0070f3;
+  --bond-info-soft: rgba(0, 112, 243, 0.14);
+  --bond-info-border: rgba(0, 112, 243, 0.35);
+  --bond-info-text: #66b2ff;
+
+  --bond-focus-ring: #7c87f2;
+
+  /* Stacked Vercel-style shadows */
+  --bond-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --bond-shadow-md: 0 2px 6px rgba(0, 0, 0, 0.45), 0 12px 28px -8px rgba(0, 0, 0, 0.7);
+  --bond-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.55), 0 24px 48px -12px rgba(0, 0, 0, 0.85);
 
   /* Typography */
   --bond-font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --bond-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --bond-font-serif: "Lora", Georgia, serif;
-  --bond-text-xs: 11px;
+  --bond-font-serif: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --bond-text-xs: 12px;
   --bond-text-sm: 13px;
   --bond-text-base: 14px;
   --bond-text-md: 16px;
   --bond-text-lg: 18px;
-  --bond-text-xl: 26px;
-  --bond-text-xxl: 36px;
+  --bond-text-xl: 28px;
+  --bond-text-xxl: 44px;
 
-  /* Radii: all straight. Round is only for orbs and status dots. */
-  --bond-radius-sm: 0;
-  --bond-radius: 0;
-  --bond-radius-lg: 0;
-  --bond-radius-pill: 0;
+  /* Radii: Linear + Vercel scale */
+  --bond-radius-sm: 6px;
+  --bond-radius: 8px;
+  --bond-radius-lg: 12px;
+  --bond-radius-xl: 16px;
+  --bond-radius-pill: 9999px;
   --bond-radius-round: 50%;
 
   /* Blur */
@@ -136,68 +156,85 @@
   /* Shell metrics */
   --bond-side-width: 200px;
   --bond-side-width-collapsed: 56px;
+
+  /* Tactical motion tokens (from web/DESIGN.md) */
+  --bond-ease-tactical: cubic-bezier(0.22, 1, 0.36, 1);
+  --bond-duration-micro: 160ms;
+  --bond-duration-enter: 360ms;
+  --bond-duration-reveal: 650ms;
+  --bond-stagger-row: 45ms;
 }
 
 [data-theme="claro"] {
   color-scheme: light;
 
-  --bond-bg: #EDF1EF;
-  --bond-bg-2: #E6ECE9;
-  --bond-bg-3: #DCE5E0;
-  --bond-bg-gradient: linear-gradient(135deg, #EDF1EF 0%, #E6ECE9 50%, #DCE5E0 100%);
-  --bond-blob-1: #2B4A3C;
-  --bond-blob-2: #C9CFCC;
+  --bond-bg: #fafafa;
+  --bond-bg-2: #f5f5f5;
+  --bond-bg-3: #ebebeb;
+  --bond-bg-gradient: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(94, 106, 210, 0.08), transparent 65%), #fafafa;
+  --bond-blob-1: rgba(94, 106, 210, 0.14);
+  --bond-blob-2: rgba(80, 227, 194, 0.14);
 
-  --bond-side-bg: rgba(250, 252, 251, 0.88);
-  --bond-side-border: #CFD8D3;
-  --bond-side-text: #111815;
-  --bond-side-text-2: #44504A;
-  --bond-side-hover: rgba(17, 24, 21, 0.06);
-  --bond-side-active: rgba(35, 74, 57, 0.12);
+  --bond-side-bg: rgba(255, 255, 255, 0.9);
+  --bond-side-border: #ebebeb;
+  --bond-side-text: #171717;
+  --bond-side-text-2: #4d4d4d;
+  --bond-side-hover: rgba(0, 0, 0, 0.04);
+  --bond-side-active: rgba(94, 106, 210, 0.1);
 
   --bond-glass-a: rgba(255, 255, 255, 0.92);
-  --bond-glass-b: rgba(255, 255, 255, 0.78);
+  --bond-glass-b: rgba(250, 250, 250, 0.84);
   --bond-glass-hi: rgba(255, 255, 255, 1);
-  --bond-glass-border: rgba(30, 60, 45, 0.16);
+  --bond-glass-border: #ebebeb;
 
-  --bond-surface: #FFFFFF;
-  --bond-surface-muted: #F2F5F3;
-  --bond-border: #D6DDD9;
-  --bond-border-strong: #B4BFB9;
+  --bond-surface: #ffffff;
+  --bond-surface-muted: #fafafa;
+  --bond-surface-3: #f5f5f5;
+  --bond-surface-4: #ebebeb;
+  --bond-border-subtle: #f0f0f0;
+  --bond-border: #ebebeb;
+  --bond-border-strong: #c9c9c9;
+  --bond-edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 
-  --bond-text: #111815;
-  --bond-text-secondary: #3B4540;
-  --bond-text-muted: #58625D;
-  --bond-text-inverse: #FFFFFF;
+  --bond-text: #171717;
+  --bond-text-secondary: #4d4d4d;
+  --bond-text-muted: #737373;
+  --bond-text-inverse: #ffffff;
 
-  --bond-savings: #234A39;
-  --bond-savings-hover: #1A3A2C;
-  --bond-savings-soft: #E6EDEA;
-  --bond-savings-border: #B9CBC2;
-  --bond-savings-text: #1F4233;
+  --bond-primary: #171717;
+  --bond-primary-hover: #333333;
+  --bond-primary-soft: #f5f5f5;
+  --bond-primary-border: #d4d4d4;
+  --bond-primary-text: #171717;
 
-  --bond-attention: #7A5410;
-  --bond-attention-hover: #5F410C;
-  --bond-attention-soft: #F7F0E1;
-  --bond-attention-border: #E3CFA2;
-  --bond-attention-text: #6A490E;
+  --bond-savings: #171717;
+  --bond-savings-hover: #333333;
+  --bond-savings-soft: #f5f5f5;
+  --bond-savings-border: #d4d4d4;
+  --bond-savings-text: #171717;
 
-  --bond-danger: #8F2F27;
-  --bond-danger-hover: #74251F;
-  --bond-danger-soft: #F6E6E4;
-  --bond-danger-border: #E2B8B3;
-  --bond-danger-text: #7A271F;
+  --bond-attention: #ab570a;
+  --bond-attention-hover: #8a4406;
+  --bond-attention-soft: #ffefcf;
+  --bond-attention-border: #f5c97a;
+  --bond-attention-text: #ab570a;
 
-  --bond-info: #2D5670;
-  --bond-info-soft: #E5EDF2;
-  --bond-info-border: #B5C9D6;
-  --bond-info-text: #284C63;
+  --bond-danger: #c50000;
+  --bond-danger-hover: #a00000;
+  --bond-danger-soft: #f7d4d6;
+  --bond-danger-border: #f2a2a6;
+  --bond-danger-text: #c50000;
 
-  --bond-focus-ring: #234A39;
+  --bond-info: #0070f3;
+  --bond-info-soft: #d3e5ff;
+  --bond-info-border: #99c2ff;
+  --bond-info-text: #0761d1;
 
-  --bond-shadow-sm: 0 1px 2px rgba(16, 24, 20, 0.06);
-  --bond-shadow-md: 0 6px 18px rgba(16, 24, 20, 0.1);
-  --bond-shadow-lg: 0 14px 36px rgba(16, 24, 20, 0.16);
+  --bond-focus-ring: #5e6ad2;
+
+  --bond-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --bond-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.05), 0 8px 16px -4px rgba(0, 0, 0, 0.08);
+  --bond-shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.06), 0 20px 32px -8px rgba(0, 0, 0, 0.12);
 }
 
 /* Modern reset */
@@ -250,7 +287,6 @@ select,
 textarea {
   font: inherit;
   color: inherit;
-  border-radius: 0;
 }
 
 button {
@@ -305,6 +341,72 @@ a:hover {
   100% {
     transform: translateX(300%);
   }
+}
+
+/* Tactical choreography keyframes (GPU-only: transform, opacity, clip-path, stroke-dashoffset) */
+@keyframes bond-row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bond-redaction-sweep {
+  from {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  to {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+}
+
+@keyframes bond-signal-flow {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes bond-orb-radar {
+  0% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes bond-leak-sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  35% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+.bond-eyebrow {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--bond-text-muted);
 }
 
 /* Tab strip shared by sections with tabs (Agentes, Dinero) */

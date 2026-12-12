@@ -2,7 +2,9 @@
  * Paints an answer block by block: text, metric (KPI), chart (charts), table (Table),
  * leak (card + "Ver fuga") and suggestion (chips). Figures with `tx_refs` get `[N mov.]`.
  */
-import type { CSSProperties, ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import type {
   AnswerBlock,
   ChartBlock,
@@ -170,14 +172,37 @@ function TableView({ block, compact }: { block: TableBlock; compact: boolean }) 
 }
 
 function LeakView({ block, onOpenLeak }: { block: LeakBlock; onOpenLeak?: (id: string) => void }) {
+  const cardRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const el = cardRef.current;
+      if (!el || typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(el, {
+          opacity: 0,
+          x: -10,
+          duration: 0.42,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: cardRef }
+  );
+
   return (
-    <article className={styles.leakCard} aria-label={`Fuga ${block.leak_id}: ${block.merchant}`}>
+    <article ref={cardRef} className={styles.leakCard} aria-label={`Fuga ${block.leak_id}: ${block.merchant}`}>
       <div className={styles.leakHead}>
         <Badge kind={block.kind} />
         <Badge tone={block.status === "resolved_verified" ? "savings" : "neutral"} size="sm">
           {LEAK_STATUS_LABELS[block.status]}
         </Badge>
-        <code className={styles.mono}>{block.leak_id}</code>
+        <code className={styles.mono} translate="no">
+          {block.leak_id}
+        </code>
       </div>
       <div className={styles.leakBody}>
         <strong className={styles.leakMerchant}>{block.merchant}</strong>

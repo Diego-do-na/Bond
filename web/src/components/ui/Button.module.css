@@ -4,7 +4,7 @@
   justify-content: center;
   gap: var(--bond-space-8, 8px);
   border: 1px solid transparent;
-  border-radius: 0;
+  border-radius: var(--bond-radius, 8px);
   font-family: var(--bond-font-sans);
   font-weight: 500;
   line-height: 1.2;
@@ -45,24 +45,26 @@
 /* Variants */
 .primary {
   background-color: var(--bond-savings);
-  color: var(--bond-text-inverse);
-  border-color: var(--bond-savings);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .primary:hover:not(:disabled) {
   background-color: var(--bond-savings-hover);
-  border-color: var(--bond-savings-hover);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .secondary {
-  background-color: var(--bond-surface);
+  background-color: var(--bond-surface-muted);
   color: var(--bond-text);
-  border-color: var(--bond-border-strong);
+  border-color: var(--bond-border);
+  box-shadow: var(--bond-edge-highlight);
 }
 
 .secondary:hover:not(:disabled) {
-  background-color: var(--bond-surface-muted);
-  border-color: var(--bond-savings-border);
+  background-color: var(--bond-surface-3);
+  border-color: var(--bond-border-strong);
 }
 
 .ghost {
@@ -79,7 +81,7 @@
 
 .danger {
   background-color: var(--bond-danger);
-  color: var(--bond-text-inverse);
+  color: #ffffff;
   border-color: var(--bond-danger);
 }
 
@@ -101,7 +103,7 @@
 .spinner {
   width: 12px;
   height: 12px;
-  border-radius: 0;
+  border-radius: 50%;
   border: 2px solid currentColor;
   border-right-color: transparent;
   animation: bond-spin 0.7s linear infinite;

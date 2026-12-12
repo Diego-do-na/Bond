@@ -15,7 +15,8 @@
   display: flex;
   align-items: stretch;
   border: 1px solid var(--bond-border-strong);
-  border-radius: 0;
+  border-radius: var(--bond-radius, 8px);
+  overflow: hidden;
   background-color: var(--bond-surface);
   transition: border-color 140ms ease;
 }

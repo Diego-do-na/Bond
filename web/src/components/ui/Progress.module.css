@@ -29,7 +29,7 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  border-radius: 0;
+  border-radius: var(--bond-radius-pill, 9999px);
   background-color: var(--bond-surface-muted);
   border: 1px solid var(--bond-border);
 }
@@ -44,7 +44,7 @@
 
 .bar {
   height: 100%;
-  border-radius: 0;
+  border-radius: var(--bond-radius-pill, 9999px);
   transition: width 220ms ease;
 }
 

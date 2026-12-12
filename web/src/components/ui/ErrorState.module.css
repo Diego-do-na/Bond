@@ -5,8 +5,7 @@
   gap: var(--bond-space-8, 8px);
   padding: var(--bond-space-16, 16px);
   border: 1px solid var(--bond-danger-border);
-  border-left: 3px solid var(--bond-danger);
-  border-radius: 0;
+  border-radius: var(--bond-radius-lg, 12px);
   background-color: var(--bond-danger-soft);
   color: var(--bond-text);
 }
@@ -45,7 +44,7 @@
   color: var(--bond-danger-text);
   padding: 1px 5px;
   border: 1px solid var(--bond-danger-border);
-  border-radius: 0;
+  border-radius: var(--bond-radius-pill, 9999px);
 }
 
 .message {

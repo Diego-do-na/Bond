@@ -10,7 +10,7 @@
   padding: 5px 8px;
   max-width: 260px;
   border: 1px solid var(--bond-border-strong);
-  border-radius: 0;
+  border-radius: var(--bond-radius, 8px);
   background-color: var(--bond-surface);
   color: var(--bond-text);
   box-shadow: var(--bond-shadow-md);
@@ -52,7 +52,7 @@
   max-width: 360px;
   padding: var(--bond-space-12, 12px);
   border: 1px solid var(--bond-border-strong);
-  border-radius: 0;
+  border-radius: var(--bond-radius-lg, 12px);
   background-color: var(--bond-surface);
   color: var(--bond-text);
   box-shadow: var(--bond-shadow-md);
@@ -72,7 +72,7 @@
   display: inline-flex;
   align-items: center;
   cursor: pointer;
-  border-radius: 0;
+  border-radius: var(--bond-radius-sm, 6px);
 }
 
 .trigger:focus-visible {

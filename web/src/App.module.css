@@ -49,7 +49,7 @@
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--bond-radius, 8px);
   background: none;
   color: var(--bond-side-text-2);
 }
@@ -83,11 +83,12 @@
   gap: var(--bond-space-12);
   min-height: 36px;
   padding: 0 10px;
-  border-radius: 0;
+  border-radius: var(--bond-radius, 8px);
   color: var(--bond-side-text-2);
   font-size: var(--bond-text-sm);
   text-decoration: none;
   white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 .navItem:hover {
@@ -98,8 +99,7 @@
 .navItem[aria-current="page"] {
   background: var(--bond-side-active);
   color: var(--bond-side-text);
-  font-weight: 600;
-  box-shadow: inset 2px 0 0 var(--bond-savings);
+  font-weight: 500;
 }
 
 .badge {
@@ -107,9 +107,9 @@
   min-width: 20px;
   height: 18px;
   padding: 0 6px;
-  border-radius: 0;
+  border-radius: var(--bond-radius-pill, 9999px);
   background: var(--bond-savings);
-  color: var(--bond-text-inverse);
+  color: #ffffff;
   font: 600 var(--bond-text-xs) / 18px var(--bond-font-mono);
   text-align: center;
 }
@@ -140,7 +140,7 @@
   min-height: 34px;
   padding: 0 10px;
   border: 1px solid transparent;
-  border-radius: 0;
+  border-radius: var(--bond-radius, 8px);
   background: none;
   color: var(--bond-side-text-2);
   font-size: var(--bond-text-sm);
@@ -217,9 +217,9 @@
 .seg {
   display: inline-flex;
   gap: var(--bond-space-2);
-  padding: var(--bond-space-2);
+  padding: 3px;
   border: 1px solid var(--bond-glass-border);
-  border-radius: 0;
+  border-radius: var(--bond-radius, 8px);
   background: var(--bond-surface-muted);
 }
 
@@ -227,10 +227,11 @@
   min-height: 28px;
   padding: 0 var(--bond-space-12);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--bond-radius-sm, 6px);
   background: none;
   color: var(--bond-text-secondary);
   font-size: var(--bond-text-sm);
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 .seg button:hover {
@@ -238,18 +239,18 @@
 }
 
 .seg button[aria-pressed="true"] {
-  background: var(--bond-surface);
+  background: var(--bond-surface-4);
   color: var(--bond-text);
-  font-weight: 600;
-  box-shadow: inset 0 -2px 0 var(--bond-savings);
+  font-weight: 500;
 }
 
 .stepper {
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--bond-glass-border);
-  border-radius: 0;
+  border-radius: var(--bond-radius, 8px);
   background: var(--bond-surface-muted);
+  overflow: hidden;
 }
 
 .arrow {
@@ -293,7 +294,7 @@
   min-height: 30px;
   padding: 0 var(--bond-space-12);
   border: 1px solid var(--bond-glass-border);
-  border-radius: 0;
+  border-radius: var(--bond-radius-pill, 9999px);
   background: var(--bond-surface-muted);
   color: var(--bond-text-secondary);
   font-size: var(--bond-text-xs);
@@ -348,25 +349,25 @@
   display: grid;
   place-items: center;
   border: 1px solid var(--bond-glass-border);
-  border-radius: 0;
+  border-radius: var(--bond-radius, 8px);
   background: var(--bond-surface-muted);
   color: var(--bond-text);
 }
 
 .bell:hover {
-  background: var(--bond-surface);
+  background: var(--bond-surface-3);
 }
 
 .count {
   position: absolute;
-  top: -7px;
-  right: -7px;
+  top: -6px;
+  right: -6px;
   min-width: 18px;
   height: 18px;
   padding: 0 4px;
-  border-radius: 0;
+  border-radius: var(--bond-radius-pill, 9999px);
   background: var(--bond-savings);
-  color: var(--bond-text-inverse);
+  color: #ffffff;
   font: 600 var(--bond-text-xs) / 18px var(--bond-font-mono);
   text-align: center;
 }
@@ -380,9 +381,9 @@
   max-width: calc(100vw - 32px);
   padding: var(--bond-space-8);
   border: 1px solid var(--bond-glass-border);
-  border-radius: 0;
+  border-radius: var(--bond-radius-lg, 12px);
   background: var(--bond-glass-a);
-  box-shadow: var(--bond-shadow-md);
+  box-shadow: var(--bond-shadow-lg);
   -webkit-backdrop-filter: blur(var(--bond-blur-lg));
   backdrop-filter: blur(var(--bond-blur-lg));
 }
@@ -408,7 +409,7 @@
   width: 100%;
   padding: 9px var(--bond-space-8);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--bond-radius, 8px);
   background: none;
   font-size: var(--bond-text-sm);
   text-align: left;
@@ -423,10 +424,10 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--bond-space-16);
-  margin: var(--bond-space-16) var(--bond-space-24) 0;
+  margin: var(--bond-space-12) var(--bond-space-24) 0;
   padding: var(--bond-space-12) var(--bond-space-16);
   border: 1px solid var(--bond-glass-border);
-  border-radius: 0;
+  border-radius: var(--bond-radius-lg, 12px);
   background: var(--bond-glass-a);
 }
 

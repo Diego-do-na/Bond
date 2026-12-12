@@ -16,7 +16,7 @@
 
 .skeleton {
   display: block;
-  border-radius: 0;
+  border-radius: var(--bond-radius, 8px);
   border: 1px solid var(--bond-border);
   background: linear-gradient(
     90deg,

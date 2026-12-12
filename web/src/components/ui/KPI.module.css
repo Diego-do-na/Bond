@@ -4,7 +4,7 @@
   gap: 6px;
   padding: var(--bond-space-16, 16px);
   border: 1px solid var(--bond-glass-border);
-  border-radius: 0;
+  border-radius: var(--bond-radius-lg, 12px);
   color: var(--bond-text);
   min-width: 0;
 }
@@ -74,9 +74,9 @@
   font-size: var(--bond-text-xs, 11px);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  padding: 1px 5px;
+  padding: 2px 7px;
   border: 1px solid transparent;
-  border-radius: 0;
+  border-radius: var(--bond-radius-pill, 9999px);
 }
 
 .deltaNeutral {

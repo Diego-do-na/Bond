@@ -6,8 +6,8 @@
   text-align: center;
   gap: var(--bond-space-12, 12px);
   padding: var(--bond-space-32, 32px) var(--bond-space-24, 24px);
-  border: 1px dashed var(--bond-border-strong);
-  border-radius: 0;
+  border: 1px solid var(--bond-border);
+  border-radius: var(--bond-radius-lg, 12px);
   background: linear-gradient(145deg, var(--bond-glass-a), var(--bond-glass-b));
   color: var(--bond-text);
 }

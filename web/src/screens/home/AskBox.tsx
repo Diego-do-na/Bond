@@ -62,6 +62,8 @@ export const AskBox = forwardRef<AskBoxHandle, AskBoxProps>(function AskBox(
       </label>
       <textarea
         id={hero ? "home-ask-hero" : "home-ask"}
+        name="question"
+        autoComplete="off"
         ref={area}
         className={styles.askInput}
         rows={1}

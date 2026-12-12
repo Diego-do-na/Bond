@@ -2,7 +2,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border-radius: 0;
+  border-radius: var(--bond-radius-pill, 9999px);
   border: 1px solid transparent;
   font-family: var(--bond-font-mono);
   font-weight: 500;

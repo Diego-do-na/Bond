@@ -1,6 +1,6 @@
 .card {
   border: 1px solid var(--bond-glass-border);
-  border-radius: 0;
+  border-radius: var(--bond-radius-lg, 12px);
   color: var(--bond-text);
   display: flex;
   flex-direction: column;

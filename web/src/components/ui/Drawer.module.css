@@ -13,7 +13,7 @@
   max-width: 100vw;
   background-color: var(--bond-surface);
   border-left: 1px solid var(--bond-border-strong);
-  border-radius: 0;
+  border-radius: var(--bond-radius-xl, 16px) 0 0 var(--bond-radius-xl, 16px);
   box-shadow: var(--bond-shadow-lg);
   color: var(--bond-text);
   display: flex;
@@ -77,7 +77,7 @@
   height: 30px;
   padding: 0;
   border: 1px solid var(--bond-border);
-  border-radius: 0;
+  border-radius: var(--bond-radius, 8px);
   background: transparent;
   color: var(--bond-text-secondary);
   font-size: 16px;

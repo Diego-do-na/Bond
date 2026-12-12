@@ -8,6 +8,8 @@
  *   narrated with the v1 run store. Listens to the global `bond:ask` event (⌘K).
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import type { StoreApi, UseBoundStore } from "zustand";
 import {
   api as defaultApi,
@@ -21,6 +23,7 @@ import { Button, ErrorState } from "../../components/ui";
 import { navigate, useRoute } from "../../router";
 import { usePeriod } from "../../store/period";
 import { useRunStore, type RunStore } from "../../store/run";
+import { AgentConstellation } from "./AgentConstellation";
 import { AskBox, type AskBoxHandle } from "./AskBox";
 import { BondNoto } from "./BondNoto";
 import { ConversationView, type TurnView } from "./ConversationView";
@@ -85,6 +88,7 @@ export function HomeScreen({ api = defaultApi, store = useRunStore }: HomeScreen
   const abortRef = useRef<AbortController | null>(null);
   const busyRef = useRef(false);
   const askBox = useRef<AskBoxHandle>(null);
+  const heroRef = useRef<HTMLDivElement>(null);
 
   // --- side data ----------------------------------------------------------------------
   const [history, setHistory] = useState<ConversationSummary[] | null>(null);
@@ -317,6 +321,36 @@ export function HomeScreen({ api = defaultApi, store = useRunStore }: HomeScreen
   const inConversation = conversationId !== null || turns.length > 0;
   const firstTime = hasData === false || firstRunActive;
 
+  useGSAP(
+    () => {
+      const root = heroRef.current;
+      if (!root || inConversation || typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        tl.from(root.querySelectorAll("[data-hero-reveal]"), {
+          opacity: 0,
+          y: 12,
+          duration: 0.42,
+          stagger: 0.06,
+          clearProps: "transform,opacity",
+        }).from(
+          root.querySelectorAll("[data-hero-chip]"),
+          {
+            opacity: 0,
+            y: 8,
+            duration: 0.32,
+            stagger: 0.045,
+            clearProps: "transform,opacity",
+          },
+          "-=0.22"
+        );
+      });
+      return () => mm.revert();
+    },
+    { scope: heroRef, dependencies: [inConversation] }
+  );
+
   return (
     <section className={styles.screen} aria-labelledby="home-title" data-screen="inicio">
       <h2 id="home-title" className={styles.srOnly}>
@@ -369,16 +403,34 @@ export function HomeScreen({ api = defaultApi, store = useRunStore }: HomeScreen
           </div>
         ) : (
           <div className={styles.home}>
-            <div className={styles.hero}>
-              <p className={styles.greeting} aria-hidden="true">
+            <div ref={heroRef} className={styles.hero}>
+              <div className={styles.heroEyebrow} data-hero-reveal>
+                <span className={styles.sectionIndex} aria-hidden="true">
+                  01
+                </span>
+                <span className={styles.eyebrowText} translate="no">
+                  CONSULTOR BOND · INTELIGENCIA FINANCIERA
+                </span>
+              </div>
+              <p className={styles.greeting} aria-hidden="true" data-hero-reveal>
                 Hola
               </p>
-              <p className={styles.lead}>¿Qué quieres saber de tu dinero?</p>
-              <AskBox ref={askBox} onAsk={ask} busy={streaming} hero />
+              <p className={styles.lead} data-hero-reveal>
+                ¿Qué quieres saber de tu dinero?
+              </p>
+              <div className={styles.heroConstellationWrap} data-hero-reveal>
+                <AgentConstellation active={streaming || firstRunActive} />
+              </div>
+              <div className={styles.heroAskWrap} data-hero-reveal>
+                <AskBox ref={askBox} onAsk={ask} busy={streaming} hero />
+              </div>
               <div className={styles.chips} role="group" aria-label="Preguntas sugeridas">
                 {SUGGESTED_QUESTIONS.map((q) => (
-                  <button key={q} type="button" className={styles.chip} onClick={() => ask(q)}>
-                    {q}
+                  <button key={q} type="button" className={styles.chip} data-hero-chip onClick={() => ask(q)}>
+                    <span className={styles.chipArrow} aria-hidden="true">
+                      →
+                    </span>
+                    <span>{q}</span>
                   </button>
                 ))}
               </div>

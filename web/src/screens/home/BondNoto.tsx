@@ -99,10 +99,14 @@ export function BondNoto({ api }: BondNotoProps) {
   return (
     <section className={styles.noto} aria-labelledby="home-noto-title">
       <header className={styles.sectionHead}>
+        <span className={styles.sectionIndex} aria-hidden="true">
+          02
+        </span>
         <h3 id="home-noto-title" className={styles.sectionTitle}>
           Bond notó
         </h3>
         {load.state === "ready" && visible.length > 0 && <span className={styles.count}>{visible.length}</span>}
+        <span className={styles.sectionRule} aria-hidden="true" />
       </header>
 
       {load.state === "loading" && (

@@ -17,7 +17,7 @@
   height: 20px;
   padding: 0;
   border: 1px solid var(--bond-border-strong);
-  border-radius: 0;
+  border-radius: var(--bond-radius-pill, 9999px);
   background-color: var(--bond-surface-muted);
   cursor: inherit;
   transition:
@@ -36,7 +36,7 @@
   left: 2px;
   width: 14px;
   height: 14px;
-  border-radius: 0;
+  border-radius: var(--bond-radius-round, 50%);
   background-color: var(--bond-text-secondary);
   transition:
     transform 140ms ease,
@@ -45,7 +45,7 @@
 
 .track[aria-checked="true"] .thumb {
   transform: translateX(18px);
-  background-color: var(--bond-text-inverse);
+  background-color: #ffffff;
 }
 
 .text {

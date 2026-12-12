@@ -131,9 +131,13 @@ export function PinnedWidgets({ api, widgets, error, onRetry, onRemove, onMove, 
   return (
     <section className={styles.widgets} aria-labelledby="home-widgets-title">
       <header className={styles.sectionHead}>
+        <span className={styles.sectionIndex} aria-hidden="true">
+          03
+        </span>
         <h3 id="home-widgets-title" className={styles.sectionTitle}>
           Fijados en Inicio
         </h3>
+        <span className={styles.sectionRule} aria-hidden="true" />
       </header>
 
       {error && <ErrorState compact message={error} onRetry={onRetry} />}

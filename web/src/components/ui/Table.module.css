@@ -2,7 +2,8 @@
   width: 100%;
   overflow-x: auto;
   border: 1px solid var(--bond-border);
-  border-radius: 0;
+  border-radius: var(--bond-radius-lg, 12px);
+  overflow: hidden;
   background-color: var(--bond-surface);
 }
 
