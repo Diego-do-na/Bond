@@ -13104,11 +13104,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T095
   claimed_at: '2026-12-12T01:09:17+00:00'
-  done_at: null
+  done_at: '2026-12-12T01:11:12+00:00'
   agent: claude
   route:
     mode: router
@@ -13120,6 +13120,91 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (-0.3)
+  handoff:
+    files:
+    - src/bond/api/v2/routes_widgets.py
+    - src/bond/product/widgets.py
+    - tests/test_widgets.py
+    commits:
+    - 'feat(widgets): pinned widgets recomputed with current data, reorder and routes'
+    notes: '# T095 handoff
+
+      Built: `bond/product/widgets.py` (`list_widgets()`, `create(WidgetCreate)->Widget`,
+      `delete(id)`, `reorder(ids)->list[Widget]`, `data(id)->WidgetData`, `WidgetNotFound`)
+      and real routes in `routes_widgets.py` (GET/POST /v2/widgets, DELETE /v2/widgets/{id},
+      GET /v2/widgets/{id}/data, PATCH /v2/widgets/order body `{"ids":[...]}`).
+
+      Relative periods: at pin time, if the period equals the workspace''s current
+      period of its kind, `widget.query["relative"]=True`; `data()` then recomputes
+      on the current period. Explicit past periods stay fixed.
+
+      Tests run: tests/test_widgets.py (5 pass), tests/test_api_v2_contract.py (77
+      pass, 1 FAIL).
+
+      ## Left / needs outside scope
+
+      - `tests/test_api_v2_contract.py::test_v2_route_table_is_complete` now fails:
+      extra route `PATCH /v2/widgets/order` (task required it). Needs the route table
+      in that test (and docs/contratos-v2.md §3.6, web client/mock) updated by its
+      owner.
+
+      ## Lessons
+
+      - Widget JSON in `widget.query` may carry extra keys (`relative`); always validate
+      through `{"intent","slots"}` only.
+
+      - `consultant.render(plan, engine)` is reusable to rebuild blocks from a `Plan`
+      without a conversation.
+
+      - Route table contract test rejects any undeclared route.'
+    card: '```
+
+      INTERFACE CARD: T095 pinned widgets (Consultor answers as live cards)
+
+      Provides: saved WidgetQuery (title + query) that data() re-runs on the current
+      workspace; WidgetData = blocks + explain + updated_at.
+
+      product/widgets.py: list_widgets() -> list[Widget]; create(body: WidgetCreate)
+      -> Widget; delete(widget_id: str) -> None
+
+      product/widgets.py: reorder(ids: list[str]) -> list[Widget]; data(widget_id:
+      str) -> WidgetData; WidgetNotFound(KeyError)
+
+      api/v2/routes_widgets.py: GET /v2/widgets -> list_widgets(); POST /v2/widgets
+      (body WidgetCreate) -> create_widget(body)
+
+      api/v2/routes_widgets.py: DELETE /v2/widgets/{id} -> delete_widget(widget_id);
+      GET /v2/widgets/{id}/data -> widget_data(widget_id)
+
+      api/v2/routes_widgets.py: PATCH /v2/widgets/order, body {"ids":[...]} (WidgetOrder)
+      -> order_widgets(body)
+
+      Pin time: if the period equals the workspace''s current period of its kind,
+      query["relative"]=True and data() recomputes on the current period; explicit
+      past periods stay fixed.
+
+      Rebuild blocks from a Plan without a conversation: consultant.render(plan, engine).
+
+      Caution: widget.query may carry extra keys (e.g. "relative"); validate only
+      {"intent","slots"}.
+
+      Caution: the route-table contract rejects undeclared routes. tests/test_api_v2_contract.py::test_v2_route_table_is_complete
+      now FAILS (77 pass, 1 fail) because of PATCH /v2/widgets/order. Its owner must
+      update that test, docs/contratos-v2.md §3.6, and the web client/mock (out of
+      T095 scope).
+
+      Tests: tests/test_widgets.py 5 pass. Router docstring examples (task part c)
+      are not confirmed in the handoff; verify. docs/api-v2.md belongs to another
+      task.
+
+      ```'
+  tokens:
+    input: 24
+    output: 11950
+    cache_read: 658782
+    cache_write: 64522
+    sessions: 1
+  duration_min: 1.9
 - id: T096
   title: 'Bond notó: propuestas proactivas, incluida ''creo un agente para esto'''
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
@@ -14696,37 +14781,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T04:35:30+00:00'
-- id: M034
-  text: '`bond` is importable in pytest but not in a bare `python3`; add `src` to
-    `sys.path`.'
-  paths:
-  - src/bond/replace/examples/cotizador.py
-  - docs/miniapps.md
-  - tests/test_replace_cotizador.py
-  kinds:
-  - backend
-  source: T036
-  at: '2026-12-11T05:15:21+00:00'
-- id: M035
-  text: Run tests with `python3 -m pytest <path> -q`; a task worktree may have no
-    `.venv`.
-  paths:
-  - src/bond/leaks/recurrence.py
-  - tests/test_leaks_recurrence.py
-  kinds:
-  - backend
-  source: T021
-  at: '2026-12-11T05:16:58+00:00'
-- id: M036
-  text: '`redact` returns counts per token only; never log the matched values.'
-  paths:
-  - src/bond/privacy/regex_redact.py
-  - docs/privacidad.md
-  - tests/test_privacy_regex.py
-  kinds:
-  - backend
-  source: T017
-  at: '2026-12-11T05:21:17+00:00'
 - id: M037
   text: '`docs/privacidad.md` has the `Regex` section; the other privacy tasks can
     add their own sections there.'
@@ -17083,3 +17137,35 @@ memory:
   - backend
   source: T096
   at: '2026-12-12T01:09:13+00:00'
+- id: M233
+  text: Widget JSON in `widget.query` may carry extra keys (`relative`); always validate
+    through `{"intent","slots"}` only.
+  paths:
+  - src/bond/product/widgets.py
+  - src/bond/api/v2/routes_widgets.py
+  - tests/test_widgets.py
+  kinds:
+  - backend
+  source: T095
+  at: '2026-12-12T01:11:12+00:00'
+- id: M234
+  text: '`consultant.render(plan, engine)` is reusable to rebuild blocks from a `Plan`
+    without a conversation.'
+  paths:
+  - src/bond/product/widgets.py
+  - src/bond/api/v2/routes_widgets.py
+  - tests/test_widgets.py
+  kinds:
+  - backend
+  source: T095
+  at: '2026-12-12T01:11:12+00:00'
+- id: M235
+  text: Route table contract test rejects any undeclared route.
+  paths:
+  - src/bond/product/widgets.py
+  - src/bond/api/v2/routes_widgets.py
+  - tests/test_widgets.py
+  kinds:
+  - backend
+  source: T095
+  at: '2026-12-12T01:11:12+00:00'
