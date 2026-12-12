@@ -1,5 +1,6 @@
 /**
  * LeakDrawer — Right-side evidence & action panel opened on `#/fugas/:id`.
+ * Linear + Vercel v2.0 16px rounded charcoal panels with GSAP section choreography.
  *
  * Displays:
  * - Key leak figures (monthly, annual, ease, TraceLink evidence)
@@ -11,7 +12,9 @@
  * - Formal PROFECO / bank claim downloadable document when applicable (dry only)
  * - State transition controls (ignorar, marcar resuelta, reactivar)
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import type { LeakStatus, LeakV2 } from "../../api/v2";
 import { AgentPresence } from "../../components/AgentPresence";
 import { Timeline } from "../../components/charts";
@@ -85,6 +88,7 @@ export function LeakDrawer({
   onChangeStatus,
   onNotify,
 }: LeakDrawerProps) {
+  const stackRef = useRef<HTMLDivElement>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -95,6 +99,38 @@ export function LeakDrawer({
     setActionError(null);
     setBusyAction(null);
   }, [leak?.id, open]);
+
+  // Choreographed GSAP entrance for drawer sections (respects prefers-reduced-motion)
+  useGSAP(
+    () => {
+      const root = stackRef.current;
+      if (
+        !open ||
+        !leak ||
+        !root ||
+        typeof window === "undefined" ||
+        typeof window.matchMedia !== "function"
+      ) {
+        return;
+      }
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const sections = root.querySelectorAll("[data-drawer-reveal]");
+        if (sections.length > 0) {
+          gsap.from(sections, {
+            opacity: 0,
+            y: 10,
+            duration: 0.36,
+            stagger: 0.045,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          });
+        }
+      });
+      return () => mm.revert();
+    },
+    { scope: stackRef, dependencies: [open, leak?.id] }
+  );
 
   const calibration = useMemo(
     () => (leak ? buildCalibrationExplanation(leak) : null),
@@ -210,7 +246,9 @@ export function LeakDrawer({
   const drawerTitle = leak ? (
     <span className={styles.drawerTitleRow}>
       <span>{leak.merchant}</span>
-      <span className={styles.drawerId}>{leak.id}</span>
+      <span className={styles.drawerId} translate="no">
+        {leak.id}
+      </span>
     </span>
   ) : loading ? (
     "Cargando fuga…"
@@ -314,17 +352,23 @@ export function LeakDrawer({
       )}
 
       {leak && calibration && emailDraft && (
-        <div className={styles.drawerStack}>
+        <div ref={stackRef} className={styles.drawerStack}>
           {actionError && (
-            <ErrorState
-              compact
-              title="No se completó la acción"
-              message={actionError}
-            />
+            <div aria-live="polite">
+              <ErrorState
+                compact
+                title="No se completó la acción"
+                message={actionError}
+              />
+            </div>
           )}
 
           {/* Summary & amounts */}
-          <section className={styles.drawerSection} aria-label="Resumen de la fuga">
+          <section
+            className={styles.drawerSection}
+            aria-label="Resumen de la fuga"
+            data-drawer-reveal
+          >
             <p className={styles.drawerSummary}>{leak.summary}</p>
             <div className={styles.drawerMetrics}>
               <div className={styles.metricCell}>
@@ -352,19 +396,29 @@ export function LeakDrawer({
           </section>
 
           {/* Timeline of charges */}
-          <section className={styles.drawerSection} aria-labelledby="fuga-timeline-heading">
+          <section
+            className={styles.drawerSection}
+            aria-labelledby="fuga-timeline-heading"
+            data-drawer-reveal
+          >
             <h3 id="fuga-timeline-heading" className={styles.sectionHeading}>
               Línea de tiempo de cargos
             </h3>
-            <Timeline
-              items={timelineItems}
-              title={`Historial de cargos de ${leak.merchant}`}
-              emptyText="Sin cargos registrados en la línea de tiempo."
-            />
+            <div className={styles.timelineCard}>
+              <Timeline
+                items={timelineItems}
+                title={`Historial de cargos de ${leak.merchant}`}
+                emptyText="Sin cargos registrados en la línea de tiempo."
+              />
+            </div>
           </section>
 
           {/* 3-level Explain */}
-          <section className={styles.drawerSection} aria-label="Explicación del agente">
+          <section
+            className={styles.drawerSection}
+            aria-label="Explicación del agente"
+            data-drawer-reveal
+          >
             <Explain
               explain={leak.explain}
               label="¿Cómo lo detectó Bond?"
@@ -376,6 +430,7 @@ export function LeakDrawer({
           <section
             className={styles.drawerSection}
             aria-labelledby="fuga-confidence-heading"
+            data-drawer-reveal
           >
             <div className={styles.confidenceHeader}>
               <h3 id="fuga-confidence-heading" className={styles.sectionHeading}>
@@ -409,6 +464,7 @@ export function LeakDrawer({
             <section
               className={styles.drawerSection}
               aria-labelledby="fuga-email-heading"
+              data-drawer-reveal
             >
               <div className={styles.sectionHeaderRow}>
                 <h3 id="fuga-email-heading" className={styles.sectionHeading}>
@@ -432,8 +488,10 @@ export function LeakDrawer({
 
               <div className={styles.profileGrid}>
                 <Input
+                  name="user_name"
+                  autoComplete="name"
                   label="Tu nombre"
-                  placeholder="Ej. Ana López"
+                  placeholder="Ej. Ana López…"
                   value={profile.name}
                   disabled={isSent}
                   onChange={(e) =>
@@ -441,9 +499,12 @@ export function LeakDrawer({
                   }
                 />
                 <Input
+                  name="user_email"
+                  autoComplete="email"
+                  spellCheck={false}
                   label="Tu correo"
                   type="email"
-                  placeholder="ana@ejemplo.com"
+                  placeholder="ana@ejemplo.com…"
                   value={profile.email}
                   disabled={isSent}
                   onChange={(e) =>
@@ -451,11 +512,14 @@ export function LeakDrawer({
                   }
                 />
                 <Input
+                  name="card_last4"
+                  autoComplete="off"
+                  spellCheck={false}
                   label="Últimos 4 dígitos"
                   mono
                   inputMode="numeric"
                   maxLength={4}
-                  placeholder="4821"
+                  placeholder="4821…"
                   value={profile.last4}
                   disabled={isSent}
                   onChange={(e) =>
@@ -480,7 +544,7 @@ export function LeakDrawer({
               </div>
 
               {isPending && (
-                <div className={styles.emailActionsWrap}>
+                <div className={styles.emailActionsWrap} aria-live="polite">
                   {emailDraft.missingFields.length > 0 && (
                     <p className={styles.profileHint}>
                       Opcional para personalizar: completa {emailDraft.missingFields.join(", ")}.
@@ -518,8 +582,8 @@ export function LeakDrawer({
                         <strong>Confirmar envío con token de seguridad</strong>
                         <p>
                           Nada se envía sin tu aprobación. Se enviará a{" "}
-                          <code>{emailDraft.to}</code> con{" "}
-                          <code>confirm_token: {confirmToken}</code>.
+                          <code translate="no">{emailDraft.to}</code> con{" "}
+                          <code translate="no">confirm_token: {confirmToken}</code>.
                         </p>
                       </div>
                       <div className={styles.emailActions}>
@@ -554,6 +618,7 @@ export function LeakDrawer({
             <section
               className={styles.drawerSection}
               aria-labelledby="fuga-claim-heading"
+              data-drawer-reveal
             >
               <div className={styles.sectionHeaderRow}>
                 <h3 id="fuga-claim-heading" className={styles.sectionHeading}>
