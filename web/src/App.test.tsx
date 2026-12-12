@@ -209,12 +209,28 @@ describe("App shell", () => {
 
   it("survives a failing v2 backend and keeps the shell usable", async () => {
     const failing = createV2MockClient({ latencyMs: 0 });
-    const boom = () => Promise.reject(new Error("sin red"));
+    const overview = vi.fn(() => Promise.reject(new Error("sin red")));
+    const privacySummary = vi.fn(() => Promise.reject(new Error("sin red")));
     render(
-      <App store={createRunStore()} v2={{ ...failing, overview: boom, listProposals: boom, privacySummary: boom }} />
+      <App
+        store={createRunStore()}
+        v2={{
+          ...failing,
+          overview,
+          listProposals: () => Promise.reject(new Error("sin red")),
+          privacySummary,
+        }}
+      />
     );
-    expect(await screen.findByText("IA local no disponible")).toBeInTheDocument();
+    expect(await screen.findByText("Estado local no disponible")).toBeInTheDocument();
+    expect(screen.getByText("No pude revisar el estado de privacidad local.")).toBeInTheDocument();
+    expect(screen.getByText("No pude actualizar el contador de fugas.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Inicio" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Reintentar resumen" }));
+    await waitFor(() => expect(overview).toHaveBeenCalledTimes(2));
+    fireEvent.click(screen.getByRole("button", { name: "Reintentar estado local" }));
+    await waitFor(() => expect(privacySummary).toHaveBeenCalledTimes(2));
   });
 
   it("reserves a slot for presentation controls", () => {

@@ -19,6 +19,7 @@ import {
 import { AgentPresence } from "../../components/AgentPresence";
 import { Button, ErrorState } from "../../components/ui";
 import { navigate, useRoute } from "../../router";
+import { usePeriod } from "../../store/period";
 import { useRunStore, type RunStore } from "../../store/run";
 import { AskBox, type AskBoxHandle } from "./AskBox";
 import { BondNoto } from "./BondNoto";
@@ -74,6 +75,7 @@ function isAbort(err: unknown): boolean {
 export function HomeScreen({ api = defaultApi, store = useRunStore }: HomeScreenProps = {}) {
   const route = useRoute();
   const routeConversation = route.conversationId;
+  const period = usePeriod();
 
   // --- conversation -----------------------------------------------------------------
   const [turns, setTurns] = useState<TurnView[]>([]);
@@ -92,6 +94,7 @@ export function HomeScreen({ api = defaultApi, store = useRunStore }: HomeScreen
   const [widgetsError, setWidgetsError] = useState<string | null>(null);
   const [order, setOrder] = useState<string[]>(() => readList(WIDGET_ORDER_KEY));
   const [hasData, setHasData] = useState<boolean | null>(null);
+  const [sourcesError, setSourcesError] = useState<string | null>(null);
   const runStatus = store((s) => s.status);
   const [firstRunActive, setFirstRunActive] = useState(false);
 
@@ -119,11 +122,15 @@ export function HomeScreen({ api = defaultApi, store = useRunStore }: HomeScreen
   }, [api]);
 
   const loadSources = useCallback(() => {
+    setHasData(null);
+    setSourcesError(null);
     api
       .moneySources()
       .then((res) => setHasData(res.items.length > 0))
-      // Without the sources list we cannot tell; assume data and let each panel show its own state.
-      .catch(() => setHasData(true));
+      .catch((err) => {
+        setHasData(true);
+        setSourcesError(errorMessage(err, "No pude revisar tus estados de cuenta."));
+      });
   }, [api]);
 
   useEffect(() => {
@@ -160,7 +167,7 @@ export function HomeScreen({ api = defaultApi, store = useRunStore }: HomeScreen
       abortRef.current = controller;
       api
         .ask(
-          { question: text, conversation_id: convRef.current },
+          { question: text, conversation_id: convRef.current, period },
           {
             signal: controller.signal,
             onStep: (step) => updateTurn(key, (t) => ({ steps: [...t.steps, step] })),
@@ -184,7 +191,7 @@ export function HomeScreen({ api = defaultApi, store = useRunStore }: HomeScreen
           if (abortRef.current === controller) busyRef.current = false;
         });
     },
-    [api, loadHistory, updateTurn]
+    [api, loadHistory, period, updateTurn]
   );
 
   const askRef = useRef(ask);
@@ -388,6 +395,15 @@ export function HomeScreen({ api = defaultApi, store = useRunStore }: HomeScreen
               </div>
             ) : (
               <>
+                {sourcesError && (
+                  <div className={styles.inlineState}>
+                    <ErrorState
+                      message={sourcesError}
+                      onRetry={loadSources}
+                      retryLabel="Reintentar revisión de datos"
+                    />
+                  </div>
+                )}
                 <BondNoto api={api} />
                 <PinnedWidgets
                   api={api}

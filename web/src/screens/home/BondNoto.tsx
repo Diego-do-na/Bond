@@ -84,7 +84,7 @@ export function BondNoto({ api }: BondNotoProps) {
     setBusy(proposal.id);
     setNotice(null);
     try {
-      await api.dismissProposal(proposal.id);
+      await api.dismissProposal(proposal.id, true);
       remove(proposal.id);
       setNotice({ tone: "ok", text: "Entendido: no volveré a sugerir eso." });
     } catch (err) {

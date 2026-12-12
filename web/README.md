@@ -30,17 +30,19 @@ web/src/
   api/v2/            # Único acceso a datos de las pantallas nuevas (cliente, mock, fixtures)
   components/        # ui/, charts/ y componentes compartidos
   screens/
-    home/HomeScreen.tsx        # Inicio (stub)
-    fugas/FugasScreen.tsx      # Fugas (stub)
-    dinero/DineroScreen.tsx    # Dinero (stub)
-    apps/AppsScreen.tsx        # Apps (stub)
+    home/HomeScreen.tsx        # Inicio: Consultor, propuestas, historial y widgets
+    fugas/FugasScreen.tsx      # Fugas: estados, filtros, orden y detalle
+    dinero/DineroScreen.tsx    # Dinero: resumen, fuentes, tendencias e insights
+    apps/AppsScreen.tsx        # Apps: galería, plantillas y detalle
     agentes/index.tsx          # Agentes con pestañas
       team/TeamTab.tsx · activity/ActivityTab.tsx · create/CreateTab.tsx
-      privacy/PrivacyTab.tsx · connect/ConnectTab.tsx   (stubs)
-    *.tsx (Upload, Report, …)  # Pantallas del flujo viejo de 7 pasos; ya no son la navegación
+      privacy/PrivacyTab.tsx · connect/ConnectTab.tsx
 ```
 
-Cada tarea de pantalla reemplaza su stub conservando el nombre del archivo y de la exportación.
+El cliente v2 usa la API local real por defecto. Los fixtures se activan únicamente
+con `VITE_BOND_MOCK=1`. `store/run.ts` y el cliente v1 siguen activos para subir y
+analizar estados de cuenta; las pantallas planas del flujo anterior de siete pasos
+y su `StepIndicator` se retiraron porque la navegación vive en las cinco secciones.
 
 ## Ruteo
 
@@ -70,13 +72,13 @@ Un hash desconocido cae en `#/inicio`. Para navegar desde código: `navigate({ s
 VITE_BOND_MOCK=1 npm --prefix web run dev
 ```
 
-Con `VITE_BOND_MOCK=1`, `import { api } from "../api/v2"` usa el cliente con fixtures y no necesita backend. Las pantallas piden datos solo por ahí. En tests, pasa un cliente a `App` con `createV2MockClient({ latencyMs: 0 })`.
+Con `VITE_BOND_MOCK=1`, `import { api } from "../api/v2"` usa el cliente con fixtures y no necesita backend. Sin esa variable usa `createV2Client()` y el proxy local de Vite. Las pantallas piden sus datos por `web/src/api/v2`; el flujo de carga y análisis inicial conserva `web/src/api` y `store/run.ts`. En tests, pasa un cliente a `App` con `createV2MockClient({ latencyMs: 0 })`.
 
 ## Estilo v2
 
 Bordes rectos (`border-radius: 0`; solo orbes y puntos de estado son círculos, `--bond-radius-round`), modo oscuro por defecto y claro con contraste AA, vidrio con borde de 1 px, sombras mínimas, escala de espacio `--bond-space-*` y de tipografía `--bond-text-*`. Respeta `prefers-reduced-motion`.
 
-El flujo viejo de 7 pasos ya no es la navegación; `store/run.ts` se mantiene para lanzar análisis. Si un análisis falla o está en curso, el shell muestra un aviso con reintento o la presencia del agente.
+El flujo viejo de 7 pantallas ya no es la navegación; `store/run.ts` y el cliente v1 se mantienen para lanzar análisis. Si un análisis falla o está en curso, Inicio y el shell muestran un aviso con reintento o la presencia del agente.
 
 ## Convención de CSS Modules
 

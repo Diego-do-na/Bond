@@ -1,5 +1,5 @@
 /**
- * Readable preview of a `MiniAppSpec` for Bond's Mini-app screen (`web/src/screens/MiniApp.tsx`).
+ * Readable preview of a `MiniAppSpec` for the Apps section.
  *
  * Displays:
  * - Mini-app name, version badge (`Versión N`), and description.

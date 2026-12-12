@@ -784,7 +784,7 @@ export interface BondV2Client {
 
   listProposals(): Promise<ProposalList>;
   acceptProposal(id: string): Promise<ProposalResult>;
-  dismissProposal(id: string): Promise<ProposalResult>;
+  dismissProposal(id: string, suppress?: boolean): Promise<ProposalResult>;
 
   listAgents(): Promise<AgentList>;
   createAgent(spec: CustomAgentSpec): Promise<AgentInfo>;

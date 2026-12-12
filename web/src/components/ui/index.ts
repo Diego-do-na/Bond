@@ -53,6 +53,3 @@ export type { ProgressProps, ProgressSize, ProgressTone } from "./Progress";
 
 export { Money, formatMoney } from "./Money";
 export type { FormatMoneyOptions, MoneyProps, MoneySize, MoneyTone } from "./Money";
-
-export { StepIndicator } from "./StepIndicator";
-export type { StepIndicatorProps } from "./StepIndicator";

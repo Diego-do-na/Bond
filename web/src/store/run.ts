@@ -579,7 +579,7 @@ export function selectEventsByAgent(
   return state.events.filter((event) => event.agent === agent);
 }
 
-/** Returns the 1-based step index (1..7) compatible with `StepIndicator`. */
+/** Returns the 1-based position in the analysis lifecycle (1..7). */
 export function selectStepNumber(state: Pick<RunStoreState, "step">): number {
   const idx = STEP_ORDER.indexOf(state.step);
   return idx >= 0 ? idx + 1 : 1;

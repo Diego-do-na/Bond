@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockClient } from "../../api/mock";
 import { createV2MockClient, type BondV2Client } from "../../api/v2";
 import { createRunStore } from "../../store/run";
+import { usePeriodStore } from "../../store/period";
 import { HomeScreen } from "./HomeScreen";
 import { ASK_EVENT } from "./homeUtils";
 
@@ -28,6 +29,7 @@ beforeEach(() => {
   window.localStorage.clear();
   window.sessionStorage.clear();
   window.location.hash = "#/inicio";
+  usePeriodStore.getState().setPeriod({ kind: "quarter", ref: "2026-Q4" });
 });
 
 afterEach(() => {
@@ -35,6 +37,20 @@ afterEach(() => {
 });
 
 describe("HomeScreen", () => {
+  it("shows a source error with a retry when it cannot check whether statements exist", async () => {
+    const client = createV2MockClient({ latencyMs: 0 });
+    const moneySources = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("No hubo conexión."))
+      .mockImplementation(() => client.moneySources());
+    setup({ moneySources });
+
+    expect(await screen.findByText("No hubo conexión.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Reintentar revisión de datos" }));
+    await waitFor(() => expect(moneySources).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByText("No hubo conexión.")).not.toBeInTheDocument());
+  });
+
   it("shows the greeting, the question box and four suggested chips", async () => {
     setup();
     expect(screen.getByRole("heading", { name: "Inicio" })).toBeInTheDocument();
@@ -54,7 +70,11 @@ describe("HomeScreen", () => {
 
     fireEvent.keyDown(box, { key: "Enter" });
     expect(askSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ question: "¿Cuánto gasté en comida este trimestre?", conversation_id: null }),
+      expect.objectContaining({
+        question: "¿Cuánto gasté en comida este trimestre?",
+        conversation_id: null,
+        period: { kind: "quarter", ref: "2026-Q4" },
+      }),
       expect.anything()
     );
 
@@ -79,7 +99,11 @@ describe("HomeScreen", () => {
 
     await waitForAnswers(2);
     expect(askSpy).toHaveBeenLastCalledWith(
-      expect.objectContaining({ question: "¿y el trimestre pasado?", conversation_id: conversationId }),
+      expect.objectContaining({
+        question: "¿y el trimestre pasado?",
+        conversation_id: conversationId,
+        period: { kind: "quarter", ref: "2026-Q4" },
+      }),
       expect.anything()
     );
     expect(screen.getAllByRole("article", { name: /^Pregunta:/ })).toHaveLength(2);
@@ -134,7 +158,7 @@ describe("HomeScreen", () => {
 
     fireEvent.click(screen.getByRole("button", { name: `No vuelvas a sugerir: ${title}` }));
     await waitFor(() => expect(screen.queryByText(title)).not.toBeInTheDocument());
-    expect(dismissSpy).toHaveBeenCalledWith("pr-002");
+    expect(dismissSpy).toHaveBeenCalledWith("pr-002", true);
     expect(screen.getByText("Entendido: no volveré a sugerir eso.")).toBeInTheDocument();
 
     const other = screen.getByText("Tu prueba de Duolingo ya cobra $229.00 al mes").closest("li")!;

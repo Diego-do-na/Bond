@@ -1,6 +1,5 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import Kitchen from "../../screens/Kitchen";
 import {
   Badge,
   Button,
@@ -16,7 +15,6 @@ import {
   Popover,
   Progress,
   Skeleton,
-  StepIndicator,
   Table,
   Tabs,
   Tag,
@@ -480,46 +478,5 @@ describe("Money", () => {
     render(<Money amount="1500.00" suffix="/año" />);
     expect(screen.getByText("$1,500.00")).toBeInTheDocument();
     expect(screen.getByText("/año")).toBeInTheDocument();
-  });
-});
-
-describe("StepIndicator", () => {
-  it("renders all 7 Bond steps and marks current step", () => {
-    render(<StepIndicator currentStep="report" />);
-
-    expect(
-      screen.getByRole("navigation", { name: "Progreso de pasos" })
-    ).toBeInTheDocument();
-    expect(screen.getByText("Paso 4 de 7")).toBeInTheDocument();
-
-    const items = screen.getAllByRole("listitem");
-    expect(items).toHaveLength(7);
-    expect(items[3]).toHaveAttribute("aria-current", "step");
-    expect(items[0]).not.toHaveAttribute("aria-current");
-  });
-
-  it("allows clicking completed steps when onStepClick is provided", () => {
-    const onStepClick = vi.fn();
-    render(<StepIndicator currentStep={4} onStepClick={onStepClick} />);
-
-    fireEvent.click(screen.getByRole("button", { name: /Tachado/ }));
-    expect(onStepClick).toHaveBeenCalledWith(2, "privacy");
-  });
-});
-
-describe("Kitchen catalog", () => {
-  it("renders all v2 UI sections and toggles night/light theme", () => {
-    render(<Kitchen />);
-
-    expect(
-      screen.getByRole("heading", { name: "Bond · Catálogo UI v2" })
-    ).toBeInTheDocument();
-    expect(document.documentElement.dataset.theme).toBe("noche");
-
-    fireEvent.click(screen.getByRole("button", { name: "Modo claro" }));
-    expect(document.documentElement.dataset.theme).toBe("claro");
-
-    fireEvent.click(screen.getByRole("button", { name: "Modo noche" }));
-    expect(document.documentElement.dataset.theme).toBe("noche");
   });
 });

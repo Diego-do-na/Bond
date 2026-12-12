@@ -266,7 +266,8 @@ export function createV2Client(options: V2ClientOptions = {}): BondV2Client {
 
     listProposals: () => get<ProposalList>("/v2/proposals"),
     acceptProposal: (id) => withBody<ProposalResult>("POST", `/v2/proposals/${enc(id)}/accept`),
-    dismissProposal: (id) => withBody<ProposalResult>("POST", `/v2/proposals/${enc(id)}/dismiss`),
+    dismissProposal: (id, suppress = false) =>
+      withBody<ProposalResult>("POST", `/v2/proposals/${enc(id)}/dismiss`, { suppress }),
 
     listAgents: () => get<AgentList>("/v2/agents"),
     createAgent: (spec: CustomAgentSpec) => withBody<AgentInfo>("POST", "/v2/agents", spec),
