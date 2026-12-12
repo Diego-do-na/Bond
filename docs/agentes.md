@@ -99,3 +99,25 @@ Los atributos de clase `max_steps` (8) y `tier` (`"standard"`) también se puede
 ### Privacidad
 
 En live, `run` manda el prompt al modelo con la guardia anti-PII apagada (`already_redacted=True`). Por eso el `input` de un agente y lo que devuelven sus herramientas deben ser datos del run que ya pasaron por `bond.privacy.pipeline` (transacciones tachadas, fugas, reportes), nunca líneas crudas del estado de cuenta.
+
+## Registro, pausa y presupuesto
+
+`bond.product.agents_registry` es el registro de los agentes de Bond (`coordinator`, `auditor`, `negotiator`, `builder` y `consultor`). `Agent.run` lo consulta antes de empezar y le avisa de cada evento que publica.
+
+### Estado y métricas
+
+- `status`: `idle`, `working` o `paused`. Se deriva de los eventos: `started` pone al agente en `working`; `finished`, `error`, `paused` y `budget_exhausted` lo regresan a `idle`. Un agente en pausa siempre aparece como `paused`.
+- Métricas: número de decisiones, fugas encontradas y dinero detectado (suma de `annual_amount` de las fugas que traen las decisiones). `last_decisions` trae las 3 más recientes.
+- La configuración (pausa y presupuesto) se guarda en la tabla `agent_config`. Los eventos recientes viven en memoria del proceso, y la actividad también incluye los eventos guardados en la tabla `events`.
+
+### Pausa
+
+`PATCH /v2/agents/{id}` con `{"paused": true}` pausa al agente; con `false` lo reanuda. Si un agente en pausa recibe un `run`, publica un evento `paused`, devuelve `{"skipped": "paused"}` y no hace nada más: el resto del run sigue. Un id desconocido responde `404 not_found`.
+
+### Presupuesto de tokens
+
+Cada agente tiene un presupuesto mensual, por omisión `BOND_AGENT_BUDGET_TOKENS` (200000), editable con `PATCH /v2/agents/{id}` y `{"budget_tokens": n}`. El uso sale del ledger (`bond.core.ledger`): tokens de entrada, salida y caché sumados de todos los runs del proceso. Al cambiar de mes el contador vuelve a cero. Cuando el uso alcanza el presupuesto, el agente publica `budget_exhausted` y corre en modo dry aunque haya clave; el run no se interrumpe.
+
+### Actividad
+
+`GET /v2/agents/activity?agent=&run_id=&limit=&offset=` devuelve los eventos de todas las corridas, los más recientes primero. `limit` va de 1 a 500 (50 por omisión) y `offset` pagina. Como `ActivityEntry.type` es parte del contrato congelado, `budget_exhausted` se muestra como `budget` y `paused` como `finished`; el mensaje dice que el agente se omitió.
