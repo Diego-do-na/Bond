@@ -5,7 +5,9 @@
  * - Claude Desktop configuration in CodePanel with copy button
  * - 3 example questions ready to copy
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import { api, type BondV2Client, type McpStatus } from "../../../api/v2";
 import { AgentPresence } from "../../../components/AgentPresence";
 import { CodePanel } from "../../../components/CodePanel";
@@ -111,6 +113,7 @@ async function copyToClipboard(text: string): Promise<boolean> {
 }
 
 export function ConnectTab({ client = api }: ConnectTabProps) {
+  const contentRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<McpStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -149,6 +152,27 @@ export function ConnectTab({ client = api }: ConnectTabProps) {
   useEffect(() => {
     void load(false);
   }, [load]);
+
+  useGSAP(
+    () => {
+      const root = contentRef.current;
+      if (!root || typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(root.querySelectorAll("[data-connect-reveal]"), {
+          opacity: 0,
+          y: 8,
+          duration: 0.36,
+          stagger: 0.05,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: contentRef, dependencies: [status] }
+  );
 
   const handleCopyQuestion = async (item: ExampleQuestion) => {
     const ok = await copyToClipboard(item.question);
@@ -252,7 +276,7 @@ export function ConnectTab({ client = api }: ConnectTabProps) {
     : "Claude Desktop inicia el proceso automáticamente por stdio cuando abres una conversación.";
 
   return (
-    <div className={styles.root} data-tab="conectar" data-state="ready">
+    <div ref={contentRef} className={styles.root} data-tab="conectar" data-state="ready">
       {/* MCP server status card */}
       <Card
         surface="glass"
@@ -271,7 +295,7 @@ export function ConnectTab({ client = api }: ConnectTabProps) {
         title="Servidor MCP de Bond"
         subtitle="Conecta Claude Desktop u otro cliente compatible con tu workspace local."
       >
-        <div className={styles.statusHeader}>
+        <div className={styles.statusHeader} data-connect-reveal>
           <div className={styles.statusLead}>
             <span className={`${styles.statusDot} ${dotClass}`} aria-hidden="true" />
             <div className={styles.statusTitleGroup}>
@@ -285,7 +309,7 @@ export function ConnectTab({ client = api }: ConnectTabProps) {
           </div>
         </div>
 
-        <div className={styles.metaGrid}>
+        <div className={styles.metaGrid} data-connect-reveal>
           <div className={styles.metaItem}>
             <span className={styles.metaLabel}>Comando</span>
             <span className={styles.metaValue}>{status.command}</span>
@@ -317,7 +341,12 @@ export function ConnectTab({ client = api }: ConnectTabProps) {
         >
           <ul className={styles.toolList} aria-label="Herramientas MCP disponibles">
             {status.tools.map((tool) => (
-              <li key={tool} className={styles.toolRow} data-mcp-tool={tool}>
+              <li
+                key={tool}
+                className={styles.toolRow}
+                data-mcp-tool={tool}
+                data-connect-reveal
+              >
                 <div className={styles.toolTop}>
                   <span className={styles.toolName}>{tool}</span>
                   <Badge tone="savings" size="sm">
@@ -338,7 +367,7 @@ export function ConnectTab({ client = api }: ConnectTabProps) {
           title="Configuración para Claude Desktop"
           subtitle="Copia este bloque en el archivo de configuración de Claude Desktop."
         >
-          <ol className={styles.setupSteps}>
+          <ol className={styles.setupSteps} data-connect-reveal>
             <li>
               <span className={styles.stepNum}>1</span>
               <span>
@@ -357,6 +386,7 @@ export function ConnectTab({ client = api }: ConnectTabProps) {
           </ol>
 
           <CodePanel
+            className={styles.codePanel}
             title="Configuración de Claude Desktop"
             files={[
               {
@@ -376,21 +406,27 @@ export function ConnectTab({ client = api }: ConnectTabProps) {
         title="3 preguntas de ejemplo"
         subtitle="Pruébalas en Claude Desktop en cuanto conectes Bond."
       >
-        <div className={styles.examplesGrid} data-mcp-examples="true">
+        <div
+          className={styles.examplesGrid}
+          data-mcp-examples="true"
+          role="group"
+          aria-label="Preguntas copiables"
+        >
           {EXAMPLE_QUESTIONS.map((item, idx) => (
-            <article key={item.id} className={styles.exampleCard}>
-              <p className={styles.exampleQuote}>«{item.question}»</p>
-              <div className={styles.exampleFooter}>
-                <span className={styles.exampleTools}>{item.tools}</span>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  aria-label={`Copiar pregunta ${idx + 1}`}
-                  onClick={() => void handleCopyQuestion(item)}
-                >
+            <article key={item.id} className={styles.exampleCard} data-connect-reveal>
+              <button
+                type="button"
+                className={styles.examplePill}
+                data-copied={copiedId === item.id || undefined}
+                aria-label={`Copiar pregunta ${idx + 1}`}
+                onClick={() => void handleCopyQuestion(item)}
+              >
+                <span className={styles.exampleQuote}>«{item.question}»</span>
+                <span className={styles.copyLabel} aria-hidden="true">
                   {copiedId === item.id ? "Copiada" : "Copiar"}
-                </Button>
-              </div>
+                </span>
+              </button>
+              <span className={styles.exampleTools}>{item.tools}</span>
             </article>
           ))}
         </div>
