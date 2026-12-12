@@ -6,6 +6,8 @@
  * 4) Explicit activation ("solo puede leer y proponer") -> navigates to Equipo highlighting the new agent.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import {
   api,
   type AgentDraft,
@@ -61,6 +63,7 @@ const WIZARD_STEPS = [
 ] as const;
 
 export function CreateTab({ client = api, initialDraft, initialSpec }: CreateTabProps) {
+  const specRevealRef = useRef<HTMLDivElement>(null);
   const prefillRef = useRef<ReturnType<typeof readPrefillFromLocation> | null>(null);
   if (prefillRef.current === null) {
     prefillRef.current =
@@ -273,8 +276,54 @@ export function CreateTab({ client = api, initialDraft, initialSpec }: CreateTab
           ? "ready"
           : "empty";
 
+  useGSAP(
+    () => {
+      const root = specRevealRef.current;
+      if (
+        !root ||
+        !draft ||
+        typeof window === "undefined" ||
+        typeof window.matchMedia !== "function"
+      ) {
+        return;
+      }
+
+      const media = gsap.matchMedia();
+      media.add("(prefers-reduced-motion: no-preference)", () => {
+        const preview = root.querySelector<HTMLElement>("[data-spec-reveal]");
+        if (!preview) return;
+        gsap.fromTo(
+          preview,
+          { autoAlpha: 0, y: 12 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.48,
+            ease: "power3.out",
+            clearProps: "opacity,visibility,transform",
+          }
+        );
+      });
+
+      return () => media.revert();
+    },
+    { scope: specRevealRef, dependencies: [draft], revertOnUpdate: true }
+  );
+
   return (
     <div className={styles.root} data-tab="crear" data-state={rootState}>
+      <header className={styles.intro}>
+        <p className={styles.eyebrow}>
+          <span className={styles.eyebrowDot} aria-hidden="true" />
+          AGENTES · CONSTRUCTOR
+        </p>
+        <h2 className={styles.title}>Crea un agente a tu medida</h2>
+        <p className={styles.introLead}>
+          Describe qué quieres vigilar. Revisa la regla, pruébala con tu historial y decide cuándo
+          activarla.
+        </p>
+      </header>
+
       {/* 4-step progress strip */}
       <ol className={styles.stepper} aria-label="Pasos para crear un agente">
         {WIZARD_STEPS.map((step) => {
@@ -343,8 +392,8 @@ export function CreateTab({ client = api, initialDraft, initialSpec }: CreateTab
           </div>
 
           <p className={styles.stepLead}>
-            Elige una plantilla o escribe tu regla en español. Bond genera una spec declarativa que
-            puedes revisar, editar y probar con tus propios movimientos.
+            Empieza con una idea o escribe la regla en tus propias palabras. La spec se mantiene
+            declarativa y puedes revisarla antes de activarla.
           </p>
 
           <div className={styles.templateGrid} role="group" aria-label="Plantillas rápidas">
@@ -373,7 +422,9 @@ export function CreateTab({ client = api, initialDraft, initialSpec }: CreateTab
           <form className={styles.goalForm} onSubmit={handleGoalSubmit}>
             <Textarea
               label="Objetivo del agente"
-              placeholder="Ej. Avísame si gasto más de $4,000 en súper al mes"
+              name="goal"
+              autoComplete="off"
+              placeholder="Ej. Avísame si gasto más de $4,000 en súper al mes…"
               hint="Puedes mencionar una categoría, comercio, monto límite o ventana (al mes / al trimestre)."
               rows={3}
               value={goalText}
@@ -429,7 +480,7 @@ export function CreateTab({ client = api, initialDraft, initialSpec }: CreateTab
 
       {/* STEP 2: YAML in CodePanel (editable + validated) & human summary */}
       <Card surface="glass" padding="md">
-        <div className={styles.sectionCard}>
+        <div className={styles.sectionCard} ref={specRevealRef}>
           <div className={styles.stepHeader}>
             <div className={styles.stepHeadingGroup}>
               <span className={styles.stepIndex}>2</span>
@@ -457,7 +508,7 @@ export function CreateTab({ client = api, initialDraft, initialSpec }: CreateTab
               description="Elige una de las 4 plantillas arriba o describe tu regla y pulsa «Generar spec» para ver el YAML editable y su traducción en español claro."
             />
           ) : (
-            <div className={styles.specGrid}>
+            <div className={styles.specGrid} data-spec-reveal>
               <div className={styles.codeColumn}>
                 <div className={styles.codeToolbar}>
                   <div className={styles.actionButtons}>

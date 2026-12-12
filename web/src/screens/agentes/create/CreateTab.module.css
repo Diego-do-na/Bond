@@ -1,51 +1,123 @@
-/* Straight-edged 4-step wizard for Crear agente. Only status dots are circular. */
-
 .root {
   display: flex;
   flex-direction: column;
-  gap: var(--bond-space-16);
+  gap: var(--bond-space-24);
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 8px 0 56px;
 }
 
-/* --- 4-step progress strip --------------------------------------------------- */
+.root button {
+  touch-action: manipulation;
+}
+
+.intro {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--bond-space-8);
+  padding: 28px 0 12px;
+}
+
+.intro::before {
+  position: absolute;
+  z-index: 0;
+  top: -72px;
+  left: -90px;
+  width: min(680px, 85vw);
+  height: 260px;
+  background:
+    radial-gradient(ellipse at 38% 38%, rgba(94, 106, 210, 0.18), transparent 68%),
+    radial-gradient(ellipse at 72% 54%, rgba(80, 227, 194, 0.08), transparent 70%);
+  content: "";
+  filter: blur(28px);
+  pointer-events: none;
+}
+
+.intro > * {
+  position: relative;
+  z-index: 1;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bond-space-8);
+  margin: 0;
+  color: var(--bond-text-muted);
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.eyebrowDot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--bond-radius-round);
+  background: var(--bond-signal-cyan);
+  box-shadow: 0 0 12px rgba(80, 227, 194, 0.55);
+}
+
+.title {
+  margin: 0;
+  color: var(--bond-text);
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.introLead {
+  max-width: 640px;
+  margin: 4px 0 0;
+  color: var(--bond-text-secondary);
+  font-size: var(--bond-text-md);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* --- Four-step progress ----------------------------------------------------- */
 
 .stepper {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border: 1px solid var(--bond-glass-border);
-  background: var(--bond-glass-a);
+  gap: 8px;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
 .stepItem {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--bond-space-8);
-  padding: var(--bond-space-12) var(--bond-space-16);
-  border-right: 1px solid var(--bond-border);
-  color: var(--bond-text-muted);
-  font-size: var(--bond-text-sm);
+  gap: var(--bond-space-12);
   min-width: 0;
-}
-
-.stepItem:last-child {
-  border-right: none;
+  padding: 14px 16px;
+  border: 1px solid var(--bond-border-subtle);
+  border-radius: var(--bond-radius-lg);
+  background: rgba(15, 16, 17, 0.56);
+  color: var(--bond-text-muted);
+  box-shadow: var(--bond-edge-highlight);
 }
 
 .stepNum {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
   border: 1px solid var(--bond-border-strong);
+  border-radius: var(--bond-radius);
+  color: var(--bond-text-secondary);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-xs);
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
-  color: var(--bond-text-muted);
-  border-radius: 0;
 }
 
 .stepText {
@@ -55,49 +127,55 @@
 }
 
 .stepTitle {
-  font-weight: 600;
-  color: inherit;
-  white-space: nowrap;
   overflow: hidden;
+  color: inherit;
+  font-weight: 600;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .stepSub {
-  font-size: var(--bond-text-xs);
   color: var(--bond-text-muted);
-  white-space: nowrap;
+  font-size: var(--bond-text-xs);
+  line-height: 1.45;
+}
+
+.stepText .stepSub {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .stepCurrent {
-  background: var(--bond-savings-soft);
+  border-color: var(--bond-primary-border);
+  background: linear-gradient(135deg, var(--bond-primary-soft), rgba(15, 16, 17, 0.76) 72%);
   color: var(--bond-text);
-  border-bottom: 2px solid var(--bond-savings);
+  box-shadow: var(--bond-edge-highlight), 0 6px 24px -16px rgba(94, 106, 210, 0.8);
 }
 
 .stepCurrent .stepNum {
-  background: var(--bond-savings);
-  border-color: var(--bond-savings);
-  color: var(--bond-text-inverse);
+  border-color: var(--bond-primary-border);
+  background: var(--bond-primary);
+  color: #fff;
 }
 
 .stepDone {
-  color: var(--bond-savings-text);
+  border-color: var(--bond-border);
+  color: var(--bond-primary-text);
 }
 
 .stepDone .stepNum {
-  border-color: var(--bond-savings-border);
-  background: var(--bond-savings-soft);
-  color: var(--bond-savings-text);
+  border-color: var(--bond-primary-border);
+  background: var(--bond-primary-soft);
+  color: var(--bond-primary-text);
 }
 
-/* --- Section card layout ----------------------------------------------------- */
+/* --- Shared section surfaces ----------------------------------------------- */
 
 .sectionCard {
   display: flex;
   flex-direction: column;
-  gap: var(--bond-space-12);
+  gap: var(--bond-space-16);
 }
 
 .stepHeader {
@@ -105,13 +183,13 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--bond-space-8);
+  gap: var(--bond-space-12);
 }
 
 .stepHeadingGroup {
   display: flex;
   align-items: center;
-  gap: var(--bond-space-8);
+  gap: var(--bond-space-12);
   flex-wrap: wrap;
 }
 
@@ -119,66 +197,84 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 6px;
-  border: 1px solid var(--bond-savings-border);
-  background: var(--bond-savings-soft);
-  color: var(--bond-savings-text);
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--bond-primary-border);
+  border-radius: var(--bond-radius);
+  background: var(--bond-primary-soft);
+  color: var(--bond-primary-text);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-xs);
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
 
 .stepHeading {
-  font-size: var(--bond-text-md);
-  font-weight: 600;
-  color: var(--bond-text);
   margin: 0;
+  color: var(--bond-text);
+  font-size: clamp(18px, 2vw, 21px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
 .stepLead {
-  font-size: var(--bond-text-sm);
-  color: var(--bond-text-secondary);
+  max-width: 760px;
   margin: 0;
+  color: var(--bond-text-secondary);
+  font-size: var(--bond-text-sm);
+  line-height: 1.6;
 }
 
-/* --- Step 1: templates + natural language form ------------------------------- */
+/* --- Step 1: templates and natural-language goal ---------------------------- */
 
 .templateGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--bond-space-8);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .templateBtn {
   display: flex;
+  flex: 1 1 220px;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--bond-space-4);
-  padding: var(--bond-space-12);
+  align-items: stretch;
+  gap: 6px;
+  min-height: 84px;
+  padding: 12px 16px;
   border: 1px solid var(--bond-border);
-  background: var(--bond-surface-muted);
+  border-radius: var(--bond-radius-pill);
+  background: rgba(255, 255, 255, 0.025);
   color: var(--bond-text);
   text-align: left;
   cursor: pointer;
-  border-radius: 0;
-  transition: border-color 140ms ease, background-color 140ms ease;
+  touch-action: manipulation;
+  transition:
+    transform var(--bond-duration-micro) var(--bond-ease-tactical),
+    border-color var(--bond-duration-micro) var(--bond-ease-tactical),
+    background-color var(--bond-duration-micro) var(--bond-ease-tactical);
 }
 
 .templateBtn:hover {
-  border-color: var(--bond-savings-border);
-  background: var(--bond-savings-soft);
+  transform: translateY(-2px);
+  border-color: var(--bond-primary-border);
+  background: var(--bond-primary-soft);
 }
 
 .templateBtn:focus-visible {
   outline: 2px solid var(--bond-focus-ring);
-  outline-offset: 2px;
+  outline-offset: 3px;
+}
+
+.templateBtn:active {
+  transform: translateY(0);
 }
 
 .templateBtnActive {
-  border-color: var(--bond-savings);
-  background: var(--bond-savings-soft);
+  border-color: var(--bond-primary-border);
+  background: var(--bond-primary-soft);
+  box-shadow: var(--bond-edge-highlight);
 }
 
 .templateTop {
@@ -190,21 +286,26 @@
 }
 
 .templateTitle {
+  color: var(--bond-text);
   font-size: var(--bond-text-sm);
   font-weight: 600;
-  color: var(--bond-text);
 }
 
 .templateSub {
-  font-size: var(--bond-text-xs);
   color: var(--bond-text-muted);
+  font-size: var(--bond-text-xs);
   line-height: 1.4;
 }
 
 .goalForm {
   display: flex;
   flex-direction: column;
-  gap: var(--bond-space-12);
+  gap: var(--bond-space-16);
+  padding: 20px;
+  border: 1px solid var(--bond-border);
+  border-radius: var(--bond-radius-xl);
+  background: linear-gradient(145deg, rgba(20, 21, 22, 0.84), rgba(15, 16, 17, 0.64));
+  box-shadow: var(--bond-edge-highlight), var(--bond-shadow-sm);
 }
 
 .actionRow {
@@ -212,7 +313,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--bond-space-8);
+  gap: var(--bond-space-12);
 }
 
 .actionButtons {
@@ -222,17 +323,22 @@
   gap: var(--bond-space-8);
 }
 
-.presenceBox {
-  padding: var(--bond-space-12) var(--bond-space-16);
-  border: 1px solid var(--bond-border);
-  background: var(--bond-surface-muted);
+.actionButtons > * {
+  touch-action: manipulation;
 }
 
-/* --- Step 2: YAML CodePanel + Human Summary ---------------------------------- */
+.presenceBox {
+  padding: var(--bond-space-16);
+  border: 1px solid var(--bond-primary-border);
+  border-radius: var(--bond-radius-lg);
+  background: var(--bond-primary-soft);
+}
+
+/* --- Step 2: Vercel-style YAML preview and plain-language summary ----------- */
 
 .specGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1.12fr) minmax(280px, 0.88fr);
   gap: var(--bond-space-16);
   align-items: start;
 }
@@ -240,7 +346,7 @@
 .codeColumn {
   display: flex;
   flex-direction: column;
-  gap: var(--bond-space-8);
+  gap: var(--bond-space-12);
   min-width: 0;
 }
 
@@ -267,55 +373,64 @@
 
 .yamlEditor {
   width: 100%;
-  min-height: 240px;
-  padding: var(--bond-space-12);
+  min-height: 280px;
+  padding: var(--bond-space-16);
   border: 1px solid var(--bond-border-strong);
-  background: var(--bond-surface-muted);
+  border-radius: var(--bond-radius);
+  background: #0b0c0e;
   color: var(--bond-text);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-sm);
-  line-height: 1.55;
+  line-height: 1.65;
   resize: vertical;
-  border-radius: 0;
   tab-size: 2;
+  transition:
+    border-color var(--bond-duration-micro) var(--bond-ease-tactical),
+    box-shadow var(--bond-duration-micro) var(--bond-ease-tactical);
 }
 
 .yamlEditor:focus-visible {
+  border-color: var(--bond-focus-ring);
   outline: 2px solid var(--bond-focus-ring);
   outline-offset: 2px;
+  box-shadow: 0 0 24px -10px rgba(94, 106, 210, 0.7);
 }
 
 .yamlEditorInvalid {
   border-color: var(--bond-danger);
 }
 
+.validationBox,
+.warningBox {
+  padding: var(--bond-space-16);
+  border-radius: var(--bond-radius-lg);
+  font-size: var(--bond-text-sm);
+}
+
 .validationBox {
-  padding: var(--bond-space-12);
   border: 1px solid var(--bond-danger-border);
   background: var(--bond-danger-soft);
   color: var(--bond-danger-text);
-  font-size: var(--bond-text-sm);
 }
 
 .validationTitle {
+  margin: 0 0 var(--bond-space-8);
   font-weight: 600;
-  margin: 0 0 var(--bond-space-4) 0;
 }
 
 .validationList {
-  margin: 0;
-  padding-left: var(--bond-space-16);
   display: flex;
   flex-direction: column;
-  gap: var(--bond-space-2);
+  gap: var(--bond-space-4);
+  margin: 0;
+  padding-left: 20px;
+  list-style: disc;
 }
 
 .warningBox {
-  padding: var(--bond-space-12);
   border: 1px solid var(--bond-attention-border);
   background: var(--bond-attention-soft);
   color: var(--bond-attention-text);
-  font-size: var(--bond-text-sm);
 }
 
 .summaryColumn {
@@ -337,39 +452,39 @@
   flex-direction: column;
   gap: var(--bond-space-4);
   padding-bottom: var(--bond-space-12);
-  border-bottom: 1px solid var(--bond-border);
+  border-bottom: 1px solid var(--bond-border-subtle);
 }
 
 .summaryItem:last-child {
   padding-bottom: 0;
-  border-bottom: none;
+  border-bottom: 0;
 }
 
 .summaryTerm {
+  color: var(--bond-text-muted);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-xs);
-  text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--bond-text-muted);
+  text-transform: uppercase;
 }
 
 .summaryDef {
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: var(--bond-space-4);
+  margin: 0;
 }
 
 .summaryPrimary {
+  color: var(--bond-text);
   font-size: var(--bond-text-sm);
   font-weight: 600;
-  color: var(--bond-text);
 }
 
 .summaryDetail {
-  font-size: var(--bond-text-xs);
   color: var(--bond-text-secondary);
-  line-height: 1.45;
+  font-size: var(--bond-text-xs);
+  line-height: 1.5;
 }
 
 .badgeRow {
@@ -378,42 +493,46 @@
   gap: var(--bond-space-4);
 }
 
-/* --- Step 3: Backtest chart + period strip ----------------------------------- */
+/* --- Step 3: historical test ------------------------------------------------ */
 
 .backtestSummary {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--bond-space-12);
-  padding: var(--bond-space-12) var(--bond-space-16);
+  gap: var(--bond-space-16);
+  padding: var(--bond-space-16) var(--bond-space-24);
   border: 1px solid var(--bond-border);
+  border-radius: var(--bond-radius-lg);
   background: var(--bond-surface-muted);
+  box-shadow: var(--bond-edge-highlight);
 }
 
 .backtestStat {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--bond-space-4);
 }
 
 .backtestCount {
+  color: var(--bond-text);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-lg);
-  font-weight: 600;
-  color: var(--bond-text);
   font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 
 .backtestCaption {
-  font-size: var(--bond-text-xs);
   color: var(--bond-text-muted);
+  font-size: var(--bond-text-xs);
 }
 
 .chartWrap {
-  padding: var(--bond-space-12);
+  padding: var(--bond-space-16);
   border: 1px solid var(--bond-border);
+  border-radius: var(--bond-radius-lg);
   background: var(--bond-surface);
+  box-shadow: var(--bond-edge-highlight);
 }
 
 .periodGrid {
@@ -426,8 +545,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--bond-space-4);
-  padding: var(--bond-space-8) var(--bond-space-12);
+  min-width: 0;
+  padding: var(--bond-space-12);
   border: 1px solid var(--bond-border);
+  border-radius: var(--bond-radius);
   background: var(--bond-surface-muted);
 }
 
@@ -444,17 +565,17 @@
 }
 
 .periodLabel {
+  color: var(--bond-text-muted);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-xs);
-  color: var(--bond-text-muted);
 }
 
 .periodDot {
   width: 8px;
   height: 8px;
-  border-radius: var(--bond-radius-round);
-  background: var(--bond-savings);
   flex-shrink: 0;
+  border-radius: var(--bond-radius-round);
+  background: var(--bond-primary);
 }
 
 .periodDotFired {
@@ -462,57 +583,65 @@
 }
 
 .periodAmount {
+  color: var(--bond-text);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-sm);
-  font-weight: 600;
-  color: var(--bond-text);
   font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 
 .periodStatus {
-  font-size: var(--bond-text-xs);
   color: var(--bond-text-secondary);
+  font-size: var(--bond-text-xs);
 }
 
-/* --- Step 4: Activation + explicit confirmation ------------------------------ */
+/* --- Step 4: consent and activation ---------------------------------------- */
 
 .confirmBox {
   display: flex;
   align-items: flex-start;
   gap: var(--bond-space-12);
-  padding: var(--bond-space-12) var(--bond-space-16);
-  border: 1px solid var(--bond-border-strong);
+  padding: var(--bond-space-16);
+  border: 1px solid var(--bond-border);
+  border-radius: var(--bond-radius-lg);
   background: var(--bond-surface-muted);
   cursor: pointer;
+  transition:
+    border-color var(--bond-duration-micro) var(--bond-ease-tactical),
+    background-color var(--bond-duration-micro) var(--bond-ease-tactical);
 }
 
 .confirmBoxChecked {
-  border-color: var(--bond-savings-border);
-  background: var(--bond-savings-soft);
+  border-color: var(--bond-primary-border);
+  background: var(--bond-primary-soft);
+}
+
+[data-theme="claro"] .yamlEditor {
+  background: #fff;
 }
 
 .confirmCheckbox {
   width: 18px;
   height: 18px;
-  margin: 2px 0 0 0;
   flex-shrink: 0;
-  accent-color: var(--bond-savings);
+  margin: 2px 0 0;
+  border-radius: var(--bond-radius-sm);
+  accent-color: var(--bond-primary);
   cursor: pointer;
-  border-radius: 0;
 }
 
 .confirmText {
   display: flex;
   flex-direction: column;
-  gap: var(--bond-space-2);
-  font-size: var(--bond-text-sm);
+  gap: var(--bond-space-4);
   color: var(--bond-text);
-  line-height: 1.45;
+  font-size: var(--bond-text-sm);
+  line-height: 1.5;
 }
 
 .confirmHint {
-  font-size: var(--bond-text-xs);
   color: var(--bond-text-muted);
+  font-size: var(--bond-text-xs);
 }
 
 .successBanner {
@@ -521,30 +650,72 @@
   gap: var(--bond-space-12);
 }
 
-/* --- Responsive (1440px and 900px) ------------------------------------------- */
-
 @media (max-width: 1080px) {
-  .templateGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .specGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 820px) {
+  .root {
+    gap: var(--bond-space-16);
+    padding-bottom: var(--bond-space-32);
+  }
+
   .stepper {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+@media (max-width: 560px) {
+  .intro {
+    padding-top: var(--bond-space-16);
+  }
+
+  .title {
+    font-size: clamp(30px, 9vw, 38px);
+  }
+
+  .stepper {
+    gap: 6px;
+  }
 
   .stepItem {
-    border-bottom: 1px solid var(--bond-border);
+    gap: var(--bond-space-8);
+    padding: 10px;
+  }
+
+  .stepSub {
+    font-size: 11px;
+  }
+
+  .templateBtn {
+    flex-basis: 100%;
+    min-height: 72px;
+  }
+
+  .goalForm {
+    padding: var(--bond-space-12);
+  }
+
+  .actionButtons {
+    width: 100%;
+  }
+
+  .actionButtons > * {
+    flex: 1 1 auto;
+  }
+
+  .backtestSummary {
+    align-items: flex-start;
+    padding: var(--bond-space-12);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .templateBtn {
+  .templateBtn,
+  .confirmBox,
+  .yamlEditor {
     transition: none;
   }
 }
