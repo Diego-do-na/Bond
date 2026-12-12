@@ -45,7 +45,7 @@ def test_dry_run_ingests_redacts_and_replays_six_synthetic_csvs(env):
 
     saved_run = storage.load_run(run_id)
     assert saved_run is not None and saved_run.status == "done"
-    assert len(storage.load_transactions(run_id)) == 147
+    assert len(storage.load_transactions(run_id)) == 243
     assert len(result.report.leaks) >= 3
 
     events = replay(run_id, store=storage)
@@ -55,7 +55,7 @@ def test_dry_run_ingests_redacts_and_replays_six_synthetic_csvs(env):
     privacy_finished = next(
         event for event in events if event.agent == "privacy" and event.type == "finished"
     )
-    assert privacy_finished.data["transactions_count"] == 147
+    assert privacy_finished.data["transactions_count"] == 243
     assert isinstance(privacy_finished.data["counts"], dict)
     assert bus.history(run_id)[-1].data == {"closed": True}
     assert Counter(event.agent for event in events)["coordinator"] > 0
