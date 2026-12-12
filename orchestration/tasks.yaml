@@ -14176,11 +14176,21 @@ tasks:
   agents: []
   tier: standard
   kind: tests
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-copilot
+  branch: task/T100
+  claimed_at: '2026-12-12T03:53:52+00:00'
   done_at: null
+  agent: copilot
+  route:
+    mode: router
+    score: 4.275
+    tier: standard
+    kind: tests
+    reasons:
+    - unlocks 2 (+4.8)
+    - tests is a strength (+2.5)
+    - standard task for cost 1 agent (-1.0)
 - id: T101
   title: Pasada en vivo con Claude y Ollama (a mano, con claves locales)
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
