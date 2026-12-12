@@ -1,0 +1,497 @@
+/* Explain module styles: 3-level disclosure, TraceLink popover, and live AgentSteps.
+   Uses v2 tokens from globals.css, straight edges (radius 0; only status dots are round),
+   AA contrast in night (default) and day themes, and prefers-reduced-motion support. */
+
+/* --- Explain (3-level disclosure) ------------------------------------------ */
+
+.explain {
+  border: 1px solid var(--bond-border);
+  border-radius: 0;
+  background: var(--bond-glass-b);
+  color: var(--bond-text);
+  font-size: var(--bond-text-sm, 13px);
+}
+
+.explainCompact {
+  background: var(--bond-surface-muted);
+}
+
+.explainEmpty {
+  padding: var(--bond-space-8, 8px) var(--bond-space-12, 12px);
+  color: var(--bond-text-muted);
+  font-size: var(--bond-text-xs, 11px);
+}
+
+.explainToggle {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--bond-space-12, 12px);
+  width: 100%;
+  padding: var(--bond-space-8, 8px) var(--bond-space-12, 12px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--bond-text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.explainToggle:hover {
+  background: var(--bond-side-hover);
+}
+
+.explainHeaderMain {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.explainEyebrow {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs, 11px);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bond-savings-text);
+}
+
+.explainShort {
+  color: var(--bond-text);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.explainChevron {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-top: 2px;
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs, 11px);
+  color: var(--bond-text-secondary);
+  white-space: nowrap;
+}
+
+.chevronIcon {
+  display: inline-block;
+  transition: transform 150ms ease;
+}
+
+.chevronOpen {
+  transform: rotate(90deg);
+}
+
+.explainDetailPanel {
+  border-top: 1px solid var(--bond-border);
+  padding: var(--bond-space-12, 12px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-12, 12px);
+  background: var(--bond-surface-muted);
+}
+
+.explainDetailText {
+  color: var(--bond-text-secondary);
+  line-height: 1.5;
+}
+
+.explainMethodBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: var(--bond-space-8, 8px) var(--bond-space-12, 12px);
+  border-left: 2px solid var(--bond-savings-border);
+  background: var(--bond-surface);
+}
+
+.explainFieldLabel {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs, 11px);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bond-text-muted);
+}
+
+.explainMethodText {
+  color: var(--bond-text);
+  line-height: 1.45;
+}
+
+.explainTraceBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--bond-space-8, 8px);
+}
+
+.explainTraceMeta {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs, 11px);
+  color: var(--bond-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.explainTracePanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-12, 12px);
+  padding-top: var(--bond-space-8, 8px);
+  border-top: 1px solid var(--bond-border);
+}
+
+.traceStepList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.traceStepRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--bond-space-8, 8px) var(--bond-space-12, 12px);
+  align-items: baseline;
+  padding: var(--bond-space-8, 8px) var(--bond-space-12, 12px);
+  border: 1px solid var(--bond-border);
+  border-radius: 0;
+  background: var(--bond-surface);
+}
+
+.traceStepNum {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs, 11px);
+  color: var(--bond-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.traceStepBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.traceStepTop {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--bond-space-8, 8px);
+}
+
+.traceTool {
+  font-family: var(--bond-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--bond-info-text);
+}
+
+.traceOutput {
+  color: var(--bond-text);
+  font-size: var(--bond-text-sm, 13px);
+  overflow-wrap: anywhere;
+}
+
+.traceInput {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs, 11px);
+  color: var(--bond-text-secondary);
+  background: var(--bond-surface-muted);
+  border: 1px solid var(--bond-border);
+  padding: 2px 6px;
+  overflow-wrap: anywhere;
+}
+
+.traceMs {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs, 11px);
+  color: var(--bond-savings-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* --- TraceLink ([N mov.] popover) ------------------------------------------ */
+
+.traceLinkWrap {
+  display: inline-flex;
+  align-items: baseline;
+  vertical-align: baseline;
+}
+
+.traceLinkTrigger {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.traceLinkValue {
+  border-bottom: 1px dotted var(--bond-savings-border);
+  transition: border-color 140ms ease, color 140ms ease;
+}
+
+.traceLinkTrigger:hover .traceLinkValue,
+.traceLinkTrigger:focus-visible .traceLinkValue {
+  border-bottom-color: var(--bond-savings);
+  color: var(--bond-savings-text);
+}
+
+.traceLinkBadge {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs, 11px);
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 1px 5px;
+  border: 1px solid var(--bond-savings-border);
+  border-radius: 0;
+  background: var(--bond-savings-soft);
+  color: var(--bond-savings-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.traceLinkTrigger:hover .traceLinkBadge {
+  border-color: var(--bond-savings);
+}
+
+.tracePopoverBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8, 8px);
+  min-width: 280px;
+  max-width: 340px;
+}
+
+.tracePopoverHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--bond-space-8, 8px);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--bond-border);
+}
+
+.tracePopoverTitle {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs, 11px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bond-savings-text);
+}
+
+.tracePopoverCount {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs, 11px);
+  color: var(--bond-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.traceTxList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.traceTxRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--bond-space-8, 8px);
+  padding: 6px 8px;
+  border: 1px solid var(--bond-border);
+  border-radius: 0;
+  background: var(--bond-surface-muted);
+}
+
+.traceTxInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.traceTxMerchant {
+  font-size: var(--bond-text-sm, 13px);
+  font-weight: 500;
+  color: var(--bond-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.traceTxMeta {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs, 11px);
+  color: var(--bond-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.traceTxAmount {
+  flex: none;
+  padding-top: 1px;
+}
+
+.tracePopoverFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-8, 8px);
+  padding-top: 6px;
+  border-top: 1px solid var(--bond-border);
+  font-size: var(--bond-text-xs, 11px);
+  color: var(--bond-text-secondary);
+}
+
+.traceErrorBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8, 8px);
+  padding: var(--bond-space-8, 8px);
+  border: 1px solid var(--bond-danger-border);
+  background: var(--bond-danger-soft);
+  color: var(--bond-danger-text);
+  font-size: var(--bond-text-xs, 11px);
+}
+
+/* --- AgentSteps (live SSE step list) --------------------------------------- */
+
+.stepsCard {
+  border: 1px solid var(--bond-border);
+  border-radius: 0;
+  background: var(--bond-glass-a);
+  color: var(--bond-text);
+  padding: var(--bond-space-12, 12px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-12, 12px);
+}
+
+.stepsCardLive {
+  border-color: var(--bond-savings-border);
+}
+
+.stepsCardError {
+  border-color: var(--bond-danger-border);
+}
+
+.stepsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-12, 12px);
+  flex-wrap: wrap;
+}
+
+.stepsList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--bond-border);
+  padding-top: var(--bond-space-8, 8px);
+}
+
+.stepItem {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--bond-space-8, 8px);
+  padding: 4px 0;
+  animation: explain-step-in 180ms ease both;
+}
+
+.stepDot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--bond-radius-round, 50%);
+  background: var(--bond-savings);
+  align-self: center;
+  justify-self: center;
+}
+
+.stepDotWorking {
+  background: var(--bond-savings);
+  animation: explain-dot-pulse 1.2s ease-in-out infinite;
+}
+
+.stepDotError {
+  background: var(--bond-danger);
+}
+
+.stepSummary {
+  font-size: var(--bond-text-sm, 13px);
+  color: var(--bond-text);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.stepToolMeta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs, 11px);
+  color: var(--bond-text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepToolName {
+  color: var(--bond-info-text);
+}
+
+.stepsEmpty {
+  font-size: var(--bond-text-xs, 11px);
+  color: var(--bond-text-muted);
+}
+
+@keyframes explain-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes explain-dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* --- Reduced motion -------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .explainToggle,
+  .chevronIcon,
+  .traceLinkValue {
+    transition: none;
+  }
+
+  .stepItem,
+  .stepDotWorking {
+    animation: none;
+  }
+}
