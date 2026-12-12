@@ -51,7 +51,8 @@ export function Donut({
     const span = Math.min((d.value / total) * Math.PI * 2, Math.PI * 2 - 0.0001);
     const a0 = angle;
     angle += (d.value / total) * Math.PI * 2;
-    return { d, i, a0, a1: a0 + span };
+    const gap = data.length > 1 ? Math.min(0.035, span * 0.25) : 0;
+    return { d, i, a0: a0 + gap / 2, a1: a0 + span - gap / 2 };
   });
   const sel = active === null ? null : data[active];
 
@@ -62,7 +63,6 @@ export function Donut({
         height={size}
         role="img"
         aria-label={title}
-        className={reduced ? undefined : styles.fade}
         style={{ flex: "0 0 auto" }}
       >
         {arcs.map(({ d, i, a0, a1 }) => (
@@ -72,8 +72,11 @@ export function Donut({
             fill="none"
             stroke={d.color ?? colorAt(i)}
             strokeWidth={stroke}
-            strokeLinecap="round"
-            opacity={active === null || active === i ? 1 : 0.4}
+            strokeLinecap="butt"
+            pathLength={1}
+            className={reduced ? undefined : styles.donutSeg}
+            style={{ animationDelay: `${i * 90}ms`, transition: "opacity 160ms ease" }}
+            opacity={active === null || active === i ? 1 : 0.35}
             tabIndex={0}
             aria-label={`${d.label}: ${fmtMoney(d.value, true)} (${Math.round((d.value / total) * 100)} %)`}
             onMouseEnter={() => setActive(i)}

@@ -490,3 +490,12 @@
   mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 40%, transparent 100%);
 }
 .field > * { width: 100%; height: 100%; }
+.addData {
+  border: 1px dashed var(--bond-primary-border) !important;
+  border-radius: var(--bond-radius-lg);
+  background: var(--bond-primary-soft) !important;
+  color: var(--bond-primary-text) !important;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.addData:hover { border-style: solid !important; }

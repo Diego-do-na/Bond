@@ -247,6 +247,15 @@ export default function App({ store = useRunStore, v2 = defaultApi, presentation
         </nav>
 
         <div className={styles.foot}>
+          <button
+            type="button"
+            className={`${styles.footBtn} ${styles.addData}`}
+            onClick={() => navigate({ section: "dinero", tab: "fuentes" })}
+            title="Subir estados de cuenta (.csv o .pdf)"
+          >
+            <Icon d="M12 4v12M6 10l6-6 6 6M4 20h16" />
+            <span className={styles.label}>Agregar estados de cuenta</span>
+          </button>
           <p className={styles.status} title={redactedLabel}>
             <i className={styles.led} data-on={airplane || localAi || undefined} aria-hidden="true" />
             <span className={styles.label}>

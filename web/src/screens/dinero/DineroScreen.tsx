@@ -580,7 +580,7 @@ export function DineroScreen({
             <div className={styles.rhythmGrid}>
               <div className={styles.rhythmPane}>
                 {trend && trend.points.length > 0 ? (
-                  <MonthMirror points={trend.points} />
+                  <MonthMirror points={trend.points} height={320} />
                 ) : (
                   <p className={styles.blockLead}>Aún no hay suficientes meses para comparar.</p>
                 )}
@@ -629,7 +629,7 @@ export function DineroScreen({
                 </div>
                 <LineChart
                   points={forecastLinePoints}
-                  height={210}
+                  height={280}
                   title="Tendencia de 6 periodos y pronóstico con banda"
                 />
                 {forecast && <Explain explain={forecast.explain} compact />}

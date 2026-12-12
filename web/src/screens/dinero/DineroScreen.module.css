@@ -598,7 +598,7 @@
 
 .upcomingLayout {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: var(--bond-space-24);
   align-items: start;
 }
@@ -1033,10 +1033,10 @@
 }
 .forecastSentence {
   margin: 0;
-  max-width: 28ch;
-  font-family: var(--bond-font-display);
-  font-size: 22px;
-  font-weight: 500;
+  max-width: 34ch;
+  font-family: var(--bond-font-sans);
+  font-size: 20px;
+  font-weight: 600;
   line-height: 1.25;
   color: var(--bond-text-secondary);
   text-wrap: balance;
@@ -1077,3 +1077,37 @@
   border: 0;
   background: transparent;
 }
+/* Columna de saldo: datos útiles en vez de espacio vacío */
+.balanceColumn { position: sticky; top: 96px; align-self: start; }
+.upStats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.upStats > div {
+  padding: 14px 16px;
+  border: 1px solid var(--bond-glass-border);
+  border-radius: var(--bond-radius-lg);
+  background: linear-gradient(155deg, var(--bond-glass-a), var(--bond-glass-b) 70%);
+}
+.upStats > div[data-tone="danger"] { border-left: 3px solid var(--bond-danger); }
+.upStats dt {
+  font-family: var(--bond-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bond-text-muted);
+}
+.upStats dd {
+  margin: 6px 0 0;
+  font-family: var(--bond-font-display);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--bond-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.upStats dd small { font-family: var(--bond-font-mono); font-size: 13px; color: var(--bond-text-muted); font-weight: 400; }

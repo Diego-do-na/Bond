@@ -26,13 +26,22 @@ export function MonthMirror({ points, height = 240 }: MonthMirrorProps) {
     expenses: Number(p.expenses),
   }));
   const max = Math.max(1, ...data.map((d) => Math.max(d.income, d.expenses)));
+  const maxIn = Math.max(1, ...data.map((d) => d.income));
+  const maxOut = Math.max(1, ...data.map((d) => d.expenses));
   const labelBand = 26;
-  const half = (height - labelBand) / 2;
-  const axisY = half;
+  const usable = height - labelBand - 36;
+  // El eje se coloca según el tamaño real de cada lado: sin mitad vacía abajo.
+  const half = usable / 2;
+  const axisY = 18 + usable * (maxIn / (maxIn + maxOut));
   const slot = width / Math.max(data.length, 1);
   const barW = Math.min(44, slot * 0.46);
-  const scale = (v: number) => (v / max) * (half - 18);
+  const scale = (v: number) => (v / Math.max(maxIn, maxOut)) * (usable * (maxIn / (maxIn + maxOut)) - 4);
+  void half;
+  void max;
 
+  const avgIn = data.reduce((s2, d) => s2 + d.income, 0) / Math.max(1, data.length);
+  const avgOut = data.reduce((s2, d) => s2 + d.expenses, 0) / Math.max(1, data.length);
+  const worst = data.reduce((a, d) => (d.expenses > a.expenses ? d : a), data[0] ?? { label: "—", income: 0, expenses: 0 });
   const best = data.reduce(
     (acc, d, i) => (d.income - d.expenses > acc.v ? { i, v: d.income - d.expenses } : acc),
     { i: -1, v: -Infinity }
@@ -68,16 +77,18 @@ export function MonthMirror({ points, height = 240 }: MonthMirrorProps) {
                   y={axisY - up}
                   width={barW}
                   height={Math.max(up, 1)}
-                  rx={2}
+                  rx={4}
                   className={styles.up}
+                  style={{ animationDelay: `${i * 90}ms` }}
                 />
                 <rect
                   x={cx - barW / 2}
                   y={axisY + 1}
                   width={barW}
                   height={Math.max(down, 1)}
-                  rx={2}
+                  rx={4}
                   className={styles.down}
+                  style={{ animationDelay: `${i * 90 + 200}ms` }}
                 />
                 <text x={cx} y={axisY - up - 6} textAnchor="middle" className={styles.valueUp}>
                   {short(d.income)}
@@ -106,6 +117,26 @@ export function MonthMirror({ points, height = 240 }: MonthMirrorProps) {
           </span>
         )}
       </p>
+      {data.length > 0 && (
+        <dl className={styles.stats}>
+          <div>
+            <dt>Entra al mes</dt>
+            <dd data-tone="up">{short(avgIn)}</dd>
+          </div>
+          <div>
+            <dt>Sale al mes</dt>
+            <dd data-tone="down">{short(avgOut)}</dd>
+          </div>
+          <div>
+            <dt>Guardas</dt>
+            <dd>{avgIn > 0 ? Math.round(((avgIn - avgOut) / avgIn) * 100) : 0}%</dd>
+          </div>
+          <div>
+            <dt>Mes más caro</dt>
+            <dd>{worst.label}</dd>
+          </div>
+        </dl>
+      )}
     </div>
   );
 }

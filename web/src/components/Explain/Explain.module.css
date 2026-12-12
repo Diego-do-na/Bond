@@ -675,3 +675,14 @@
 @media (prefers-reduced-motion: reduce) {
   .overlay, .dialog { animation: none; }
 }
+/* Chip de movimientos discreto (antes caja azul "[N mov.]") */
+.traceLinkBadge {
+  padding: 1px 6px !important;
+  border: 1px solid var(--bond-border) !important;
+  border-radius: var(--bond-radius) !important;
+  background: none !important;
+  color: var(--bond-text-muted) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.02em;
+}
+.traceLinkTrigger:hover .traceLinkBadge { color: var(--bond-text) !important; border-color: var(--bond-border-strong) !important; }
