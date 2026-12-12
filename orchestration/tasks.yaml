@@ -13076,11 +13076,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: AaronHero03-agy
   branch: task/T093
   claimed_at: '2026-12-12T03:48:28+00:00'
-  done_at: null
+  done_at: '2026-12-12T03:53:48+00:00'
   agent: agy
   route:
     mode: router
@@ -13091,6 +13091,100 @@ tasks:
     - unlocks 3 (+6.0)
     - history on backend (+0.9)
   released_from: Angel Landin-claude
+  handoff:
+    files:
+    - docs/acciones.md
+    - src/bond/actions/formal_claim.py
+    - src/bond/agents/coordinator.py
+    - tests/test_formal_claim.py
+    commits:
+    - 'test(actions): verify formal_claim generation and document legal notice'
+    - 'feat(agents): attach secondary formal_claim drafts in coordinator'
+    - 'feat(actions): add dry-only UNE and PROFECO formal claim templates'
+    notes: "# T093 handoff: Reclamos formales PROFECO/banco (solo dry)\n\n## Built\n\
+      - `src/bond/actions/formal_claim.py`: es-MX formal complaint templates for the\
+      \ bank's UNE (CONDUSEF reference) and PROFECO (Concilianet) for `duplicate_charge`\
+      \ and `avoidable_fee`. Populates merchant, dates, amounts, last 4 digits (strictly\
+      \ 4 digits; never trims full card numbers), user name, and optional bank name\
+      \ / reference, keeping placeholders (`[TU NOMBRE]`, `[ÚLTIMOS 4 DÍGITOS]`, `[NOMBRE\
+      \ DE TU BANCO]`) when missing. Writes local Markdown to `outbox/formal/{slug}_{leak_id}.md`.\
+      \ Never includes a `to` recipient (`dry_only=True`, `sendable=False`). Includes\
+      \ 3-level `explain_formal_claim(leak)` and brief legal disclaimer (not legal\
+      \ advice).\n- `src/bond/agents/coordinator.py`: generates a secondary dry-only\
+      \ formal claim for `duplicate_charge` and `avoidable_fee` leaks, attaches it\
+      \ to the primary `Action.payload[\"formal_claim\"]`, exposes it in `CoordinatorResult.formal_claims`,\
+      \ and emits non-PII `formal_claim` metadata + `explain` on the coordinator per-leak\
+      \ `decision` event.\n- `tests/test_formal_claim.py`: verifies UNE/PROFECO templates,\
+      \ placeholders/full-card guard, coordinator generation for the synthetic Telcel\
+      \ duplicate and bank fees, `outbox/formal/*.md` creation, and that there is\
+      \ no send path (executor rejects sending and writes zero `.eml` files).\n- `docs/acciones.md`:\
+      \ added \"Reclamos formales (UNE y PROFECO)\" section with brief legal disclaimer.\n\
+      \n## Public API\n- `bond.actions.formal_claim`:\n  - `FORMAL_CLAIM_KIND = \"\
+      formal_claim\"`, `FORMAL_OUTBOX_DIR = Path(\"outbox\") / \"formal\"`, `FORMAL_CLAIM_LEAK_KINDS`,\
+      \ `BANK_PLACEHOLDER`, `LEGAL_DISCLAIMER_ES`\n  - `is_eligible(leak: Leak) ->\
+      \ bool`\n  - `reject_send(*_args: Any, **_kwargs: Any) -> NoReturn`\n  - `explain_formal_claim(leak:\
+      \ Leak) -> dict[str, Any]`\n  - `render_une_claim(merchant: str, charges: Sequence[tuple[date,\
+      \ Decimal]], account_last4: str | None, reference: str | None = None, *, user_name:\
+      \ str | None = None, bank_name: str | None = None, leak_kind: LeakKind = LeakKind.duplicate_charge,\
+      \ issue_date: date | None = None) -> tuple[str, list[str]]`\n  - `render_profeco_claim(merchant:\
+      \ str, charges: Sequence[tuple[date, Decimal]], account_last4: str | None, reference:\
+      \ str | None = None, *, user_name: str | None = None, leak_kind: LeakKind =\
+      \ LeakKind.duplicate_charge, issue_date: date | None = None) -> tuple[str, list[str]]`\n\
+      \  - `render_formal_markdown(*, leak: Leak, une_text: str, profeco_text: str,\
+      \ missing_fields: Sequence[str], issue_date: date | None = None) -> str`\n \
+      \ - `write_formal_markdown(markdown: str, *, merchant: str, leak_id: str, outbox_dir:\
+      \ Path | None = None) -> Path`\n  - `build_formal_claim(leak: Leak, user: UserProfile\
+      \ | Mapping[str, Any] | None = None, *, transactions: Sequence[Transaction]\
+      \ | None = None, reference: str | None = None, bank_name: str | None = None,\
+      \ issue_date: date | None = None, write_file: bool = True, outbox_dir: Path\
+      \ | None = None) -> dict[str, Any]`\n- `bond.agents.coordinator`:\n  - `CoordinatorResult.formal_claims:\
+      \ list[dict[str, Any]]` (default `[]`).\n\n## Decisions & Left Undone (out of\
+      \ scope)\n- `src/bond/core/models.py` is frozen and outside scope, so `ActionKind.formal_claim\
+      \ = \"formal_claim\"` was NOT added to `ActionKind`. Instead, `coordinator.py`\
+      \ exposes secondary formal claims via `CoordinatorResult.formal_claims` (with\
+      \ `kind=\"formal_claim\"`) and `Action.payload[\"formal_claim\"]`, which also\
+      \ preserves `len(result.actions) == len(result.report.leaks)` in `tests/test_agents_coordinator.py`.\n\
+      - `src/bond/actions/executor.py` is outside scope. Once a contract task adds\
+      \ `ActionKind.formal_claim` to `models.py`, add an explicit `elif action.kind\
+      \ == ActionKind.formal_claim: raise ValueError(...)` guard in `executor.confirm_and_execute`\
+      \ (currently any attempt to confirm a formal_claim payload as `claim_email`\
+      \ already fails because there is no `to` field, and confirming a secondary formal\
+      \ claim ID raises `KeyError`).\n\n## Tests\n- Ran: `python3 -m pytest tests/test_forma"
+    card: '**Provides**: Dry-only es-MX formal complaint drafts for bank UNE (CONDUSEF)
+      and PROFECO (Concilianet) on `duplicate_charge` and `avoidable_fee` leaks, written
+      to `outbox/formal/{slug}_{leak_id}.md` with 3-level `explain` and legal disclaimer
+      (not legal advice).
+
+      **Module**: `src/bond/actions/formal_claim.py` (`FORMAL_CLAIM_KIND="formal_claim"`,
+      `FORMAL_OUTBOX_DIR=Path("outbox")/"formal"`, `FORMAL_CLAIM_LEAK_KINDS`, `BANK_PLACEHOLDER`,
+      `LEGAL_DISCLAIMER_ES`, `FormalClaimDocument`).
+
+      **Build entry**: `build_formal_claim(leak: Leak, user: UserProfile | Mapping[str,
+      Any] | None=None, *, transactions: Sequence[Transaction] | None=None, reference:
+      str | None=None, bank_name: str | None=None, issue_date: date | None=None, write_file:
+      bool=True, outbox_dir: Path | None=None) -> dict[str, Any]`
+
+      **Renderers**: `render_une_claim(merchant: str, charges: Sequence[tuple[date,
+      Decimal]], account_last4: str | None, reference: str | None=None, *, user_name:
+      str | None=None, bank_name: str | None=None, leak_kind: LeakKind=LeakKind.duplicate_charge,
+      issue_date: date | None=None) -> tuple[str, list[str]]` (identical signature
+      for `render_profeco_claim`).
+
+      **Markdown/IO**: `render_formal_markdown(*, leak: Leak, une_text: str, profeco_text:
+      str, missing_fields: Sequence[str], issue_date: date | None=None) -> str`; `write_formal_markdown(markdown:
+      str, *, merchant: str, leak_id: str, outbox_dir: Path | None=None) -> Path`.
+
+      **Helpers**: `is_eligible(leak: Leak) -> bool`; `explain_formal_claim(leak:
+      Leak) -> dict[str, Any]`; `reject_send(*_args: Any, **_kwargs: Any) -> NoReturn`.
+
+      **Coordinator**: `run_coordinator(...) -> CoordinatorResult` in `src/bond/agents/coordinator.py`
+      auto-generates secondary formal claims for eligible leaks, attaching them to
+      `Action.payload["formal_claim"]`, `CoordinatorResult.formal_claims: list[dict[str,
+      Any]]`, and non-PII `decision` events.
+
+      **Usage**: Call `build_formal_claim(leak, user, transactions=txs)` directly
+      (set `write_file=False` to skip disk write) or r'
+  duration_min: 5.3
 - id: T094
   title: 'Agentes propios: lenguaje natural → spec, YAML, prueba contra historial
     y ejecución por disparador'
