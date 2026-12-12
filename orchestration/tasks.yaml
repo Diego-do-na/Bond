@@ -17034,11 +17034,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: AaronHero03-agy
   branch: task/T119
   claimed_at: '2026-12-12T06:46:16+00:00'
-  done_at: null
+  done_at: '2026-12-12T06:51:14+00:00'
   agent: agy
   route:
     mode: router
@@ -17049,6 +17049,103 @@ tasks:
     - unlocks 1 (+3.0)
     - frontend is a strength (+2.5)
     - history on frontend (-0.2)
+  handoff:
+    files:
+    - web/src/screens/dinero/CategoriesSection.tsx
+    - web/src/screens/dinero/DineroScreen.module.css
+    - web/src/screens/dinero/DineroScreen.tsx
+    - web/src/screens/dinero/FuentesTab.tsx
+    - web/src/screens/dinero/InsightsSection.tsx
+    - web/src/screens/dinero/UpcomingSection.tsx
+    commits:
+    - 'feat(web): redesign Dinero screen with Linear+Vercel system and GSAP'
+    notes: "# T119 handoff: Linear + Vercel + GSAP redesign for Dinero screen\n\n\
+      ## Built\n- Redesigned `web/src/screens/dinero/DineroScreen.module.css` to the\
+      \ Linear + Vercel v2.0 visual system (`web/DESIGN.md`):\n  - Deep obsidian canvas\
+      \ alignment, centered 1120px layout, generous 48px vertical rhythm (`.sectionsStack`,\
+      \ `.fuentesStack`, 64px bottom breathing room).\n  - Subtle atmospheric lavender-blue\
+      \ (`#5e6ad2`) + cyan (`#50e3c2`) header glow and display gradient heading (`clamp(32px,\
+      \ 4.2vw, 44px)`), plus full `[data-theme=\"claro\"]` overrides.\n  - Rounded\
+      \ charcoal cards (`12px` / `16px` radii, `--bond-edge-highlight` inset top highlight,\
+      \ stacked `--bond-shadow-sm`/`md` shadows) with zero `border-radius: 0` or legacy\
+      \ forest-green remnants.\n  - Unified KPI cards (`.kpiCardWrap` + `.kpiInner`\
+      \ + `.kpiTraceRow`), pill segmented controls (`.metricTabs` / `.metricBtn`),\
+      \ circular category swatches, semantic top-glow insight cards, cyan active watch-folder\
+      \ indicator, `font-variant-numeric: tabular-nums` on all numeric figures, and\
+      \ 160ms GPU-friendly CSS micro-interactions (`transform`, `border-color`, `background-color`).\n\
+      - Added GSAP choreographed staggered entrances (`useGSAP({ scope })` + `gsap.matchMedia()`\
+      \ checking `(prefers-reduced-motion: no-preference)` with `typeof window.matchMedia\
+      \ === \"function\"` guard for Vitest/jsdom, `stagger: 0.045`):\n  - `DineroScreen.tsx`:\
+      \ header (`[data-dinero-hero]`) and KPI cards (`[data-dinero-kpi]`), eyebrow\
+      \ pill (`02 · DINERO · PANORAMA FINANCIERO`).\n  - `CategoriesSection.tsx`:\
+      \ category rows (`[data-category-row]`) + `name` attributes on inline form controls.\n\
+      \  - `UpcomingSection.tsx`: calendar column, lowest-margin callout, and balance\
+      \ chart (`[data-upcoming-reveal]`).\n  - `InsightsSection.tsx`: anomaly and\
+      \ habit cards (`[data-insight-card]`).\n  - `FuentesTab.tsx`: upload, watched-folder,\
+      \ and statements table cards (`[data-fuentes-card]`), plus `translate=\"no\"\
+      ` on `watchPath`.\n\n## Public API (unchanged signatures)\n- `DineroScreen(props:\
+      \ DineroScreenProps)` (`web/src/screens/dinero/DineroScreen.tsx`)\n- `CategoriesSection(props:\
+      \ CategoriesSectionProps)` (`web/src/screens/dinero/CategoriesSection.tsx`)\n\
+      - `UpcomingSection(props: UpcomingSectionProps)` (`web/src/screens/dinero/UpcomingSection.tsx`)\n\
+      - `InsightsSection(props: InsightsSectionProps)` (`web/src/screens/dinero/InsightsSection.tsx`)\n\
+      - `FuentesTab(props: FuentesTabProps)` (`web/src/screens/dinero/FuentesTab.tsx`)\n\
+      \n## Verification\n- `NODE_OPTIONS=\"--no-experimental-webstorage\" npm --prefix\
+      \ web run test -- --run src/screens/dinero/DineroScreen.test.tsx`: 7/7 passed.\n\
+      - `npm --prefix web run build` (`tsc --noEmit && vite build`): green.\n- Audited\
+      \ all 6 modified files against `web-design-guidelines` (accessibility, `focus-visible`,\
+      \ `prefers-reduced-motion`, `tabular-nums`, `touch-action: manipulation`, form\
+      \ `name` attributes, `translate=\"no\"` on local paths).\n\n## Left undone\n\
+      - None within scope (`web/src/screens/dinero/`). Global `Tabs` underline and\
+      \ `Card`/`KPI` base primitives live outside scope (`web/src/components/ui/*`).\n\
+      \n## Lessons\n- When composing `<KPI>` with an attached footer bar (like `.kpiTraceRow`),\
+      \ wrap both inside a single `overflow: hidden` rounded container and pass a\
+      \ class stripping `<KPI>`'s border/background rather than using `border-radius:\
+      \ 0`, which avoids visual seams and satisfies the zero-`border-radius: 0` rule.\n\
+      - Always guard `useGSAP` + `gsap.matchMedia()` with `typeof window !== \"undefined\"\
+      \ && typeof window.matchMedia === \"function\"` so Vitest/jsdom renders without\
+      \ throwing when `matchMedia` is undefined."
+    card: '**Provides:** Linear + Vercel v2.0 visual redesign and GSAP staggered-entrance
+      animations for the Dinero screen and its financial sections (dark + `[data-theme="claro"]`,
+      `tabular-nums`, 160ms CSS micro-interactions).
+
+      **Files & Exports (signatures unchanged):**
+
+      - `web/src/screens/dinero/DineroScreen.tsx`: `export interface DineroScreenProps`,
+      `export function DineroScreen(props: DineroScreenProps)`
+
+      - `web/src/screens/dinero/CategoriesSection.tsx`: `export interface CategoriesSectionProps`,
+      `export function CategoriesSection(props: CategoriesSectionProps)`
+
+      - `web/src/screens/dinero/UpcomingSection.tsx`: `export interface UpcomingSectionProps`,
+      `export function UpcomingSection(props: UpcomingSectionProps)`
+
+      - `web/src/screens/dinero/InsightsSection.tsx`: `export interface InsightsSectionProps`,
+      `export function InsightsSection(props: InsightsSectionProps)`
+
+      - `web/src/screens/dinero/FuentesTab.tsx`: `export interface FuentesTabProps`,
+      `export function FuentesTab(props: FuentesTabProps)`
+
+      - `web/src/screens/dinero/DineroScreen.module.css`: Scoped styles (1120px layout,
+      48px vertical rhythm, 12px/16px charcoal cards, `--bond-edge-highlight`, `#5e6ad2`/`#50e3c2`
+      accents).
+
+      **How to use / extend:** Render components via existing prop interfaces; GSAP
+      choreography targets `[data-dinero-hero]`, `[data-dinero-kpi]`, `[data-category-row]`,
+      `[data-upcoming-reveal]`, `[data-insight-card]`, and `[data-fuentes-card]` (`stagger:
+      0.045`).
+
+      **Verify:** `NODE_OPTIONS="--no-experimental-webstorage" npm --prefix web run
+      test -- --run src/screens/dinero/DineroScreen.test.tsx` (7/7) and `npm --prefix
+      web run build`.
+
+      **Cautions (GSAP):** Guard `useGSAP({ scope })` + `gsap.matchMedia()` with `typeof
+      window !== "undefined" && typeof window.matchMedia === "function"` and `(prefers-reduced-motion:
+      no-preference)` for Vitest/jsdom.
+
+      **Cautions (CSS/Scope):** No `border-radius: 0` or legacy forest-green; compose
+      `<KPI>` + `.kpiTraceRow` inside an `overflow: hidden` rounded `.kpiCardWrap`
+      stripping `<'
+  duration_min: 5.0
 - id: T120
   title: 'Rediseño Linear+Vercel + GSAP: Pantalla Apps, galería y detalle con diff'
   description: 'Lee AGENTS.md, web/AGENTS.md y web/DESIGN.md (v2.0 Linear + Vercel)
@@ -17880,29 +17977,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T05:21:23+00:00'
-- id: M068
-  text: Tests that touch `storage` must call `storage.init_db("sqlite:///:memory:")`
-    in the fixture; `publish` reuses that engine for the app tables.
-  paths:
-  - src/bond/replace/publish.py
-  - tests/test_replace_publish.py
-  kinds:
-  - backend
-  source: T045
-  at: '2026-12-11T05:41:29+00:00'
-- id: M069
-  text: '`Action.payload` from `build_cancel`/`build_claim` always includes `to_is_user:
-    bool` and `missing_fields: list[str]`; `executor.py` must check `missing_fields
-    == []` and construct `sender.Email(to=..., subject=..., body_text=..., body_html=...)`
-    explicitly instead of unpacking `**payload`.'
-  paths:
-  - src/bond/actions/cancel_email.py
-  - src/bond/actions/claim_email.py
-  - tests/test_actions_build.py
-  kinds:
-  - backend
-  source: T031
-  at: '2026-12-11T05:42:15+00:00'
 - id: M070
   text: '`UserProfile` is defined in `bond.actions.cancel_email` and re-exported in
     `bond.actions.claim_email`.'
@@ -20314,3 +20388,24 @@ memory:
   - frontend
   source: T118
   at: '2026-12-12T06:46:11+00:00'
+- id: M266
+  text: 'When composing `<KPI>` with an attached footer bar (like `.kpiTraceRow`),
+    wrap both inside a single `overflow: hidden` rounded container and pass a class
+    stripping `<KPI>`''s border/background rather than using `border-radius: 0`, which
+    avoids visual seams and satisfies the zero-`border-radius: 0` rule.'
+  paths:
+  - web/src/screens/dinero/
+  kinds:
+  - frontend
+  source: T119
+  at: '2026-12-12T06:51:14+00:00'
+- id: M267
+  text: Always guard `useGSAP` + `gsap.matchMedia()` with `typeof window !== "undefined"
+    && typeof window.matchMedia === "function"` so Vitest/jsdom renders without throwing
+    when `matchMedia` is undefined.
+  paths:
+  - web/src/screens/dinero/
+  kinds:
+  - frontend
+  source: T119
+  at: '2026-12-12T06:51:14+00:00'
