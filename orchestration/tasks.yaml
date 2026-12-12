@@ -15069,11 +15069,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T108
   claimed_at: '2026-12-12T01:24:44+00:00'
-  done_at: null
+  done_at: '2026-12-12T01:32:41+00:00'
   agent: agy
   route:
     mode: router
@@ -15084,6 +15084,111 @@ tasks:
     - unlocks 2 (+4.8)
     - frontend is a strength (+2.5)
     - history on frontend (-0.4)
+  handoff:
+    files:
+    - web/src/screens/fugas/FugasScreen.module.css
+    - web/src/screens/fugas/FugasScreen.test.tsx
+    - web/src/screens/fugas/FugasScreen.tsx
+    - web/src/screens/fugas/LeakDrawer.tsx
+    - web/src/screens/fugas/leakDocuments.ts
+    - web/src/screens/fugas/leakMeta.ts
+    commits:
+    - 'feat(fugas): build leaks inbox, evidence drawer, email and formal claim'
+    notes: "# Handoff — T108: Pantalla Fugas (bandeja, evidencia, correo y reclamo\
+      \ formal)\n\n## Qué se construyó\nPantalla completa de **Fugas** en `web/src/screens/fugas/`\
+      \ usando exclusivamente tokens de `web/src/globals.css`, componentes de `web/src/components/ui`,\
+      \ `Timeline` de `web/src/components/charts`, `Explain`/`TraceLink` de `web/src/components/Explain`,\
+      \ `AgentPresence` y datos vía `web/src/api/v2`:\n\n- **Fila de KPIs**: Ahorro\
+      \ detectado (anual + mensual + abiertas/por aprobar), Ahorro confirmado y Ahorro\
+      \ conseguido (verificado) con su `<Explain />` en 3 niveles.\n- **4 pestañas\
+      \ de estado**: `Por aprobar` (`detected` + `proposed`), `Enviadas` (`sent`),\
+      \ `Resueltas` (`resolved` + `resolved_verified`) e `Ignoradas` (`ignored`),\
+      \ con contadores en vivo.\n- **Filtros y orden**: filtro por los 7 tipos de\
+      \ `LeakKind` (incluye `free_trial_converted`, `fx_fee`, `overlapping_service`)\
+      \ y orden por `Mayor monto` (`sort=\"amount\"`) o `Más fácil primero` (`sort=\"\
+      easy\"`).\n- **Tabla densa**: ID mono, comercio (con facilidad y estado), tipo\
+      \ (`<Badge kind />`), decisión short del agente (`explain.short`), al mes, al\
+      \ año, confianza calibrada y botón de acción.\n- **Drawer (`#/fugas/:id`)**:\
+      \ línea de tiempo de cargos (`<Timeline />`), `<Explain />`, `<TraceLink />`\
+      \ de evidencia, confianza calibrada vs. detector con explicación, vista previa\
+      \ de correo con perfil local (`nombre`, `correo`, `últimos 4`), flujo de envío\
+      \ en 2 pasos con `confirm_token`, reclamo formal PROFECO / Banco (CONDUSEF)\
+      \ descargable en `.txt` (solo borrador local `dry`) cuando aplica, y cambio\
+      \ de estado.\n- **5 estados**: cargando (`AgentPresence` + `Skeleton`), error\
+      \ con reintento (`ErrorState`), vacío útil (global con CTA a `#/dinero/fuentes`\
+      \ y por pestaña/filtro), con datos, y éxito (`ToastStack` + `Toast` con salto\
+      \ a la pestaña destino y actualización de fila/contadores/KPIs).\n\n## Archivos\
+      \ y firmas públicas\n- `web/src/screens/fugas/FugasScreen.tsx`\n  - `export\
+      \ interface FugasScreenProps { v2?: BondV2Client; onConfirmAction?: (actionId:\
+      \ string, payload: Record<string, unknown>) => Promise<unknown>; }`\n  - `export\
+      \ function FugasScreen(props: FugasScreenProps): JSX.Element` (también `export\
+      \ default FugasScreen`)\n- `web/src/screens/fugas/LeakDrawer.tsx`\n  - `export\
+      \ interface LeakDrawerProps { open, leak, loading, error, profile, onProfileChange,\
+      \ onClose, onRetry, onSendEmail, onChangeStatus, onNotify }`\n  - `export function\
+      \ LeakDrawer(props: LeakDrawerProps): JSX.Element`\n- `web/src/screens/fugas/leakMeta.ts`\n\
+      \  - `FUGAS_TABS`, `ALL_LEAK_KINDS`, `STATUS_LABELS`, `STATUS_TONES`, `EASE_LABELS`,\
+      \ `EASE_HINTS`\n  - `tabForStatus(status: LeakStatus): FugasTabId`, `tabCount(counts,\
+      \ tab): number`, `buildCalibrationExplanation(leak: LeakV2): CalibrationInfo`,\
+      \ `buildAchievedExplain(overview: Overview, leaks: readonly LeakV2[]): ExplainData`,\
+      \ `extractActionId(leak: LeakV2): string | null`\n- `web/src/screens/fugas/leakDocuments.ts`\n\
+      \  - `loadUserProfile(): UserEmailProfile`, `saveUserProfile(profile: UserEmailProfile):\
+      \ void`\n  - `buildEmailDraft(leak: LeakV2, profile: UserEmailProfile): EmailDraft`\n\
+      \  - `buildFormalClaim(leak: LeakV2, profile: UserEmailProfile): FormalClaimDoc\
+      \ | null`\n  - `makeLocalConfirmToken(leakId: string): string`, `downloadTextFile(filename:\
+      \ string, content: string): void`\n- `web/src/screens/fugas/FugasScreen.module.css`\n\
+      - `web/src/screens/fugas/FugasScreen.test.tsx` (9 pruebas)\n\n## Estados y acciones\
+      \ soportadas\n| Estado (`LeakStatus`) | Pestaña | Acciones soportadas en el\
+      \ Drawer |\n|---|---|---|\n| `detected` | Por aprobar | Vista previa de correo\
+      \ (editar nombre/correo/últimos 4), **Enviar correo** (confirmación 2 pasos\
+      \ con `confirm_token` → `sent`), **Descartar** (`ignored`), **Marcar resuelta**\
+      \ (`resolved`), **Ignorar fuga** (`ignored`), **Descargar/Copiar reclamo formal**\
+      \ (si aplica) |\n| `proposed` | Por aprobar | Mismas acciones que `detected`\
+      \ |\n| `sent` | Enviadas | Vista previa de correo en solo lectura, **Marcar\
+      \ resuelta** (`resolved`), **Ignorar fuga** (`ignored`), **Descargar/"
+    card: '**INTERFACE CARD: T108 Fugas (`web/src/screens/fugas/`)**
+
+      - **Provee:** bandeja de fugas por estado, fila de KPIs, drawer de evidencia,
+      correo y reclamo formal. Datos solo vía `web/src/api/v2`. Con `VITE_BOND_MOCK=1`
+      la pantalla se ve completa.
+
+      - **Pantalla:** `FugasScreen(props: FugasScreenProps)`. Props: `v2?: BondV2Client`,
+      `onConfirmAction?: (actionId, payload) => Promise<unknown>`. Ruta `#/fugas/:id`
+      abre el drawer.
+
+      - **Drawer:** `LeakDrawer(props: LeakDrawerProps)`. Props: `open, leak, loading,
+      error, profile, onProfileChange, onClose, onRetry, onSendEmail, onChangeStatus,
+      onNotify`.
+
+      - **Pestañas (`leakMeta.ts`):** Por aprobar = `detected`+`proposed`; Enviadas
+      = `sent`; Resueltas = `resolved`+`resolved_verified`; Ignoradas = `ignored`.
+      Helpers: `tabForStatus(status)`, `tabStatuses(tab)`, `tabCount(counts, tab)`,
+      `totalLeaksCount(counts)`.
+
+      - **Filtros y orden:** `ALL_LEAK_KINDS` (7 tipos, incluye `free_trial_converted`,
+      `fx_fee`, `overlapping_service`). Orden: `sort="amount"` o `sort="easy"`.
+
+      - **Etiquetas:** `STATUS_LABELS`, `STATUS_TONES`, `EASE_LABELS`, `EASE_HINTS`
+      (claves 1|2|3), `formatIsoDateShort(iso)`.
+
+      - **Explicaciones:** `buildCalibrationExplanation(leak: LeakV2): CalibrationInfo`,
+      `buildAchievedExplain(overview: Overview, leaks: readonly LeakV2[]): ExplainData`,
+      `extractActionId(leak: LeakV2): string | null`.
+
+      - **Documentos (`leakDocuments.ts`):** `loadUserProfile()`, `saveUserProfile(profile)`,
+      `buildEmailDraft(leak, profile): EmailDraft`, `buildFormalClaim(leak, profile):
+      FormalClaimDoc | null`, `makeLocalConfirmToken(leakId): string`, `downloadTextFile(filename,
+      content)` (descarga `.txt`).
+
+      - **Acciones de `detected`/`proposed`:** enviar correo en 2 pasos con `confirm_token`
+      (→ `sent`), descartar o ignorar (→ `ignored`), marcar resuelta (→ `resolved`),
+      reclamo formal.
+
+      - **Acciones de `sent`:** correo en solo lectura, marcar resuelta, ignorar,
+      reclamo formal.
+
+      - **Cautela:** el reclamo formal es solo borrador local (`dry`) descargable,
+      no se envía.'
+  duration_min: 8.0
 - id: T109
   title: 'Dinero: ingresos y gastos, categorías corregibles, tendencia con pronóstico,
     calendario y fuentes'
