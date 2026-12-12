@@ -16277,11 +16277,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T115
   claimed_at: '2026-12-12T02:06:39+00:00'
-  done_at: null
+  done_at: '2026-12-12T02:12:55+00:00'
   agent: agy
   route:
     mode: router
@@ -16292,6 +16292,119 @@ tasks:
     - unlocks 1 (+3.0)
     - frontend is a strength (+2.5)
     - history on frontend (-0.2)
+  handoff:
+    files:
+    - web/package-lock.json
+    - web/package.json
+    - web/src/components/AgentPresence.module.css
+    - web/src/components/AgentPresence.tsx
+    - web/src/components/vgpu/AgentField.module.css
+    - web/src/components/vgpu/AgentField.tsx
+    - web/src/components/vgpu/RedactionShimmer.module.css
+    - web/src/components/vgpu/RedactionShimmer.tsx
+    - web/src/components/vgpu/index.ts
+    - web/src/components/vgpu/runtime.ts
+    - web/src/components/vgpu/shaders.ts
+    - web/src/components/vgpu/support.ts
+    - web/src/components/vgpu/vgpu.test.tsx
+    - web/src/screens/agentes/team/TeamMap.tsx
+    commits:
+    - 'feat(agentes): integrate AgentField into TeamMap and AgentPresence'
+    - 'feat(vgpu): add WebGPU AgentField and RedactionShimmer with CSS fallback'
+    notes: "# Handoff — T115: Acentos vivos con vgpu (WebGPU) y respaldo CSS\n\n##\
+      \ What was built\n- Added `vgpu` (`0.6.0`) to `web/package.json` and `web/package-lock.json`.\n\
+      - Created `web/src/components/vgpu/` with lazy WebGPU rendering (`import(\"\
+      vgpu\")` + `@vgpu/wgsl/prepare` loaded only when WebGPU is available and `prefers-reduced-motion`\
+      \ is off) and automatic CSS fallbacks with zero console errors:\n  - `AgentField`:\
+      \ subtle forest-green drifting particle field (`variant: \"backdrop\" | \"orb\"\
+      `) that accelerates on agent events (`eventKey` / `active`), adapts to dark\
+      \ (`noche`) and light (`claro`) themes, caps frame rate at 30 fps (`frameLoop(gpu,\
+      \ cb, { fps: 30 })`), and pauses while `document.visibilityState === \"hidden\"\
+      `.\n  - `RedactionShimmer`: diagonal forest-green privacy shimmer (`display:\
+      \ \"inline\" | \"block\"`, straight edges `border-radius: 0`) for redacted tokens/blocks\
+      \ with the same 30 fps cap, tab-hidden pause, and CSS fallback.\n- Integrated\
+      \ `AgentField` into:\n  - `web/src/screens/agentes/team/TeamMap.tsx` inside\
+      \ `<TeamMapBackground>` (`data-slot=\"team-map-background\"` preserved, existing\
+      \ `styles.bgDefault` passed as `fallback`).\n  - `web/src/components/AgentPresence.tsx`\
+      \ + `AgentPresence.module.css` (circular `orb` aura behind the 4 Bond dots when\
+      \ `state === \"working\" || state === \"waiting\"`, plus `@media (prefers-reduced-motion:\
+      \ reduce)` rule).\n- Added unit tests in `web/src/components/vgpu/vgpu.test.tsx`\
+      \ covering WGSL shader preparation, CSS fallback without WebGPU, `prefers-reduced-motion`,\
+      \ 30 fps cap, tab visibility pause/resume, init failure fallback, unmount disposal,\
+      \ and `AgentPresence` integration.\n\n## Public API (`web/src/components/vgpu/index.ts`)\n\
+      - `AgentField(props: AgentFieldProps)`\n  - `AgentFieldProps`: `{ active?: boolean;\
+      \ eventKey?: string | number | null; tone?: \"savings\" | \"info\" | \"attention\"\
+      \ | \"danger\"; variant?: \"backdrop\" | \"orb\"; fallback?: ReactNode; maxFps?:\
+      \ number; className?: string }`\n- `RedactionShimmer(props: RedactionShimmerProps)`\n\
+      \  - `RedactionShimmerProps`: `{ active?: boolean; display?: \"inline\" | \"\
+      block\"; children?: ReactNode; maxFps?: number; className?: string }`\n- `hasWebGPUSupport():\
+      \ boolean`\n- `prefersReducedMotion(): boolean`\n- `readThemeMode(): \"noche\"\
+      \ | \"claro\"`\n- `AgentPresence(props: AgentPresenceProps)` in `web/src/components/AgentPresence.tsx`:\
+      \ added optional `field?: boolean` (default `true`).\n\n## Note for `web/README.md`\
+      \ (outside T115 scope)\nAdd a short section documenting:\n- **Acentos WebGPU\
+      \ (`vgpu`) y respaldo CSS**: `AgentField` (fondo de `TeamMap` y aura de `AgentPresence`)\
+      \ y `RedactionShimmer` usan `vgpu` con shaders WGSL cargados de forma diferida\
+      \ solo cuando el navegador expone `navigator.gpu` y `prefers-reduced-motion`\
+      \ no está activo. El ciclo se limita a 30 fps y se pausa cuando la pestaña está\
+      \ oculta (`visibilitychange`). En Safari/Firefox sin WebGPU, en modo de movimiento\
+      \ reducido o si falla la inicialización del adaptador, se muestra automáticamente\
+      \ el respaldo CSS sin errores en consola.\n\n## Left undone / follow-ups\n-\
+      \ `web/README.md` was not edited (outside scope); copy the note above into `web/README.md`\
+      \ when convenient.\n- `RedactionShimmer` is built and tested, ready to be wired\
+      \ into `PrivacyTab.tsx` (before/after redaction preview) in a follow-up since\
+      \ `PrivacyTab.tsx` was outside T115 scope.\n- Headless Chrome inside the macOS\
+      \ Seatbelt sandbox cannot launch its renderer process, so live browser visual\
+      \ checks (dark/light mode at 1440 px and 900 px, plus Safari/Firefox without\
+      \ WebGPU) were not screenshot-verified here; Vite dev server with `VITE_BOND_MOCK=1`,\
+      \ `npm --prefix web run build`, and 48 Vitest unit tests all passed cleanly.\n\
+      \n## Lessons\n- `vgpu`'s `effect()` rejects raw WGSL strings (`VGPU-SHADER-SOURCE-UNPREPARED`);\
+      \ without `wgslVitePlugin` in `vite.config.ts`, wrap WGSL strings once via `prepareShader()`\
+      \ from `@vgpu/wgsl/prepare`.\n- Dynamically importing `vgpu` and `@vgpu/wgsl/prepare`\
+      \ only when `hasWebGPUSupport() && !prefersReducedMotion()` splits them int"
+    card: '**INTERFACE CARD: T115 vgpu (WebGPU) + respaldo CSS**
+
+      1. **Provee:** `AgentField` (partículas verdes sutiles; fondo de TeamMap y aura
+      de AgentPresence) y `RedactionShimmer` (efecto al tachar). Ambos tienen respaldo
+      CSS.
+
+      2. **Archivos:** `web/src/components/vgpu/{AgentField.tsx, RedactionShimmer.tsx,
+      runtime.ts, shaders.ts, support.ts}`; `web/src/components/AgentPresence.tsx`;
+      tests en `vgpu/vgpu.test.tsx`.
+
+      3. **`AgentField(props: AgentFieldProps)`:** `{ active?, eventKey?: string|number|null,
+      tone?: "savings"|"info"|"attention"|"danger", variant?: "backdrop"|"orb", fallback?:
+      ReactNode, maxFps?, className? }`.
+
+      4. **`RedactionShimmer(props: RedactionShimmerProps)`:** `{ active?, display?:
+      "inline"|"block", children?, maxFps?, className? }`.
+
+      5. **`AgentPresence(props: AgentPresenceProps)`:** nuevo `field?: boolean` (por
+      defecto `true`); el aura aparece solo con `state === "working" || "waiting"`.
+
+      6. **Soporte y preferencias:** `hasWebGPUSupport(): boolean`, `prefersReducedMotion():
+      boolean`, `readThemeMode(): "noche" | "claro"`.
+
+      7. **Runtime y shaders:** `getVgpuRuntime(): Promise<VgpuRuntime | null>`; `getAgentFieldShader()`
+      y `getRedactionShimmerShader(): Promise<ShaderSource>`.
+
+      8. **Uso:** cambiar `eventKey` o poner `active` acelera el campo. El límite
+      es `maxFps` (30 por defecto) y se pausa con la pestaña oculta. En TeamMap, `fallback`
+      = `styles.bgDefault`.
+
+      9. **Carga diferida:** `import("vgpu")` y `@vgpu/wgsl/prepare` solo si hay WebGPU
+      y `prefers-reduced-motion` está desactivado.
+
+      10. **Cuidado:** `effect()` rechaza WGSL crudo (`VGPU-SHADER-SOURCE-UNPREPARED`).
+      Envuelve cada string con `prepareShader()` de `@vgpu/wgsl/prepare`, porque no
+      hay `wgslVitePlugin`.
+
+      11. **Cuidado:** no verificado con capturas: Safari/Firefox sin WebGPU, y claro/oscuro
+      a 1440 y 900 px (Chrome headless bloqueado). Las pruebas (48), build y dev con
+      mock sí pasaron. `web/README.md` no está editado y `RedactionShimmer` no está
+      conectado a `PrivacyTab.tsx`.
+
+      12. **Cuidado:** las firmas de `sub'
+  duration_min: 6.3
 - id: T116
   title: 'Modo presentación: la demo con ritmo de video en un clic'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
@@ -16400,28 +16513,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T05:21:23+00:00'
-- id: M062
-  text: Test live paths by monkeypatching `bond.core.llm.complete` with a fake key
-    set, `monkeypatch.chdir(tmp_path)` and `config.reset_settings()`.
-  paths:
-  - src/bond/replace/generator.py
-  - tests/test_replace_generator.py
-  kinds:
-  - backend
-  source: T041
-  at: '2026-12-11T05:38:07+00:00'
-- id: M063
-  text: 'Final verification must be independent of regex replacement: anything it
-    cannot confidently classify is safer to reject as a whole description.'
-  paths:
-  - src/bond/privacy/verify.py
-  - tests/test_privacy_verify.py
-  - src/bond/privacy/header_strip.py
-  - tests/test_privacy_header.py
-  kinds:
-  - backend
-  source: T019
-  at: '2026-12-11T05:38:52+00:00'
 - id: M064
   text: Keep header detection tied to the existing date parser so valid-date rules
     stay consistent across ingestion and privacy.
@@ -18826,3 +18917,32 @@ memory:
   - frontend
   source: T114
   at: '2026-12-12T01:59:04+00:00'
+- id: M260
+  text: '`vgpu`''s `effect()` rejects raw WGSL strings (`VGPU-SHADER-SOURCE-UNPREPARED`);
+    without `wgslVitePlugin` in `vite.config.ts`, wrap WGSL strings once via `prepareShader()`
+    from `@vgpu/wgsl/prepare`.'
+  paths:
+  - web/src/components/vgpu/
+  - web/src/components/AgentPresence.tsx
+  - web/src/components/AgentPresence.module.css
+  - web/src/screens/agentes/team/TeamMap.tsx
+  - web/package.json
+  - web/package-lock.json
+  kinds:
+  - frontend
+  source: T115
+  at: '2026-12-12T02:12:55+00:00'
+- id: M261
+  text: Dynamically importing `vgpu` and `@vgpu/wgsl/prepare` only when `hasWebGPUSupport()
+    && !prefersReducedMotion()` splits them int
+  paths:
+  - web/src/components/vgpu/
+  - web/src/components/AgentPresence.tsx
+  - web/src/components/AgentPresence.module.css
+  - web/src/screens/agentes/team/TeamMap.tsx
+  - web/package.json
+  - web/package-lock.json
+  kinds:
+  - frontend
+  source: T115
+  at: '2026-12-12T02:12:55+00:00'
