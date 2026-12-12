@@ -13104,11 +13104,22 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T095
+  claimed_at: '2026-12-12T01:09:17+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 6.747
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 4 (+7.0)
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
+    - history on backend (-0.3)
 - id: T096
   title: 'Bond notó: propuestas proactivas, incluida ''creo un agente para esto'''
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
