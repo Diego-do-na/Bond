@@ -37,11 +37,12 @@ def _feas(ok: bool) -> Feasibility:
     return Feasibility(replaceable=ok, family="cotizaciones" if ok else None, reason_es="r", confidence=0.9)
 
 
-def _assert_clean(explain: dict) -> None:
+def _assert_clean(explain: dict, merchant: str = "") -> None:
     assert set(explain) == {"short", "detail", "method", "trace"}
     short = explain["short"]
     assert short and "porque La" not in short and "confianza es 0." not in short
-    assert not BIG_NUMBER.search(short), short
+    # Digits in a merchant name ("Microsoft 365") are not unformatted amounts.
+    assert not BIG_NUMBER.search(short.replace(merchant, "") if merchant else short), short
     assert not re.search(r"\d\)", short)
     assert explain["detail"] and explain["method"]
     assert explain["trace"] and [s["step"] for s in explain["trace"]] == list(range(1, len(explain["trace"]) + 1))
@@ -131,8 +132,8 @@ def test_demo_run_events_carry_explain(env):
     assert decisions
     for event in decisions:
         explain = event.data["explain"]
-        _assert_clean(explain)
+        _assert_clean(explain, event.data.get("merchant", ""))
         assert event.message == explain["short"]
     for event in events:
         if event.agent == "negotiator" and event.type == "decision":
-            _assert_clean(event.data["explain"])
+            _assert_clean(event.data["explain"], event.data.get("output", {}).get("merchant", ""))

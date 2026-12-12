@@ -85,9 +85,19 @@ def _alegra_monthly_transactions() -> list[Transaction]:
     return charges
 
 
+def _synthetic_with_replaceable_saas() -> list[Transaction]:
+    """Synthetic corpus plus a replaceable SaaS. The v2 corpus already plants Alegra
+    (699.00/month); mixing in a second Alegra price breaks its ghost detection, so the
+    extra charges are only added to a corpus without it."""
+    txs = _load_redacted_synthetic()
+    if any(tx.merchant == "Alegra" for tx in txs):
+        return txs
+    return [*txs, *_alegra_monthly_transactions()]
+
+
 @pytest.mark.skipif(not EXPECTED_PATH.exists(), reason="corpus sintético no generado")
 def test_dry_run_synthetic_corpus_produces_all_action_kinds_and_event_sequence(env):
-    txs = [*_load_redacted_synthetic(), *_alegra_monthly_transactions()]
+    txs = _synthetic_with_replaceable_saas()
     bus = EventBus()
     run_id = "run-coord-synthetic-all-kinds"
 
@@ -266,7 +276,7 @@ def test_parallel_leak_processing_is_bounded_by_semaphore_three(env, monkeypatch
 
 @pytest.mark.skipif(not EXPECTED_PATH.exists(), reason="corpus sintético no generado")
 def test_builder_and_negotiator_errors_do_not_abort_run(env, monkeypatch):
-    txs = [*_load_redacted_synthetic(), *_alegra_monthly_transactions()]
+    txs = _synthetic_with_replaceable_saas()
     original_neg_run = Negotiator.run
 
     async def flaky_negotiator(self: Negotiator, payload: dict) -> dict:

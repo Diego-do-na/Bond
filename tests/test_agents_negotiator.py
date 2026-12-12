@@ -130,7 +130,8 @@ def test_canva_ghost_replaceable_creates_replace_action(env):
     assert _by_type(events, "tool_call") == []
     decisions = _by_type(events, "decision")
     assert len(decisions) == 1
-    assert "replace_with_miniapp" in decisions[0].message
+    # The message is the human explanation (T091); the action kind travels in the data.
+    assert decisions[0].data["output"]["kind"] == "replace_with_miniapp"
     assert saved.rationale in decisions[0].message
     assert [e.type for e in events] == ["started", "decision", "finished"]
     assert all(e.agent == "negotiator" for e in events)
@@ -155,7 +156,7 @@ def test_telcel_duplicate_creates_claim_email_with_payload_to(env):
     assert [e.data["tool"] for e in _by_type(events, "tool_call")] == ["draft_claim_email"]
     decisions = _by_type(events, "decision")
     assert len(decisions) == 1
-    assert "claim_email" in decisions[0].message
+    assert decisions[0].data["output"]["kind"] == "claim_email"
     assert [e.type for e in events] == ["started", "tool_call", "tool_result", "decision", "finished"]
 
 
@@ -192,7 +193,7 @@ def test_small_price_increase_creates_ignore_action(env):
     assert saved.status == "proposed"
     assert saved.payload == {}
     assert _by_type(events, "tool_call") == []
-    assert "ignore" in _by_type(events, "decision")[0].message
+    assert _by_type(events, "decision")[0].data["output"]["kind"] == "ignore"
 
 
 def test_action_ids_are_unique_across_runs(env):
