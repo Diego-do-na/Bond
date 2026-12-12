@@ -166,3 +166,17 @@ Se detectan en `bond.agents.auditor` (`detect_with_v2`) además de las de v1; `b
 ### Sin doble conteo
 
 Si el comercio de una `free_trial_converted` u `overlapping_service` ya es `ghost_subscription`, esa fuga se queda en la lista con `details["superseded_by"]` y no suma a los totales.
+
+---
+
+## Ahorro verificado
+
+Cierra el ciclo cuando el cargo de una fuga cancelada de verdad desaparece. Vive en `bond.product.verify_savings` y corre al final de cada run (`agents/runs.py`, junto al hook de agentes propios); un fallo nunca rompe el run.
+
+- **Qué revisa**: fugas en `sent` o `resolved`, de comercio mensual con nombre normalizado (sin acentos ni mayúsculas) y solo cargos positivos.
+- **Fecha esperada**: último cargo de los runs anteriores + 1 mes (se ajusta al fin de mes).
+- **Tolerancia**: ±5 días (`TOLERANCE_DAYS`). Si el periodo nuevo todavía no cubre la fecha esperada + 5 días, no se concluye nada.
+- **Cargo ausente**: se guarda una fila en `savings_verification` (periodo `YYYY-MM`, monto anual, run, ids de evidencia) y la fuga pasa a `resolved_verified` (solo el sistema puede hacerlo). La explicación queda en la nota del estado: *"Sports World no te cobró en diciembre: ahorro confirmado de $13,188 al año"*.
+- **Cargo presente**: se crea una propuesta "La baja de X no se aplicó" (tipo `upcoming_charge`, llave `cancel_failed:<fuga>:<fecha esperada>`, sin duplicados) con ruta a la fuga; la fuga se queda en su estado.
+- Es idempotente: una fuga ya verificada no se vuelve a revisar.
+- API: `verify(run_id=None, *, now=None) -> {"verified": [ids], "failed": [ids]}` y `on_run_finished(run_id)`.
