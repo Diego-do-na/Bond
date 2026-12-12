@@ -1,0 +1,137 @@
+.wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--bond-border);
+  border-radius: 0;
+  background-color: var(--bond-surface);
+}
+
+.stickyWrap {
+  max-height: 480px;
+  overflow-y: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--bond-text-sm, 13px);
+  color: var(--bond-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.thead {
+  background-color: var(--bond-surface-muted);
+}
+
+.stickyHeader th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: var(--bond-surface-muted);
+  box-shadow: inset 0 -1px 0 var(--bond-border);
+}
+
+.th {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--bond-border);
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs, 11px);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--bond-text-muted);
+  white-space: nowrap;
+  text-align: left;
+}
+
+.sortButton {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: inherit;
+  width: 100%;
+}
+
+.sortButton:hover {
+  color: var(--bond-text);
+}
+
+.sortButton:focus-visible {
+  outline: 2px solid var(--bond-focus-ring);
+  outline-offset: 2px;
+}
+
+.sortIcon {
+  font-size: 10px;
+  color: var(--bond-text-muted);
+}
+
+.sortActive {
+  color: var(--bond-savings);
+}
+
+.td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--bond-border);
+  vertical-align: middle;
+}
+
+.tr:last-child .td {
+  border-bottom: 0;
+}
+
+.selectable {
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.selectable:hover {
+  background-color: var(--bond-side-hover);
+}
+
+.selectable:focus-visible {
+  outline: 2px solid var(--bond-focus-ring);
+  outline-offset: -2px;
+}
+
+.selected {
+  background-color: var(--bond-side-active);
+}
+
+.selected .td:first-child {
+  box-shadow: inset 2px 0 0 var(--bond-savings);
+}
+
+.left {
+  text-align: left;
+}
+
+.right {
+  text-align: right;
+}
+
+.right .sortButton {
+  justify-content: flex-end;
+}
+
+.center {
+  text-align: center;
+}
+
+.center .sortButton {
+  justify-content: center;
+}
+
+.mono {
+  font-family: var(--bond-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  padding: var(--bond-space-24, 24px) var(--bond-space-16, 16px);
+  text-align: center;
+  color: var(--bond-text-muted);
+  font-size: var(--bond-text-sm, 13px);
+}

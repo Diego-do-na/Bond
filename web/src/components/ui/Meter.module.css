@@ -1,0 +1,60 @@
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--bond-space-8, 8px);
+}
+
+.label {
+  font-size: var(--bond-text-sm, 13px);
+  font-weight: 500;
+  color: var(--bond-text-secondary);
+}
+
+.figures {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs, 11px);
+  font-variant-numeric: tabular-nums;
+  color: var(--bond-text);
+  white-space: nowrap;
+}
+
+.track {
+  position: relative;
+  width: 100%;
+  height: 8px;
+  border: 1px solid var(--bond-border);
+  border-radius: 0;
+  background-color: var(--bond-surface-muted);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 0;
+  transition: width 200ms ease, background-color 140ms ease;
+}
+
+.savings {
+  background-color: var(--bond-savings);
+}
+
+.attention {
+  background-color: var(--bond-attention);
+}
+
+.danger {
+  background-color: var(--bond-danger);
+}
+
+.caption {
+  font-size: var(--bond-text-xs, 11px);
+  color: var(--bond-text-muted);
+}

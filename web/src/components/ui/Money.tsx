@@ -1,3 +1,20 @@
+/**
+ * Money — Tabular Geist Mono currency display formatted in es-MX (default MXN).
+ * Accepts both `number` and Decimal `string` amounts.
+ *
+ * Props:
+ * - `amount`: `number | string` (e.g. `1099` or `"1099.00"`).
+ * - `currency`: ISO 4217 code (default `"MXN"`).
+ * - `showSign`: prefixes positive non-zero values with `"+"`.
+ * - `suffix`: optional unit suffix such as `"/mes"` or `"/año"`.
+ * - `size`: `"sm" | "base" | "lg" | "xl" | "xxl"` (default `"base"`).
+ * - `tone`: `"default" | "savings" | "attention" | "danger" | "muted"`.
+ *
+ * Example:
+ * ```tsx
+ * <Money amount="29044.00" size="xl" tone="savings" suffix="/año" />
+ * ```
+ */
 import type { HTMLAttributes } from "react";
 import styles from "./Money.module.css";
 
