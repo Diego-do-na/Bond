@@ -10,6 +10,8 @@
 
 .screen {
   gap: var(--bond-space-48);
+  max-width: 1120px;
+  margin: 0 auto;
 }
 
 .detailScreen {
@@ -32,6 +34,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--bond-space-12);
+  padding: var(--bond-space-24) 0 var(--bond-space-8);
 }
 
 .titleGroup {
@@ -42,7 +45,7 @@
 
 .title {
   margin: 0;
-  font-size: clamp(28px, 4vw, 36px);
+  font-size: clamp(32px, 4.2vw, 44px);
   font-weight: 600;
   letter-spacing: -0.03em;
   color: var(--bond-text);

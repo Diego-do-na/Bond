@@ -34,9 +34,7 @@
   fill: var(--bond-primary, #5e6ad2);
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  transition:
-    fill var(--bond-duration-micro, 160ms) var(--bond-ease-tactical, ease),
-    opacity var(--bond-duration-micro, 160ms) var(--bond-ease-tactical, ease);
+  transition: opacity var(--bond-duration-micro, 160ms) var(--bond-ease-tactical, ease);
 }
 
 .lead {
@@ -78,7 +76,7 @@
 
 [data-state="working"] .dot,
 [data-state="working"] .lead {
-  animation: bond-rise 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: bond-rise 1.4s cubic-bezier(0.22, 1, 0.36, 1) 3;
 }
 
 [data-state="waiting"] .dot {
@@ -87,7 +85,7 @@
 
 [data-state="waiting"] .lead {
   fill: var(--bond-attention);
-  animation: bond-wait 1.8s ease-in-out infinite;
+  animation: bond-wait 1.8s ease-in-out 2;
 }
 
 [data-state="done"] .dot,

@@ -4,13 +4,14 @@
 
 | Revisión | Estado | Evidencia |
 |---|---|---|
-| Cinco estados por pantalla (vacío útil, cargando con presencia, datos, error con reintento y éxito) | ✅ | Pruebas de Inicio, Fugas, Dinero, Apps y pestañas de Agentes listadas abajo. El shell también ofrece reintento explícito para privacidad y contador de fugas. |
-| Contraste AA en noche y claro | ✅ | Pares de texto y tono sobre sus superficies de tema medidos desde `globals.css`; el menor contraste de texto normal fue 5.55:1 (claro, texto secundario). |
-| Foco visible por teclado | ✅ | `:focus-visible` global usa anillo de 2 px; pruebas de accesibilidad y navegación por teclado de Inicio, tablas, pestañas y paneles. |
-| Barra lateral colapsada a 900 px | ✅ | Se colapsa automáticamente hasta 1023 px; prueba del cambio de ancho en `App.test.tsx`. |
-| Sin errores de consola de la aplicación | ✅ | Las pruebas frontend concluyeron sin errores de aplicación. Hay avisos `act(...)` de React Testing Library en algunas pruebas; no son errores de ejecución del producto. |
-| Ninguna sección queda vacía con los datos sintéticos de demostración | ✅ | Las pruebas de pantallas renderizan los fixtures con datos; `tests/test_e2e_v2.py` y `tests/test_api_v2_contract.py` pasan. |
-| Periodo y cifras coherentes entre Inicio, Fugas y Dinero | ✅ | Los tres consumen la API v2 y el periodo global; Inicio ahora envía ese periodo también al Consultor. Los contratos v2 de backend pasan. No se comparan métricas distintas (por ejemplo, ahorro anual de Fugas contra gasto mensual de Dinero) como si fueran el mismo valor. |
+| Cinco estados por pantalla (vacío útil, carga, datos, error y éxito) | Cubierto por pruebas existentes | Casos por sección listados abajo; esta integración ejecutó solo los archivos indicados en “Validación”. |
+| Contraste AA en noche y claro | Parcial | Tokens de texto y superficies en `globals.css`; `a11y.test.tsx` comprueba pares principales. No se hizo medición exhaustiva por componente. |
+| Foco visible por teclado | Cubierto por tokens globales y pruebas | `:focus-visible` global usa anillo de 2 px; se conservan roles y selectores. |
+| Barra lateral colapsada a 900 px | Cumple | El shell colapsa al bajar de 1024 px; 900 px queda dentro del estado colapsado. |
+| Encabezados y ritmo entre secciones | Normalizado | Títulos de Fugas, Dinero, Apps y Agentes usan escala 32–44 px; separación de encabezado de 24 px y ritmo vertical de 24–64 px. Inicio conserva su hero dominante. |
+| Radios cero y paleta verde-bosque heredada | Parcial por scope | No quedan colores verde-bosque en `web/src`. Sigue un `border-radius: 0` en `components/ui/Input.module.css`, excluido del scope. |
+| Movimiento continuo y preferencia reducida | Cubierto en las escenas auditadas | Los pulsos de presencia y privacidad son finitos; Equipo comparte su control de pausa con el fondo WebGPU. Presentación y constelaciones conservan controles accesibles. |
+| Revisión visual en navegador | Pendiente | No se contó con navegador para inspeccionar noche/claro en escritorio y móvil; se comprobará el servidor Vite con mock y una solicitud HTTP local. |
 
 ### Estados cubiertos por pruebas
 
@@ -33,10 +34,9 @@ Estas descripciones sirven como guía de captura para el recorrido con el seed s
 5. **Agentes (`#/agentes/equipo`)**: mapa de equipo conectado, tarjetas de agentes y estado; las pestañas restantes muestran actividad, creación, privacidad y conexión MCP.
 6. **Accesibilidad/responsivo**: las mismas pantallas en modo claro y a 900 px, con anillo de foco visible y barra lateral colapsada.
 
-## Validación ejecutada
+## Validación de esta integración
 
-- `npm --prefix web run test -- --run`: 23 archivos y 199 pruebas aprobadas.
-- `npm --prefix web run build`: aprobado.
-- `.venv/bin/pytest tests/test_api_v2_contract.py tests/test_e2e_v2.py -q`: 80 pruebas aprobadas.
-
-El recorrido manual de `make demo-video` no se pudo completar en este entorno: el target siembra y modifica datos runtime fuera del alcance frontend y mantiene servidor interactivo; no había navegador disponible para obtener capturas. Las pruebas ejercitan la pantalla con fixtures sin red.
+- `npm --prefix web run build`: aprobado (Vite mantiene el aviso existente de chunk mayor a 500 kB).
+- Pruebas enfocadas de Fugas, Dinero, Apps, Equipo de Agentes, Inicio, accesibilidad, paleta, presentación y vGPU: 9 archivos, 74 pruebas aprobadas. `App.test.tsx` se ejecutó por separado y falla en el caso de almacenamiento bloqueado, que conserva la preferencia guardada dentro de la misma prueba.
+- `VITE_BOND_MOCK=1 npm --prefix web run dev -- --host 127.0.0.1`: el servidor responde HTTP 200. No se recorrió la navegación ni se inspeccionaron capturas con navegador.
+- No se ejecutaron el conjunto completo de `web/` ni pruebas backend; la política de trabajo paralelo limita la verificación a los casos pertinentes.

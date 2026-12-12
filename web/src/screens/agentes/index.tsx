@@ -60,8 +60,8 @@ export function AgentesScreen() {
         style={{
           display: "flex",
           flexDirection: "column",
-          gap: "var(--bond-space-12)",
-          paddingTop: "var(--bond-space-8)",
+          gap: "var(--bond-space-24)",
+          paddingTop: "var(--bond-space-24)",
         }}
       >
         <div
@@ -121,7 +121,7 @@ export function AgentesScreen() {
           <h2
             id="agentes-title"
             style={{
-              fontSize: "clamp(28px, 3.2vw, 36px)",
+              fontSize: "clamp(32px, 4.2vw, 44px)",
               fontWeight: 600,
               lineHeight: 1.15,
               letterSpacing: "-0.03em",
@@ -175,7 +175,7 @@ export function AgentesScreen() {
                 borderRadius: "var(--bond-radius)",
                 touchAction: "manipulation",
                 transition:
-                  "color var(--bond-duration-micro) var(--bond-ease-tactical), border-color var(--bond-duration-micro) var(--bond-ease-tactical), background-color var(--bond-duration-micro) var(--bond-ease-tactical)",
+                  "border-color var(--bond-duration-micro) var(--bond-ease-tactical), background-color var(--bond-duration-micro) var(--bond-ease-tactical)",
               }}
             >
               {TABS[tab].label}

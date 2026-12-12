@@ -8,9 +8,9 @@
   flex-direction: column;
   gap: 32px;
   width: 100%;
-  max-width: 1180px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 12px 0 64px;
+  padding: 0 0 64px;
   min-width: 0;
   color: var(--bond-text);
 }
@@ -24,7 +24,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--bond-space-24);
-  padding: 28px 0 8px;
+  padding: 24px 0 8px;
 }
 
 .header::before {
@@ -102,7 +102,7 @@
 .title {
   margin: 0;
   font-family: var(--bond-font-sans);
-  font-size: clamp(34px, 4.2vw, 48px);
+  font-size: clamp(32px, 4.2vw, 44px);
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.035em;
