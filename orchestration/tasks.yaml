@@ -13816,11 +13816,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T099
   claimed_at: '2026-12-12T01:15:56+00:00'
-  done_at: null
+  done_at: '2026-12-12T01:19:16+00:00'
   agent: claude
   route:
     mode: router
@@ -13832,6 +13832,114 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - history on backend (-0.3)
+  handoff:
+    files:
+    - Makefile
+    - docs/demo.md
+    - scripts/demo.sh
+    - scripts/seed_demo.py
+    - src/bond/api/v2/routes_demo.py
+    - tests/test_seed_demo.py
+    commits:
+    - 'feat(demo): seeded live demo, video drop folder and one-click reset'
+    notes: '# T099 handoff: demo viva
+
+
+      ## Built
+
+      - `scripts/seed_demo.py`: `seed(drop_dir: Path | None = None) -> dict[str, int]`
+      wipes everything and loads 2026-06..10 as done runs `demo-YYYY-MM`, copies 2026-11.csv
+      to `data/demo_drop/` (override: arg or `BOND_DEMO_DROP_DIR`), pins 3 widgets,
+      creates agent "Uber > $1,500", publishes cotizador, Sports World -> resolved_verified
+      (+ `SavingsVerificationRow`), `proposals.regenerate()`, 2 conversations. Also
+      `wipe()`, CLI `python scripts/seed_demo.py [--drop-dir D]`.
+
+      - `POST /v2/demo/reset` (`routes_demo.demo_reset`): 403 `demo_disabled` unless
+      `BOND_DEMO=1`; loads the script by path and returns `DemoResetResult(seeded=...)`;
+      500 `demo_reset_failed` on error.
+
+      - `make demo-video`, `scripts/demo.sh` (creates bandeja, exports `BOND_WATCH_DIR`),
+      `docs/demo.md` (script + steps), `tests/test_seed_demo.py` (5 pass).
+
+
+      ## Tests
+
+      Ran `pytest tests/test_seed_demo.py` (5 passed) and `tests/test_api_v2_contract.py`
+      (77 pass, 1 pre-existing fail: `PATCH /v2/widgets/order` from T095). Full suite
+      not run.
+
+
+      ## Left / notes
+
+      - `data/demo_drop/` is generated, not committed; `.gitignore` is out of scope
+      (add it if wanted).
+
+      - The reset does not clear the Watcher''s in-memory size state or other API-process
+      caches; reload the web after reset.
+
+      - Nov CSV still contains a Sports World charge; harmless because that leak is
+      already verified.
+
+
+      ## Lessons
+
+      - Per-month `detect_all` finds no ghost subscriptions; seed runs with cumulative
+      transactions so recurring leaks appear.
+
+      - Run ids starting with `demo` map to source origin `demo`.
+
+      - `custom_agents.draft_dry` needs phrasing like "Avísame si gasto en Uber pasa
+      de $1,500 al mes".
+
+      - `pytest` works from the shell in worktrees without .venv (conftest adds src);
+      `python3 -c`/heredocs are blocked.'
+    card: 'INTERFACE CARD: T099 demo viva (historial sembrado, bandeja de video, reset)
+
+      - **Provee:** carga demo determinista: 2026-06..10 como corridas `demo-YYYY-MM`,
+      2026-11.csv en la bandeja, 3 widgets fijados, agente "Uber > $1,500", cotizador
+      publicado, Sports World `resolved_verified` con `SavingsVerificationRow`, propuestas
+      y 2 conversaciones.
+
+      - **Seed:** `scripts/seed_demo.py` → `seed(drop_dir: Path | None = None) ->
+      dict[str, int]` (borra todo y carga). CLI: `python scripts/seed_demo.py [--drop-dir
+      D]`.
+
+      - **Piezas:** `wipe() -> None`, `load_history() -> int`, `prepare_drop(drop_dir:
+      Path) -> int`, `pin_widgets() -> int`, `create_agent() -> int`; constantes `AGENT_NAME`,
+      `CONVERSATIONS`, `DEMO_DROP`, `HISTORY_MONTHS`, `DROP_MONTH`.
+
+      - **API:** `POST /v2/demo/reset` → `routes_demo.demo_reset()` devuelve `DemoResetResult(seeded=...)`;
+      403 `demo_disabled` sin `BOND_DEMO=1`; 500 `demo_reset_failed` si falla.
+
+      - **Make/shell:** `make demo-video` (BOND_DEMO=1, seed, demo); `scripts/demo.sh`
+      crea la bandeja y exporta `BOND_WATCH_DIR`.
+
+      - **Bandeja:** `data/demo_drop/` es generada y no se versiona (`.gitignore`
+      está fuera de scope); override con argumento o `BOND_DEMO_DROP_DIR`.
+
+      - **Tests:** `pytest tests/test_seed_demo.py -q` (5 pass). `tests/test_api_v2_contract.py`:
+      77 pass y 1 fallo previo (`PATCH /v2/widgets/order`, de T095). Suite completa
+      no ejecutada.
+
+      - **Cautela:** el historial debe ser acumulativo; por mes, `detect_all` no encuentra
+      suscripciones fantasma.
+
+      - **Cautela:** el reset no limpia el estado en memoria del Watcher ni las cachés
+      del API; recargar la web tras el reset.
+
+      - **Cautela:** el CSV de nov incluye un cargo de Sports World (inocuo, esa fuga
+      ya está verificada).
+
+      - **Cautela:** los ids de corrida que empiezan por `demo` se mapean a origen
+      `demo`; `custom_agents.draft_dry` necesita una frase tipo "Avísame si gasto
+      en Uber pasa de $1,500 al mes".'
+  tokens:
+    input: 76
+    output: 23309
+    cache_read: 3276887
+    cache_write: 101018
+    sessions: 1
+  duration_min: 3.3
 - id: T100
   title: 'E2E v2: del archivo soltado a la respuesta del Consultor, sin red'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
@@ -15252,51 +15360,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T05:21:23+00:00'
-- id: M049
-  text: There is no `.venv` inside task worktrees; `python3 -m pytest <file> -q` works
-    from the worktree root.
-  paths:
-  - src/bond/replace/evaluator.py
-  - tests/test_replace_evaluator.py
-  kinds:
-  - backend
-  source: T040
-  at: '2026-12-11T05:27:47+00:00'
-- id: M050
-  text: The Bash permission check rejects heredocs containing braces and quotes; create
-    files with the Write tool.
-  paths:
-  - src/bond/replace/evaluator.py
-  - tests/test_replace_evaluator.py
-  kinds:
-  - backend
-  source: T040
-  at: '2026-12-11T05:27:47+00:00'
-- id: M051
-  text: '`web/node_modules` is not preinstalled in fresh worktrees; running `npm --prefix
-    web ci` installs dependencies cleanly in ~2s before running Vitest and `vite build`.'
-  paths:
-  - web/src/theme.ts
-  - web/src/globals.css
-  - web/src/components/ui/
-  - web/src/screens/Kitchen.tsx
-  kinds:
-  - frontend
-  source: T061
-  at: '2026-12-11T05:28:32+00:00'
-- id: M052
-  text: Accepting both `number | string` in `Money` and `number | StepId` in `StepIndicator`
-    avoids friction with downstream tasks (T062–T069) before `store/run.ts` and `api/types.ts`
-    are finalized.
-  paths:
-  - web/src/theme.ts
-  - web/src/globals.css
-  - web/src/components/ui/
-  - web/src/screens/Kitchen.tsx
-  kinds:
-  - frontend
-  source: T061
-  at: '2026-12-11T05:28:32+00:00'
 - id: M053
   text: '`Transaction.make_id` includes `source`: dedupe by id does not remove overlaps
     across files, and identical lines in one file collapse into one id.'
@@ -17653,3 +17716,58 @@ memory:
   - frontend
   source: T106
   at: '2026-12-12T01:16:52+00:00'
+- id: M247
+  text: Per-month `detect_all` finds no ghost subscriptions; seed runs with cumulative
+    transactions so recurring leaks appear.
+  paths:
+  - scripts/seed_demo.py
+  - docs/demo.md
+  - src/bond/api/v2/routes_demo.py
+  - Makefile
+  - scripts/demo.sh
+  - tests/test_seed_demo.py
+  kinds:
+  - backend
+  source: T099
+  at: '2026-12-12T01:19:16+00:00'
+- id: M248
+  text: Run ids starting with `demo` map to source origin `demo`.
+  paths:
+  - scripts/seed_demo.py
+  - docs/demo.md
+  - src/bond/api/v2/routes_demo.py
+  - Makefile
+  - scripts/demo.sh
+  - tests/test_seed_demo.py
+  kinds:
+  - backend
+  source: T099
+  at: '2026-12-12T01:19:16+00:00'
+- id: M249
+  text: '`custom_agents.draft_dry` needs phrasing like "Avísame si gasto en Uber pasa
+    de $1,500 al mes".'
+  paths:
+  - scripts/seed_demo.py
+  - docs/demo.md
+  - src/bond/api/v2/routes_demo.py
+  - Makefile
+  - scripts/demo.sh
+  - tests/test_seed_demo.py
+  kinds:
+  - backend
+  source: T099
+  at: '2026-12-12T01:19:16+00:00'
+- id: M250
+  text: '`pytest` works from the shell in worktrees without .venv (conftest adds src);
+    `python3 -c`/heredocs are blocked.'
+  paths:
+  - scripts/seed_demo.py
+  - docs/demo.md
+  - src/bond/api/v2/routes_demo.py
+  - Makefile
+  - scripts/demo.sh
+  - tests/test_seed_demo.py
+  kinds:
+  - backend
+  source: T099
+  at: '2026-12-12T01:19:16+00:00'
