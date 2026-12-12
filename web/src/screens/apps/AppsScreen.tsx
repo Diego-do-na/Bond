@@ -11,6 +11,7 @@
  * - Success (Toast notifications + live state updates)
  */
 
+import { useGSAP } from "@gsap/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { editApp as v1EditApp, publishApp as v1PublishApp } from "../../api/client";
 import {
@@ -40,6 +41,7 @@ import { navigate, useRoute } from "../../router";
 import { AppDetailView } from "./AppDetailView";
 import { AppGalleryCard } from "./AppGalleryCard";
 import { FALLBACK_COMPARES, type ProposedEditDiff } from "./appMeta";
+import { revealIn } from "./appsMotion";
 import { TemplateCatalog } from "./TemplateCatalog";
 import styles from "./AppsScreen.module.css";
 
@@ -87,6 +89,16 @@ export function AppsScreen({
 
   const [toasts, setToasts] = useState<ActiveToast[]>([]);
   const catalogRef = useRef<HTMLDivElement | null>(null);
+
+  const galleryRef = useRef<HTMLElement | null>(null);
+  const showingGallery = !loading && !error && !selectedAppId;
+
+  // Entrance choreography each time the gallery view appears
+  useGSAP(() => revealIn(galleryRef.current, "[data-reveal], article"), {
+    scope: galleryRef,
+    dependencies: [showingGallery],
+    revertOnUpdate: true,
+  });
 
   const pushToast = useCallback(
     (toast: { title: string; description?: string; tone?: ToastTone }) => {
@@ -461,7 +473,12 @@ export function AppsScreen({
 
   // Main Gallery + Catalog view (#/apps)
   return (
-    <section className={styles.screen} aria-labelledby="apps-title" data-screen="apps">
+    <section
+      ref={galleryRef}
+      className={styles.screen}
+      aria-labelledby="apps-title"
+      data-screen="apps"
+    >
       <header className={styles.header}>
         <div className={styles.titleGroup}>
           <h2 id="apps-title" className={styles.title}>
@@ -475,13 +492,18 @@ export function AppsScreen({
           type="button"
           variant="secondary"
           size="sm"
-          onClick={() => catalogRef.current?.scrollIntoView({ behavior: "smooth" })}
+          onClick={() => {
+            const reduce =
+              typeof window.matchMedia === "function" &&
+              window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            catalogRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+          }}
         >
           Explorar plantillas ({templates.length})
         </Button>
       </header>
 
-      <div className={styles.kpiGrid}>
+      <div className={styles.kpiGrid} data-reveal>
         <KPI
           label="Tus apps"
           value={apps.length}
@@ -567,7 +589,7 @@ export function AppsScreen({
       </section>
 
       {/* Catalog: Bond puede construir */}
-      <div ref={catalogRef}>
+      <div ref={catalogRef} className={styles.catalogAnchor}>
         <TemplateCatalog
           templates={templates}
           compares={compares}
