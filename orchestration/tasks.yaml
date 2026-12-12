@@ -17188,11 +17188,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T120
   claimed_at: '2026-12-12T06:50:30+00:00'
-  done_at: null
+  done_at: '2026-12-12T06:54:26+00:00'
   agent: claude
   route:
     mode: router
@@ -17203,6 +17203,132 @@ tasks:
     - unlocks 1 (+3.0)
     - standard task for cost 4 agent (-0.5)
     - history on frontend (-0.3)
+  handoff:
+    files:
+    - web/src/screens/apps/AppDetailView.tsx
+    - web/src/screens/apps/AppGalleryCard.tsx
+    - web/src/screens/apps/AppsScreen.module.css
+    - web/src/screens/apps/AppsScreen.tsx
+    - web/src/screens/apps/TemplateCatalog.tsx
+    - web/src/screens/apps/appsMotion.ts
+    commits:
+    - 'feat(web): redesign apps gallery, catalog and detail diff view'
+    notes: '# T120 handoff: Apps (gallery, catalog, detail with diff), Linear + Vercel
+
+
+      **NOT VERIFIED: tests and build were not run** (`npm ci` and `npm --prefix web
+      run test` needed approval in the agent shell; no `web/node_modules`). No visual
+      check either. Run first:
+
+      `npm --prefix web ci && npm --prefix web run test -- --run src/screens/apps/AppsScreen.test.tsx
+      && npm --prefix web run build`
+
+
+      ## Built (only `web/src/screens/apps/`)
+
+      - `appsMotion.ts`: `revealIn(root: HTMLElement | null, selector: string): (()
+      => void) | undefined` (fade/rise stagger; no-op without `matchMedia` or with
+      reduced motion).
+
+      - Gallery: entrance stagger; 12px cards with -2px hover; pill version/count/field
+      chips; 36px title.
+
+      - Detail: 16px embed frame, pill view switcher, current version highlighted,
+      grouped version selectors.
+
+      - Animations: proposed diff (lavender→cyan sweep + rise), applied banner, new
+      version entry. All one-shot, under 5 s, so no pause button.
+
+      - Audit fixes: heading levels (app/template names h4, compare titles h5), `name`/`autocomplete`,
+      `translate="no"` on URLs, reduced-motion-aware scroll, `aria-live` on the applied
+      banner.
+
+      - Props and exported component signatures are unchanged.
+
+
+      ## Process notes
+
+      - `design-taste-frontend` Skill call was blocked by permissions; its SKILL.md
+      was read as a document only. No checker or gate was run. It targets marketing
+      sites and bans violet, so `web/DESIGN.md` won.
+
+      - `web-design-guidelines` audit was a manual read of the code, done before the
+      edits.
+
+
+      ## Left undone (outside scope or pre-existing)
+
+      - `globals.css` has no light-theme `--bond-emerald*`; overridden locally in
+      `AppsScreen.module.css`. Should move to globals.
+
+      - `globals.css` header comment and `--bond-savings*` (mapped to lavender) are
+      confusing naming.
+
+      - View mode and version range are not reflected in the URL; no warning when
+      leaving with an unapplied proposal.
+
+      - `versionsError` is never shown (the versions list always has at least a synthesized
+      entry).
+
+
+      ## Lessons
+
+      - `--bond-savings*` is the lavender accent; use `--bond-emerald*` for green
+      money, and note it lacks light-theme values.
+
+      - Before a GSAP tween on an element with a CSS `transform` transition, set `transition:
+      "none"` and include it in `clearProps`.
+
+      - Long inline shell/Python edit scripts abort in the permission parser; use
+      Write/Edit.'
+    card: '1. **Archivos (scope solo `web/src/screens/apps/`):** `AppsScreen.tsx`,
+      `AppGalleryCard.tsx`, `AppDetailView.tsx`, `TemplateCatalog.tsx`, `appsMotion.ts`,
+      `AppsScreen.module.css`.
+
+      2. **Exports:** `export function AppsScreen`, `AppGalleryCard`, `AppDetailView`,
+      `TemplateCatalog`, cada uno con `export interface <Nombre>Props`. Firmas de
+      props sin cambios.
+
+      3. **Animación:** `revealIn(root: HTMLElement | null, selector: string): (()
+      => void) | undefined` en `appsMotion.ts`. Stagger fade/rise; no hace nada sin
+      `matchMedia` o con reduced motion; devuelve cleanup.
+
+      4. **Ruta detalle:** `#/apps/:id`. Marco de 16px para la mini-app embebida,
+      switcher de vistas tipo pill, versión actual resaltada, selectores de versión
+      agrupados.
+
+      5. **Diff:** al proponer/aplicar, barrido GSAP lavanda→cyan + rise; banner de
+      aplicado con `aria-live`; entrada de versión nueva. Todo es one-shot y dura
+      menos de 5 s, así que no hay botón de pausa.
+
+      6. **Tokens:** tarjetas de 12px, hover -2px; acento `#5e6ad2`, señal `#50e3c2`.
+      Dinero verde usa `--bond-emerald*`; `--bond-savings*` es lavanda.
+
+      7. **Caución:** `globals.css` no tiene `--bond-emerald*` en tema claro; se sobrescribió
+      en `AppsScreen.module.css`. Moverlo a globals es trabajo fuera de scope.
+
+      8. **Caución GSAP:** antes de un tween sobre un elemento con transición CSS
+      de `transform`, poner `transition: "none"` e incluirlo en `clearProps`.
+
+      9. **Auditoría:** nombres de app/plantilla en h4, títulos de comparación en
+      h5; `translate="no"` en URLs; no quitar `name`/`autocomplete`.
+
+      10. **NO VERIFICADO:** tests y build no se ejecutaron (sin `node_modules`) y
+      no hubo revisión visual. Correr: `npm --prefix web ci && npm --prefix web run
+      test -- --run src/screens/apps/AppsScreen.test.tsx && npm --prefix web run build`.
+
+      11. **Pendientes:** modo de vista y rango de versiones no van en la URL; no
+      hay aviso al salir con propuesta sin aplicar; `versionsError` nunca se muestra.
+
+      12. **Proceso:** la skill `design-taste-frontend` fue bloqueada (solo se leyó
+      como d'
+  tokens:
+    input: 24
+    output: 33103
+    cache_read: 986318
+    cache_write: 135471
+    sessions: 1
+  duration_min: 3.9
 - id: T121
   title: 'Rediseño Linear+Vercel + GSAP: Agentes — Mapa de equipo en vivo (TeamTab)'
   description: 'Lee AGENTS.md, web/AGENTS.md y web/DESIGN.md (v2.0 Linear + Vercel)
@@ -18074,41 +18200,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T05:21:23+00:00'
-- id: M070
-  text: '`UserProfile` is defined in `bond.actions.cancel_email` and re-exported in
-    `bond.actions.claim_email`.'
-  paths:
-  - src/bond/actions/cancel_email.py
-  - src/bond/actions/claim_email.py
-  - tests/test_actions_build.py
-  kinds:
-  - backend
-  source: T031
-  at: '2026-12-11T05:42:15+00:00'
-- id: M071
-  text: '`llm.complete` returns its prompt as `.text` in dry mode, so callers needing
-    a fallback must recognize that deterministic response.'
-  paths:
-  - src/bond/leaks/explain.py
-  - tests/test_leaks_explain.py
-  kinds:
-  - backend
-  source: T028
-  at: '2026-12-11T05:43:59+00:00'
-- id: M072
-  text: 'Passing an optional `useStore?: UseBoundStore<StoreApi<RunStore>>` prop (defaulting
-    to `useRunStore`) on every screen component makes Testing Library tests completely
-    isolated with `createRunStore(createMockClient(...))` without mutating the global
-    singleton.'
-  paths:
-  - web/src/screens/Upload.tsx
-  - web/src/screens/Upload.module.css
-  - web/src/screens/Upload.test.tsx
-  - web/src/components/Dropzone.tsx
-  kinds:
-  - frontend
-  source: T063
-  at: '2026-12-11T05:45:51+00:00'
 - id: M073
   text: 'When testing screens that call `store.startRun(...)` with `createMockClient`,
     stub `subscribeEvents: vi.fn(() => () => {})` unless testing live SSE progression,
@@ -20506,3 +20597,30 @@ memory:
   - frontend
   source: T119
   at: '2026-12-12T06:51:14+00:00'
+- id: M268
+  text: '`--bond-savings*` is the lavender accent; use `--bond-emerald*` for green
+    money, and note it lacks light-theme values.'
+  paths:
+  - web/src/screens/apps/
+  kinds:
+  - frontend
+  source: T120
+  at: '2026-12-12T06:54:26+00:00'
+- id: M269
+  text: 'Before a GSAP tween on an element with a CSS `transform` transition, set
+    `transition: "none"` and include it in `clearProps`.'
+  paths:
+  - web/src/screens/apps/
+  kinds:
+  - frontend
+  source: T120
+  at: '2026-12-12T06:54:26+00:00'
+- id: M270
+  text: Long inline shell/Python edit scripts abort in the permission parser; use
+    Write/Edit.
+  paths:
+  - web/src/screens/apps/
+  kinds:
+  - frontend
+  source: T120
+  at: '2026-12-12T06:54:26+00:00'
