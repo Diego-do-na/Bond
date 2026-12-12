@@ -13372,11 +13372,21 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: Genaro Mercado-claude
+  branch: task/T105
+  claimed_at: '2026-12-12T00:54:35+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 7.87
+    tier: standard
+    kind: frontend
+    reasons:
+    - unlocks 11 (+10.8)
+    - standard task for cost 4 agent (-0.5)
+    - history on frontend (-0.3)
 - id: T106
   title: '''¿Cómo lo calculé?'' y ''¿De dónde sale?'': explicaciones en 3 niveles
     y traza'
