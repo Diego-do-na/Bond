@@ -54,8 +54,8 @@ the specialists ``"auditor"``, ``"negotiator"``, ``"builder"``) is persisted via
 2. **Coordinator plan decision**
    - ``agent``: ``"coordinator"``
    - ``type``: ``"decision"``
-   - ``message``: ``"1) auditar 2) decidir por fuga 3) construir reemplazos"``
-   - ``data``: ``{"stage": "plan", "steps": ["1) auditar", "2) decidir por fuga", "3) construir reemplazos"]}``
+   - ``message``: ``PLAN_MESSAGE_ES`` (a sentence, not a numbered list)
+   - ``data``: ``{"stage": "plan", "steps": ["auditar", "decidir por fuga", "construir reemplazos"], "explain": Explain}``
 
 3. **Auditor events** (``agent="auditor"``)
    - ``started`` -> ``tool_call`` / ``tool_result`` (``detect_leaks``,
@@ -73,8 +73,8 @@ the specialists ``"auditor"``, ``"negotiator"``, ``"builder"``) is persisted via
 5. **Coordinator per-leak decision summary**
    - ``agent``: ``"coordinator"``
    - ``type``: ``"decision"``
-   - ``message``: ``"{merchant}: {kind} porque {rationale}"``
-   - ``data``: ``{"leak_id": str, "merchant": str, "kind": str, "action_kind": str, "action_id": str, "rationale": str, "confidence": float, "annual_amount": str, "app_spec_id": str | None}``
+   - ``message``: ``explain.short`` (``bond.agents.narrate``), e.g. ``"Cancela Sports World: pagas $1,099 al mes y no hay señales de uso que lo justifiquen."``
+   - ``data``: ``{"explain": Explain, "leak_id": str, "merchant": str, "kind": str, "action_kind": str, "action_id": str, "rationale": str, "confidence": float, "annual_amount": str, "app_spec_id": str | None}``
 
 6. **Specialist error (non-fatal)**
    - ``agent``: ``"auditor" | "negotiator" | "builder"``
@@ -105,6 +105,7 @@ from decimal import Decimal
 from typing import Any
 
 from bond.actions.cancel_email import UserProfile
+from bond.agents import narrate
 from bond.agents.auditor import Auditor
 from bond.agents.base import AgentName, EventType, _event_data
 from bond.agents.builder import Builder
@@ -136,8 +137,19 @@ __all__ = [
 ]
 
 CONCURRENCY_LIMIT = 3
-PLAN_MESSAGE_ES = "1) auditar 2) decidir por fuga 3) construir reemplazos"
-_PLAN_STEPS = ["1) auditar", "2) decidir por fuga", "3) construir reemplazos"]
+PLAN_MESSAGE_ES = (
+    "Reviso tus movimientos, decido qué hacer con cada fuga y preparo los reemplazos que convengan."
+)
+_PLAN_STEPS = ["auditar", "decidir por fuga", "construir reemplazos"]
+_PLAN_EXPLAIN = {
+    "short": PLAN_MESSAGE_ES,
+    "detail": (
+        "Primero busco fugas en tus movimientos ya tachados. Luego decido por cada una si cancelar, "
+        "reclamar, reemplazar, ignorar o solo avisarte. Al final armo las mini-apps que sustituyen servicios."
+    ),
+    "method": "Plan fijo de tres pasos: auditar, decidir por fuga con reglas, construir reemplazos.",
+    "trace": [],
+}
 
 
 @dataclass
@@ -221,7 +233,7 @@ async def run_coordinator(
         run_id,
         "decision",
         PLAN_MESSAGE_ES,
-        {"stage": "plan", "steps": list(_PLAN_STEPS)},
+        {"stage": "plan", "steps": list(_PLAN_STEPS), "explain": _PLAN_EXPLAIN},
     )
 
     # 1) Audit redacted transactions
@@ -344,12 +356,16 @@ async def run_coordinator(
                             },
                         )
 
+            explain = neg_out.get("explain") or narrate.explain_action(
+                normalized_leak, action, feasibility
+            )
             await _emit(
                 coordinator_bus,
                 run_id,
                 "decision",
-                _leak_decision_summary(normalized_leak, action),
+                explain["short"],
                 {
+                    "explain": explain,
                     "leak_id": normalized_leak.id,
                     "merchant": normalized_leak.merchant,
                     "kind": action.kind.value,
@@ -487,10 +503,6 @@ def _is_software_leak(leak: Leak) -> bool:
     if "category" in leak.details:
         return False
     return classify(leak.merchant)[1] == "software"
-
-
-def _leak_decision_summary(leak: Leak, action: Action) -> str:
-    return f"{leak.merchant}: {action.kind.value} porque {action.rationale}"
 
 
 def _builder_user_dict(user: UserProfile | dict[str, Any] | None) -> dict[str, Any]:

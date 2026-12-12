@@ -48,6 +48,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from bond.agents import narrate
 from bond.agents.base import Agent, DryStep
 from bond.agents.tools import Tool, ToolRegistry
 from bond.core import storage
@@ -196,6 +197,13 @@ class Builder(Agent):
             f"Giro del negocio: {ctx['business'] or 'no se sabe'}"
         )
 
+    async def emit(self, type: Any, message: str, data: dict | None = None) -> None:
+        # decision events carry the human explanation at ``data["explain"]``
+        output = (data or {}).get("output")
+        if type == "decision" and isinstance(output, dict) and "explain" in output:
+            data = {**data, "explain": output["explain"]}
+        await super().emit(type, message, data)
+
     def decision_message(self, output: dict) -> str:
         return output.get("text") or "El constructor concluyó"
 
@@ -222,6 +230,14 @@ class Builder(Agent):
             out["text"] = f"{out['merchant']} se puede reemplazar, pero no se propuso una mini-app."
         else:
             out["text"] = f"No propongo una mini-app para {out['merchant']}: {self._evaluation['reason_es']}"
+        out["explain"] = narrate.explain_replacement(
+            out["merchant"] or "este servicio",
+            replaceable=bool(out["replaceable"]),
+            family=out["family"],
+            reason=out["reason_es"],
+            name=out.get("name"),
+            tables=out.get("tables"),
+        )
         return out
 
 
