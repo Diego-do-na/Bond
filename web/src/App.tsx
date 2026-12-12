@@ -1,51 +1,61 @@
 /**
- * Bond app shell: a sidebar with the five sections (Inicio, Acciones, Dinero, Apps, Agentes),
- * a top bar (period, agent proposals, local AI status) and the screen of the current run step.
- * Sections map onto the run store's steps; the store keeps driving the live flow.
+ * Bond v2 shell: a narrow sidebar (Inicio · Fugas · Dinero · Apps · Agentes), a top bar (global period,
+ * proposals bell, local AI / airplane indicator, presentation slot) and the screen of the current hash route.
+ * The run store still launches analyses; the old 7-step flow is no longer the navigation.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Actions } from "./screens/Actions";
-import { AgentsLive } from "./screens/AgentsLive";
-import { MiniApp } from "./screens/MiniApp";
-import Privacy from "./screens/Privacy";
-import { Report } from "./screens/Report";
-import { Summary } from "./screens/Summary";
-import { Upload } from "./screens/Upload";
+import { useEffect, useState, type ReactNode } from "react";
 import { AgentPresence } from "./components/AgentPresence";
 import { BondMark } from "./components/BondMark";
-import { ErrorScreen } from "./components/ErrorScreen";
-import { apiClient, type HealthResponse } from "./api";
+import { Button } from "./components/ui";
+import { api as defaultApi } from "./api/v2";
+import type { BondV2Client, PeriodKind, PrivacySummary, Proposal } from "./api/v2/types";
+import { buildHash, navigate, useRoute, type SectionId } from "./router";
+import { shortPeriodLabel, usePeriod, usePeriodStore } from "./store/period";
 import { useRunStore, type RunStore } from "./store/run";
-import type { StepId } from "./theme";
+import AgentesScreen from "./screens/agentes";
+import AppsScreen from "./screens/apps/AppsScreen";
+import DineroScreen from "./screens/dinero/DineroScreen";
+import FugasScreen from "./screens/fugas/FugasScreen";
+import HomeScreen from "./screens/home/HomeScreen";
 import type { StoreApi, UseBoundStore } from "zustand";
 import styles from "./App.module.css";
 
+export type { SectionId } from "./router";
+
 export interface AppProps {
   store?: UseBoundStore<StoreApi<RunStore>>;
-  /** Health check for the "IA local" indicator; defaults to the API client. */
-  health?: () => Promise<HealthResponse>;
+  /** v2 client for the shell's own data (leak counter, proposals, privacy status). */
+  v2?: BondV2Client;
+  /** Slot in the top bar for presentation-mode controls (another task fills it). */
+  presentationSlot?: ReactNode;
 }
 
-export type SectionId = "inicio" | "acciones" | "dinero" | "apps" | "agentes";
+/** Event fired by the Buscar button and ⌘K / Ctrl+K. Another task listens and opens the palette. */
+export const SEARCH_EVENT = "bond:search";
 
-const SECTIONS: ReadonlyArray<{
-  id: SectionId;
-  label: string;
-  steps: readonly StepId[];
-  icon: string;
-}> = [
-  { id: "inicio", label: "Inicio", steps: ["upload", "summary"], icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
-  { id: "acciones", label: "Acciones", steps: ["actions"], icon: "M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" },
-  { id: "dinero", label: "Dinero", steps: ["report"], icon: "M4 20h16M7 16v-6M12 16V5M17 16v-9" },
-  { id: "apps", label: "Apps", steps: ["miniapp"], icon: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" },
-  { id: "agentes", label: "Agentes", steps: ["privacy", "agents"], icon: "M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4 21c1-4 4-6 8-6s7 2 8 6" },
+const SECTIONS: ReadonlyArray<{ id: SectionId; label: string; icon: string }> = [
+  { id: "inicio", label: "Inicio", icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
+  { id: "fugas", label: "Fugas", icon: "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" },
+  { id: "dinero", label: "Dinero", icon: "M4 20h16M7 16v-6M12 16V5M17 16v-9" },
+  { id: "apps", label: "Apps", icon: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" },
+  { id: "agentes", label: "Agentes", icon: "M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4 21c1-4 4-6 8-6s7 2 8 6" },
 ];
 
-const PERIODS = [
-  ["mes", "Mes"],
-  ["trimestre", "Trimestre"],
-  ["año", "Año"],
-] as const;
+const SCREENS: Record<SectionId, () => ReactNode> = {
+  inicio: () => <HomeScreen />,
+  fugas: () => <FugasScreen />,
+  dinero: () => <DineroScreen />,
+  apps: () => <AppsScreen />,
+  agentes: () => <AgentesScreen />,
+};
+
+const PERIOD_KINDS: ReadonlyArray<readonly [PeriodKind, string]> = [
+  ["month", "Mes"],
+  ["quarter", "Trimestre"],
+  ["year", "Año"],
+];
+
+const COLLAPSE_QUERY = "(max-width: 1023px)";
 
 function Icon({ d }: { d: string }) {
   return (
@@ -71,25 +81,35 @@ function writePref(key: string, value: string) {
   }
 }
 
-export default function App({ store = useRunStore, health = () => apiClient.health() }: AppProps) {
-  const step = store((state) => state.step);
+function isNarrow(): boolean {
+  return typeof window.matchMedia === "function" && window.matchMedia(COLLAPSE_QUERY).matches;
+}
+
+/** Run a client call; never throws synchronously and never rejects. */
+function attempt<T>(call: () => Promise<T>): Promise<T | null> {
+  return Promise.resolve()
+    .then(call)
+    .catch(() => null);
+}
+
+export default function App({ store = useRunStore, v2 = defaultApi, presentationSlot }: AppProps) {
   const status = store((state) => state.status);
   const errors = store((state) => state.errors);
-  const actions = store((state) => state.actions);
   const reset = store((state) => state.reset);
-  const goToStep = store((state) => state.goToStep);
 
-  const [theme, setTheme] = useState(() => readPref("bond.theme", "claro"));
+  const route = useRoute();
+  const period = usePeriod();
+  const setKind = usePeriodStore((state) => state.setKind);
+  const shift = usePeriodStore((state) => state.shift);
+
+  const [theme, setTheme] = useState(() => readPref("bond.theme", "noche"));
   const [collapsed, setCollapsed] = useState(
-    () =>
-      readPref("bond.sidebar", "") === "collapsed" ||
-      (typeof window.matchMedia === "function" &&
-        window.matchMedia("(max-width: 900px)").matches)
+    () => readPref("bond.sidebar", "") === "collapsed" || isNarrow()
   );
-  const [period, setPeriod] = useState<string>("trimestre");
   const [bellOpen, setBellOpen] = useState(false);
-  const [localAi, setLocalAi] = useState<boolean | null>(null);
-  const bellRef = useRef<HTMLDivElement>(null);
+  const [privacy, setPrivacy] = useState<PrivacySummary | null | undefined>(undefined);
+  const [proposals, setProposals] = useState<Proposal[]>([]);
+  const [leaksOpen, setLeaksOpen] = useState<number | null>(null);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -100,23 +120,51 @@ export default function App({ store = useRunStore, health = () => apiClient.heal
     writePref("bond.sidebar", collapsed ? "collapsed" : "open");
   }, [collapsed]);
 
+  // Collapse automatically when the window drops under 1024 px.
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia(COLLAPSE_QUERY);
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setCollapsed(true);
+    };
+    query.addEventListener?.("change", onChange);
+    return () => query.removeEventListener?.("change", onChange);
+  }, []);
+
   useEffect(() => {
     let alive = true;
-    health()
-      .then((res) => alive && setLocalAi(Boolean(res.ollama)))
-      .catch(() => alive && setLocalAi(false));
+    attempt(() => v2.privacySummary()).then((res) => alive && setPrivacy(res));
+    attempt(() => v2.listProposals()).then((res) => alive && setProposals(res?.items ?? []));
     return () => {
       alive = false;
     };
-    // The health check runs once per mount.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [v2]);
+
+  useEffect(() => {
+    let alive = true;
+    attempt(() => v2.overview(period)).then((res) => alive && setLeaksOpen(res?.leaks_open ?? null));
+    return () => {
+      alive = false;
+    };
+  }, [v2, period.kind, period.ref]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ⌘K / Ctrl+K opens the search palette (handled by another task).
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        window.dispatchEvent(new CustomEvent(SEARCH_EVENT));
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
   }, []);
 
   useEffect(() => {
     if (!bellOpen) return;
-    const close = (event: MouseEvent | KeyboardEvent) => {
+    const close = (event: Event) => {
       if (event instanceof KeyboardEvent && event.key !== "Escape") return;
-      if (event instanceof MouseEvent && bellRef.current?.contains(event.target as Node)) return;
+      if (event instanceof MouseEvent && (event.target as Element | null)?.closest("[data-bell]")) return;
       setBellOpen(false);
     };
     document.addEventListener("mousedown", close);
@@ -127,70 +175,22 @@ export default function App({ store = useRunStore, health = () => apiClient.heal
     };
   }, [bellOpen]);
 
-  const proposed = useMemo(
-    () => actions.filter((action) => action.status === "proposed"),
-    [actions]
-  );
-  const activeSection =
-    SECTIONS.find((section) => section.steps.includes(step))?.id ?? "inicio";
-
-  const openSection = (id: SectionId) => {
-    if (id === "inicio") goToStep(status === "completed" ? "summary" : "upload");
-    else if (id === "agentes") goToStep(status === "redacting" ? "privacy" : "agents");
-    else goToStep(SECTIONS.find((section) => section.id === id)!.steps[0]);
-  };
-
-  let content;
-  if (status === "error") {
-    content = <ErrorScreen errors={errors} onRetry={reset} />;
-  } else if (status === "uploading") {
-    content = (
-      <main className={styles.loading}>
-        <AgentPresence
-          state="working"
-          size={56}
-          label="Preparando el análisis…"
-          detail="Estamos preparando tus estados de cuenta de forma segura."
-        />
-      </main>
-    );
-  } else {
-    switch (step) {
-      case "upload":
-        content = <Upload useStore={store} />;
-        break;
-      case "privacy":
-        content = <Privacy store={store} />;
-        break;
-      case "agents":
-        content = <AgentsLive store={store} />;
-        break;
-      case "report":
-        content = <Report useStore={store} />;
-        break;
-      case "actions":
-        content = <Actions store={store} />;
-        break;
-      case "miniapp":
-        content = <MiniApp useStore={store} />;
-        break;
-      case "summary":
-        content = <Summary useStore={store} />;
-        break;
-    }
-  }
-
   const night = theme === "noche";
+  const airplane = privacy?.airplane === true;
+  const localAi = privacy?.local_model_available === true;
+  const redactedLabel = privacy
+    ? `Esta compu: local · ${privacy.mode} · ${privacy.redacted_total} tachados`
+    : "Esta compu: local";
+  const running = status === "uploading" || status === "redacting" || status === "running";
+
+  const openSearch = () => window.dispatchEvent(new CustomEvent(SEARCH_EVENT));
 
   return (
     <div className={styles.shell} data-collapsed={collapsed || undefined}>
-      <div className={styles.blobA} aria-hidden="true" />
-      <div className={styles.blobB} aria-hidden="true" />
-
       <aside className={styles.side}>
         <div className={styles.sideTop}>
           <h1 className={styles.brand} aria-label="Bond">
-            <BondMark size={collapsed ? 22 : 26} wordmark={!collapsed} accent="var(--bond-on-dark-2)" />
+            <BondMark size={collapsed ? 22 : 24} wordmark={!collapsed} accent="var(--bond-side-text-2)" />
           </h1>
           <button
             type="button"
@@ -206,31 +206,39 @@ export default function App({ store = useRunStore, health = () => apiClient.heal
 
         <nav className={styles.nav} aria-label="Secciones">
           {SECTIONS.map((section) => (
-            <button
+            <a
               key={section.id}
-              type="button"
               className={styles.navItem}
-              aria-current={activeSection === section.id ? "page" : undefined}
+              href={buildHash({ section: section.id })}
+              aria-current={route.section === section.id ? "page" : undefined}
               title={section.label}
-              onClick={() => openSection(section.id)}
             >
               <Icon d={section.icon} />
               <span className={styles.label}>{section.label}</span>
-              {section.id === "acciones" && proposed.length > 0 && (
-                <span className={styles.badge} aria-label={`${proposed.length} por aprobar`}>
-                  {proposed.length}
+              {section.id === "fugas" && leaksOpen !== null && leaksOpen > 0 && (
+                <span className={styles.badge} aria-label={`${leaksOpen} fugas abiertas`}>
+                  {leaksOpen}
                 </span>
               )}
-            </button>
+            </a>
           ))}
         </nav>
 
         <div className={styles.foot}>
+          <p className={styles.status} title={redactedLabel}>
+            <i className={styles.led} data-on aria-hidden="true" />
+            <span className={styles.label}>{redactedLabel}</span>
+          </p>
+          <button type="button" className={styles.footBtn} onClick={openSearch} title="Buscar (⌘K)">
+            <Icon d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM21 21l-5-5" />
+            <span className={styles.label}>Buscar</span>
+            <kbd className={styles.label}>⌘K</kbd>
+          </button>
           <button
             type="button"
             className={styles.footBtn}
             onClick={() => setTheme(night ? "claro" : "noche")}
-            title={night ? "Modo día" : "Modo noche"}
+            title={night ? "Modo claro" : "Modo noche"}
           >
             <Icon
               d={
@@ -239,74 +247,106 @@ export default function App({ store = useRunStore, health = () => apiClient.heal
                   : "M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"
               }
             />
-            <span className={styles.label}>{night ? "Modo día" : "Modo noche"}</span>
+            <span className={styles.label}>{night ? "Modo claro" : "Modo noche"}</span>
           </button>
         </div>
       </aside>
 
       <div className={styles.main}>
-        <div className={styles.top}>
+        <header className={styles.top}>
           <div className={styles.seg} role="group" aria-label="Periodo">
-            {PERIODS.map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={period === id}
-                onClick={() => setPeriod(id)}
-              >
+            {PERIOD_KINDS.map(([kind, label]) => (
+              <button key={kind} type="button" aria-pressed={period.kind === kind} onClick={() => setKind(kind)}>
                 {label}
               </button>
             ))}
           </div>
+          <div className={styles.stepper} role="group" aria-label="Navegar periodo">
+            <button type="button" className={styles.arrow} onClick={() => shift(-1)} aria-label="Periodo anterior">
+              <Icon d="M15 5l-7 7 7 7" />
+            </button>
+            <span className={styles.periodLabel} aria-live="polite">
+              {shortPeriodLabel(period)}
+            </span>
+            <button type="button" className={styles.arrow} onClick={() => shift(1)} aria-label="Periodo siguiente">
+              <Icon d="M9 5l7 7-7 7" />
+            </button>
+          </div>
           <span className={styles.grow} />
-          <span className={styles.chip} data-on={localAi === true || undefined}>
-            <i className={styles.led} aria-hidden="true" />
-            {localAi === null
-              ? "Revisando IA local…"
-              : localAi
-                ? "IA local activa"
-                : "IA local no disponible"}
+          <div className={styles.presentation} data-slot="presentation">
+            {presentationSlot}
+          </div>
+          <span className={styles.chip} data-on={airplane || localAi || undefined} data-airplane={airplane || undefined}>
+            <i className={styles.led} data-on={airplane || localAi || undefined} aria-hidden="true" />
+            {airplane
+              ? "Modo avión"
+              : privacy === undefined
+                ? "Revisando IA local…"
+                : localAi
+                  ? "IA local activa"
+                  : "IA local no disponible"}
           </span>
-          <div className={styles.bellWrap} ref={bellRef}>
+          <div className={styles.bellWrap} data-bell>
             <button
               type="button"
               className={styles.bell}
-              aria-label={`Propuestas de los agentes: ${proposed.length}`}
+              aria-label={`Propuestas de los agentes: ${proposals.length}`}
               aria-haspopup="true"
               aria-expanded={bellOpen}
               onClick={() => setBellOpen((value) => !value)}
             >
               <Icon d="M6 9a6 6 0 1 1 12 0c0 5 2 7 2 7H4s2-2 2-7M10 20a2 2 0 0 0 4 0" />
-              {proposed.length > 0 && <span className={styles.count}>{proposed.length}</span>}
+              {proposals.length > 0 && <span className={styles.count}>{proposals.length}</span>}
             </button>
             {bellOpen && (
               <div className={styles.pop} role="menu" aria-label="Propuestas de los agentes">
                 <p className={styles.popHead}>Esperan tu aprobación</p>
-                {proposed.length === 0 ? (
+                {proposals.length === 0 ? (
                   <p className={styles.popEmpty}>No hay propuestas pendientes.</p>
                 ) : (
-                  proposed.map((action) => (
+                  proposals.map((proposal) => (
                     <button
-                      key={action.id}
+                      key={proposal.id}
                       type="button"
                       role="menuitem"
                       className={styles.popItem}
                       onClick={() => {
                         setBellOpen(false);
-                        goToStep("actions");
+                        navigate({ section: "inicio" });
                       }}
                     >
                       <AgentPresence state="waiting" size={18} />
-                      <span>{action.rationale}</span>
+                      <span>{proposal.title}</span>
                     </button>
                   ))
                 )}
               </div>
             )}
           </div>
-        </div>
+        </header>
 
-        <div className={styles.content}>{content}</div>
+        {status === "error" && (
+          <div className={styles.runBanner} role="alert" data-tone="error">
+            <span>{errors[errors.length - 1]?.message ?? "No pudimos completar el análisis."}</span>
+            <Button type="button" variant="secondary" onClick={reset}>
+              Reintentar
+            </Button>
+          </div>
+        )}
+        {running && (
+          <div className={styles.runBanner}>
+            <AgentPresence
+              state="working"
+              size={24}
+              label="Analizando tus estados de cuenta…"
+              detail="Todo se tacha en tu compu antes de salir a internet."
+            />
+          </div>
+        )}
+
+        <main className={styles.content} id="contenido">
+          {SCREENS[route.section]()}
+        </main>
 
         <footer className={styles.footer}>
           Tus datos se tachan en tu compu antes de salir a internet. Nada se envía sin tu confirmación.

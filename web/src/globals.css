@@ -1,4 +1,4 @@
-/* Bond global styles: design tokens (forest greens and grays, day and night), fonts, reset, focus and reduced motion. */
+/* Bond global styles: v2 design tokens (forest greens and grays, night by default, day optional), straight edges, fonts, reset, focus and reduced motion. */
 
 @font-face {
   font-family: "Geist";
@@ -25,132 +25,53 @@
   font-display: swap;
 }
 
+/* v2 tokens. Night is the default (:root); day lives under [data-theme="claro"].
+   Straight edges: every radius token is 0. Only agent orbs and status dots are circles (--bond-radius-round). */
 :root,
-[data-theme="claro"] {
-  color-scheme: light;
-
-  /* Background: neutral grays with a hint of forest */
-  --bond-bg: #EDEFEE;
-  --bond-bg-2: #E7EAE8;
-  --bond-bg-3: #E1E5E3;
-  --bond-blob-1: #2B4A3C;
-  --bond-blob-2: #C9CFCC;
-
-  /* Sidebar and dark surfaces */
-  --bond-side-a: #0D1713;
-  --bond-side-b: #15261E;
-  --bond-side-c: #22382D;
-  --bond-on-dark: #EDF1EF;
-  --bond-on-dark-2: #B6C1BC;
-
-  /* Glass */
-  --bond-glass-a: rgba(255, 255, 255, 0.91);
-  --bond-glass-b: rgba(255, 255, 255, 0.77);
-  --bond-glass-hi: rgba(255, 255, 255, 1);
-
-  --bond-surface: #FFFFFF;
-  --bond-surface-muted: #F2F4F3;
-  --bond-border: #DFE3E1;
-  --bond-border-strong: #C9CFCC;
-
-  --bond-text: #111815;
-  --bond-text-secondary: #3B4540;
-  --bond-text-muted: #58625D;
-  --bond-text-inverse: #FFFFFF;
-
-  /* Forest: savings and the primary action */
-  --bond-savings: #234A39;
-  --bond-savings-hover: #1A3A2C;
-  --bond-savings-soft: #E6EDEA;
-  --bond-savings-border: #B9CBC2;
-  --bond-savings-text: #1F4233;
-
-  /* Attention: ghost subscriptions, waiting for approval */
-  --bond-attention: #7A5410;
-  --bond-attention-hover: #5F410C;
-  --bond-attention-soft: #F7F0E1;
-  --bond-attention-border: #E3CFA2;
-  --bond-attention-text: #6A490E;
-
-  /* Danger: duplicate charges, errors */
-  --bond-danger: #8F2F27;
-  --bond-danger-hover: #74251F;
-  --bond-danger-soft: #F6E6E4;
-  --bond-danger-border: #E2B8B3;
-  --bond-danger-text: #7A271F;
-
-  /* Info: price increases */
-  --bond-info: #2D5670;
-  --bond-info-soft: #E5EDF2;
-  --bond-info-border: #B5C9D6;
-  --bond-info-text: #284C63;
-
-  --bond-focus-ring: #234A39;
-
-  /* Shadows */
-  --bond-shadow-sm: 0 1px 2px rgba(16, 24, 20, 0.06);
-  --bond-shadow-md: 0 14px 36px rgba(16, 24, 20, 0.12), inset 0 1px 0 rgba(255, 255, 255, 1);
-  --bond-shadow-lg: 0 30px 80px rgba(16, 24, 20, 0.2);
-
-  /* Typography */
-  --bond-font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --bond-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --bond-font-serif: "Lora", Georgia, serif;
-  --bond-text-sm: 13px;
-  --bond-text-base: 14px;
-  --bond-text-lg: 18px;
-  --bond-text-xl: 26px;
-  --bond-text-xxl: 36px;
-
-  /* Radii */
-  --bond-radius-sm: 5px;
-  --bond-radius: 8px;
-  --bond-radius-lg: 16px;
-  --bond-radius-pill: 9999px;
-
-  /* Blur */
-  --bond-blur-sm: 8px;
-  --bond-blur-md: 14px;
-  --bond-blur-lg: 24px;
-
-  /* Spacing: 4-8-16-24-32 */
-  --bond-space-4: 4px;
-  --bond-space-8: 8px;
-  --bond-space-16: 16px;
-  --bond-space-24: 24px;
-  --bond-space-32: 32px;
-}
-
 [data-theme="noche"] {
   color-scheme: dark;
 
-  --bond-bg: #0B0E0D;
-  --bond-bg-2: #0F1312;
-  --bond-bg-3: #111614;
+  /* Background: gradient between deep forest tones */
+  --bond-bg: #0A0F0D;
+  --bond-bg-2: #0D1511;
+  --bond-bg-3: #112019;
+  --bond-bg-gradient: linear-gradient(135deg, #0A0F0D 0%, #0D1511 50%, #112019 100%);
   --bond-blob-1: #1D3A2E;
   --bond-blob-2: #1C2421;
 
+  /* Sidebar */
+  --bond-side-bg: rgba(12, 18, 15, 0.86);
+  --bond-side-border: #243029;
+  --bond-side-text: #E9EDEB;
+  --bond-side-text-2: #A7B2AC;
+  --bond-side-hover: rgba(255, 255, 255, 0.07);
+  --bond-side-active: rgba(143, 181, 160, 0.16);
   --bond-side-a: #070B09;
   --bond-side-b: #0E1813;
   --bond-side-c: #17281F;
+  --bond-on-dark: #EDF1EF;
+  --bond-on-dark-2: #B6C1BC;
 
-  --bond-glass-a: rgba(23, 28, 26, 0.91);
-  --bond-glass-b: rgba(19, 24, 22, 0.84);
+  /* Glass: translucent surface with a 1px border */
+  --bond-glass-a: rgba(23, 29, 26, 0.88);
+  --bond-glass-b: rgba(19, 25, 22, 0.78);
   --bond-glass-hi: rgba(255, 255, 255, 0.08);
+  --bond-glass-border: rgba(180, 210, 195, 0.16);
 
-  --bond-surface: #171C1A;
-  --bond-surface-muted: #121614;
-  --bond-border: #2A312E;
-  --bond-border-strong: #3A423E;
+  --bond-surface: #151B18;
+  --bond-surface-muted: #101512;
+  --bond-border: #26302B;
+  --bond-border-strong: #3A463F;
 
   --bond-text: #E9EDEB;
   --bond-text-secondary: #B3BCB7;
   --bond-text-muted: #8E9893;
   --bond-text-inverse: #0B1410;
 
+  /* Forest: savings and the primary action */
   --bond-savings: #8FB5A0;
   --bond-savings-hover: #A5C4B3;
-  --bond-savings-soft: #1A2620;
+  --bond-savings-soft: #17231D;
   --bond-savings-border: #34493E;
   --bond-savings-text: #A9C9B8;
 
@@ -173,9 +94,110 @@
 
   --bond-focus-ring: #8FB5A0;
 
+  /* Minimal shadows: hierarchy comes from borders, tone and space */
   --bond-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --bond-shadow-md: 0 18px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --bond-shadow-lg: 0 30px 80px rgba(0, 0, 0, 0.65);
+  --bond-shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --bond-shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.5);
+
+  /* Typography */
+  --bond-font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --bond-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --bond-font-serif: "Lora", Georgia, serif;
+  --bond-text-xs: 11px;
+  --bond-text-sm: 13px;
+  --bond-text-base: 14px;
+  --bond-text-md: 16px;
+  --bond-text-lg: 18px;
+  --bond-text-xl: 26px;
+  --bond-text-xxl: 36px;
+
+  /* Radii: all straight. Round is only for orbs and status dots. */
+  --bond-radius-sm: 0;
+  --bond-radius: 0;
+  --bond-radius-lg: 0;
+  --bond-radius-pill: 0;
+  --bond-radius-round: 50%;
+
+  /* Blur */
+  --bond-blur-sm: 8px;
+  --bond-blur-md: 14px;
+  --bond-blur-lg: 24px;
+
+  /* Spacing scale */
+  --bond-space-2: 2px;
+  --bond-space-4: 4px;
+  --bond-space-8: 8px;
+  --bond-space-12: 12px;
+  --bond-space-16: 16px;
+  --bond-space-24: 24px;
+  --bond-space-32: 32px;
+  --bond-space-48: 48px;
+
+  /* Shell metrics */
+  --bond-side-width: 200px;
+  --bond-side-width-collapsed: 56px;
+}
+
+[data-theme="claro"] {
+  color-scheme: light;
+
+  --bond-bg: #EDF1EF;
+  --bond-bg-2: #E6ECE9;
+  --bond-bg-3: #DCE5E0;
+  --bond-bg-gradient: linear-gradient(135deg, #EDF1EF 0%, #E6ECE9 50%, #DCE5E0 100%);
+  --bond-blob-1: #2B4A3C;
+  --bond-blob-2: #C9CFCC;
+
+  --bond-side-bg: rgba(250, 252, 251, 0.88);
+  --bond-side-border: #CFD8D3;
+  --bond-side-text: #111815;
+  --bond-side-text-2: #44504A;
+  --bond-side-hover: rgba(17, 24, 21, 0.06);
+  --bond-side-active: rgba(35, 74, 57, 0.12);
+
+  --bond-glass-a: rgba(255, 255, 255, 0.92);
+  --bond-glass-b: rgba(255, 255, 255, 0.78);
+  --bond-glass-hi: rgba(255, 255, 255, 1);
+  --bond-glass-border: rgba(30, 60, 45, 0.16);
+
+  --bond-surface: #FFFFFF;
+  --bond-surface-muted: #F2F5F3;
+  --bond-border: #D6DDD9;
+  --bond-border-strong: #B4BFB9;
+
+  --bond-text: #111815;
+  --bond-text-secondary: #3B4540;
+  --bond-text-muted: #58625D;
+  --bond-text-inverse: #FFFFFF;
+
+  --bond-savings: #234A39;
+  --bond-savings-hover: #1A3A2C;
+  --bond-savings-soft: #E6EDEA;
+  --bond-savings-border: #B9CBC2;
+  --bond-savings-text: #1F4233;
+
+  --bond-attention: #7A5410;
+  --bond-attention-hover: #5F410C;
+  --bond-attention-soft: #F7F0E1;
+  --bond-attention-border: #E3CFA2;
+  --bond-attention-text: #6A490E;
+
+  --bond-danger: #8F2F27;
+  --bond-danger-hover: #74251F;
+  --bond-danger-soft: #F6E6E4;
+  --bond-danger-border: #E2B8B3;
+  --bond-danger-text: #7A271F;
+
+  --bond-info: #2D5670;
+  --bond-info-soft: #E5EDF2;
+  --bond-info-border: #B5C9D6;
+  --bond-info-text: #284C63;
+
+  --bond-focus-ring: #234A39;
+
+  --bond-shadow-sm: 0 1px 2px rgba(16, 24, 20, 0.06);
+  --bond-shadow-md: 0 6px 18px rgba(16, 24, 20, 0.1);
+  --bond-shadow-lg: 0 14px 36px rgba(16, 24, 20, 0.16);
 }
 
 /* Modern reset */
@@ -197,7 +219,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: linear-gradient(125deg, var(--bond-bg) 0%, var(--bond-bg-2) 55%, var(--bond-bg-3) 100%) fixed;
+  background: var(--bond-bg-gradient) fixed;
   color: var(--bond-text);
   font-family: var(--bond-font-sans);
   font-variant-numeric: tabular-nums;
@@ -228,6 +250,7 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+  border-radius: 0;
 }
 
 button {
@@ -282,6 +305,28 @@ a:hover {
   100% {
     transform: translateX(300%);
   }
+}
+
+/* Tab strip shared by sections with tabs (Agentes, Dinero) */
+.bond-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bond-space-4);
+  margin-bottom: var(--bond-space-16);
+  border-bottom: 1px solid var(--bond-border);
+}
+
+.bond-tabs [role="tab"] {
+  padding: var(--bond-space-8) var(--bond-space-12);
+  border-bottom: 2px solid transparent;
+  color: var(--bond-text-secondary);
+  text-decoration: none;
+}
+
+.bond-tabs [role="tab"][aria-selected="true"] {
+  border-bottom-color: var(--bond-savings);
+  color: var(--bond-text);
+  font-weight: 600;
 }
 
 /* Respect user motion preferences */
