@@ -1,10 +1,16 @@
 .bar {
+  position: sticky;
+  z-index: 3;
+  bottom: var(--bond-space-12);
   display: flex;
   flex-direction: column;
   gap: var(--bond-space-12);
-  padding: var(--bond-space-12) var(--bond-space-16);
-  border: 1px solid var(--bond-border);
-  background: var(--bond-surface);
+  padding: var(--bond-space-16);
+  border: 1px solid var(--bond-border-strong);
+  border-radius: var(--bond-radius-xl);
+  background: var(--bond-glass-a);
+  box-shadow: var(--bond-edge-highlight), var(--bond-shadow-lg);
+  backdrop-filter: blur(var(--bond-blur-md));
 }
 
 .controlsRow {
@@ -12,7 +18,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--bond-space-8);
+  gap: var(--bond-space-8) var(--bond-space-16);
 }
 
 .transport {
@@ -22,39 +28,66 @@
   gap: var(--bond-space-4);
 }
 
+.transport :global(button) {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
 .speedGroup {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
+  margin-left: var(--bond-space-4);
+  padding: 3px;
   border: 1px solid var(--bond-border);
+  border-radius: var(--bond-radius-pill);
+  background: var(--bond-surface-muted);
 }
 
 .speedBtn {
+  min-width: 44px;
+  min-height: 44px;
   padding: 4px 10px;
-  border: 0;
+  border: 1px solid transparent;
+  border-radius: var(--bond-radius-pill);
   background: transparent;
   color: var(--bond-text-secondary);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-xs);
   cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    border-color var(--bond-duration-micro) var(--bond-ease-tactical),
+    background-color var(--bond-duration-micro) var(--bond-ease-tactical),
+    color var(--bond-duration-micro) var(--bond-ease-tactical);
 }
 
-.speedBtn + .speedBtn {
-  border-left: 1px solid var(--bond-border);
+.speedBtn:hover {
+  background: var(--bond-surface-3);
+  color: var(--bond-text);
+}
+
+.speedBtn:focus-visible {
+  outline: 2px solid var(--bond-focus-ring);
+  outline-offset: 2px;
 }
 
 .speedBtnActive {
-  background: var(--bond-savings-soft);
-  color: var(--bond-savings-text);
+  border-color: var(--bond-primary-border);
+  background: var(--bond-primary-soft);
+  color: var(--bond-primary-text);
   font-weight: 600;
 }
 
 .progressMeta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--bond-space-8);
+  color: var(--bond-text-muted);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-xs);
-  color: var(--bond-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .scrubberWrap {
@@ -65,29 +98,37 @@
 
 .scrubber {
   width: 100%;
-  accent-color: var(--bond-savings);
-  cursor: pointer;
+  height: 28px;
   margin: 0;
+  accent-color: var(--bond-primary);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.scrubber:focus-visible {
+  outline: 2px solid var(--bond-focus-ring);
+  outline-offset: 3px;
 }
 
 .ticks {
   display: flex;
-  justify-content: space-between;
-  gap: 2px;
   height: 4px;
+  gap: 2px;
 }
 
 .tick {
   flex: 1;
+  border-radius: var(--bond-radius-pill);
   background: var(--bond-border);
 }
 
 .tickVisited {
-  background: var(--bond-savings-border);
+  background: var(--bond-primary-border);
 }
 
 .tickCurrent {
-  background: var(--bond-savings);
+  background: var(--bond-signal-cyan);
+  box-shadow: 0 0 8px rgba(80, 227, 194, 0.4);
 }
 
 .currentEvent {
@@ -95,23 +136,58 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--bond-space-8);
+  min-width: 0;
   padding: var(--bond-space-8) var(--bond-space-12);
-  border: 1px solid var(--bond-border);
+  border: 1px solid var(--bond-border-subtle);
+  border-radius: var(--bond-radius);
   background: var(--bond-surface-muted);
   font-size: var(--bond-text-sm);
 }
 
 .currentTime {
+  color: var(--bond-text-muted);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-xs);
-  color: var(--bond-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .currentAgent {
-  font-weight: 600;
   color: var(--bond-text);
+  font-weight: 600;
 }
 
 .currentMessage {
+  min-width: 0;
   color: var(--bond-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .bar {
+    bottom: var(--bond-space-8);
+    padding: var(--bond-space-12);
+  }
+
+  .controlsRow,
+  .transport {
+    align-items: stretch;
+  }
+
+  .transport {
+    width: 100%;
+  }
+
+  .transport :global(button) {
+    flex: 1 1 auto;
+  }
+
+  .speedGroup {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speedBtn {
+    transition-duration: 0.01ms;
+  }
 }

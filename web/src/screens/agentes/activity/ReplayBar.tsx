@@ -57,7 +57,12 @@ export function ReplayBar({
   };
 
   return (
-    <div className={styles.bar} data-testid="replay-bar">
+    <section
+      className={styles.bar}
+      role="region"
+      aria-label="Controles de repetición"
+      data-testid="replay-bar"
+    >
       <div className={styles.controlsRow}>
         <div className={styles.transport}>
           <Button
@@ -174,7 +179,7 @@ export function ReplayBar({
           <span className={styles.currentMessage}>{current.message}</span>
         </div>
       )}
-    </div>
+    </section>
   );
 }
 

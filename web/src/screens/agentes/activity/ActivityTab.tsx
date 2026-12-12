@@ -3,7 +3,9 @@
  * paired with 3-level `<Explain />`, plus an interactive analysis replay bar
  * that plays events on `<TeamMap />` at 1× or 4× speed.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import {
   api,
   type ActivityEntry,
@@ -56,6 +58,7 @@ function eventBadgeTone(
 }
 
 export function ActivityTab({ client = api }: ActivityTabProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
   const [agents, setAgents] = useState<AgentInfo[]>([]);
   const [entries, setEntries] = useState<ActivityEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -223,6 +226,37 @@ export function ActivityTab({ client = api }: ActivityTabProps) {
 
   const hasActiveFilters = agentFilter !== "all" || runFilter !== "all";
 
+  useGSAP(
+    () => {
+      const root = rootRef.current;
+      if (!root || typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const newEvents = root.querySelectorAll<HTMLElement>(
+          '[data-activity-entry]:nth-child(-n + 12)'
+        );
+        if (newEvents.length === 0) return;
+
+        gsap.fromTo(
+          newEvents,
+          { opacity: 0, y: 8 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.32,
+            stagger: 0.045,
+            ease: "power3.out",
+            clearProps: "opacity,transform",
+          }
+        );
+      });
+
+      return () => mm.revert();
+    },
+    { scope: rootRef, dependencies: [filteredEntries] }
+  );
+
   if (loading) {
     return (
       <div className={styles.loadingWrap} data-tab="actividad" data-state="loading">
@@ -271,7 +305,7 @@ export function ActivityTab({ client = api }: ActivityTabProps) {
     replayRunId === "all" ? "Toda la actividad" : `Corrida ${replayRunId}`;
 
   return (
-    <div className={styles.root} data-tab="actividad" data-state="ready">
+    <div ref={rootRef} className={styles.root} data-tab="actividad" data-state="ready">
       {toastMsg && (
         <Toast
           tone="savings"
@@ -337,8 +371,8 @@ export function ActivityTab({ client = api }: ActivityTabProps) {
         </div>
       </Card>
 
-      <section aria-labelledby="activity-log-heading">
-        <div className={styles.sectionHeader} style={{ marginBottom: "var(--bond-space-8)" }}>
+      <section className={styles.activityLog} aria-labelledby="activity-log-heading">
+        <div className={styles.sectionHeader}>
           <div>
             <h3 id="activity-log-heading" className={styles.sectionTitle}>
               Bitácora ({filteredEntries.length})
@@ -413,7 +447,7 @@ export function ActivityTab({ client = api }: ActivityTabProps) {
         </div>
 
         {filteredEntries.length === 0 ? (
-          <div style={{ marginTop: "var(--bond-space-12)" }}>
+          <div className={styles.emptyFiltered}>
             <EmptyState
               title="Ningún evento coincide con los filtros"
               description="Prueba seleccionando otro agente o limpia los filtros para ver toda la bitácora."
@@ -431,7 +465,7 @@ export function ActivityTab({ client = api }: ActivityTabProps) {
             />
           </div>
         ) : (
-          <ul className={styles.logList} style={{ marginTop: "var(--bond-space-12)" }}>
+          <ul className={styles.logList}>
             {filteredEntries.map((entry, idx) => {
               const key = eventKey(entry);
               const isCurrentReplay = currentReplayKey === key;
@@ -460,6 +494,7 @@ export function ActivityTab({ client = api }: ActivityTabProps) {
                       <button
                         type="button"
                         className={styles.runChip}
+                        aria-pressed={runFilter === entry.run_id}
                         onClick={() => handleSelectRunChip(entry.run_id!)}
                         title={`Filtrar y repetir ${entry.run_id}`}
                       >
