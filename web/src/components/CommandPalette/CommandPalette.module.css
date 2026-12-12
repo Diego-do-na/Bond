@@ -1,4 +1,7 @@
-/* CommandPalette (⌘K): straight edges (radius 0), glass panel with 1px border, AA contrast in dark and light modes. */
+/* CommandPalette (⌘K). Linear + Vercel: charcoal glass panel (radius 16px), top inset highlight,
+   stacked shadows, 8px items, lavender-blue active highlight, 6px keycaps. Night by default,
+   day under [data-theme="claro"]. Micro-interactions are CSS-only (160ms, transform/opacity/colors);
+   the open choreography lives in CommandPalette.tsx (GSAP, reduced-motion aware). */
 
 .backdrop {
   position: fixed;
@@ -7,49 +10,49 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: 10vh var(--bond-space-16) var(--bond-space-24);
-  background: rgba(6, 10, 8, 0.62);
-  -webkit-backdrop-filter: blur(var(--bond-blur-sm));
-  backdrop-filter: blur(var(--bond-blur-sm));
+  padding: 12vh var(--bond-space-16) var(--bond-space-24);
+  background: rgba(1, 1, 2, 0.6);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
 }
 
 :global([data-theme="claro"]) .backdrop {
-  background: rgba(17, 24, 21, 0.36);
+  background: rgba(23, 23, 23, 0.28);
 }
 
 .dialog {
   width: 100%;
-  max-width: 620px;
+  max-width: 640px;
   max-height: 76vh;
   display: flex;
   flex-direction: column;
   border: 1px solid var(--bond-border-strong);
-  border-radius: 0;
-  background: var(--bond-surface);
+  border-radius: var(--bond-radius-xl);
+  background: rgba(15, 16, 17, 0.92);
   color: var(--bond-text);
-  box-shadow: var(--bond-shadow-lg);
+  box-shadow:
+    var(--bond-edge-highlight),
+    0 0 0 1px rgba(0, 0, 0, 0.4),
+    0 2px 6px rgba(0, 0, 0, 0.45),
+    0 24px 48px -12px rgba(0, 0, 0, 0.85);
   overflow: hidden;
-  animation: palette-in 120ms ease-out;
 }
 
-@keyframes palette-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+:global([data-theme="claro"]) .dialog {
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    var(--bond-edge-highlight),
+    0 2px 4px rgba(0, 0, 0, 0.05),
+    0 20px 32px -8px rgba(0, 0, 0, 0.14);
 }
 
 .searchBar {
   display: flex;
   align-items: center;
   gap: var(--bond-space-12);
-  padding: var(--bond-space-12) var(--bond-space-16);
+  padding: var(--bond-space-16);
   border-bottom: 1px solid var(--bond-border);
-  background: var(--bond-surface-muted);
+  background: transparent;
 }
 
 .searchIcon {
@@ -70,6 +73,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--bond-text);
+  font-family: var(--bond-font-sans);
   font-size: var(--bond-text-md);
   line-height: 1.4;
   outline: none;
@@ -83,10 +87,12 @@
   flex: none;
   padding: 2px 6px;
   border: 1px solid var(--bond-border);
-  border-radius: 0;
-  background: var(--bond-surface);
+  border-radius: 6px;
+  background: var(--bond-surface-3);
+  box-shadow: var(--bond-edge-highlight);
   color: var(--bond-text-muted);
   font: 500 var(--bond-text-xs) / 1.3 var(--bond-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .statusBar {
@@ -117,7 +123,8 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--bond-space-8) 0;
+  padding: var(--bond-space-8);
+  overscroll-behavior: contain;
 }
 
 .group {
@@ -125,15 +132,15 @@
 }
 
 .group + .group {
-  border-top: 1px solid var(--bond-border);
+  border-top: 1px solid var(--bond-border-subtle);
   margin-top: var(--bond-space-4);
   padding-top: var(--bond-space-8);
 }
 
 .groupTitle {
-  padding: var(--bond-space-4) var(--bond-space-16);
+  padding: var(--bond-space-4) var(--bond-space-12);
   font: 500 var(--bond-text-xs) / 1.3 var(--bond-font-mono);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--bond-text-muted);
 }
@@ -144,20 +151,35 @@
   justify-content: space-between;
   gap: var(--bond-space-12);
   width: 100%;
-  padding: 9px var(--bond-space-16);
-  border: 0;
-  border-left: 2px solid transparent;
-  border-radius: 0;
+  margin: 2px 0;
+  padding: 9px var(--bond-space-12);
+  border: 1px solid transparent;
+  border-radius: var(--bond-radius);
   background: transparent;
   color: var(--bond-text);
   font-size: var(--bond-text-sm);
   text-align: left;
   cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 160ms var(--bond-ease-tactical),
+    border-color 160ms var(--bond-ease-tactical),
+    transform 160ms var(--bond-ease-tactical);
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--bond-focus-ring);
+  outline-offset: 2px;
 }
 
 .option[aria-selected="true"] {
-  border-left-color: var(--bond-savings);
-  background: var(--bond-savings-soft);
+  border-color: var(--bond-primary-border);
+  background: var(--bond-primary-soft);
+  box-shadow: var(--bond-edge-highlight);
+}
+
+.option:hover:not([aria-disabled="true"]) {
+  transform: translateX(2px);
 }
 
 .option[aria-disabled="true"] {
@@ -180,6 +202,10 @@
   white-space: nowrap;
 }
 
+.option[aria-selected="true"] .optionLabel {
+  color: var(--bond-primary-text);
+}
+
 .optionDetail {
   font-size: var(--bond-text-xs);
   color: var(--bond-text-secondary);
@@ -194,12 +220,13 @@
   align-items: center;
   gap: var(--bond-space-8);
   font: 400 var(--bond-text-xs) / 1.2 var(--bond-font-mono);
+  font-variant-numeric: tabular-nums;
   color: var(--bond-text-muted);
   white-space: nowrap;
 }
 
 .emptyHint {
-  padding: var(--bond-space-12) var(--bond-space-16);
+  padding: var(--bond-space-12);
   font-size: var(--bond-text-sm);
   color: var(--bond-text-secondary);
 }
@@ -214,6 +241,7 @@
   border-top: 1px solid var(--bond-border);
   background: var(--bond-surface-muted);
   font-size: var(--bond-text-xs);
+  font-variant-numeric: tabular-nums;
   color: var(--bond-text-muted);
 }
 
@@ -231,12 +259,14 @@
 }
 
 .hint kbd {
-  padding: 1px 5px;
+  padding: 1px 6px;
   border: 1px solid var(--bond-border);
-  border-radius: 0;
-  background: var(--bond-surface);
+  border-radius: 6px;
+  background: var(--bond-surface-3);
+  box-shadow: var(--bond-edge-highlight);
   color: var(--bond-text-secondary);
   font: 500 var(--bond-text-xs) / 1.3 var(--bond-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 640px) {
@@ -246,5 +276,13 @@
 
   .dialog {
     max-height: 86vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .option,
+  .option:hover:not([aria-disabled="true"]) {
+    transition: none;
+    transform: none;
   }
 }
