@@ -18067,11 +18067,22 @@ tasks:
   agents: []
   tier: light
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: AaronHero03-agy
+  branch: task/T127
+  claimed_at: '2026-12-12T06:57:46+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 1.74
+    tier: light
+    kind: frontend
+    reasons:
+    - unlocks 1 (+3.0)
+    - frontend is a strength (+2.5)
+    - light task for cost 3 agent (-1.0)
+    - history on frontend (-0.2)
 - id: T128
   title: 'Rediseño Linear+Vercel: Paleta de comandos ⌘K (CommandPalette)'
   description: 'Lee AGENTS.md, web/AGENTS.md y web/DESIGN.md (v2.0 Linear + Vercel)
