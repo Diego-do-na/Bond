@@ -15195,11 +15195,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T111
   claimed_at: '2026-12-12T01:16:56+00:00'
-  done_at: null
+  done_at: '2026-12-12T01:24:40+00:00'
   agent: agy
   route:
     mode: router
@@ -15210,6 +15210,116 @@ tasks:
     - unlocks 3 (+6.0)
     - frontend is a strength (+2.5)
     - history on frontend (-0.4)
+  handoff:
+    files:
+    - web/src/screens/agentes/activity/ActivityTab.module.css
+    - web/src/screens/agentes/activity/ActivityTab.test.tsx
+    - web/src/screens/agentes/activity/ActivityTab.tsx
+    - web/src/screens/agentes/activity/ReplayBar.module.css
+    - web/src/screens/agentes/activity/ReplayBar.tsx
+    - web/src/screens/agentes/index.tsx
+    - web/src/screens/agentes/team/AgentCard.module.css
+    - web/src/screens/agentes/team/AgentCard.tsx
+    - web/src/screens/agentes/team/TeamMap.module.css
+    - web/src/screens/agentes/team/TeamMap.tsx
+    - web/src/screens/agentes/team/TeamMapBackground.tsx
+    - web/src/screens/agentes/team/TeamTab.module.css
+    - web/src/screens/agentes/team/TeamTab.test.tsx
+    - web/src/screens/agentes/team/TeamTab.tsx
+    - web/src/screens/agentes/team/explainHelpers.ts
+    commits:
+    - 'feat(agentes): enhance AgentesScreen tab container with keyboard navigation'
+    - 'feat(agentes): add ActivityTab with filterable log and TeamMap replay'
+    - 'feat(agentes): add TeamMap, AgentCard, and TeamTab'
+    notes: "# Handoff — T111: Agentes (Equipo, Actividad con repetición y contenedor\
+      \ de pestañas)\n\n## What was built\n- **TeamMap & slot vgpu (`web/src/screens/agentes/team/`)**:\n\
+      \  - `TeamMap.tsx` + `TeamMap.module.css`: SVG topology (`viewBox 0 0 760 360`)\
+      \ with `coordinator` at center, `auditor`, `negotiator`, `builder`, and `consultor`\
+      \ on the inner ring, and custom agents (`!builtin`) on the outer ring. Edges\
+      \ animate (`stroke-dashoffset`) and target nodes pulse on incoming `activeEvent`\
+      \ signals; animations disable cleanly under `prefers-reduced-motion`.\n  - `TeamMapBackground.tsx`:\
+      \ reserved backdrop slot (`data-slot=\"team-map-background\"`) rendered behind\
+      \ the SVG graph; can be replaced directly or overridden via `<TeamMap background={...}\
+      \ />` by the future vgpu task.\n  - `AgentCard.tsx` + `AgentCard.module.css`:\
+      \ per-agent card with `<AgentPresence />`, role, status badge, tools, permissions,\
+      \ metrics, last 3 decisions with 3-level `<Explain />`, pause `<Toggle />`,\
+      \ and editable `<Meter />` token budget form.\n  - `TeamTab.tsx` + `TeamTab.module.css`:\
+      \ team summary bar, interactive `TeamMap` (clicking a node focuses that agent),\
+      \ responsive card grid, and all 5 UI states (loading with `AgentPresence`, error\
+      \ with retry, empty useful, data, success toast).\n  - `explainHelpers.ts`:\
+      \ deterministic 3-level `Explain` synthesis for `AgentDecision` and `ActivityEntry`\
+      \ plus Spanish labels/formatters.\n- **ActivityTab & replay (`web/src/screens/agentes/activity/`)**:\n\
+      \  - `ReplayBar.tsx` + `ReplayBar.module.css`: timeline scrubber, Play/Pause,\
+      \ Previous/Next/Reset controls, and `1×` (1100 ms) / `4×` (275 ms) speed selector.\n\
+      \  - `ActivityTab.tsx` + `ActivityTab.module.css`: pairs `TeamMap` with `ReplayBar`\
+      \ to replay any run chronologically, plus agent/run filters, clickable run chips,\
+      \ 3-level `<Explain />` on every event, and all 5 UI states.\n- **Container\
+      \ (`web/src/screens/agentes/index.tsx`)**:\n  - Hash-routed tabbed container\
+      \ with arrow/Home/End keyboard navigation, preserving exact `tablist`/`tab`\
+      \ labels expected by `App.test.tsx`, without touching `create/`, `privacy/`,\
+      \ or `connect/`.\n\n## Public functions & components\n- `TeamMap(props: TeamMapProps)`\
+      \ (`web/src/screens/agentes/team/TeamMap.tsx`):\n  - `activeEvent?: TeamMapEventSignal\
+      \ | null` (`{ agentId, fromAgentId?, type?, message?, key? }`)\n  - `activeAgentIds?:\
+      \ ReadonlySet<AgentId>`\n  - `selectedAgentId?: AgentId | null`, `onSelectAgent?:\
+      \ (agentId: AgentId) => void`\n  - `background?: ReactNode` (defaults to `<TeamMapBackground\
+      \ />`)\n- `TeamMapBackground(props: TeamMapBackgroundProps)` (`web/src/screens/agentes/team/TeamMapBackground.tsx`)\n\
+      - `AgentCard(props: AgentCardProps)` (`web/src/screens/agentes/team/AgentCard.tsx`)\n\
+      - `TeamTab(props?: { client?: BondV2Client })` (`web/src/screens/agentes/team/TeamTab.tsx`)\n\
+      - `ReplayBar(props: ReplayBarProps)` (`web/src/screens/agentes/activity/ReplayBar.tsx`)\n\
+      - `ActivityTab(props?: { client?: BondV2Client })` (`web/src/screens/agentes/activity/ActivityTab.tsx`)\n\
+      - `AgentesScreen()` (`web/src/screens/agentes/index.tsx`)\n- `decisionToExplain(agent:\
+      \ AgentInfo, decision: AgentDecision): Explain` & `activityToExplain(entry:\
+      \ ActivityEntry, agent?: AgentInfo): Explain` (`web/src/screens/agentes/team/explainHelpers.ts`)\n\
+      \n## How events connect to TeamMap\n- `TeamMap` is stateless with respect to\
+      \ timers and data fetching: it receives `activeEvent: TeamMapEventSignal | null`\
+      \ and `activeAgentIds?: ReadonlySet<AgentId>`.\n- When `activeEvent.agentId`\
+      \ is set, `TeamMap` lights up the edge between `coordinator` and `activeEvent.agentId`\
+      \ (`data-active=\"true\"`, animated dashed stroke colored by `activeEvent.type`:\
+      \ `savings`, `info`, `attention`, `danger`) and renders a pulsing ring (`data-pulsing=\"\
+      true\"`) around the target node, keyed by `activeEvent.key` so consecutive events\
+      \ from the same agent re-trigger the pulse.\n- In `TeamTab`, `activeEvent` is\
+      \ derived from the most recent entry of `client.agentActivity(undefined, 20)`.\n\
+      - In `ActivityTab`, `replayEvents` sorts the selected run"
+    card: '1. Provides: agent team map, agent cards, filterable activity log with
+      run replay, and the tabbed container in `web/src/screens/agentes/`.
+
+      2. `TeamMap(props: TeamMapProps)` in `team/TeamMap.tsx`. Props: `activeEvent?:
+      TeamMapEventSignal | null` (`{agentId, fromAgentId?, type?, message?, key?}`),
+      `activeAgentIds?: ReadonlySet<AgentId>`, `selectedAgentId?`, `onSelectAgent?(agentId)`,
+      `background?: ReactNode`.
+
+      3. Event wiring: TeamMap has no timers or fetching. The parent passes `activeEvent`.
+      It lights the coordinator→agentId edge (`data-active="true"`), colored by `type`
+      (`savings|info|attention|danger`), and pulses the target (`data-pulsing="true"`).
+      A new `key` re-triggers the pulse.
+
+      4. `TeamTab({ client?: BondV2Client })` in `team/TeamTab.tsx`. It derives `activeEvent`
+      from the newest entry of `client.agentActivity(undefined, 20)`.
+
+      5. `ActivityTab({ client?: BondV2Client })` in `activity/ActivityTab.tsx`. It
+      filters by agent and run, and its replay pairs TeamMap with `ReplayBar`.
+
+      6. `ReplayBar(props: ReplayBarProps)` in `activity/ReplayBar.tsx`. `ReplaySpeed`
+      is `1×` (1100 ms) or `4×` (275 ms).
+
+      7. `AgentCard(props: AgentCardProps)` in `team/AgentCard.tsx`. It includes the
+      pause `Toggle` and the editable token-budget `Meter`.
+
+      8. `TeamMapBackground(props: TeamMapBackgroundProps)` in `team/TeamMapBackground.tsx`
+      (`data-slot="team-map-background"`). The vgpu task replaces it or passes `background=`
+      to TeamMap.
+
+      9. `decisionToExplain(agent, decision): Explain` and `activityToExplain(entry,
+      agent?): Explain` in `team/explainHelpers.ts` (deterministic 3-level Explain).
+
+      10. `AgentesScreen()` in `screens/agentes/index.tsx`: hash-routed tabs with
+      arrow/Home/End keys. It keeps the tab labels `App.test.tsx` expects.
+
+      11. Cautions: don''t touch `create/`, `privacy/`, or `connect/`. SVG viewBox
+      is `0 0 760 360`. Animations disable under `prefers-reduced-motion`. The handoff
+      notes are cut off mid-sentence at `ActivityTab`''s `replayEvents`, so its sort
+      rule is unverified.'
+  duration_min: 7.7
 - id: T112
   title: 'Crear agente: lenguaje natural → YAML en el panel de código → prueba contra
     historial → activar'
