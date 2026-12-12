@@ -12675,11 +12675,11 @@ tasks:
   agents: []
   tier: heavy
   kind: backend
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T092
   claimed_at: '2026-12-12T00:37:00+00:00'
-  done_at: null
+  done_at: '2026-12-12T01:00:17+00:00'
   agent: claude
   route:
     mode: router
@@ -12711,6 +12711,112 @@ tasks:
     \ test summary info ============================\nFAILED tests/test_consultant.py::test_dry_question_is_stored_redacted\
     \ - Asser...\nFAILED tests/test_consultant.py::test_live_sends_only_redacted_text_to_claude\n\
     2 failed, 44 passed in 9.47s"
+  handoff:
+    files:
+    - .cauce-handoff.md
+    - docs/consultor.md
+    - src/bond/agents/consultant.py
+    - src/bond/agents/consultant_query.py
+    - src/bond/api/v2/routes_ask.py
+    - tests/test_consultant.py
+    commits:
+    - 'fix(consultant): keep the question usable when verify blanks it whole'
+    - 'docs(consultant): document supported questions and privacy guarantees'
+    - 'test(consultant): cover demo questions, chained turns, SSE and privacy'
+    - 'feat(api): implement POST /v2/ask SSE and conversation routes'
+    - 'feat(consultant): add Spanish parser, chained context, live mode with dry fallback'
+    - 'feat(consultant): add deterministic query engine with typed local tools'
+    notes: "# T092 handoff: Consultor (preguntas con herramientas locales, contexto\
+      \ encadenado y SSE)\n\nSTATUS: attempt 1 ran 44/46 green in Cauce. Two privacy\
+      \ tests failed because `verify` blanked the whole PII question to `[DESCRIPCION_TACHADA]`:\
+      \ a phone followed by a comma escapes `regex_redact`'s TEL pattern. Attempt\
+      \ 2 adds `_fine_redact` in `consultant.redact_question`, which masks only the\
+      \ offending runs (`[EMAIL]`, `[NUMERO]`) and re-verifies. The agent shell could\
+      \ not run pytest (approval denied), so the fix is untested. Run:\n`.venv/bin/pytest\
+      \ tests/test_consultant.py tests/test_api_v2_contract.py -q`\n\n## Built\n-\
+      \ `src/bond/agents/consultant_query.py`: `QueryEngine` (one workspace snapshot\
+      \ per question) with typed tools returning JSON-safe aggregated/redacted dicts:\n\
+      \  `spend(metric='spend'|'income'|'balance'|'tx_count', category=None, merchant=None,\
+      \ period=None)`,\n  `compare(period_a, period_b, by='total'|'category'|'merchant',\
+      \ category=None, merchant=None)`,\n  `top_merchants(period=None, n=5, category=None)`,\
+      \ `income(period=None)`, `leaks_summary(status=None|'open'|LeakStatus)`,\n \
+      \ `upcoming(days=30)`, `forecast(metric='expenses'|'income', category=None)`,\
+      \ `anomalies(period=None)`,\n  `transactions(filters={period,category,merchant,sign,ids},\
+      \ limit<=20)`.\n  `period` = `Period` | `{kind, ref}` | `\"kind:ref\"`. Also\
+      \ `safe_label(text)`, `safe_summary(leak)`, `redacted_descriptions(txs)`, `as_period(v)`,\
+      \ `TOOL_SPECS`, `engine.tool_functions()`, `engine.calls` (trace), `engine.on_call`\
+      \ (step callback).\n- `src/bond/agents/consultant.py`: `ask(question, conversation_id=None,\
+      \ *, period=None, on_step=None) -> Answer` (raises `ConversationNotFound`, `ConsultorPaused`);\
+      \ `parse(question, today, previous_ctx=None, default_period=None) -> Plan`;\
+      \ `Plan.context()` / `Plan.from_context(ctx)`; `redact_question(q, use_llm=False)`;\
+      \ `render(plan, engine, previous)`; `pinnable(plan, rendered, engine)`; `list_conversations()`,\
+      \ `get_conversation(id)`, `conversation_exists(id)`.\n- `src/bond/api/v2/routes_ask.py`:\
+      \ `POST /v2/ask` (SSE step… answer, done; error `agent_paused` when paused;\
+      \ 404 JSON unknown conversation), `GET /v2/conversations`, `GET /v2/conversations/{id}`.\n\
+      - `tests/test_consultant.py`: 20 demo questions + 5 chained conversations checked\
+      \ against raw CSV sums / `money.summary`; SSE; pause; registry; fake `llm._send`\
+      \ privacy test (no PII in anything sent), fallback, airplane, budget.\n- `docs/consultor.md`.\n\
+      \n## Decisions\n- Live: Claude writes only the text; metric/chart/table blocks\
+      \ are re-rendered locally from Claude's last valid tool call (`plan_from_tool`),\
+      \ so figures never come from the model.\n- Internal intents beyond the WidgetIntent\
+      \ set: `subscriptions` (pins as `spend_total` + Suscripciones), `compare`, `compare_entities`,\
+      \ `forecast`, `anomalies`, `transactions`, `source`, `unknown` (no pin).\n-\
+      \ `source`/`unknown` turns keep the previous turn's context, so \"¿De dónde\
+      \ sale?\" doesn't break the chain.\n- Question stored/shown redacted (pipeline\
+      \ + local capitalized-name mask). Stored `question` in `ConversationTurn` is\
+      \ the redacted one.\n- Pause → SSE `error` `{code: agent_paused}` + `done` (contract\
+      \ does not define it). Registry events use `AgentEvent.model_construct` (agent\
+      \ `consultor` not in the frozen Literal).\n- Statement-only workspace has no\
+      \ running balance: upcoming \"lowest margin\" is relative to $0.00 (same as\
+      \ Dinero).\n\n## Left undone\n- Widgets (`/v2/widgets/{id}/data`) could reuse\
+      \ `consultant.render(Plan.from_context(...), QueryEngine())` to recompute a\
+      \ pinned query.\n- Lowercase person names in a question are only caught by the\
+      \ local model (live mode).\n\n## Lessons\n- `python3` in agent shells resolves\
+      \ to the orchestration venv without pytest; there is no worktree `.venv` and\
+      \ `make install`/pytest need user approval.\n- `workspace.leaks()` keeps one\
+      \ leak per (kind, merchant): two `avoidable_fee` leaks of \"Comisión bancaria\"\
+      \ collapse into one; tests must dedupe the same way.\n- `header_strip` drops\
+      \ any text containing \"PERIODO\"/\"TITULAR\"…: wr"
+    card: '1. PROVIDES: Spanish Q&A agent ''consultor'' over workspace and insights.
+      Dry parser by default; live Claude via `run_tool_loop` falls back to dry. SSE
+      at `/v2/ask`. Status: attempt-2 fix untested.
+
+      2. `consultant_query.py`: `class QueryEngine(txs: list[Transaction] | None=None)`,
+      one snapshot per question. Tools: `spend(metric=''spend''|''income''|''balance''|''tx_count'',
+      category=None, merchant=None, period=None)`, `compare(period_a, period_b, by=''total''|''category''|''merchant'',
+      category=None, merchant=None)`, `top_merchants(period=None, n=5, category=None)`,
+      `income(period=None)`, `leaks_summary(status=None|''open''|LeakStatus)`, `upcoming(days=30)`,
+      `forecast(metric=''expenses''|''income'', category=None)`, `anomalies(period=None)`,
+      `transactions(filters={period,category,merchant,sign,ids}, limit<=20)`.
+
+      3. Period accepts `Period | {kind, ref} | "kind:ref"`; normalize with `as_period(v)`,
+      key with `period_key(p)`. Also `safe_label(text)`, `safe_summary(leak)`, `redacted_descriptions(txs)`,
+      `TOOL_SPECS`, `engine.tool_functions()`, `engine.calls` (trace), `engine.on_call`
+      (step callback).
+
+      4. `consultant.py`: `ask(question, conversation_id=None, *, period=None, on_step=None)
+      -> Answer`, raises `ConversationNotFound(KeyError)` or `ConsultorPaused(RuntimeError)`.
+
+      5. Chaining: `parse(question, today, previous_ctx=None, default_period=None)
+      -> Plan`; `Plan.context()` / `Plan.from_context(ctx)`. Also `redact_question(q,
+      use_llm=False)`, `render(plan, engine, previous)`, `pinnable(plan, rendered,
+      engine)` (WidgetQuery, structured only).
+
+      6. Store: `list_conversations()`, `get_conversation(id)`, `conversation_exists(id)`.
+
+      7. Routes in `api/v2/routes_ask.py`: `async def ask(body: AskRequest)` = `POST
+      /v2/ask` (SSE `step…`, `answer`, `done`; error `agent_paused`; 404 JSON for
+      unknown conversation); `def list_conversations()` = `GET /v2/conversations`;
+      `def get_conversation(conversation_id: str)` = `GET /v2/conversations/{id}`.
+
+      8. Live mode: Claude writes only the text. Metric, chart and table '
+  tokens:
+    input: 106
+    output: 118689
+    cache_read: 7789579
+    cache_write: 237725
+    sessions: 1
+  duration_min: 23.3
 - id: T093
   title: Reclamos formales PROFECO/banco para duplicados y comisiones (solo dry)
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
@@ -13924,35 +14030,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T04:35:30+00:00'
-- id: M016
-  text: 'Storage tests: call `storage.init_db("sqlite:///:memory:")` in an autouse
-    fixture for a fresh database.'
-  paths:
-  - src/bond/core/storage.py
-  - tests/test_core_storage.py
-  kinds:
-  - backend
-  source: T009
-  at: '2026-12-11T04:52:43+00:00'
-- id: M017
-  text: Action ids must be globally unique, not only unique within a run.
-  paths:
-  - src/bond/core/storage.py
-  - tests/test_core_storage.py
-  kinds:
-  - backend
-  source: T009
-  at: '2026-12-11T04:52:43+00:00'
-- id: M018
-  text: 'Claude structured output closes every object: a free-form `{"type": "object"}`
-    (e.g. `dict` fields like `seed`/`details`) can only return `{}`; declare the properties.'
-  paths:
-  - src/bond/core/llm.py
-  - tests/test_core_llm.py
-  kinds:
-  - backend
-  source: T006
-  at: '2026-12-11T04:58:40+00:00'
 - id: M019
   text: 'In dry mode with `json_schema`, the result carries an extra `"stub": true`
     key; drop it before validating with `extra="forbid"` models.'
@@ -16323,3 +16400,41 @@ memory:
   - backend
   source: T087
   at: '2026-12-12T00:53:53+00:00'
+- id: M215
+  text: '`python3` in agent shells resolves to the orchestration venv without pytest;
+    there is no worktree `.venv` and `make install`/pytest need user approval.'
+  paths:
+  - src/bond/agents/consultant.py
+  - docs/consultor.md
+  - src/bond/agents/consultant_query.py
+  - src/bond/api/v2/routes_ask.py
+  - tests/test_consultant.py
+  kinds:
+  - backend
+  source: T092
+  at: '2026-12-12T01:00:17+00:00'
+- id: M216
+  text: '`workspace.leaks()` keeps one leak per (kind, merchant): two `avoidable_fee`
+    leaks of "Comisión bancaria" collapse into one; tests must dedupe the same way.'
+  paths:
+  - src/bond/agents/consultant.py
+  - docs/consultor.md
+  - src/bond/agents/consultant_query.py
+  - src/bond/api/v2/routes_ask.py
+  - tests/test_consultant.py
+  kinds:
+  - backend
+  source: T092
+  at: '2026-12-12T01:00:17+00:00'
+- id: M217
+  text: '`header_strip` drops any text containing "PERIODO"/"TITULAR"…: wr'
+  paths:
+  - src/bond/agents/consultant.py
+  - docs/consultor.md
+  - src/bond/agents/consultant_query.py
+  - src/bond/api/v2/routes_ask.py
+  - tests/test_consultant.py
+  kinds:
+  - backend
+  source: T092
+  at: '2026-12-12T01:00:17+00:00'
