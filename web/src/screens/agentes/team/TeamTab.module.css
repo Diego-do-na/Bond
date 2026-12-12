@@ -1,0 +1,115 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-16);
+}
+
+.summaryBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-12);
+  padding: var(--bond-space-12) var(--bond-space-16);
+  border: 1px solid var(--bond-glass-border);
+  background: var(--bond-glass-a);
+}
+
+.summaryStats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bond-space-16);
+}
+
+.statItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.statLabel {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.statValue {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-base);
+  font-weight: 600;
+  color: var(--bond-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.summaryActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bond-space-8);
+}
+
+.mapSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8);
+}
+
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-8);
+}
+
+.sectionTitle {
+  font-size: var(--bond-text-md);
+  font-weight: 600;
+  color: var(--bond-text);
+}
+
+.sectionSub {
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--bond-space-16);
+  align-items: start;
+}
+
+.loadingWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-16);
+}
+
+.loadingHeader {
+  padding: var(--bond-space-16);
+  border: 1px solid var(--bond-border);
+  background: var(--bond-glass-a);
+}
+
+.skeletonGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--bond-space-16);
+}
+
+.feedbackRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8);
+}
+
+@media (max-width: 960px) {
+  .grid,
+  .skeletonGrid {
+    grid-template-columns: 1fr;
+  }
+}

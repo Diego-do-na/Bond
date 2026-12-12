@@ -1,0 +1,213 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-12);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.cardSelected {
+  border-color: var(--bond-savings);
+}
+
+.cardHighlighted {
+  border-color: var(--bond-savings-hover);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--bond-space-12);
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-4);
+  min-width: 0;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bond-space-4);
+  flex-shrink: 0;
+}
+
+.role {
+  font-size: var(--bond-text-sm);
+  color: var(--bond-text-secondary);
+  line-height: 1.45;
+}
+
+.metaRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8);
+}
+
+.metaBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-4);
+}
+
+.sectionLabel {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.chipList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bond-space-4);
+}
+
+.toolChip {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid var(--bond-border);
+  background: var(--bond-surface-muted);
+  color: var(--bond-text-secondary);
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  line-height: 1.4;
+  border-radius: 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--bond-space-8);
+  padding: var(--bond-space-8) var(--bond-space-12);
+  border: 1px solid var(--bond-border);
+  background: var(--bond-surface-muted);
+}
+
+.metricItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.metricLabel {
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-muted);
+}
+
+.metricValue {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-sm);
+  font-weight: 600;
+  color: var(--bond-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.decisions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8);
+}
+
+.decisionList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8);
+}
+
+.decisionItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-4);
+  padding-left: var(--bond-space-8);
+  border-left: 2px solid var(--bond-border-strong);
+}
+
+.decisionMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-8);
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-muted);
+}
+
+.refLink {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  color: var(--bond-savings-text);
+  text-decoration: none;
+  border: 1px solid var(--bond-savings-border);
+  background: var(--bond-savings-soft);
+  padding: 1px 6px;
+}
+
+.refLink:hover {
+  border-color: var(--bond-savings);
+}
+
+.refBadge {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-muted);
+}
+
+.emptyDecisions {
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-muted);
+  padding: var(--bond-space-8);
+  border: 1px dashed var(--bond-border);
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-12);
+  padding-top: var(--bond-space-12);
+  border-top: 1px solid var(--bond-border);
+}
+
+.budgetBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8);
+}
+
+.budgetActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--bond-space-8);
+}
+
+.budgetForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8);
+  padding: var(--bond-space-8);
+  border: 1px solid var(--bond-border-strong);
+  background: var(--bond-surface-muted);
+}
+
+.budgetFormRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--bond-space-8);
+}
+
+.budgetInputWrap {
+  flex: 1 1 160px;
+}
+
+@media (max-width: 640px) {
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+}

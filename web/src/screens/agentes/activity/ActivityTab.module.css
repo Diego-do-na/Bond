@@ -1,0 +1,159 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-16);
+}
+
+.replaySection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-12);
+}
+
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-8);
+}
+
+.sectionTitle {
+  font-size: var(--bond-text-md);
+  font-weight: 600;
+  color: var(--bond-text);
+}
+
+.sectionSub {
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-muted);
+}
+
+.filtersBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--bond-space-12);
+  padding: var(--bond-space-12) var(--bond-space-16);
+  border: 1px solid var(--bond-glass-border);
+  background: var(--bond-glass-a);
+}
+
+.filterGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--bond-space-12);
+}
+
+.selectField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.selectLabel {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.select {
+  min-width: 180px;
+  padding: 6px 10px;
+  border: 1px solid var(--bond-border-strong);
+  background: var(--bond-surface);
+  color: var(--bond-text);
+  font-size: var(--bond-text-sm);
+  border-radius: 0;
+}
+
+.filterActions {
+  display: flex;
+  align-items: center;
+  gap: var(--bond-space-8);
+}
+
+.logList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8);
+}
+
+.logItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8);
+  padding: var(--bond-space-12) var(--bond-space-16);
+  border: 1px solid var(--bond-glass-border);
+  background: var(--bond-glass-a);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.logItemActive {
+  border-color: var(--bond-savings);
+  background: var(--bond-savings-soft);
+}
+
+.logHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-8);
+}
+
+.logHeaderLeft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bond-space-8);
+}
+
+.logTime {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-muted);
+}
+
+.logAgent {
+  font-weight: 600;
+  font-size: var(--bond-text-sm);
+  color: var(--bond-text);
+}
+
+.runChip {
+  padding: 2px 8px;
+  border: 1px solid var(--bond-border);
+  background: var(--bond-surface-muted);
+  color: var(--bond-text-secondary);
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  cursor: pointer;
+}
+
+.runChip:hover {
+  border-color: var(--bond-savings);
+  color: var(--bond-text);
+}
+
+.runNone {
+  font-family: var(--bond-font-mono);
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-muted);
+}
+
+.loadingWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-16);
+}
+
+.loadingHeader {
+  padding: var(--bond-space-16);
+  border: 1px solid var(--bond-border);
+  background: var(--bond-glass-a);
+}
