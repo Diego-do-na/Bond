@@ -1,0 +1,76 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.chart { width: 100%; }
+.chart svg { display: block; overflow: visible; }
+
+.axis {
+  stroke: var(--bond-border-strong);
+  stroke-width: 1;
+}
+.up {
+  fill: var(--bond-savings);
+  opacity: 0.9;
+  transition: opacity 160ms ease;
+}
+.down {
+  fill: var(--bond-attention);
+  opacity: 0.55;
+  transition: opacity 160ms ease;
+}
+.month:hover .up { opacity: 1; }
+.month:hover .down { opacity: 0.85; }
+
+.valueUp,
+.valueDown {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  fill: var(--bond-text-muted);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.month:hover .valueUp,
+.month:hover .valueDown { opacity: 1; }
+
+.label,
+.labelBest {
+  font-size: 12px;
+  fill: var(--bond-text-muted);
+  text-transform: capitalize;
+}
+.labelBest {
+  fill: var(--bond-savings-text, var(--bond-savings));
+  font-weight: 600;
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--bond-text-muted);
+}
+.keyUp,
+.keyDown {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-left: 4px;
+}
+.keyUp { background: var(--bond-savings); }
+.keyDown { background: var(--bond-attention); opacity: 0.6; }
+.bestNote {
+  flex-basis: 100%;
+  margin-top: 2px;
+  color: var(--bond-text-secondary);
+}
+.bestNote strong { color: var(--bond-text); text-transform: capitalize; }
+
+@media (prefers-reduced-motion: reduce) {
+  .up, .down, .valueUp, .valueDown { transition: none; }
+}

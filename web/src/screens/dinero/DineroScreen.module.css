@@ -979,3 +979,101 @@
     box-shadow: none;
   }
 }
+
+/* ── Redesign v3.1: rhythm + deep-dive ─────────────────────────── */
+.rhythm {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.blockHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.blockTitle {
+  margin: 0;
+  font-family: var(--bond-font-display);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--bond-text);
+  text-wrap: balance;
+}
+.blockLead {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 15px;
+  color: var(--bond-text-muted);
+  text-wrap: pretty;
+}
+.rhythmGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border: 1px solid var(--bond-border);
+  border-radius: var(--bond-radius-lg);
+  background: linear-gradient(180deg, var(--bond-glass-a), var(--bond-glass-b));
+}
+.rhythmPane {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 24px 26px;
+}
+.rhythmPane + .rhythmPane {
+  border-left: 1px solid var(--bond-border-subtle);
+}
+.forecastTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.forecastSentence {
+  margin: 0;
+  max-width: 28ch;
+  font-family: var(--bond-font-display);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--bond-text-secondary);
+  text-wrap: balance;
+}
+.deepDivider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bond-text-muted);
+}
+.deepDivider::before,
+.deepDivider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--bond-border-subtle);
+}
+@media (max-width: 900px) {
+  .rhythmGrid { grid-template-columns: minmax(0, 1fr); }
+  .rhythmPane + .rhythmPane {
+    border-left: 0;
+    border-top: 1px solid var(--bond-border-subtle);
+  }
+}
+
+/* The category list already names every slice: hide the donut's own legend. */
+.donutWrap > * > ul,
+.donutWrap ul {
+  display: none;
+}
+.donutWrap {
+  position: sticky;
+  top: 88px;
+  border: 0;
+  background: transparent;
+}

@@ -67,45 +67,35 @@ export function TemplateCatalog({
                   )}
                 </div>
                 <p className={styles.templateDesc}>{template.description}</p>
-
-                <ul className={styles.fieldChipRow} aria-label={`Campos de ${template.name}`}>
-                  {template.fields_preview.map((field) => (
-                    <li key={field} className={styles.fieldChip}>
-                      {field}
-                    </li>
-                  ))}
-                </ul>
               </div>
 
-              <div className={styles.compareBox}>
-                <div className={styles.compareHeader}>
-                  <div className={styles.compareSaas}>
-                    <span className={styles.compareEyebrow}>SaaS que reemplaza</span>
-                    <strong className={styles.compareSaasName}>
-                      {compare.saas}
-                      {template.saas_examples.length > 1 && (
-                        <span className={styles.compareExamples}>
-                          {" "}
-                          (ej. {template.saas_examples.join(", ")})
-                        </span>
-                      )}
-                    </strong>
-                  </div>
-                  <div className={styles.comparePricing}>
-                    <span className={styles.compareOldPrice}>
-                      <Money amount={compare.saas_annual} size="sm" />
-                      <span>/año</span>
-                    </span>
-                    <span className={styles.compareArrow} aria-hidden="true">
-                      →
-                    </span>
-                    <span className={styles.compareNewPrice}>
-                      <Money amount={compare.app_annual} tone="savings" size="sm" />
-                      <span>/año</span>
-                    </span>
-                  </div>
-                </div>
+              <div className={styles.swapRow}>
+                <span className={styles.swapOld}>
+                  <span className={styles.swapSaas}>{compare.saas}</span>
+                  <span className={styles.swapOldPrice}>
+                    <Money amount={compare.saas_annual} size="sm" />
+                    <span>/año</span>
+                  </span>
+                </span>
+                <span className={styles.swapArrow} aria-hidden="true">
+                  →
+                </span>
+                <span className={styles.swapNew}>
+                  <Money amount={compare.app_annual} tone="savings" size="sm" />
+                  <span>/año</span>
+                </span>
+              </div>
 
+              <details className={styles.compareDetails}>
+                <summary className={styles.compareSummary}>
+                  Qué cubre y qué no
+                  {template.saas_examples.length > 1 && (
+                    <span className={styles.compareExamples}>
+                      {" "}
+                      · frente a {template.saas_examples.join(", ")}
+                    </span>
+                  )}
+                </summary>
                 <div className={styles.compareColumns}>
                   <div className={styles.compareCol}>
                     <h5 className={styles.compareColTitleCovers}>Cubre</h5>
@@ -135,7 +125,7 @@ export function TemplateCatalog({
                     </ul>
                   </div>
                 </div>
-              </div>
+              </details>
 
               <div className={styles.templateFooter}>
                 <Button

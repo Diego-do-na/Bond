@@ -1010,3 +1010,157 @@
     transform: none;
   }
 }
+
+/* ── Redesign v3.1: rent ledger, price swap, collapsible comparison ── */
+.rentLedger {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 28px 32px;
+  border: 1px solid var(--bond-border);
+  border-radius: var(--bond-radius-lg);
+  background: linear-gradient(180deg, var(--bond-glass-a), var(--bond-glass-b));
+}
+.rentSentence {
+  margin: 0;
+  max-width: 26ch;
+  font-family: var(--bond-font-display);
+  font-size: clamp(30px, 3.6vw, 46px);
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--bond-text-secondary);
+  text-wrap: balance;
+}
+.rentFigure > * {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 600;
+}
+.rentStubs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rentStub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 230px;
+  padding: 12px 120px 12px 22px;
+  border: 1px dashed var(--bond-border-strong);
+  border-radius: var(--bond-radius);
+  background: var(--bond-surface);
+  overflow: hidden;
+}
+/* ticket notch */
+.rentStub::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bond-bg);
+  border: 1px dashed var(--bond-border-strong);
+  transform: translateY(-50%);
+}
+.rentStubName {
+  font-weight: 600;
+  color: var(--bond-text);
+}
+.rentStubPrice {
+  font-size: 14px;
+  color: var(--bond-text-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--bond-danger);
+  font-variant-numeric: tabular-nums;
+}
+.rentStubStamp {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  padding: 2px 6px;
+  border: 1.5px solid var(--bond-savings);
+  border-radius: var(--bond-radius-sm);
+  font-family: var(--bond-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bond-savings);
+  opacity: 0.85;
+  transform: translateY(-50%) rotate(-8deg);
+}
+.rentMeta {
+  margin: 0;
+  font-size: 14px;
+  color: var(--bond-text-muted);
+}
+
+.swapRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  padding: 14px 0;
+  border-top: 1px solid var(--bond-border-subtle);
+  border-bottom: 1px solid var(--bond-border-subtle);
+}
+.swapOld {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--bond-text-muted);
+}
+.swapSaas { font-weight: 600; color: var(--bond-text-secondary); }
+.swapOldPrice {
+  text-decoration: line-through;
+  text-decoration-color: var(--bond-danger);
+  font-variant-numeric: tabular-nums;
+}
+.swapArrow { color: var(--bond-text-muted); }
+.swapNew {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-weight: 600;
+  color: var(--bond-savings);
+}
+
+.compareDetails {
+  font-size: 14px;
+}
+.compareSummary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--bond-text-secondary);
+  border-radius: var(--bond-radius-sm);
+  transition: color 160ms ease;
+}
+.compareSummary::-webkit-details-marker { display: none; }
+.compareSummary::before {
+  content: "+";
+  display: inline-block;
+  width: 1.2em;
+  color: var(--bond-primary);
+  font-weight: 600;
+}
+.compareDetails[open] > .compareSummary::before { content: "–"; }
+.compareSummary:hover { color: var(--bond-text); }
+.compareSummary:focus-visible {
+  outline: 2px solid var(--bond-primary);
+  outline-offset: 2px;
+}
+.compareDetails[open] .compareColumns { margin-top: 12px; }
+
+@media (max-width: 720px) {
+  .rentLedger { padding: 22px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .compareSummary { transition: none; }
+}

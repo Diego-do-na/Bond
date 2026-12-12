@@ -31,7 +31,7 @@ import {
   Button,
   EmptyState,
   ErrorState,
-  KPI,
+  Money,
   Skeleton,
   Toast,
   ToastStack,
@@ -485,7 +485,7 @@ export function AppsScreen({
             Apps
           </h2>
           <p className={styles.subtitle}>
-            Mini-apps locales construidas por Bond. Sin rentas mensuales y editables en español.
+            Herramientas hechas a tu medida que viven en tu compu. Sin rentas.
           </p>
         </div>
         <Button
@@ -503,30 +503,37 @@ export function AppsScreen({
         </Button>
       </header>
 
-      <div className={styles.kpiGrid} data-reveal>
-        <KPI
-          label="Tus apps"
-          value={apps.length}
-          hint={
-            apps.length === 0
-              ? "Crea la primera desde el catálogo"
-              : `${stats.publishedCount} publicadas · ${stats.draftCount} en borrador`
-          }
-        />
-        <KPI
-          label="Ahorro anual vs SaaS"
-          value={stats.annualSavings.toFixed(2)}
-          format="money"
-          suffix="/año"
-          tone="savings"
-          hint="Frente a los servicios que reemplazan"
-        />
-        <KPI
-          label="Plantillas listas"
-          value={templates.length}
-          hint="Comparativa honesta incluida"
-        />
-      </div>
+      {apps.length > 0 && (
+        <div className={styles.rentLedger} data-reveal>
+          <p className={styles.rentSentence}>
+            Con {apps.length === 1 ? "tu app" : `tus ${apps.length} apps`} dejas de pagar{" "}
+            <span className={styles.rentFigure}>
+              <Money amount={stats.annualSavings.toFixed(2)} tone="savings" />
+            </span>{" "}
+            al año en rentas.
+          </p>
+          <ul className={styles.rentStubs} aria-label="Rentas que ya no pagas">
+            {apps
+              .filter((a) => a.saas_replaced && a.saas_annual)
+              .map((a) => (
+                <li key={a.id} className={styles.rentStub}>
+                  <span className={styles.rentStubName}>{a.saas_replaced}</span>
+                  <span className={styles.rentStubPrice}>
+                    <Money amount={a.saas_annual as string} size="sm" />
+                    /año
+                  </span>
+                  <span className={styles.rentStubStamp} aria-hidden="true">
+                    cancelado
+                  </span>
+                </li>
+              ))}
+          </ul>
+          <p className={styles.rentMeta}>
+            {stats.publishedCount} publicadas · {stats.draftCount} en borrador ·{" "}
+            {templates.length} plantillas listas
+          </p>
+        </div>
+      )}
 
       {/* User gallery (or useful empty state) */}
       <section className={styles.sectionBlock} aria-labelledby="apps-gallery-title">
@@ -536,7 +543,7 @@ export function AppsScreen({
               Tus apps
             </h3>
             <p className={styles.sectionSubtitle}>
-              Ábrelas en vivo, publícalas o pide cambios en lenguaje natural con diff antes de aplicar.
+              Ábrelas o pídele cambios a Bond en tus palabras. Antes de aplicar ves qué cambia.
             </p>
           </div>
           <span className={styles.sectionCount}>

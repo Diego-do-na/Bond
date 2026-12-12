@@ -7,6 +7,7 @@
  */
 
 import { useMemo } from "react";
+import { isMock } from "../../api/v2";
 import type { AppCard, AppTemplate } from "../../api/v2/types";
 import { SpecPreview } from "../../components/SpecPreview";
 import { Badge, Button, Card, Money } from "../../components/ui";
@@ -50,7 +51,7 @@ export function AppGalleryCard({
         </div>
 
         <div className={styles.thumbViewport}>
-          {isPublished && app.url ? (
+          {isPublished && app.url && !isMock ? (
             <iframe
               src={app.url}
               title={`Vista previa de ${app.name}`}

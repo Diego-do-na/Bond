@@ -34,15 +34,13 @@ import {
   type Transaction,
 } from "../../api/v2";
 import { AgentPresence } from "../../components/AgentPresence";
-import { BarChart, LineChart, monthLabel, type LinePoint } from "../../components/charts";
+import { LineChart, monthLabel, type LinePoint } from "../../components/charts";
 import { Explain, TraceLink } from "../../components/Explain";
 import {
-  Badge,
   Button,
   Card,
   EmptyState,
   ErrorState,
-  KPI,
   Money,
   Skeleton,
   Table,
@@ -61,13 +59,13 @@ import {
   expenseTxRefs,
   filterTransactionsForPeriod,
   formatMonthLabel,
-  formatPercent,
-  incomeTxRefs,
   loadDemoTransactions,
   merchantTxRefs,
 } from "./dineroHelpers";
 import { FuentesTab } from "./FuentesTab";
 import { InsightsSection } from "./InsightsSection";
+import { MoneyHero } from "./MoneyHero";
+import { MonthMirror } from "./MonthMirror";
 import { UpcomingSection } from "./UpcomingSection";
 import styles from "./DineroScreen.module.css";
 
@@ -242,7 +240,6 @@ export function DineroScreen({
     [allTransactions, period]
   );
 
-  const incomeRefs = useMemo(() => incomeTxRefs(periodTransactions), [periodTransactions]);
   const expenseRefs = useMemo(() => expenseTxRefs(periodTransactions), [periodTransactions]);
   const balanceRefs = useMemo(() => allTxRefs(periodTransactions), [periodTransactions]);
 
@@ -479,26 +476,12 @@ export function DineroScreen({
     >
       <header className={styles.header}>
         <div className={styles.headerTitles}>
-          <div className={styles.headerEyebrow} data-dinero-hero>
-            <span className={styles.sectionIndex} aria-hidden="true">
-              02
-            </span>
-            <span className={styles.eyebrowText}>
-              DINERO · PANORAMA FINANCIERO
-            </span>
-          </div>
           <h2 id="dinero-title" className={styles.title} data-dinero-hero>
             Dinero
           </h2>
           <p className={styles.subtitle} data-dinero-hero>
-            Ingresos, gastos, categorías aprendibles, pronóstico y fuentes ·{" "}
-            <strong>{shortPeriodLabel(period)}</strong>
+            Cómo se movió tu dinero en <strong>{shortPeriodLabel(period)}</strong>, sin tecnicismos.
           </p>
-        </div>
-        <div className={styles.headerMeta} data-dinero-hero>
-          <Badge tone="neutral" size="sm">
-            {shortPeriodLabel(period)}
-          </Badge>
         </div>
       </header>
 
@@ -567,138 +550,14 @@ export function DineroScreen({
         />
       ) : (
         <div className={styles.sectionsStack}>
-          {/* KPIs + Summary Explain */}
-          <div className={styles.kpiSection}>
-            <div className={styles.kpiGrid}>
-              <div className={styles.kpiCardWrap} data-dinero-kpi>
-                <KPI
-                  className={styles.kpiInner}
-                  label="Ingresos"
-                  value={summary.income}
-                  format="money"
-                  tone="savings"
-                  delta={
-                    deltas.incomeDeltaPct !== null
-                      ? formatPercent(deltas.incomeDeltaPct, true)
-                      : undefined
-                  }
-                  deltaTone={
-                    deltas.incomeDeltaPct !== null && deltas.incomeDeltaPct >= 0
-                      ? "savings"
-                      : "attention"
-                  }
-                  deltaLabel={deltas.comparisonLabel ?? shortPeriodLabel(summary.period)}
-                />
-                <div className={styles.kpiTraceRow}>
-                  <span className={styles.kpiTraceLabel}>Respaldo</span>
-                  <TraceLink
-                    txRefs={incomeRefs}
-                    transactions={allTransactions}
-                    title={`Ingresos · ${shortPeriodLabel(summary.period)}`}
-                  >
-                    <Money amount={summary.income} size="sm" tone="savings" />
-                  </TraceLink>
-                </div>
-              </div>
-
-              <div className={styles.kpiCardWrap} data-dinero-kpi>
-                <KPI
-                  className={styles.kpiInner}
-                  label="Gastos"
-                  value={summary.expenses}
-                  format="money"
-                  tone="default"
-                  delta={
-                    deltas.expensesDeltaPct !== null
-                      ? formatPercent(deltas.expensesDeltaPct, true)
-                      : undefined
-                  }
-                  deltaTone={
-                    deltas.expensesDeltaPct !== null && deltas.expensesDeltaPct > 0
-                      ? "attention"
-                      : "savings"
-                  }
-                  deltaLabel={deltas.comparisonLabel ?? shortPeriodLabel(summary.period)}
-                />
-                <div className={styles.kpiTraceRow}>
-                  <span className={styles.kpiTraceLabel}>Respaldo</span>
-                  <TraceLink
-                    txRefs={expenseRefs}
-                    transactions={allTransactions}
-                    title={`Gastos · ${shortPeriodLabel(summary.period)}`}
-                  >
-                    <Money amount={summary.expenses} size="sm" />
-                  </TraceLink>
-                </div>
-              </div>
-
-              <div className={styles.kpiCardWrap} data-dinero-kpi>
-                <KPI
-                  className={styles.kpiInner}
-                  label="Balance"
-                  value={summary.balance}
-                  format="money"
-                  tone={Number(summary.balance) >= 0 ? "savings" : "danger"}
-                  delta={
-                    deltas.balanceDeltaPct !== null
-                      ? formatPercent(deltas.balanceDeltaPct, true)
-                      : undefined
-                  }
-                  deltaTone={
-                    deltas.balanceDeltaPct !== null && deltas.balanceDeltaPct >= 0
-                      ? "savings"
-                      : "danger"
-                  }
-                  deltaLabel={deltas.comparisonLabel ?? shortPeriodLabel(summary.period)}
-                />
-                <div className={styles.kpiTraceRow}>
-                  <span className={styles.kpiTraceLabel}>Respaldo</span>
-                  <TraceLink
-                    txRefs={balanceRefs}
-                    transactions={allTransactions}
-                    title={`Movimientos · ${shortPeriodLabel(summary.period)}`}
-                  >
-                    <Money
-                      amount={summary.balance}
-                      size="sm"
-                      tone={Number(summary.balance) >= 0 ? "savings" : "danger"}
-                    />
-                  </TraceLink>
-                </div>
-              </div>
-
-              <div className={styles.kpiCardWrap} data-dinero-kpi>
-                <KPI
-                  className={styles.kpiInner}
-                  label="Tasa de ahorro"
-                  value={formatPercent(summary.savings_rate)}
-                  tone={summary.savings_rate >= 0.2 ? "savings" : "attention"}
-                  delta={
-                    deltas.balanceDeltaPct !== null
-                      ? `${formatPercent(deltas.balanceDeltaPct, true)} balance`
-                      : `${summary.by_category.length} categorías`
-                  }
-                  deltaTone={summary.savings_rate >= 0.2 ? "savings" : "neutral"}
-                  deltaLabel={deltas.comparisonLabel ?? "sobre ingresos"}
-                />
-                <div className={styles.kpiTraceRow}>
-                  <span className={styles.kpiTraceLabel}>Base</span>
-                  <TraceLink
-                    txRefs={balanceRefs}
-                    transactions={allTransactions}
-                    align="end"
-                    title="Movimientos usados en la tasa de ahorro"
-                  >
-                    <span className={styles.monoText}>
-                      {formatPercent(summary.savings_rate)}
-                    </span>
-                  </TraceLink>
-                </div>
-              </div>
-            </div>
-
-            <Explain explain={summary.explain} compact />
-          </div>
+          <MoneyHero
+            summary={summary}
+            incomeDeltaPct={deltas.incomeDeltaPct}
+            expensesDeltaPct={deltas.expensesDeltaPct}
+            comparisonLabel={deltas.comparisonLabel ?? null}
+            balanceRefs={balanceRefs}
+            allTransactions={allTransactions}
+          />
 
           {/* Categories Donut + Inline Correction */}
           <CategoriesSection
@@ -708,111 +567,98 @@ export function DineroScreen({
             onCorrectCategory={handleCorrectCategory}
           />
 
-          {/* Trend 6 periods + Forecast with interval band & Top normalized merchants */}
-          <div className={styles.twoCol}>
-            <Card
-              className={styles.panelCard}
-              surface="glass"
-              title="Tendencia y pronóstico"
-              subtitle="6 periodos recientes con proyección Holt e intervalo del 80 %."
-              headerAction={
-                <div
-                  className={styles.metricTabs}
-                  role="group"
-                  aria-label="Métrica de pronóstico"
-                >
-                  {FORECAST_METRICS.map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      className={styles.metricBtn}
-                      aria-pressed={forecastMetric === m.id}
-                      onClick={() => setForecastMetric(m.id)}
-                    >
-                      {m.label}
-                    </button>
-                  ))}
-                </div>
-              }
-            >
-              <div className={styles.chartStack}>
-                {nextForecastPoint && nextForecastPoint.forecast !== null && (
-                  <div className={styles.forecastHeadline}>
-                    <span>
-                      Próximo mes ({formatMonthLabel(nextForecastPoint.period)}):
-                    </span>
-                    <TraceLink
-                      txRefs={expenseRefs}
-                      transactions={allTransactions}
-                      align="end"
-                      title="Movimientos base del pronóstico"
-                    >
-                      <Money
-                        amount={nextForecastPoint.forecast}
-                        size="sm"
-                        tone="savings"
-                      />
-                    </TraceLink>
-                  </div>
-                )}
-
-                <LineChart
-                  points={forecastLinePoints}
-                  height={230}
-                  title="Tendencia de 6 periodos y pronóstico con banda"
-                />
-
-                {trend && trend.points.length > 0 && (
-                  <BarChart
-                    categories={trend.points.map((p) => monthLabel(p.period))}
-                    series={[
-                      {
-                        name: "Ingresos",
-                        values: trend.points.map((p) => Number(p.income)),
-                        color: "var(--bond-savings)",
-                      },
-                      {
-                        name: "Gastos",
-                        values: trend.points.map((p) => Number(p.expenses)),
-                        color: "var(--bond-attention)",
-                      },
-                    ]}
-                    mode="grouped"
-                    height={190}
-                    title="Ingresos vs gastos por mes"
-                  />
-                )}
-
-                {forecast && <Explain explain={forecast.explain} compact />}
-                {trend && (
-                  <Explain
-                    explain={trend.explain}
-                    label="¿Cómo calculé la tendencia?"
-                    compact
-                  />
+          {/* Rhythm of the months (mirror) + forecast with interval band */}
+          <section className={styles.rhythm} aria-labelledby="dinero-rhythm-title">
+            <header className={styles.blockHeader}>
+              <h3 id="dinero-rhythm-title" className={styles.blockTitle}>
+                El ritmo de tus meses
+              </h3>
+              <p className={styles.blockLead}>
+                Arriba lo que entró, abajo lo que salió. Lo que queda en medio es lo que guardaste.
+              </p>
+            </header>
+            <div className={styles.rhythmGrid}>
+              <div className={styles.rhythmPane}>
+                {trend && trend.points.length > 0 ? (
+                  <MonthMirror points={trend.points} />
+                ) : (
+                  <p className={styles.blockLead}>Aún no hay suficientes meses para comparar.</p>
                 )}
               </div>
-            </Card>
-
-            <Card
-              className={styles.panelCard}
-              surface="glass"
-              title="Top comercios normalizados"
-              subtitle="Variantes del estado de cuenta agrupadas bajo un mismo comercio."
-            >
-              <Table
-                columns={merchantColumns}
-                rows={summary.top_merchants}
-                rowKey={(row) => row.merchant}
-                defaultSort={{ key: "amount", direction: "desc" }}
-                caption="Principales comercios normalizados"
-                emptyMessage="Sin comercios registrados en este periodo."
-              />
-            </Card>
-          </div>
+              <div className={styles.rhythmPane}>
+                <div className={styles.forecastTop}>
+                  <div className={styles.forecastSentence}>
+                    {nextForecastPoint && nextForecastPoint.forecast !== null ? (
+                      <>
+                        Si sigues igual, en {formatMonthLabel(nextForecastPoint.period)}{" "}
+                        {forecastMetric === "income"
+                          ? "entrarían"
+                          : forecastMetric === "balance"
+                            ? "te quedarían"
+                            : "gastarías"}{" "}
+                        <TraceLink
+                          txRefs={expenseRefs}
+                          transactions={allTransactions}
+                          align="end"
+                          title="Movimientos base del pronóstico"
+                        >
+                          <Money amount={nextForecastPoint.forecast} size="sm" tone="savings" />
+                        </TraceLink>
+                      </>
+                    ) : (
+                      "Pronóstico de los próximos meses"
+                    )}
+                  </div>
+                  <div
+                    className={styles.metricTabs}
+                    role="group"
+                    aria-label="Métrica de pronóstico"
+                  >
+                    {FORECAST_METRICS.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        className={styles.metricBtn}
+                        aria-pressed={forecastMetric === m.id}
+                        onClick={() => setForecastMetric(m.id)}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <LineChart
+                  points={forecastLinePoints}
+                  height={210}
+                  title="Tendencia de 6 periodos y pronóstico con banda"
+                />
+                {forecast && <Explain explain={forecast.explain} compact />}
+              </div>
+            </div>
+          </section>
 
           {/* UpcomingCalendar & Projected Balance with lowest-margin day */}
           {upcoming && <UpcomingSection upcoming={upcoming} />}
+
+          <div className={styles.deepDivider} role="presentation">
+            <span>Para ir más a fondo</span>
+          </div>
+
+          <Card
+            className={styles.panelCard}
+            surface="glass"
+            title="Top comercios normalizados"
+            subtitle="Bond junta las distintas formas en que tu banco escribe un mismo comercio."
+          >
+            <Table
+              columns={merchantColumns}
+              rows={summary.top_merchants}
+              rowKey={(row) => row.merchant}
+              defaultSort={{ key: "amount", direction: "desc" }}
+              caption="Principales comercios normalizados"
+              emptyMessage="Sin comercios registrados en este periodo."
+            />
+          </Card>
 
           {/* Anomalies & Habits cards with Explain */}
           <InsightsSection
