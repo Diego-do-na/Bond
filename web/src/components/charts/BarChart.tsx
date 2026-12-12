@@ -113,6 +113,7 @@ export function BarChart({
                     y={yTop}
                     width={Math.max(1, barW - (mode === "grouped" ? 2 : 0))}
                     height={h}
+                    rx={Math.min(4, barW / 2, h / 2)}
                     fill={s.color ?? colorAt(k)}
                   />
                 );

@@ -72,6 +72,7 @@ export function Donut({
             fill="none"
             stroke={d.color ?? colorAt(i)}
             strokeWidth={stroke}
+            strokeLinecap="round"
             opacity={active === null || active === i ? 1 : 0.4}
             tabIndex={0}
             aria-label={`${d.label}: ${fmtMoney(d.value, true)} (${Math.round((d.value / total) * 100)} %)`}

@@ -6,14 +6,14 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./charts.module.css";
 
-/** Series colors, all CSS tokens so night/day themes both work. */
+/** Series colors follow the Bond financial palette and adapt with the active theme. */
 export const SERIES_COLORS = [
   "var(--bond-savings)",
+  "var(--bond-signal-cyan, #50e3c2)",
   "var(--bond-info)",
   "var(--bond-attention)",
   "var(--bond-danger)",
-  "var(--bond-text-secondary)",
-  "var(--bond-savings-border)",
+  "var(--bond-text-muted)",
 ] as const;
 
 export function colorAt(i: number): string {
