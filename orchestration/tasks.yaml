@@ -16002,11 +16002,11 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T114
   claimed_at: '2026-12-12T01:53:15+00:00'
-  done_at: null
+  done_at: '2026-12-12T01:59:04+00:00'
   agent: agy
   route:
     mode: router
@@ -16017,6 +16017,109 @@ tasks:
     - unlocks 2 (+4.8)
     - frontend is a strength (+2.5)
     - history on frontend (-0.2)
+  handoff:
+    files:
+    - web/src/App.tsx
+    - web/src/components/CommandPalette/CommandPalette.module.css
+    - web/src/components/CommandPalette/CommandPalette.test.tsx
+    - web/src/components/CommandPalette/CommandPalette.tsx
+    - web/src/components/CommandPalette/index.ts
+    - web/src/components/Notifications/Notifications.module.css
+    - web/src/components/Notifications/Notifications.test.tsx
+    - web/src/components/Notifications/Notifications.tsx
+    - web/src/components/Notifications/index.ts
+    commits:
+    - 'feat(web): add command palette and notifications panel'
+    notes: "# Handoff — T114: Paleta ⌘K y notificaciones\n\n## Qué se construyó\n\
+      - `web/src/components/CommandPalette/`: paleta de comandos (`⌘K` / `Ctrl+K`\
+      \ y evento `bond:search`) con navegación por teclado (`ArrowUp`, `ArrowDown`,\
+      \ `Home`, `End`, `Enter`, `Escape`, restauración de foco), navegación a las\
+      \ 5 secciones y pestañas de Dinero y Agentes, opción `'Preguntar a Bond: <texto>'`\
+      \ (navega a `#/inicio` y emite `bond:ask`), acciones `'Crear agente'`, `'Analizar\
+      \ con datos de ejemplo'` y `'Modo avión'` (vía `v2.setAirplane`), y búsqueda\
+      \ sin acentos de fugas (`v2.listLeaks`) y apps (`v2.listApps`) por nombre.\n\
+      - `web/src/components/Notifications/`: botón de campana con contador y panel\
+      \ desplegable de propuestas (`v2.listProposals`) con acciones aceptar (`v2.acceptProposal`,\
+      \ navegando a `result.route` o abriendo borrador de agente) y descartar (`v2.dismissProposal`),\
+      \ los 5 estados (cargando con `AgentPresence`, vacío útil, con datos, error\
+      \ con reintento y confirmación), y opción para activar notificaciones del navegador\
+      \ (`Notification API`, solo bajo clic del usuario y envuelta en `try/catch`).\n\
+      - `web/src/App.tsx`: conectados `<CommandPalette>` (con estado sincronizado\
+      \ de modo avión y `startRun(\"demo\")`) y `<Notifications>` reemplazando el\
+      \ menú placeholder de la campana.\n- Pruebas unitarias: `CommandPalette.test.tsx`\
+      \ (6 tests) y `Notifications.test.tsx` (5 tests).\n\n## API pública (firmas)\n\
+      - `web/src/components/CommandPalette/index.ts`:\n  - `export const COMMAND_PALETTE_EVENT\
+      \ = \"bond:search\"`\n  - `export function CommandPalette(props: CommandPaletteProps):\
+      \ JSX.Element | null`\n  - `CommandPaletteProps`: `{ api?: BondV2Client; open?:\
+      \ boolean; onOpenChange?: (open: boolean) => void; airplane?: boolean; onAirplaneChange?:\
+      \ (state: AirplaneState) => void; onRunDemo?: () => void; eventName?: string;\
+      \ listenShortcut?: boolean }`\n- `web/src/components/Notifications/index.ts`:\n\
+      \  - `export const BROWSER_NOTIFICATIONS_KEY = \"bond.notifications.browser\"\
+      `\n  - `export function Notifications(props: NotificationsProps): JSX.Element`\n\
+      \  - `NotificationsProps`: `{ api?: BondV2Client; open?: boolean; onOpenChange?:\
+      \ (open: boolean) => void; onCountChange?: (count: number) => void }`\n\n##\
+      \ Decisiones tomadas\n- `CommandPalette` acepta `listenShortcut={false}` en\
+      \ `App.tsx` porque `App.tsx` ya escucha `⌘K` / `Ctrl+K` y emite `SEARCH_EVENT`\
+      \ (`\"bond:search\"`); así se evita doble toggle y `App.test.tsx` sigue verificando\
+      \ `SEARCH_EVENT`.\n- En `Notifications`, el contenedor del panel mantiene `role=\"\
+      menu\" aria-label=\"Propuestas de los agentes\"` y cada `<li role=\"menuitem\"\
+      >` contiene botones estándar (`<Button>`), preservando compatibilidad con `App.test.tsx`\
+      \ y accesibilidad para botones internos.\n- Todas las llamadas a `window.Notification`\
+      \ y `localStorage` están protegidas con `try/catch` y nunca se solicita permiso\
+      \ automáticamente al montar.\n\n## Pendientes fuera de scope\n- `web/README.md`\
+      \ no estaba en el scope de T114; documentar ahí los atajos de teclado de la\
+      \ paleta:\n  - `⌘K` / `Ctrl+K`: abrir o cerrar la paleta de comandos.\n  - `↑`\
+      \ / `↓`, `Home` / `End`: moverse entre opciones.\n  - `Enter`: ejecutar la opción\
+      \ o preguntar a Bond.\n  - `Esc`: cerrar la paleta o el panel de notificaciones\
+      \ y restaurar el foco.\n\n## Lessons\n- `App.test.tsx` espera que la campana\
+      \ muestre `role=\"menu\" aria-label=\"Propuestas de los agentes\"` con elementos\
+      \ `role=\"menuitem\"`, y que `⌘K` / el botón Buscar emitan `SEARCH_EVENT` (`\"\
+      bond:search\"`).\n- Para emitir preguntas desde cualquier componente hacia Inicio,\
+      \ importa `askBond` y `ASK_EVENT` de `web/src/screens/home/homeUtils.ts` (mantiene\
+      \ cola en módulo por si Inicio aún no se monta).\n- En worktrees de git en macOS\
+      \ dentro de sandbox, los comandos `git` requieren `BypassSandbox: true` porque\
+      \ `.git` apunta al repo principal fuera del worktree."
+    card: '**INTERFACE CARD: T114 Paleta ⌘K y notificaciones**
+
+      - **Provee:** paleta de comandos (⌘K / Ctrl+K) y panel de campana con propuestas
+      de agentes.
+
+      - **Paleta:** `web/src/components/CommandPalette/CommandPalette.tsx` exporta
+      `COMMAND_PALETTE_EVENT = "bond:search"` y `function CommandPalette(props: CommandPaletteProps):
+      JSX.Element | null`.
+
+      - **Props de la paleta:** `{ api?, open?, onOpenChange?, airplane?, onAirplaneChange?,
+      onRunDemo?, eventName?, listenShortcut? }`. Usa `listenShortcut={false}` si
+      el padre ya escucha el atajo, como hace App.tsx.
+
+      - **Notificaciones:** `web/src/components/Notifications/Notifications.tsx` exporta
+      `BROWSER_NOTIFICATIONS_KEY = "bond.notifications.browser"` y `function Notifications(props:
+      NotificationsProps): JSX.Element`.
+
+      - **Props de notificaciones:** `{ api?, open?, onOpenChange?, onCountChange?
+      }`.
+
+      - **App.tsx:** exporta `SEARCH_EVENT` (`"bond:search"`), `AppProps` y `default
+      function App`. Monta ambos componentes; el atajo lo escucha App.tsx y emite
+      `SEARCH_EVENT`.
+
+      - **Datos:** solo vía `v2` de `web/src/api/v2`: `listLeaks`, `listApps`, `setAirplane`,
+      `listProposals`, `acceptProposal` (navega a `result.route` o abre borrador de
+      agente), `dismissProposal`.
+
+      - **Preguntar a Bond:** importa `askBond` y `ASK_EVENT` de `web/src/screens/home/homeUtils.ts`.
+      Navega a `#/inicio` y emite `bond:ask`; tiene cola en módulo por si Inicio no
+      está montado.
+
+      - **Notification API:** solo bajo clic del usuario, nunca al montar. Todo acceso
+      a `window.Notification` y `localStorage` va en try/catch.
+
+      - **Pendiente fuera de scope:** documentar atajos en `web/README.md` (⌘K/Ctrl+K,
+      ↑/↓, Home/End, Enter, Esc).
+
+      - **Cautela:** el handoff no registra resultados de `test` ni `build`; verifícalos.
+      `App.test.tsx` exige `role="menu"` y `role="menuitem"` en la campana.'
+  duration_min: 5.8
 - id: T115
   title: Acentos vivos con vgpu (WebGPU) y respaldo CSS
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
@@ -16170,40 +16273,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T05:21:23+00:00'
-- id: M059
-  text: 'In live mode, agent tools run in a worker thread: they must be sync and must
-    not publish to the bus themselves; return data and let `Agent` emit the events.'
-  paths:
-  - src/bond/agents/base.py
-  - src/bond/agents/tools.py
-  - docs/agentes.md
-  - tests/test_agents_base.py
-  kinds:
-  - backend
-  source: T050
-  at: '2026-12-11T05:34:33+00:00'
-- id: M060
-  text: 'Tests for agents: use `asyncio.run(agent.run(...))` with a fresh `EventBus()`,
-    and `monkeypatch.chdir(tmp_path)` + unset `ANTHROPIC_API_KEY` + `config.reset_settings()`
-    to force dry.'
-  paths:
-  - src/bond/agents/base.py
-  - src/bond/agents/tools.py
-  - docs/agentes.md
-  - tests/test_agents_base.py
-  kinds:
-  - backend
-  source: T050
-  at: '2026-12-11T05:34:33+00:00'
-- id: M061
-  text: 'Never take a spec `id` from the model: it becomes part of SQL table names.'
-  paths:
-  - src/bond/replace/generator.py
-  - tests/test_replace_generator.py
-  kinds:
-  - backend
-  source: T041
-  at: '2026-12-11T05:38:07+00:00'
 - id: M062
   text: Test live paths by monkeypatching `bond.core.llm.complete` with a fake key
     set, `monkeypatch.chdir(tmp_path)` and `config.reset_settings()`.
@@ -18595,3 +18664,38 @@ memory:
   - frontend
   source: T113
   at: '2026-12-12T01:53:11+00:00'
+- id: M257
+  text: '`App.test.tsx` espera que la campana muestre `role="menu" aria-label="Propuestas
+    de los agentes"` con elementos `role="menuitem"`, y que `⌘K` / el botón Buscar
+    emitan `SEARCH_EVENT` (`"bond:search"`).'
+  paths:
+  - web/src/components/CommandPalette/
+  - web/src/components/Notifications/
+  - web/src/App.tsx
+  kinds:
+  - frontend
+  source: T114
+  at: '2026-12-12T01:59:04+00:00'
+- id: M258
+  text: Para emitir preguntas desde cualquier componente hacia Inicio, importa `askBond`
+    y `ASK_EVENT` de `web/src/screens/home/homeUtils.ts` (mantiene cola en módulo
+    por si Inicio aún no se monta).
+  paths:
+  - web/src/components/CommandPalette/
+  - web/src/components/Notifications/
+  - web/src/App.tsx
+  kinds:
+  - frontend
+  source: T114
+  at: '2026-12-12T01:59:04+00:00'
+- id: M259
+  text: 'En worktrees de git en macOS dentro de sandbox, los comandos `git` requieren
+    `BypassSandbox: true` porque `.git` apunta al repo principal fuera del worktree.'
+  paths:
+  - web/src/components/CommandPalette/
+  - web/src/components/Notifications/
+  - web/src/App.tsx
+  kinds:
+  - frontend
+  source: T114
+  at: '2026-12-12T01:59:04+00:00'
