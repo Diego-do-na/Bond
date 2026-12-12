@@ -5,6 +5,8 @@
  *   and wrapped in try/catch for unsupported or restricted environments.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import { api as defaultApi } from "../../api/v2";
 import type { BondV2Client, Proposal, ProposalKind } from "../../api/v2/types";
 import { navigate } from "../../router";
@@ -117,6 +119,32 @@ export function Notifications({
   });
 
   const bellRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const panel = panelRef.current;
+      if (!open || !panel || typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.timeline({ defaults: { ease: "power3.out" } })
+          .fromTo(
+            panel,
+            { opacity: 0, y: -8, scale: 0.98 },
+            { opacity: 1, y: 0, scale: 1, duration: 0.32, clearProps: "transform,opacity" }
+          )
+          .from(
+            panel.querySelectorAll("[data-proposal-reveal]"),
+            { opacity: 0, y: 6, duration: 0.24, stagger: 0.04, clearProps: "transform,opacity" },
+            "-=0.18"
+          );
+      });
+
+      return () => mm.revert();
+    },
+    { scope: panelRef, dependencies: [open, load.status] }
+  );
 
   const fetchProposals = useCallback(() => {
     let alive = true;
@@ -281,7 +309,12 @@ export function Notifications({
       </button>
 
       {open && (
-        <div className={styles.panel} role="menu" aria-label="Propuestas de los agentes">
+        <div
+          ref={panelRef}
+          className={styles.panel}
+          role="menu"
+          aria-label="Propuestas de los agentes"
+        >
           <div className={styles.header}>
             <div className={styles.titleRow}>
               <span className={styles.title}>Esperan tu aprobación</span>
@@ -326,7 +359,7 @@ export function Notifications({
                 {proposals.map((proposal) => {
                   const meta = KIND_META[proposal.kind];
                   return (
-                    <li key={proposal.id} role="menuitem" className={styles.item}>
+                    <li key={proposal.id} role="menuitem" className={styles.item} data-proposal-reveal>
                       <div className={styles.itemMeta}>
                         <Badge tone={meta.tone} size="sm" dot>
                           {meta.label}
