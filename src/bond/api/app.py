@@ -1,8 +1,11 @@
 """FastAPI application factory for Bond."""
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import importlib
 import logging
+import os
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
 
@@ -29,7 +32,23 @@ def create_app() -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         storage.init_db()
-        yield
+        tasks: list[asyncio.Task] = []
+        # An explicitly empty BOND_WATCH_DIR switches watcher and scheduler off.
+        if os.environ.get("BOND_WATCH_DIR", "on").strip():
+            from bond.ingest.watch import start_watcher
+            from bond.product.scheduler import start_scheduler
+
+            settings = get_settings()
+            tasks.append(start_watcher(settings.bond_watch_dir))
+            tasks.append(start_scheduler(settings.bond_reanalyze_minutes))
+        try:
+            yield
+        finally:
+            for task in tasks:
+                task.cancel()
+            for task in tasks:
+                with contextlib.suppress(asyncio.CancelledError):
+                    await task
 
     app = FastAPI(title="Bond API", lifespan=lifespan)
     app.add_middleware(
