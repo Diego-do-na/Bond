@@ -9,3 +9,4 @@ pyyaml
 pdfplumber
 anthropic
 sse-starlette
+mcp>=1.2
