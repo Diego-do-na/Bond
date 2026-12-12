@@ -12914,7 +12914,7 @@ tasks:
   owner: diego-claude
   branch: task/T094
   claimed_at: '2026-12-12T00:53:56+00:00'
-  done_at: '2026-12-12T01:05:00+00:00'
+  done_at: '2026-12-12T01:05:05+00:00'
   agent: claude
   route:
     mode: router
@@ -13078,7 +13078,7 @@ tasks:
     cache_read: 4636401
     cache_write: 141224
     sessions: 1
-  duration_min: 11.1
+  duration_min: 11.2
 - id: T095
   title: 'Widgets fijados: respuestas del Consultor convertidas en tarjetas vivas'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
