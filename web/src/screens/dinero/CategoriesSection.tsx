@@ -3,7 +3,9 @@
  * category correction (`PATCH /v2/transactions/{id}/category`) and
  * "Aplicar a este comercio" option.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import {
   CATEGORIES,
   type Category,
@@ -44,6 +46,32 @@ export function CategoriesSection({
   const [applyToMerchant, setApplyToMerchant] = useState<boolean>(true);
   const [saving, setSaving] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const root = sectionRef.current;
+      if (!root || categories.length === 0 || typeof window === "undefined" || typeof window.matchMedia !== "function") {
+        return;
+      }
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const rows = root.querySelectorAll("[data-category-row]");
+        if (rows.length > 0) {
+          gsap.from(rows, {
+            opacity: 0,
+            y: 10,
+            duration: 0.36,
+            stagger: 0.045,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          });
+        }
+      });
+      return () => mm.revert();
+    },
+    { scope: sectionRef, dependencies: [categories.length] }
+  );
 
   const slices = categories.map((cat, idx) => ({
     label: cat.category,
@@ -95,11 +123,13 @@ export function CategoriesSection({
   };
 
   return (
-    <Card
-      surface="glass"
-      title="Gastos por categoría"
-      subtitle="Corrige cualquier categoría para que Bond aprenda tus comercios."
-    >
+    <div ref={sectionRef}>
+      <Card
+        className={styles.panelCard}
+        surface="glass"
+        title="Gastos por categoría"
+        subtitle="Corrige cualquier categoría para que Bond aprenda tus comercios."
+      >
       {categories.length === 0 ? (
         <p className={styles.emptyNote}>No hay gastos categorizados en este periodo.</p>
       ) : (
@@ -138,7 +168,7 @@ export function CategoriesSection({
                 : 0;
 
               return (
-                <li key={cat.category} className={styles.categoryItem}>
+                <li key={cat.category} className={styles.categoryItem} data-category-row>
                   <div className={styles.categoryRow}>
                     <div className={styles.categoryNameCell}>
                       <i
@@ -201,6 +231,7 @@ export function CategoriesSection({
                             <label className={styles.fieldGroup}>
                               <span className={styles.fieldLabel}>Movimiento</span>
                               <select
+                                name="transaction_id"
                                 className={styles.select}
                                 aria-label="Movimiento a corregir"
                                 value={activeTx.id}
@@ -221,6 +252,7 @@ export function CategoriesSection({
                             <label className={styles.fieldGroup}>
                               <span className={styles.fieldLabel}>Nueva categoría</span>
                               <select
+                                name="category"
                                 className={styles.select}
                                 aria-label="Nueva categoría"
                                 value={targetCategory}
@@ -245,6 +277,7 @@ export function CategoriesSection({
                             <label className={styles.checkboxLabel}>
                               <input
                                 type="checkbox"
+                                name="apply_to_merchant"
                                 className={styles.checkbox}
                                 checked={applyToMerchant}
                                 onChange={(e) => setApplyToMerchant(e.target.checked)}
@@ -293,6 +326,7 @@ export function CategoriesSection({
           </ul>
         </div>
       )}
-    </Card>
+      </Card>
+    </div>
   );
 }

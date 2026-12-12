@@ -2,7 +2,9 @@
  * FuentesTab — `#/dinero/fuentes`: list of loaded bank statements, drag-and-drop
  * upload zone (reusing `components/Dropzone.tsx`), and watched-folder status.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import type { Source, SourceList } from "../../api/v2";
 import { AgentPresence } from "../../components/AgentPresence";
 import { Dropzone, validateFiles } from "../../components/Dropzone";
@@ -41,6 +43,30 @@ export function FuentesTab({
 }: FuentesTabProps) {
   const [uploadErrors, setUploadErrors] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
+  const tabRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const root = tabRef.current;
+      if (!root || typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const cards = root.querySelectorAll("[data-fuentes-card]");
+        if (cards.length > 0) {
+          gsap.from(cards, {
+            opacity: 0,
+            y: 12,
+            duration: 0.38,
+            stagger: 0.045,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          });
+        }
+      });
+      return () => mm.revert();
+    },
+    { scope: tabRef, dependencies: [Boolean(sources)] }
+  );
 
   const handleFilesSelected = async (files: File[]) => {
     const { valid, errors } = validateFiles(files);
@@ -145,12 +171,14 @@ export function FuentesTab({
   const items = sources?.items ?? [];
 
   return (
-    <div className={styles.screen}>
+    <div ref={tabRef} className={styles.fuentesStack}>
       <div className={styles.fuentesGrid}>
         <Card
+          className={styles.panelCard}
           surface="glass"
           title="Subir estados de cuenta"
           subtitle="Suelta archivos .csv o .pdf; se tachan en tu compu antes de analizarse."
+          data-fuentes-card
         >
           <Dropzone
             onFilesSelected={(files) => void handleFilesSelected(files)}
@@ -177,9 +205,11 @@ export function FuentesTab({
         </Card>
 
         <Card
+          className={styles.panelCard}
           surface="solid"
           title="Carpeta vigilada"
           subtitle="Bond revisa esta carpeta local para detectar nuevos estados de cuenta."
+          data-fuentes-card
         >
           <div className={styles.watchStatusRow}>
             <span
@@ -192,7 +222,7 @@ export function FuentesTab({
               {sources?.watching ? "Vigilancia activa" : "Vigilancia en pausa"}
             </strong>
           </div>
-          <code className={styles.watchPath} data-testid="watch-dir-path">
+          <code className={styles.watchPath} data-testid="watch-dir-path" translate="no">
             {sources?.watch_dir ?? "./bandeja"}
           </code>
           <p className={styles.watchHint}>
@@ -202,9 +232,11 @@ export function FuentesTab({
       </div>
 
       <Card
+        className={styles.panelCard}
         surface="glass"
         title="Estados de cuenta cargados"
         subtitle={`${items.length} ${items.length === 1 ? "archivo" : "archivos"} en tu historial local`}
+        data-fuentes-card
       >
         {items.length === 0 ? (
           <EmptyState
