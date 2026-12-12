@@ -12910,11 +12910,11 @@ tasks:
   agents: []
   tier: heavy
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T094
   claimed_at: '2026-12-12T00:53:56+00:00'
-  done_at: null
+  done_at: '2026-12-12T01:05:00+00:00'
   agent: claude
   route:
     mode: router
@@ -12926,6 +12926,159 @@ tasks:
     - backend is a strength (+2.5)
     - heavy task for cost 4 agent (-0.5)
     - history on backend (-0.4)
+  handoff:
+    files:
+    - docs/agentes-propios.md
+    - src/bond/agents/runs.py
+    - src/bond/api/v2/routes_agents.py
+    - src/bond/product/custom_agents.py
+    - tests/test_custom_agents.py
+    commits:
+    - 'test(agents): cover custom agent drafts, backtest, triggers and effect guards;
+      add docs'
+    - 'feat(agents): custom agents with dry drafts, YAML, backtest and trigger evaluation'
+    notes: '# T094 handoff: custom agents
+
+
+      ## Built
+
+      - `src/bond/product/custom_agents.py`: validation, dry and live drafts, YAML,
+      backtest, storage in the `custom_agent` table, registry view, and trigger evaluation.
+
+      - `routes_agents.py`: POST /v2/agents (bare spec or `{"spec": …}`), POST /v2/agents/draft,
+      DELETE /v2/agents/{id} (409 builtin_agent, 404), POST /v2/agents/{id}/backtest
+      (optional `{"spec"}`; id can be anything when a spec is sent). GET and PATCH
+      now include custom agents.
+
+      - `agents/runs.py`: after `run_coordinator`, `_run_custom_agents(run_id, leaks)`
+      runs only when `store is storage`. It never fails the run.
+
+      - `docs/agentes-propios.md`: supported grammar and YAML examples.
+
+
+      ## Public API (custom_agents)
+
+      - `validate_spec(spec | dict) -> CustomAgentSpec` (raises `SpecError`)
+
+      - `draft(text) -> {"spec", "yaml", "explain", "warnings"}` (raises `DraftError`)
+
+      - `draft_dry(text) -> (spec, warnings)`
+
+      - `to_yaml(spec) -> str`
+
+      - `backtest(spec) -> {"hits", "fired_count"}`
+
+      - `evaluate(trigger, *, run_id=None) -> list[{agent_id, fired, skipped, effect,
+      ref}]`
+
+      - `on_run_finished(run_id, leaks_found)`
+
+      - `create(spec, *, active=True) -> "ag-…"`
+
+      - `get(id)`, `get_spec(id)`, `exists(id)`, `delete(id) -> bool`, `list_ids()`
+
+      - `agent_info(id)`, `list_infos()`
+
+      - `notifications(agent_id=None, limit=50)`
+
+      - `sync_weekly() -> bool`
+
+      - `reset_runtime()`
+
+
+      ## Decisions
+
+      - Effect `propose` writes a `ProposalRow`: kind `budget` for spend metrics,
+      `anomaly` for anomalies, and `new_leak` for subscription_price and new_leak_kind.
+      It dedupes by `key=custom:{id}:{YYYY-MM}`, with `:{ISO week}` added for weekly
+      agents. Effect `notify` uses an in-memory deque plus a `decision` activity entry;
+      there is no notification table.
+
+      - Custom-agent events go only to `agents_registry.record_event`, through a duck-typed
+      object. `AgentEvent.agent` is frozen to the built-in names, so these events
+      are not persisted to `events` and not published on the bus.
+
+      - Pause and budget reuse `agents_registry` with the `ag-…` id. Evaluation is
+      local, so an exhausted budget changes nothing and paused agents are skipped.
+
+
+      ## Left undone / outside scope
+
+      - `api/app.py` lifespan should call `custom_agents.sync_weekly()` at startup.
+      Today the weekly callback is registered on import (only if the DB is already
+      initialized), on create/delete, on every run hook and on GET /v2/agents.
+
+      - There is no proposals module yet, so a future `/v2/proposals` must read `ProposalRow`
+      and parse its `json`.
+
+      - `tests/test_agents_runs.py::test_dry_run_…` fails before this change too:
+      it expects 147 transactions, but `data/synthetic` has 243 since 15ed427.
+
+
+      ## Lessons
+
+      - `python3 -m pytest tests/<file> -q` works from the worktree without approval,
+      because `conftest.py` puts `src` on the path. `.venv`, ruff and compound commands
+      need approval.
+
+      - Registering scheduler callbacks at import breaks `tests/test_watch.py`, which
+      counts `weekly` callbacks. Register them conditionally and unregister them in
+      test teardown.
+
+      - Do not persist events for non-built-in agents with `storage.append_event`.
+      `agents_registry.activity()` parses every stored event, and one bad row silently
+      drops all persisted history.
+
+      - `data/synthetic` now has 243 rows (v2). Tests that hard-code 147 are stale.'
+    card: '```
+
+      INTERFACE CARD: T094 custom agents
+
+      1. Provides: NL text → CustomAgentSpec → YAML, dry or live draft, backtest on
+      workspace history, trigger evaluation (on_upload/on_leak via agents/runs.py,
+      weekly via scheduler). Live draft (Claude json_schema) passes text through privacy.pipeline.
+
+      2. src/bond/product/custom_agents.py: validate_spec(spec: CustomAgentSpec |
+      dict) -> CustomAgentSpec (SpecError); draft(text) -> {"spec","yaml","explain","warnings"}
+      (DraftError); draft_dry(text) -> (spec, warnings); to_yaml(spec) -> str; backtest(spec)
+      -> {"hits","fired_count"}.
+
+      3. Triggers: evaluate(trigger, *, run_id=None) -> list[{agent_id,fired,skipped,effect,ref}];
+      on_run_finished(run_id, leaks_found).
+
+      4. Storage/registry: create(spec, *, active=True) -> "ag-…"; get, get_spec,
+      exists(id); delete(id) -> bool; list_ids(); agent_info(id); list_infos(); notifications(agent_id=None,
+      limit=50); sync_weekly() -> bool; reset_runtime().
+
+      5. src/bond/api/v2/routes_agents.py: POST /v2/agents (bare spec or {"spec"});
+      POST /v2/agents/draft {text} -> {spec,yaml}; DELETE /v2/agents/{id} (409 builtin_agent,
+      404); POST /v2/agents/{id}/backtest (optional {"spec"}); GET and PATCH include
+      custom agents.
+
+      6. agents/runs.py: _run_custom_agents(run_id, leaks) runs after run_coordinator,
+      only when store is storage; it never fails the run.
+
+      7. Effects are only notify or propose. propose writes ProposalRow (kind budget/anomaly/new_leak;
+      key custom:{id}:{YYYY-MM}, plus :{ISO week} for weekly). notify uses an in-memory
+      deque plus a decision activity entry (no table).
+
+      8. Pause and budget reuse agents_registry with the ag-… id; paused agents are
+      skipped; an exhausted budget changes nothing.
+
+      9. CAUTION: never storage.append_event for custom agents. agents_registry.activity()
+      parses every row, so one bad row drops all history; use agents_registry.record_event.
+
+      10. CAUTION: register scheduler callbacks conditionally and unregister them
+      in test teardown; tests/test_watch.py counts weekly callbacks.
+
+      11. TODO: api/ap'
+  tokens:
+    input: 88
+    output: 54030
+    cache_read: 4636401
+    cache_write: 141224
+    sessions: 1
+  duration_min: 11.1
 - id: T095
   title: 'Widgets fijados: respuestas del Consultor convertidas en tarjetas vivas'
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
@@ -14402,53 +14555,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T04:35:30+00:00'
-- id: M026
-  text: 'Synthetic corpus: the duplicate Telcel rows differ by `REF` so ingest ids
-    stay distinct; both bank fees share merchant "Comisión bancaria", so duplicates
-    rule 2 may flag July.'
-  paths:
-  - scripts/gen_synthetic.py
-  - data/synthetic/
-  - tests/test_synthetic_gen.py
-  - docs/bancos.md
-  - data/samples/
-  kinds:
-  - data
-  source: T010
-  at: '2026-12-11T05:08:35+00:00'
-- id: M027
-  text: '`data/samples/banorte.csv` and `santander.csv` are Latin-1, `bbva.csv` has
-    a UTF-8 BOM: on purpose, to test encoding detection.'
-  paths:
-  - scripts/gen_synthetic.py
-  - data/synthetic/
-  - tests/test_synthetic_gen.py
-  - docs/bancos.md
-  - data/samples/
-  kinds:
-  - data
-  source: T010
-  at: '2026-12-11T05:08:35+00:00'
-- id: M028
-  text: '`normalize_description` is the normalization to pass to `Transaction.make_id`.
-    Use it in every ingest path so ids match.'
-  paths:
-  - src/bond/ingest/normalize.py
-  - tests/test_ingest_normalize.py
-  kinds:
-  - backend
-  source: T012
-  at: '2026-12-11T05:13:30+00:00'
-- id: M029
-  text: 'On Windows, set `PYTHONUTF8=1` before running Cauce scripts: `agent_cmd.py`
-    crashes with cp1252 on characters like `→`.'
-  paths:
-  - src/bond/ingest/normalize.py
-  - tests/test_ingest_normalize.py
-  kinds:
-  - backend
-  source: T012
-  at: '2026-12-11T05:13:30+00:00'
 - id: M030
   text: Run `assert_valid` on every generated or edited MiniAppSpec before materializing
     it.
@@ -16806,3 +16912,57 @@ memory:
   - frontend
   source: T104
   at: '2026-12-12T01:03:09+00:00'
+- id: M225
+  text: '`python3 -m pytest tests/<file> -q` works from the worktree without approval,
+    because `conftest.py` puts `src` on the path. `.venv`, ruff and compound commands
+    need approval.'
+  paths:
+  - src/bond/product/custom_agents.py
+  - docs/agentes-propios.md
+  - src/bond/agents/runs.py
+  - src/bond/api/v2/routes_agents.py
+  - tests/test_custom_agents.py
+  kinds:
+  - backend
+  source: T094
+  at: '2026-12-12T01:05:00+00:00'
+- id: M226
+  text: Registering scheduler callbacks at import breaks `tests/test_watch.py`, which
+    counts `weekly` callbacks. Register them conditionally and unregister them in
+    test teardown.
+  paths:
+  - src/bond/product/custom_agents.py
+  - docs/agentes-propios.md
+  - src/bond/agents/runs.py
+  - src/bond/api/v2/routes_agents.py
+  - tests/test_custom_agents.py
+  kinds:
+  - backend
+  source: T094
+  at: '2026-12-12T01:05:00+00:00'
+- id: M227
+  text: Do not persist events for non-built-in agents with `storage.append_event`.
+    `agents_registry.activity()` parses every stored event, and one bad row silently
+    drops all persisted history.
+  paths:
+  - src/bond/product/custom_agents.py
+  - docs/agentes-propios.md
+  - src/bond/agents/runs.py
+  - src/bond/api/v2/routes_agents.py
+  - tests/test_custom_agents.py
+  kinds:
+  - backend
+  source: T094
+  at: '2026-12-12T01:05:00+00:00'
+- id: M228
+  text: '`data/synthetic` now has 243 rows (v2). Tests that hard-code 147 are stale.'
+  paths:
+  - src/bond/product/custom_agents.py
+  - docs/agentes-propios.md
+  - src/bond/agents/runs.py
+  - src/bond/api/v2/routes_agents.py
+  - tests/test_custom_agents.py
+  kinds:
+  - backend
+  source: T094
+  at: '2026-12-12T01:05:00+00:00'
