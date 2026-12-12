@@ -18573,11 +18573,11 @@ tasks:
   agents: []
   tier: light
   kind: frontend
-  status: claimed
+  status: done
   owner: AaronHero03-copilot
   branch: task/T129
   claimed_at: '2026-12-12T06:59:51+00:00'
-  done_at: null
+  done_at: '2026-12-12T07:02:33+00:00'
   agent: copilot
   route:
     mode: router
@@ -18588,6 +18588,96 @@ tasks:
     - unlocks 1 (+3.0)
     - frontend is a strength (+2.5)
     - history on frontend (+0.8)
+  handoff:
+    files:
+    - web/src/components/Notifications/Notifications.module.css
+    - web/src/components/Notifications/Notifications.tsx
+    commits:
+    - 'feat(notifications): redesign proposal panel'
+    notes: '# T129 handoff
+
+
+      ## Built
+
+      - Rediseñé `Notifications` con popover de vidrio carbón, radios 16/12/10px,
+      contador pill luminoso, tarjetas de propuestas separadas y acciones claras.
+
+      - Conservé `role="menu" aria-label="Propuestas de los agentes"` y `role="menuitem"`,
+      los estados cargando/error/vacío/datos y el permiso opcional del navegador.
+
+      - Añadí revelado GSAP protegido por `prefers-reduced-motion` y `window.matchMedia`,
+      responsive móvil y foco visible.
+
+
+      ## Public interfaces
+
+      - `BROWSER_NOTIFICATIONS_KEY`
+
+      - `NotificationsProps`
+
+      - `Notifications({ api, open, onOpenChange, onCountChange })`
+
+
+      ## Decisions
+
+      - Sin cambios de props ni contratos.
+
+      - Sin loops continuos nuevos; no requiere pausa.
+
+
+      ## Left undone
+
+      - Revisión visual manual en navegador no ejecutada en esta sesión.
+
+
+      ## Verification
+
+      - `NODE_OPTIONS=--localstorage-file=/tmp/bond-vitest-localstorage npm --prefix
+      web run test -- --run src/components/Notifications/Notifications.test.tsx`:
+      5 pruebas aprobadas.
+
+      - `npm --prefix web run build`: aprobada.
+
+      - No se ejecutó la suite completa de `tests/` ni otras pruebas frontend.
+
+
+      ## Lessons
+
+      - For Vitest on Node 26, back localStorage with `NODE_OPTIONS=--localstorage-file=/tmp/<name>`
+      when jsdom reports native localStorage unavailable.'
+    card: '**T129 — Notifications & Proposals Panel (Linear+Vercel Redesign)**
+
+      Provides: Redesigned carbon-glass popover (16/12/10px radii, luminous pill counter,
+      separated proposal cards/actions), GSAP reveal gated by `prefers-reduced-motion`
+      and `typeof window.matchMedia === ''function''`, mobile responsiveness, visible
+      focus, dark + `[data-theme=''claro'']` support, optional browser notification
+      permission, and loading/error/empty/data states.
+
+      Files: `web/src/components/Notifications/Notifications.tsx`, `web/src/components/Notifications/Notifications.module.css`
+
+      Exports (`web/src/components/Notifications/Notifications.tsx`):
+
+      - `export const BROWSER_NOTIFICATIONS_KEY`
+
+      - `export interface NotificationsProps`
+
+      - `export function Notifications({ api, open, onOpenChange, onCountChange })`
+
+      Usage: Render `<Notifications api={...} open={...} onOpenChange={...} onCountChange={...}
+      />` (props and contracts unchanged).
+
+      ARIA contracts: Preserves `role="menu" aria-label="Propuestas de los agentes"`
+      and `role="menuitem"` required by `App.test.tsx`.
+
+      Cautions:
+
+      - Vitest on Node 26: back `localStorage` with `NODE_OPTIONS=--localstorage-file=/tmp/bond-vitest-localstorage
+      npm --prefix web run test -- --run src/components/Notifications/Notifications.test.tsx`
+      when jsdom reports native `localStorage` unavailable.
+
+      - Unverified: manual browser visual review and full `tests/` / other frontend
+      suites were not run; no continuous loops were added (no pause control needed).'
+  duration_min: 2.7
 - id: T130
   title: 'Rediseño Linear+Vercel: Visor de código, diffs y specs (CodePanel + SpecPreview)'
   description: 'Lee AGENTS.md, web/AGENTS.md y web/DESIGN.md (v2.0 Linear + Vercel)
@@ -18838,16 +18928,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T05:21:23+00:00'
-- id: M086
-  text: The declared test imports `bond.replace.evaluator.Feasibility`, which imports
-    `anthropic` even though policy decisions themselves do not use an LLM.
-  paths:
-  - src/bond/agents/policy.py
-  - tests/test_agents_policy.py
-  kinds:
-  - backend
-  source: T049
-  at: '2026-12-11T05:53:22+00:00'
 - id: M087
   text: '`web/package.json` only includes `react`, `react-dom`, and `zustand` as runtime
     dependencies; when a task scope excludes `web/package.json`, prefer zero-dependency
@@ -21228,3 +21308,12 @@ memory:
   - frontend
   source: T127
   at: '2026-12-12T07:00:45+00:00'
+- id: M284
+  text: For Vitest on Node 26, back localStorage with `NODE_OPTIONS=--localstorage-file=/tmp/<name>`
+    when jsdom reports native localStorage unavailable.
+  paths:
+  - web/src/components/Notifications/
+  kinds:
+  - frontend
+  source: T129
+  at: '2026-12-12T07:02:33+00:00'
