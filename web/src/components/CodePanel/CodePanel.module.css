@@ -1,27 +1,33 @@
-/* CodePanel and DiffPanel: VS Code style window with straight edges, v2 tokens (night by default, day under [data-theme="claro"]). */
+/*
+ * CodePanel and DiffPanel: Vercel Geist-style code window (Linear + Vercel v2 tokens).
+ * Night is the default (:root); day uses explicit values under [data-theme="claro"]
+ * because the success/danger tokens are only defined for night.
+ * Only transform/opacity/border-color/background-color are animated (160ms).
+ */
 
 .window {
   display: flex;
   flex-direction: column;
   min-width: 0;
   border: 1px solid var(--bond-border);
-  border-radius: var(--bond-radius);
-  background: var(--bond-surface-muted);
+  border-radius: var(--bond-radius-lg);
+  background: var(--bond-surface);
+  box-shadow: var(--bond-edge-highlight), var(--bond-shadow-md);
   color: var(--bond-text);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-sm);
   overflow: hidden;
 }
 
-/* Window bar: three dots, title, actions */
+/* Header bar: traffic dots, title, actions */
 .bar {
   display: flex;
   align-items: center;
   gap: var(--bond-space-12);
-  min-height: 34px;
-  padding: var(--bond-space-4) var(--bond-space-8) var(--bond-space-4) var(--bond-space-12);
-  background: var(--bond-surface);
-  border-bottom: 1px solid var(--bond-border);
+  min-height: 40px;
+  padding: var(--bond-space-4) var(--bond-space-8) var(--bond-space-4) var(--bond-space-16);
+  background: var(--bond-surface-muted);
+  border-bottom: 1px solid var(--bond-border-subtle);
 }
 
 .dots {
@@ -46,7 +52,7 @@
 }
 
 .dotGreen {
-  background: var(--bond-savings);
+  background: var(--bond-emerald);
 }
 
 .title {
@@ -57,7 +63,7 @@
   white-space: nowrap;
   color: var(--bond-text-secondary);
   font-size: var(--bond-text-xs);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
 }
 
 .actions {
@@ -67,8 +73,11 @@
   flex: none;
 }
 
+/* Buttons: 6px radius, hairline border, 160ms micro-interactions */
 .action {
-  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
   padding: 0 var(--bond-space-8);
   border: 1px solid var(--bond-border);
   border-radius: var(--bond-radius-sm);
@@ -77,10 +86,13 @@
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-xs);
   white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .action:hover {
   border-color: var(--bond-border-strong);
+  background: var(--bond-side-hover);
   color: var(--bond-text);
 }
 
@@ -93,14 +105,14 @@
 }
 
 .actionOn {
-  border-color: var(--bond-savings-border);
-  background: var(--bond-savings-soft);
-  color: var(--bond-savings-text);
+  border-color: var(--bond-primary-border);
+  background: var(--bond-primary-soft);
+  color: var(--bond-primary-text);
 }
 
 .actionOk {
-  border-color: var(--bond-savings-border);
-  color: var(--bond-savings-text);
+  border-color: var(--bond-emerald-border);
+  color: var(--bond-emerald-text);
 }
 
 .actionError {
@@ -110,20 +122,29 @@
 
 .segmented {
   display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--bond-radius-sm);
+  background: var(--bond-surface);
 }
 
-.segmented .action + .action {
-  border-left-width: 0;
+.segmented .action {
+  border-color: transparent;
+}
+
+.segmented .action:hover {
+  border-color: transparent;
 }
 
 .stats {
   display: inline-flex;
   gap: var(--bond-space-8);
   font-size: var(--bond-text-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 .statAdd {
-  color: var(--bond-savings-text);
+  color: var(--bond-emerald-text);
 }
 
 .statDel {
@@ -134,8 +155,8 @@
 .tabs {
   display: flex;
   overflow-x: auto;
-  background: var(--bond-surface);
-  border-bottom: 1px solid var(--bond-border);
+  background: var(--bond-surface-muted);
+  border-bottom: 1px solid var(--bond-border-subtle);
   scrollbar-width: thin;
 }
 
@@ -144,16 +165,17 @@
   align-items: center;
   gap: var(--bond-space-8);
   flex: none;
-  min-height: 32px;
+  min-height: 36px;
   padding: 0 var(--bond-space-12);
   border: 0;
-  border-right: 1px solid var(--bond-border);
   border-top: 2px solid transparent;
   background: transparent;
   color: var(--bond-text-muted);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-xs);
   white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .tab:hover {
@@ -161,12 +183,15 @@
 }
 
 .tabActive {
-  border-top-color: var(--bond-savings);
-  background: var(--bond-surface-muted);
+  border-top-color: var(--bond-primary);
+  background: var(--bond-surface);
   color: var(--bond-text);
 }
 
 .tabLang {
+  padding: 1px 5px;
+  border-radius: var(--bond-radius-sm);
+  background: var(--bond-surface-3);
   color: var(--bond-text-muted);
   font-size: 10px;
   letter-spacing: 0.04em;
@@ -176,6 +201,7 @@
 .body {
   overflow: auto;
   min-height: 0;
+  background: var(--bond-surface);
 }
 
 .pre {
@@ -185,6 +211,7 @@
   padding: var(--bond-space-8) 0;
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-sm);
+  font-variant-numeric: tabular-nums;
   line-height: 20px;
   tab-size: 2;
   white-space: pre;
@@ -200,6 +227,7 @@
   padding-right: var(--bond-space-16);
 }
 
+/* Line-number gutter (Geist Mono). content-box + fixed width keeps diff columns aligned. */
 .ln {
   position: sticky;
   left: 0;
@@ -209,6 +237,8 @@
   padding: 0 var(--bond-space-12) 0 var(--bond-space-8);
   background: var(--bond-surface-muted);
   color: var(--bond-text-muted);
+  font-family: var(--bond-font-mono);
+  font-variant-numeric: tabular-nums;
   text-align: right;
   user-select: none;
 }
@@ -230,29 +260,35 @@
   padding-left: var(--bond-space-4);
 }
 
-/* Diff lines */
+/* Diff lines: high contrast; a 2px inset edge marks additions and removals */
 .add {
-  background: var(--bond-savings-soft);
+  background: rgba(39, 166, 68, 0.16);
+  box-shadow: inset 2px 0 0 var(--bond-emerald);
 }
 
 .add .sign {
-  color: var(--bond-savings-text);
+  color: var(--bond-emerald-text);
+  font-weight: 600;
 }
 
 .add .ln {
-  background: var(--bond-savings-soft);
+  background: rgba(39, 166, 68, 0.26);
+  color: var(--bond-emerald-text);
 }
 
 .del {
-  background: var(--bond-danger-soft);
+  background: rgba(238, 68, 68, 0.16);
+  box-shadow: inset 2px 0 0 var(--bond-danger);
 }
 
 .del .sign {
   color: var(--bond-danger-text);
+  font-weight: 600;
 }
 
 .del .ln {
-  background: var(--bond-danger-soft);
+  background: rgba(238, 68, 68, 0.26);
+  color: var(--bond-danger-text);
 }
 
 .filler {
@@ -284,41 +320,46 @@
 
 .gapRow {
   display: block;
+  padding: var(--bond-space-4) var(--bond-space-12);
 }
 
+/* Folded unchanged context: rounded strip that expands on click */
 .gap {
   display: block;
   width: 100%;
-  padding: 2px var(--bond-space-12);
-  border: 0;
-  border-top: 1px solid var(--bond-border);
-  border-bottom: 1px solid var(--bond-border);
+  padding: 3px var(--bond-space-12);
+  border: 1px solid var(--bond-border);
+  border-radius: var(--bond-radius-sm);
   background: var(--bond-info-soft);
   color: var(--bond-info-text);
   font-family: var(--bond-font-mono);
   font-size: var(--bond-text-xs);
+  font-variant-numeric: tabular-nums;
   text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .gap:hover {
+  border-color: var(--bond-info-border);
   color: var(--bond-text);
 }
 
-/* Syntax tokens */
+/* Syntax tokens (night). Dedicated hues so they never collapse into the primary accent. */
 .tok_key {
-  color: var(--bond-info-text);
+  color: #66b2ff;
 }
 
 .tok_string {
-  color: var(--bond-savings-text);
+  color: #5ee17d;
 }
 
 .tok_number {
-  color: var(--bond-attention-text);
+  color: #ffc466;
 }
 
 .tok_keyword {
-  color: var(--bond-danger-text);
+  color: #ff8080;
 }
 
 .tok_comment {
@@ -347,7 +388,8 @@
 .skeleton {
   display: block;
   height: 10px;
-  background: var(--bond-border);
+  border-radius: var(--bond-radius-sm);
+  background: var(--bond-border-strong);
 }
 
 .srOnly {
@@ -362,15 +404,76 @@
   border: 0;
 }
 
+/* Light theme: explicit readable values (night tokens are too pale on white) */
+:global([data-theme="claro"]) .window {
+  background: #ffffff;
+  box-shadow: var(--bond-edge-highlight), 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+:global([data-theme="claro"]) .tok_key {
+  color: #0761d1;
+}
+
+:global([data-theme="claro"]) .tok_string {
+  color: #137a2c;
+}
+
+:global([data-theme="claro"]) .tok_number {
+  color: #ab570a;
+}
+
+:global([data-theme="claro"]) .tok_keyword {
+  color: #c50000;
+}
+
+:global([data-theme="claro"]) .add {
+  background: rgba(39, 166, 68, 0.1);
+}
+
+:global([data-theme="claro"]) .add .ln,
+:global([data-theme="claro"]) .add .sign {
+  color: #137a2c;
+}
+
+:global([data-theme="claro"]) .del {
+  background: rgba(238, 68, 68, 0.08);
+}
+
+:global([data-theme="claro"]) .del .ln,
+:global([data-theme="claro"]) .del .sign {
+  color: #c50000;
+}
+
+:global([data-theme="claro"]) .actionOk,
+:global([data-theme="claro"]) .statAdd {
+  color: #137a2c;
+}
+
+:global([data-theme="claro"]) .actionOk {
+  border-color: rgba(39, 166, 68, 0.45);
+}
+
+:global([data-theme="claro"]) .statDel {
+  color: #c50000;
+}
+
+:global([data-theme="claro"]) .dotGreen {
+  background: #27a644;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .action,
   .tab,
   .gap {
-    transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
+    transition:
+      color var(--bond-duration-micro) var(--bond-ease-tactical),
+      border-color var(--bond-duration-micro) var(--bond-ease-tactical),
+      background-color var(--bond-duration-micro) var(--bond-ease-tactical);
   }
 
+  /* Finite pulse (3 cycles, about 4.8 s): a loading skeleton never loops forever. */
   .skeleton {
-    animation: pulse 1.4s ease-in-out infinite;
+    animation: pulse 1.6s ease-in-out 3;
   }
 }
 
