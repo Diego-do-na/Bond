@@ -19204,11 +19204,11 @@ tasks:
   agents: []
   tier: heavy
   kind: frontend
-  status: claimed
+  status: done
   owner: AaronHero03-copilot
   branch: task/T133
   claimed_at: '2026-12-12T07:06:06+00:00'
-  done_at: null
+  done_at: '2026-12-12T07:13:21+00:00'
   agent: copilot
   route:
     mode: router
@@ -19219,6 +19219,120 @@ tasks:
     - frontend is a strength (+2.5)
     - heavy task for cost 1 agent (-2.0)
     - history on frontend (+0.8)
+  handoff:
+    files:
+    - docs/ux-checklist-v2.md
+    - web/README.md
+    - web/src/App.module.css
+    - web/src/components/AgentPresence.module.css
+    - web/src/components/CommandPalette/CommandPalette.module.css
+    - web/src/components/Explain/Explain.module.css
+    - web/src/components/vgpu/AgentField.module.css
+    - web/src/components/vgpu/AgentField.tsx
+    - web/src/components/vgpu/RedactionShimmer.module.css
+    - web/src/components/vgpu/RedactionShimmer.tsx
+    - web/src/components/vgpu/vgpu.test.tsx
+    - web/src/screens/agentes/index.tsx
+    - web/src/screens/agentes/team/TeamMap.tsx
+    - web/src/screens/apps/AppsScreen.module.css
+    - web/src/screens/fugas/FugasScreen.module.css
+    - web/src/screens/home/HomeScreen.module.css
+    commits:
+    - 'style(web): align Linear Vercel interface'
+    notes: '# T133 — Integración Linear + Vercel
+
+
+      ## Construido
+
+
+      Normaliza escala y ritmo de encabezados; mejora controles táctiles del shell;
+      elimina radios cero editables dentro del scope y limita pulsos decorativos.
+      README y checklist actualizados.
+
+
+      ## API pública
+
+
+      - `AgentField(props: AgentFieldProps)`: nuevo `paused?: boolean` para detener
+      el fondo WebGPU del mapa.
+
+      - `TeamMap(props: TeamMapProps)`: pasa su control Pausar/Reanudar al fondo WebGPU.
+
+      - `RedactionShimmer(props: RedactionShimmerProps)`: firma sin cambios; barrido
+      GPU y fallback son de una sola pasada.
+
+
+      ## Decisiones y pendiente
+
+
+      - Encabezados de Fugas, Dinero, Apps y Agentes: 32–44 px; separación superior:
+      24 px.
+
+      - El pulso de `AgentPresence` y `Explain` termina tras pocas iteraciones; el
+      mapa mantiene un control de pausa accesible.
+
+      - Fuera de scope: `components/ui/Input.module.css` aún contiene `border-radius:
+      0`; loaders de `components/ui/*` conservan bucles. Requiere tarea con permiso
+      para esos archivos.
+
+      - No se corrió la suite completa ni revisión visual con navegador. `App.test.tsx`
+      tiene un fallo previo en el caso de storage bloqueado, que conserva su preferencia
+      guardada.
+
+
+      ## Lessons
+
+
+      - No cambiar `web/src/App.tsx`, `web/src/globals.css`, `web/src/theme.ts` ni
+      `web/src/components/ui/*` en este scope.
+
+      - Usa `npm ci --prefix web` si faltan dependencias; build puede advertir que
+      un chunk supera 500 kB.
+
+      - Node 26/jsdom: configura `NODE_OPTIONS=--localstorage-file=/tmp/<archivo-único>`
+      para Vitest.
+
+      - En este entorno no hay Chromium/Playwright; el servidor Vite mock sí respondió
+      HTTP 200.'
+    card: '**T133 INTERFACE CARD — Linear + Vercel Polish & Integration (5 Sections)**
+
+      **Provides:** Normalized headers (32–44px, 24px top spacing) across Fugas, Dinero,
+      Apps, and Agentes; improved shell touch controls; pausable WebGPU map background;
+      single-pass redaction shimmer; updated `web/README.md` and `docs/ux-checklist-v2.md`.
+
+      **API & Files:**
+
+      - `web/src/components/vgpu/AgentField.tsx`: `export function AgentField(props:
+      AgentFieldProps)` (exports `AgentFieldTone`, `AgentFieldVariant`, `AgentFieldProps`
+      with new `paused?: boolean`).
+
+      - `web/src/components/vgpu/RedactionShimmer.tsx`: `export function RedactionShimmer(props:
+      RedactionShimmerProps)` (signature unchanged; single-pass GPU sweep and fallback).
+
+      - `web/src/screens/agentes/index.tsx`: `export function AgentesScreen()`.
+
+      - `TeamMap(props: TeamMapProps)`: forwards its accessible Pausar/Reanudar toggle
+      to `AgentField`''s `paused` prop.
+
+      **How to call / run:** Pass `paused` to `AgentField` to stop/resume the WebGPU
+      background. Use `npm ci --prefix web` if deps are missing; set `NODE_OPTIONS=--localstorage-file=/tmp/<unique-file>`
+      for Vitest on Node 26/jsdom; run mock server with `VITE_BOND_MOCK=1 npm --prefix
+      web run dev`.
+
+      **Cautions & Pending:**
+
+      - Out-of-scope leftovers: `web/src/components/ui/Input.module.css` still has
+      `border-radius: 0`, and `web/src/components/ui/*` loaders still loop (needs
+      a task permitted to edit `web/src/components/ui/*`).
+
+      - `AgentPresence` and `Explain` decorative pulses stop after a few iterations;
+      full test suite and browser visual audit were not executed (no Chromium/Playwright
+      available).
+
+      - `App.test.tsx` has a pre-existing failure in the blocked-storage case (retains
+      saved preference); `npm --prefix web run build` may warn about a chunk > 500
+      kB.'
+  duration_min: 7.3
 memory:
 - id: M004
   text: 'Transaction.id debe incluir el número de ocurrencia de la línea dentro de
@@ -19239,51 +19353,6 @@ memory:
   kinds: []
   source: human
   at: '2026-12-11T05:21:23+00:00'
-- id: M095
-  text: '`AgentEvent.data` is extensible, but current mock/SPEC event shapes do not
-    include ledger totals; do not present invented usage.'
-  paths:
-  - web/src/screens/AgentsLive.tsx
-  - web/src/screens/AgentsLive.module.css
-  - web/src/screens/AgentsLive.test.tsx
-  - web/src/components/AgentColumn.tsx
-  - web/src/components/DecisionTimeline.tsx
-  kinds:
-  - frontend
-  source: T065
-  at: '2026-12-11T06:00:22+00:00'
-- id: M096
-  text: Run the focused screen check with `npm --prefix web test -- --run src/screens/AgentsLive.test.tsx`;
-    `npm --prefix web run build` also type-checks.
-  paths:
-  - web/src/screens/AgentsLive.tsx
-  - web/src/screens/AgentsLive.module.css
-  - web/src/screens/AgentsLive.test.tsx
-  - web/src/components/AgentColumn.tsx
-  - web/src/components/DecisionTimeline.tsx
-  kinds:
-  - frontend
-  source: T065
-  at: '2026-12-11T06:00:22+00:00'
-- id: M097
-  text: '`send()` reads `get_settings()`; call `config.reset_settings()` after changing
-    EMAIL_* env vars in tests.'
-  paths:
-  - src/bond/actions/sender.py
-  - tests/test_actions_sender.py
-  kinds:
-  - backend
-  source: T032
-  at: '2026-12-11T06:01:05+00:00'
-- id: M098
-  text: 'The dry outbox is relative to cwd: tests should `monkeypatch.chdir(tmp_path)`.'
-  paths:
-  - src/bond/actions/sender.py
-  - tests/test_actions_sender.py
-  kinds:
-  - backend
-  source: T032
-  at: '2026-12-11T06:01:05+00:00'
 - id: M099
   text: Patch `smtplib.SMTP` (module attribute) to fake SMTP; sender calls `smtplib.SMTP(host,
     port, timeout=15)` as a context manager.
@@ -21613,3 +21682,47 @@ memory:
   - frontend
   source: T131
   at: '2026-12-12T07:04:22+00:00'
+- id: M293
+  text: No cambiar `web/src/App.tsx`, `web/src/globals.css`, `web/src/theme.ts` ni
+    `web/src/components/ui/*` en este scope.
+  paths:
+  - web/src/
+  - web/README.md
+  - docs/ux-checklist-v2.md
+  kinds:
+  - frontend
+  source: T133
+  at: '2026-12-12T07:13:21+00:00'
+- id: M294
+  text: Usa `npm ci --prefix web` si faltan dependencias; build puede advertir que
+    un chunk supera 500 kB.
+  paths:
+  - web/src/
+  - web/README.md
+  - docs/ux-checklist-v2.md
+  kinds:
+  - frontend
+  source: T133
+  at: '2026-12-12T07:13:21+00:00'
+- id: M295
+  text: 'Node 26/jsdom: configura `NODE_OPTIONS=--localstorage-file=/tmp/<archivo-único>`
+    para Vitest.'
+  paths:
+  - web/src/
+  - web/README.md
+  - docs/ux-checklist-v2.md
+  kinds:
+  - frontend
+  source: T133
+  at: '2026-12-12T07:13:21+00:00'
+- id: M296
+  text: En este entorno no hay Chromium/Playwright; el servidor Vite mock sí respondió
+    HTTP 200.
+  paths:
+  - web/src/
+  - web/README.md
+  - docs/ux-checklist-v2.md
+  kinds:
+  - frontend
+  source: T133
+  at: '2026-12-12T07:13:21+00:00'
