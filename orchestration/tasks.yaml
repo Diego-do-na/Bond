@@ -11280,11 +11280,11 @@ tasks:
   agents: []
   tier: standard
   kind: backend
-  status: claimed
+  status: done
   owner: Angel Landin-claude
   branch: task/T086
   claimed_at: '2026-12-11T23:30:59+00:00'
-  done_at: null
+  done_at: '2026-12-12T00:03:59+00:00'
   agent: claude
   route:
     mode: router
@@ -11316,6 +11316,123 @@ tasks:
     =========================== short test summary info ============================\n\
     FAILED tests/test_agents_registry.py::test_api_list_patch_and_activity - pyda...\n\
     1 failed, 6 passed in 3.85s"
+  handoff:
+    files:
+    - docs/agentes.md
+    - src/bond/agents/base.py
+    - src/bond/api/v2/routes_agents.py
+    - src/bond/product/agents_registry.py
+    - tests/test_agents_registry.py
+    commits:
+    - 'fix(agents): drop event data from activity entries'
+    - 'feat(agents): add registry with pause, token budget and activity'
+    notes: '# T086 handoff: registro de agentes
+
+
+      ## Built
+
+      - `product/agents_registry.py`: `list_agents()`, `agent_info(id)`, `is_known(id)`,
+      `pause/resume/set_paused(id, bool)`, `set_budget(id, n)`, `get_config(id) ->
+      (paused, budget, used)`, `check_gate(agent) -> "paused"|"budget_exhausted"|None`,
+      `record_event(event)`, `activity(agent=None, run_id=None, limit=50, offset=0)`,
+      `reset_runtime()`.
+
+      - `agents/base.py`: `run` consults `check_gate`; paused -> emits `paused`, returns
+      `{"skipped": "paused"}`; over budget -> emits `budget_exhausted`, forces dry.
+      `emit` feeds the registry.
+
+      - `routes_agents`: GET /v2/agents, PATCH /v2/agents/{id}, GET /v2/agents/activity
+      (+`run_id`, `offset`). POST/DELETE/draft/backtest still 501.
+
+      - `docs/agentes.md` section added.
+
+
+      ## Decisions / caveats
+
+      - The frozen `AgentEvent.type` Literal lacks `paused` / `budget_exhausted`;
+      `Agent.emit` builds them with `model_construct`. Those events cannot be stored
+      with `storage.append_event` + `load_events` (validation on load). Needs a contract
+      change to fix.
+
+      - `ActivityEntry.type` has no `paused`: API maps `paused` -> `finished`, `budget_exhausted`
+      -> `budget`.
+
+      - Built-in id is `consultor` (contract); `AgentName` in base.py has no consultor
+      yet; aliases `consultant`, `privacy`->coordinator.
+
+      - Used tokens come from `Ledger` (process lifetime; month rollover uses an in-memory
+      offset, lost on restart).
+
+      - Custom agents are not listed/patched (another task).
+
+
+      ## NOT verified
+
+      - Tests could not be run in my shell (`.venv/bin/pytest` needs approval). Attempt
+      1 failed only `test_api_list_patch_and_activity` (registry entries carry an
+      internal `data` key that `ActivityEntry` forbids); attempt 2 builds each entry
+      field by field. Re-run: `.venv/bin/pytest -q tests/test_agents_registry.py tests/test_agents_base.py
+      tests/test_api_v2_contract.py`.
+
+
+      ## Lessons
+
+      - Agent shells block `.venv/bin/pytest` and `python3 -` heredocs: use Write/Edit
+      for files.
+
+      - v2 schemas use `extra="forbid"`: build response dicts field by field, never
+      `{**internal_dict}`.
+
+      - `Agent.run` now touches the DB (`agent_config`) through `storage._transaction()`;
+      tests that must not create `bond.db` should chdir to tmp_path.'
+    card: '1. Registry (`src/bond/product/agents_registry.py`): `list_agents()`, `agent_info(id)`,
+      `is_known(id)`, `get_config(id) -> (paused, budget, used)`, `used_tokens(agent_id)
+      -> int`, `canonical(agent) -> str`, `record_event(event)`, `activity(agent=None,
+      run_id=None, limit=50, offset=0)`, `reset_runtime()`. The first three and `activity`
+      come from the handoff, not the spec''s signature list.
+
+      2. Control: `pause(id)`, `resume(id)`, `set_paused(id, paused: bool)`, `set_budget(id,
+      budget_tokens: int)`, `check_gate(agent) -> "paused" | "budget_exhausted" |
+      None`.
+
+      3. `Agent.run(input: dict) -> dict` (`src/bond/agents/base.py`) calls `check_gate`
+      first. Paused: emits `paused`, returns `{"skipped": "paused"}`. Over budget:
+      emits `budget_exhausted` and forces dry. `Agent.emit(type, message, data=None)`
+      feeds the registry.
+
+      4. HTTP (`routes_agents.py`): `GET /v2/agents`; `PATCH /v2/agents/{id}` with
+      `AgentPatch` {paused?, budget_tokens?}; `GET /v2/agents/activity?agent=&run_id=&limit=(1–500,
+      default 50)&offset=(≥0)`, newest first.
+
+      5. POST, DELETE, draft and backtest routes return 501. Custom agents are not
+      yet listed or patched.
+
+      6. Built-in ids: coordinador, auditor, negociador, constructor, consultor. `consultor`
+      is missing from `AgentName`; aliases are `consultant` and `privacy`→coordinator.
+
+      7. Caution: `paused` and `budget_exhausted` are missing from the frozen `AgentEvent.type`
+      Literal. `emit` builds them with `model_construct`, so they cannot round-trip
+      through `storage.append_event` / `load_events`. Fixing this needs a contract
+      change.
+
+      8. Caution: `ActivityEntry.type` has no `paused` or `budget_exhausted`. The
+      API maps them to `finished` and `budget`.
+
+      9. Caution: used tokens come from `Ledger` and last only the process lifetime.
+      The month-rollover offset is in memory and is lost on restart.
+
+      10. Caution: v2 schemas use `extra="forbid"`. Build response dicts field by
+      field, never `{**internal_dict}`. Registry entries carry an internal `data`
+      key.
+
+      11. Caution: `Agent.run` reads'
+  tokens:
+    input: 46
+    output: 24200
+    cache_read: 1351547
+    cache_write: 143167
+    sessions: 1
+  duration_min: 33.0
 - id: T087
   title: Carpeta vigilada y re-análisis programado
   description: 'Lee AGENTS.md, docs/spec-v2.md y, si ya existe, docs/contratos-v2.md
@@ -14739,3 +14856,42 @@ memory:
   - backend
   source: T084
   at: '2026-12-11T23:30:53+00:00'
+- id: M180
+  text: 'Agent shells block `.venv/bin/pytest` and `python3 -` heredocs: use Write/Edit
+    for files.'
+  paths:
+  - src/bond/product/agents_registry.py
+  - src/bond/agents/base.py
+  - src/bond/api/v2/routes_agents.py
+  - docs/agentes.md
+  - tests/test_agents_registry.py
+  kinds:
+  - backend
+  source: T086
+  at: '2026-12-12T00:03:59+00:00'
+- id: M181
+  text: 'v2 schemas use `extra="forbid"`: build response dicts field by field, never
+    `{**internal_dict}`.'
+  paths:
+  - src/bond/product/agents_registry.py
+  - src/bond/agents/base.py
+  - src/bond/api/v2/routes_agents.py
+  - docs/agentes.md
+  - tests/test_agents_registry.py
+  kinds:
+  - backend
+  source: T086
+  at: '2026-12-12T00:03:59+00:00'
+- id: M182
+  text: '`Agent.run` now touches the DB (`agent_config`) through `storage._transaction()`;
+    tests that must not create `bond.db` should chdir to tmp_path.'
+  paths:
+  - src/bond/product/agents_registry.py
+  - src/bond/agents/base.py
+  - src/bond/api/v2/routes_agents.py
+  - docs/agentes.md
+  - tests/test_agents_registry.py
+  kinds:
+  - backend
+  source: T086
+  at: '2026-12-12T00:03:59+00:00'
