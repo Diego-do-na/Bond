@@ -1,0 +1,331 @@
+.wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-8);
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--bond-glass-border);
+  background: var(--bond-glass-b);
+  border-radius: 0;
+}
+
+.stageCompact {
+  min-height: 240px;
+}
+
+.bgSlot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bgDefault {
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 50% 50%, var(--bond-savings-soft) 0%, transparent 62%),
+    linear-gradient(to right, var(--bond-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bond-border) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
+  opacity: 0.28;
+}
+
+.svg {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+  display: block;
+}
+
+.svgCompact {
+  max-height: 280px;
+}
+
+/* Orbit guide rings */
+.orbitRing {
+  fill: none;
+  stroke: var(--bond-border);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  opacity: 0.7;
+}
+
+.orbitOuter {
+  opacity: 0.45;
+  stroke-dasharray: 2 6;
+}
+
+.ringLabel {
+  fill: var(--bond-text-muted);
+  font-family: var(--bond-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Edges */
+.edgeBase {
+  fill: none;
+  stroke: var(--bond-border-strong);
+  stroke-width: 1.5;
+  opacity: 0.55;
+  transition: stroke 180ms ease, opacity 180ms ease, stroke-width 180ms ease;
+}
+
+.edgeCustom {
+  stroke-dasharray: 4 4;
+}
+
+.edgeVisited {
+  stroke: var(--bond-savings);
+  opacity: 0.6;
+}
+
+.edgeActive {
+  stroke: var(--bond-savings);
+  stroke-width: 2.5;
+  opacity: 1;
+  stroke-dasharray: 8 6;
+  animation: bondEdgeFlow 0.9s linear infinite;
+}
+
+.edgeActiveAttention {
+  stroke: var(--bond-attention);
+}
+
+.edgeActiveDanger {
+  stroke: var(--bond-danger);
+}
+
+.edgeActiveInfo {
+  stroke: var(--bond-info);
+}
+
+@keyframes bondEdgeFlow {
+  from {
+    stroke-dashoffset: 28;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Nodes */
+.nodeGroup {
+  cursor: pointer;
+  outline: none;
+}
+
+.nodeGroup:focus-visible .nodeOrb {
+  stroke: var(--bond-focus-ring);
+  stroke-width: 3;
+}
+
+.nodeOrb {
+  fill: var(--bond-surface);
+  stroke: var(--bond-border-strong);
+  stroke-width: 2;
+  transition: stroke 180ms ease, fill 180ms ease, stroke-width 180ms ease;
+}
+
+.nodeCenter .nodeOrb {
+  fill: var(--bond-savings-soft);
+  stroke: var(--bond-savings);
+  stroke-width: 2.25;
+}
+
+.nodeWorking .nodeOrb {
+  stroke: var(--bond-savings);
+}
+
+.nodePaused .nodeOrb {
+  stroke: var(--bond-text-muted);
+  stroke-dasharray: 4 3;
+  opacity: 0.72;
+}
+
+.nodeSelected .nodeOrb {
+  stroke: var(--bond-savings-hover);
+  stroke-width: 3;
+  fill: var(--bond-savings-soft);
+}
+
+.nodeActive .nodeOrb {
+  stroke: var(--bond-savings);
+  stroke-width: 3;
+  fill: var(--bond-savings-soft);
+}
+
+.nodeActiveAttention .nodeOrb {
+  stroke: var(--bond-attention);
+  fill: var(--bond-attention-soft);
+}
+
+.nodeActiveDanger .nodeOrb {
+  stroke: var(--bond-danger);
+  fill: var(--bond-danger-soft);
+}
+
+.nodeActiveInfo .nodeOrb {
+  stroke: var(--bond-info);
+  fill: var(--bond-info-soft);
+}
+
+.pulseRing {
+  fill: none;
+  stroke: var(--bond-savings);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bondNodePulse 1.4s ease-out infinite;
+}
+
+.pulseRingAttention {
+  stroke: var(--bond-attention);
+}
+
+.pulseRingDanger {
+  stroke: var(--bond-danger);
+}
+
+.pulseRingInfo {
+  stroke: var(--bond-info);
+}
+
+@keyframes bondNodePulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.nodeMonogram {
+  fill: var(--bond-text);
+  font-family: var(--bond-font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.nodeCenter .nodeMonogram {
+  font-size: 14px;
+  fill: var(--bond-savings-text);
+}
+
+.nodeLabel {
+  fill: var(--bond-text);
+  font-family: var(--bond-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.nodeSub {
+  fill: var(--bond-text-muted);
+  font-family: var(--bond-font-mono);
+  font-size: 10px;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.statusDot {
+  stroke: var(--bond-surface);
+  stroke-width: 2;
+}
+
+.dotWorking {
+  fill: var(--bond-savings);
+}
+
+.dotIdle {
+  fill: var(--bond-info);
+}
+
+.dotPaused {
+  fill: var(--bond-text-muted);
+}
+
+/* Footer legend / live ticker */
+.captionBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-8);
+  padding: var(--bond-space-8) var(--bond-space-12);
+  border: 1px solid var(--bond-border);
+  background: var(--bond-surface-muted);
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-secondary);
+}
+
+.ticker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bond-space-8);
+  min-width: 0;
+}
+
+.tickerDot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--bond-radius-round);
+  background: var(--bond-savings);
+  flex-shrink: 0;
+}
+
+.tickerDotIdle {
+  background: var(--bond-text-muted);
+}
+
+.tickerText {
+  font-family: var(--bond-font-mono);
+  color: var(--bond-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bond-space-12);
+  font-family: var(--bond-font-mono);
+  color: var(--bond-text-muted);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendDot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--bond-radius-round);
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edgeActive,
+  .pulseRing {
+    animation: none;
+  }
+}
