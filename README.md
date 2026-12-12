@@ -1,4 +1,6 @@
-# Bond
+<p align="center">
+  <img src="docs/assets/bond-banner.png" alt="Bond: agentes encubiertos para tu dinero" width="100%">
+</p>
 
 [![CI](https://github.com/Diego-do-na/Bond/actions/workflows/ci.yml/badge.svg)](https://github.com/Diego-do-na/Bond/actions/workflows/ci.yml)
 ![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
