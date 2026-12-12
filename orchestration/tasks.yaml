@@ -17719,11 +17719,21 @@ tasks:
   agents: []
   tier: standard
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: Angel Landin-claude
+  branch: task/T124
+  claimed_at: '2026-12-12T06:54:33+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: -0.183
+    tier: standard
+    kind: frontend
+    reasons:
+    - unlocks 1 (+3.0)
+    - standard task for cost 4 agent (-0.5)
+    - history on frontend (-0.2)
 - id: T125
   title: 'Rediseño Linear+Vercel: Agentes — Conectar servidor MCP (ConnectTab)'
   description: 'Lee AGENTS.md, web/AGENTS.md y web/DESIGN.md (v2.0 Linear + Vercel)
