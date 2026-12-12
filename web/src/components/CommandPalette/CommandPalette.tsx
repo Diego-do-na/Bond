@@ -3,6 +3,8 @@
  * quick actions ("Preguntar a Bond", "Crear agente", "Analizar con datos de ejemplo",
  * "Modo avión"), and search across leaks and apps by name.
  */
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { api as defaultApi } from "../../api/v2";
 import type { AirplaneState, AppCard, BondV2Client, LeakV2 } from "../../api/v2/types";
@@ -109,6 +111,7 @@ export function CommandPalette({
   const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const optionRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const listboxId = useId();
@@ -508,6 +511,30 @@ export function CommandPalette({
     }
   };
 
+  // Open choreography: panel rises in, then rows cascade (50ms rhythm). Runs only when the
+  // dialog is mounted, respects prefers-reduced-motion, and is skipped where matchMedia is absent (jsdom).
+  useGSAP(
+    () => {
+      const root = dialogRef.current;
+      if (!open || !root || typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          root,
+          { opacity: 0, y: -6, scale: 0.985 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.16, ease: "power2.out", clearProps: "transform,opacity" }
+        );
+        const rows = root.querySelectorAll<HTMLElement>('[role="option"]');
+        gsap.fromTo(
+          rows,
+          { opacity: 0, y: 4 },
+          { opacity: 1, y: 0, duration: 0.16, stagger: 0.05, ease: "power2.out", delay: 0.04, clearProps: "transform,opacity" }
+        );
+      });
+    },
+    { scope: dialogRef, dependencies: [open] }
+  );
+
   if (!open) return null;
 
   const grouped = GROUP_ORDER.map((group) => ({
@@ -529,6 +556,7 @@ export function CommandPalette({
       }}
     >
       <div
+        ref={dialogRef}
         className={styles.dialog}
         role="dialog"
         aria-modal="true"
