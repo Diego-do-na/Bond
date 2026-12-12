@@ -3,7 +3,9 @@
  * per-agent cards with presence, role, status, tools, permissions, metrics,
  * last 3 decisions (with 3-level Explain), pause Toggle, and editable budget Meter.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import {
   api,
   type ActivityEntry,
@@ -39,6 +41,7 @@ interface FeedbackState {
 const NUM_FMT = new Intl.NumberFormat("es-MX");
 
 export function TeamTab({ client = api }: TeamTabProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
   const [agents, setAgents] = useState<AgentInfo[]>([]);
   const [recentEvents, setRecentEvents] = useState<ActivityEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -131,6 +134,33 @@ export function TeamTab({ client = api }: TeamTabProps) {
     setSelectedAgentId((prev) => (prev === agentId ? null : agentId));
   }, []);
 
+  const isReady = !loading && !error && agents.length > 0;
+
+  useGSAP(
+    () => {
+      const root = rootRef.current;
+      if (!root || !isReady || typeof window === "undefined" || typeof window.matchMedia !== "function") {
+        return;
+      }
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const cards = root.querySelectorAll("[data-agent-card]");
+        if (cards.length > 0) {
+          gsap.from(cards, {
+            opacity: 0,
+            y: 10,
+            duration: 0.38,
+            stagger: 0.045,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          });
+        }
+      });
+      return () => mm.revert();
+    },
+    { scope: rootRef, dependencies: [isReady] }
+  );
+
   if (loading) {
     return (
       <div className={styles.loadingWrap} data-tab="equipo" data-state="loading">
@@ -141,10 +171,16 @@ export function TeamTab({ client = api }: TeamTabProps) {
             detail="Consultando el estado del equipo y sus presupuestos…"
           />
         </div>
-        <Skeleton variant="block" height={260} />
+        <div className={styles.skeletonFrame}>
+          <Skeleton variant="block" height={280} />
+        </div>
         <div className={styles.skeletonGrid}>
-          <Skeleton variant="block" height={240} />
-          <Skeleton variant="block" height={240} />
+          <div className={styles.skeletonFrame}>
+            <Skeleton variant="block" height={240} />
+          </div>
+          <div className={styles.skeletonFrame}>
+            <Skeleton variant="block" height={240} />
+          </div>
         </div>
       </div>
     );
@@ -192,9 +228,9 @@ export function TeamTab({ client = api }: TeamTabProps) {
     : agents;
 
   return (
-    <div className={styles.root} data-tab="equipo" data-state="ready">
+    <div ref={rootRef} className={styles.root} data-tab="equipo" data-state="ready">
       {feedback && (
-        <div className={styles.feedbackRow}>
+        <div className={styles.feedbackRow} aria-live="polite">
           <Toast
             tone={feedback.tone}
             title={feedback.title}
@@ -212,10 +248,12 @@ export function TeamTab({ client = api }: TeamTabProps) {
               {activeCount} activos · {pausedCount} pausados
             </span>
           </div>
+          <span className={styles.statDivider} aria-hidden="true" />
           <div className={styles.statItem}>
             <span className={styles.statLabel}>Propios</span>
             <span className={styles.statValue}>{customCount}</span>
           </div>
+          <span className={styles.statDivider} aria-hidden="true" />
           <div className={styles.statItem}>
             <span className={styles.statLabel}>Tokens del mes</span>
             <span className={styles.statValue}>
@@ -243,14 +281,20 @@ export function TeamTab({ client = api }: TeamTabProps) {
 
       <section className={styles.mapSection} aria-labelledby="team-map-heading">
         <div className={styles.sectionHeader}>
-          <div>
-            <h3 id="team-map-heading" className={styles.sectionTitle}>
-              Mapa del equipo
-            </h3>
+          <div className={styles.sectionHeadingGroup}>
+            <div className={styles.sectionTitleRow}>
+              <span className={styles.sectionIndex} aria-hidden="true">
+                01
+              </span>
+              <h3 id="team-map-heading" className={styles.sectionTitle}>
+                Mapa del equipo
+              </h3>
+            </div>
             <p className={styles.sectionSub}>
               Coordinador al centro, agentes de Bond alrededor y tus agentes propios en el anillo exterior.
             </p>
           </div>
+          <span className={styles.sectionRule} aria-hidden="true" />
           {selectedAgentId && (
             <Button variant="ghost" size="sm" onClick={() => setSelectedAgentId(null)}>
               Mostrar todos ({agents.length})
@@ -267,16 +311,22 @@ export function TeamTab({ client = api }: TeamTabProps) {
         />
       </section>
 
-      <section aria-labelledby="team-cards-heading">
-        <div className={styles.sectionHeader} style={{ marginBottom: "var(--bond-space-12)" }}>
-          <div>
-            <h3 id="team-cards-heading" className={styles.sectionTitle}>
-              Agentes ({visibleAgents.length})
-            </h3>
+      <section className={styles.cardsSection} aria-labelledby="team-cards-heading">
+        <div className={styles.sectionHeader}>
+          <div className={styles.sectionHeadingGroup}>
+            <div className={styles.sectionTitleRow}>
+              <span className={styles.sectionIndex} aria-hidden="true">
+                02
+              </span>
+              <h3 id="team-cards-heading" className={styles.sectionTitle}>
+                Agentes ({visibleAgents.length})
+              </h3>
+            </div>
             <p className={styles.sectionSub}>
               Cada agente explica sus últimas decisiones y respeta su presupuesto mensual de tokens.
             </p>
           </div>
+          <span className={styles.sectionRule} aria-hidden="true" />
           {selectedAgentId && <Badge tone="savings">Enfocado</Badge>}
         </div>
 

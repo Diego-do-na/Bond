@@ -1,17 +1,33 @@
+/* TeamMap — Linear + Vercel floating node topology stage.
+   Zero border-radius: 0, zero forest-green palette; dark default + [data-theme="claro"]. */
+
 .wrap {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--bond-space-8);
+  margin: 0;
 }
 
 .stage {
   position: relative;
   width: 100%;
   overflow: hidden;
-  border: 1px solid var(--bond-glass-border);
-  background: var(--bond-glass-b);
-  border-radius: 0;
+  border: 1px solid var(--bond-border);
+  border-radius: var(--bond-radius-xl);
+  background: linear-gradient(180deg, rgba(15, 16, 17, 0.86) 0%, rgba(8, 9, 10, 0.72) 100%);
+  box-shadow: var(--bond-edge-highlight), var(--bond-shadow-lg);
+  backdrop-filter: blur(14px);
+  transition: border-color var(--bond-duration-micro) var(--bond-ease-tactical),
+    box-shadow var(--bond-duration-micro) var(--bond-ease-tactical);
+}
+
+.wrap[data-live] .stage {
+  border-color: var(--bond-primary-border);
+  box-shadow: var(--bond-edge-highlight), 0 0 40px -14px rgba(94, 106, 210, 0.45), var(--bond-shadow-lg);
+}
+
+:global([data-theme="claro"]) .stage {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 250, 250, 0.9) 100%);
 }
 
 .stageCompact {
@@ -29,11 +45,109 @@
   width: 100%;
   height: 100%;
   background:
-    radial-gradient(circle at 50% 50%, var(--bond-savings-soft) 0%, transparent 62%),
-    linear-gradient(to right, var(--bond-border) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--bond-border) 1px, transparent 1px);
-  background-size: 100% 100%, 32px 32px, 32px 32px;
-  opacity: 0.28;
+    radial-gradient(ellipse 56% 52% at 50% 48%, rgba(94, 106, 210, 0.2), transparent 72%),
+    radial-gradient(ellipse 36% 32% at 72% 28%, rgba(80, 227, 194, 0.11), transparent 70%),
+    radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+  opacity: 0.55;
+}
+
+:global([data-theme="claro"]) .bgDefault {
+  background:
+    radial-gradient(ellipse 56% 52% at 50% 48%, rgba(94, 106, 210, 0.1), transparent 72%),
+    radial-gradient(ellipse 36% 32% at 72% 28%, rgba(80, 227, 194, 0.12), transparent 70%),
+    radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+  opacity: 0.65;
+}
+
+/* Top telemetry bar inside the stage */
+.telemetryBar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bond-space-12);
+  padding: 12px var(--bond-space-16) 4px;
+}
+
+.telemetryStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bond-space-8);
+  min-width: 0;
+}
+
+.telemetryDot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--bond-radius-round);
+  background: var(--bond-signal-cyan);
+  box-shadow: 0 0 10px rgba(80, 227, 194, 0.75);
+  flex-shrink: 0;
+}
+
+.telemetryDot[data-tone="lavender"] {
+  background: var(--bond-primary-hover);
+  box-shadow: 0 0 10px rgba(124, 135, 242, 0.75);
+}
+
+.telemetryDot[data-tone="amber"] {
+  background: var(--bond-attention);
+  box-shadow: 0 0 12px rgba(245, 166, 35, 0.8);
+}
+
+.telemetryDot[data-tone="danger"] {
+  background: var(--bond-danger);
+  box-shadow: 0 0 12px rgba(238, 68, 68, 0.8);
+}
+
+.telemetryMeta {
+  font-family: var(--bond-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--bond-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.motionToggle {
+  padding: 5px 12px;
+  border: 1px solid var(--bond-border);
+  border-radius: var(--bond-radius-pill);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--bond-text-secondary);
+  font-family: var(--bond-font-mono);
+  font-size: 11px;
+  line-height: 1.3;
+  cursor: pointer;
+  touch-action: manipulation;
+  flex-shrink: 0;
+  transition: border-color var(--bond-duration-micro) var(--bond-ease-tactical),
+    background-color var(--bond-duration-micro) var(--bond-ease-tactical),
+    color var(--bond-duration-micro) var(--bond-ease-tactical);
+}
+
+:global([data-theme="claro"]) .motionToggle {
+  background: var(--bond-surface-3);
+}
+
+.motionToggle:hover {
+  border-color: var(--bond-border-strong);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--bond-text);
+}
+
+:global([data-theme="claro"]) .motionToggle:hover {
+  background: var(--bond-surface-4);
+}
+
+.motionToggle:focus-visible {
+  outline: 2px solid var(--bond-focus-ring);
+  outline-offset: 2px;
 }
 
 .svg {
@@ -54,47 +168,51 @@
   fill: none;
   stroke: var(--bond-border);
   stroke-width: 1;
-  stroke-dasharray: 3 5;
-  opacity: 0.7;
+  stroke-dasharray: 3 6;
+  opacity: 0.75;
 }
 
 .orbitOuter {
-  opacity: 0.45;
-  stroke-dasharray: 2 6;
+  opacity: 0.5;
+  stroke-dasharray: 2 7;
 }
 
 .ringLabel {
   fill: var(--bond-text-muted);
   font-family: var(--bond-font-mono);
   font-size: 10px;
-  letter-spacing: 0.06em;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 /* Edges */
 .edgeBase {
   fill: none;
-  stroke: var(--bond-border-strong);
-  stroke-width: 1.5;
-  opacity: 0.55;
-  transition: stroke 180ms ease, opacity 180ms ease, stroke-width 180ms ease;
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 1.4;
+  opacity: 0.7;
+  transition: stroke var(--bond-duration-micro) var(--bond-ease-tactical),
+    opacity var(--bond-duration-micro) var(--bond-ease-tactical),
+    stroke-width var(--bond-duration-micro) var(--bond-ease-tactical);
+}
+
+:global([data-theme="claro"]) .edgeBase {
+  stroke: rgba(23, 23, 23, 0.16);
 }
 
 .edgeCustom {
-  stroke-dasharray: 4 4;
+  stroke-dasharray: 4 5;
 }
 
 .edgeVisited {
-  stroke: var(--bond-savings);
-  opacity: 0.6;
+  opacity: 0.85;
 }
 
 .edgeActive {
-  stroke: var(--bond-savings);
-  stroke-width: 2.5;
+  stroke: var(--bond-primary-hover);
+  stroke-width: 2.2;
   opacity: 1;
-  stroke-dasharray: 8 6;
-  animation: bondEdgeFlow 0.9s linear infinite;
 }
 
 .edgeActiveAttention {
@@ -106,62 +224,101 @@
 }
 
 .edgeActiveInfo {
-  stroke: var(--bond-info);
+  stroke: var(--bond-signal-cyan);
 }
 
-@keyframes bondEdgeFlow {
-  from {
-    stroke-dashoffset: 28;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
+/* Traveling signal pulses */
+.pulseOrb {
+  fill: var(--bond-primary-hover);
+  pointer-events: none;
+}
+
+.pulseOrb[data-tone="cyan"] {
+  fill: var(--bond-signal-cyan);
+}
+
+.pulseOrb[data-tone="lavender"] {
+  fill: #7c87f2;
+}
+
+.pulseOrb[data-tone="amber"] {
+  fill: var(--bond-attention);
+}
+
+.pulseOrb[data-tone="danger"] {
+  fill: var(--bond-danger);
 }
 
 /* Nodes */
 .nodeGroup {
   cursor: pointer;
   outline: none;
+  touch-action: manipulation;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.nodeGroup:hover .nodeOrb {
+  stroke: var(--bond-border-strong);
+  fill: var(--bond-surface-3);
 }
 
 .nodeGroup:focus-visible .nodeOrb {
   stroke: var(--bond-focus-ring);
-  stroke-width: 3;
+  stroke-width: 2.8;
 }
 
 .nodeOrb {
+  fill: var(--bond-surface-muted);
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1.6;
+  transition: stroke var(--bond-duration-micro) var(--bond-ease-tactical),
+    fill var(--bond-duration-micro) var(--bond-ease-tactical),
+    stroke-width var(--bond-duration-micro) var(--bond-ease-tactical);
+}
+
+:global([data-theme="claro"]) .nodeOrb {
   fill: var(--bond-surface);
-  stroke: var(--bond-border-strong);
-  stroke-width: 2;
-  transition: stroke 180ms ease, fill 180ms ease, stroke-width 180ms ease;
+  stroke: rgba(23, 23, 23, 0.18);
+}
+
+.nodeInnerRing {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.06);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+:global([data-theme="claro"]) .nodeInnerRing {
+  stroke: rgba(23, 23, 23, 0.06);
 }
 
 .nodeCenter .nodeOrb {
-  fill: var(--bond-savings-soft);
-  stroke: var(--bond-savings);
-  stroke-width: 2.25;
+  fill: rgba(94, 106, 210, 0.16);
+  stroke: var(--bond-primary-hover);
+  stroke-width: 2;
 }
 
 .nodeWorking .nodeOrb {
-  stroke: var(--bond-savings);
+  stroke: var(--bond-primary-hover);
 }
 
 .nodePaused .nodeOrb {
   stroke: var(--bond-text-muted);
   stroke-dasharray: 4 3;
-  opacity: 0.72;
+  opacity: 0.65;
 }
 
 .nodeSelected .nodeOrb {
-  stroke: var(--bond-savings-hover);
-  stroke-width: 3;
-  fill: var(--bond-savings-soft);
+  stroke: var(--bond-signal-cyan);
+  stroke-width: 2.5;
+  fill: rgba(80, 227, 194, 0.12);
 }
 
 .nodeActive .nodeOrb {
-  stroke: var(--bond-savings);
-  stroke-width: 3;
-  fill: var(--bond-savings-soft);
+  stroke: var(--bond-primary-hover);
+  stroke-width: 2.5;
+  fill: rgba(94, 106, 210, 0.22);
 }
 
 .nodeActiveAttention .nodeOrb {
@@ -175,47 +332,38 @@
 }
 
 .nodeActiveInfo .nodeOrb {
-  stroke: var(--bond-info);
-  fill: var(--bond-info-soft);
+  stroke: var(--bond-signal-cyan);
+  fill: rgba(80, 227, 194, 0.16);
 }
 
-.pulseRing {
+.radarRing {
   fill: none;
-  stroke: var(--bond-savings);
-  stroke-width: 2;
+  stroke: var(--bond-primary-hover);
+  stroke-width: 1.6;
+  pointer-events: none;
   transform-box: fill-box;
   transform-origin: center;
-  animation: bondNodePulse 1.4s ease-out infinite;
+  opacity: 0;
 }
 
-.pulseRingAttention {
+.radarAttention {
   stroke: var(--bond-attention);
 }
 
-.pulseRingDanger {
+.radarDanger {
   stroke: var(--bond-danger);
 }
 
-.pulseRingInfo {
-  stroke: var(--bond-info);
-}
-
-@keyframes bondNodePulse {
-  0% {
-    transform: scale(1);
-    opacity: 0.9;
-  }
-  100% {
-    transform: scale(1.65);
-    opacity: 0;
-  }
+.radarInfo {
+  stroke: var(--bond-signal-cyan);
 }
 
 .nodeMonogram {
   fill: var(--bond-text);
   font-family: var(--bond-font-mono);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.04em;
   text-anchor: middle;
   dominant-baseline: central;
   pointer-events: none;
@@ -223,14 +371,19 @@
 
 .nodeCenter .nodeMonogram {
   font-size: 14px;
-  fill: var(--bond-savings-text);
+  fill: var(--bond-primary-text);
+}
+
+:global([data-theme="claro"]) .nodeCenter .nodeMonogram {
+  fill: #4f5bd5;
 }
 
 .nodeLabel {
   fill: var(--bond-text);
   font-family: var(--bond-font-sans);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   text-anchor: middle;
   pointer-events: none;
 }
@@ -246,32 +399,39 @@
 .statusDot {
   stroke: var(--bond-surface);
   stroke-width: 2;
+  pointer-events: none;
 }
 
 .dotWorking {
-  fill: var(--bond-savings);
+  fill: var(--bond-primary-hover);
 }
 
 .dotIdle {
-  fill: var(--bond-info);
+  fill: var(--bond-signal-cyan);
 }
 
 .dotPaused {
   fill: var(--bond-text-muted);
 }
 
-/* Footer legend / live ticker */
+/* Integrated footer caption / live ticker */
 .captionBar {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--bond-space-8);
-  padding: var(--bond-space-8) var(--bond-space-12);
-  border: 1px solid var(--bond-border);
-  background: var(--bond-surface-muted);
+  gap: var(--bond-space-12);
+  padding: 10px var(--bond-space-16);
+  border-top: 1px solid var(--bond-border-subtle);
+  background: rgba(15, 16, 17, 0.72);
   font-size: var(--bond-text-xs);
   color: var(--bond-text-secondary);
+}
+
+:global([data-theme="claro"]) .captionBar {
+  background: var(--bond-surface-muted);
 }
 
 .ticker {
@@ -279,23 +439,42 @@
   align-items: center;
   gap: var(--bond-space-8);
   min-width: 0;
+  flex: 1 1 240px;
 }
 
 .tickerDot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: var(--bond-radius-round);
-  background: var(--bond-savings);
+  background: var(--bond-primary-hover);
+  box-shadow: 0 0 8px rgba(124, 135, 242, 0.7);
   flex-shrink: 0;
+}
+
+.tickerDot[data-tone="cyan"] {
+  background: var(--bond-signal-cyan);
+  box-shadow: 0 0 8px rgba(80, 227, 194, 0.7);
+}
+
+.tickerDot[data-tone="amber"] {
+  background: var(--bond-attention);
+  box-shadow: 0 0 8px rgba(245, 166, 35, 0.7);
+}
+
+.tickerDot[data-tone="danger"] {
+  background: var(--bond-danger);
+  box-shadow: 0 0 8px rgba(238, 68, 68, 0.7);
 }
 
 .tickerDotIdle {
   background: var(--bond-text-muted);
+  box-shadow: none;
 }
 
 .tickerText {
   font-family: var(--bond-font-mono);
-  color: var(--bond-text);
+  font-size: var(--bond-text-xs);
+  color: var(--bond-text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -307,6 +486,7 @@
   align-items: center;
   gap: var(--bond-space-12);
   font-family: var(--bond-font-mono);
+  font-size: 11px;
   color: var(--bond-text-muted);
 }
 
@@ -323,9 +503,25 @@
   display: inline-block;
 }
 
+.legendDot[data-tone="lavender"] {
+  background: var(--bond-primary-hover);
+}
+
+.legendDot[data-tone="cyan"] {
+  background: var(--bond-signal-cyan);
+}
+
+.legendDot[data-tone="amber"] {
+  background: var(--bond-attention);
+}
+
+.legendDot[data-tone="muted"] {
+  background: var(--bond-text-muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .edgeActive,
-  .pulseRing {
-    animation: none;
+  .pulseOrb,
+  .radarRing {
+    display: none;
   }
 }

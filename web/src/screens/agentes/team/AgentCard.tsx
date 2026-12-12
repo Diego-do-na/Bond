@@ -104,6 +104,7 @@ export function AgentCard({
 
   const cardClass = [
     styles.card,
+    onSelect ? styles.cardInteractive : "",
     selected ? styles.cardSelected : "",
     highlighted ? styles.cardHighlighted : "",
   ]
@@ -170,7 +171,7 @@ export function AgentCard({
           <span className={styles.sectionLabel}>Herramientas ({agent.tools.length})</span>
           <div className={styles.chipList}>
             {agent.tools.map((tool) => (
-              <span key={tool} className={styles.toolChip}>
+              <span key={tool} className={styles.toolChip} translate="no">
                 {tool}
               </span>
             ))}
@@ -196,11 +197,13 @@ export function AgentCard({
                     <time dateTime={decision.ts}>{formatEventTime(decision.ts)}</time>
                     {decision.ref &&
                       (href ? (
-                        <a href={href} className={styles.refLink}>
+                        <a href={href} className={styles.refLink} translate="no">
                           {decision.ref}
                         </a>
                       ) : (
-                        <span className={styles.refBadge}>{decision.ref}</span>
+                        <span className={styles.refBadge} translate="no">
+                          {decision.ref}
+                        </span>
                       ))}
                   </div>
                   <Explain
@@ -254,7 +257,10 @@ export function AgentCard({
                 <div className={styles.budgetInputWrap}>
                   <Input
                     label={`Nuevo límite para ${agent.name}`}
+                    name={`budget-${agent.id}`}
                     type="number"
+                    inputMode="numeric"
+                    autoComplete="off"
                     min={MIN_BUDGET}
                     max={MAX_BUDGET}
                     step={1000}
