@@ -1,5 +1,35 @@
 # Mini-apps
 
+## Plantillas v2 (`bond.replace.templates`)
+
+Catálogo disponible en `GET /v2/apps/templates` y creable con `POST /v2/apps/from-template` (`{"family": "...", "name": null}`). Cada plantilla devuelve un `MiniAppSpec` válido para `bond.replace.validator` y se publica automáticamente en el runtime local (`/a/{id}`):
+
+| Familia | Módulo | Tablas | Semilla |
+|---|---|---|---|
+| `cotizador` | `bond.replace.examples.cotizador` | `clientes`, `productos`, `cotizaciones`, `partidas` | Datos sintéticos de cotizaciones con subtotal, IVA (16 %) y total |
+| `inventario` | `bond.replace.templates.inventario` | `productos`, `movimientos` | Productos y movimientos de entrada/salida con existencia y valor calculados |
+| `agenda` | `bond.replace.templates.agenda_citas` | `citas`, `clientes`, `servicios` | Clientes, catálogo de servicios y citas con estado y recordatorio |
+| `gastos_compartidos` | `bond.replace.templates.gastos_compartidos` | `gastos`, `participantes` | Gastos compartidos con monto por persona y total pagado por participante |
+| `suscripciones` | `bond.replace.templates.suscripciones_familia` | `suscripciones`, `miembros` | Servicios familiares con costo anual calculado y gasto por miembro |
+| `presupuesto` | `bond.replace.templates.presupuesto` | `categorias` | Una fila por categoría de gasto sembrada con el gasto real del último mes del workspace, meta mensual editable y `disponible = meta - gasto_mes` |
+
+Si el workspace aún no tiene movimientos, `presupuesto` siembra las 12 categorías de gasto en `$0.00` para que la app sea utilizable desde el primer día.
+
+## Comparativa honesta (`bond.replace.compare`)
+
+`GET /v2/apps/compare/{family}` devuelve el SaaS de referencia, su costo anual, el costo de la mini-app local (`$0.00`) y las listas honestas `covers` (qué sí resuelve la mini-app) y `missing` (qué no cubre, por ejemplo el cotizador no timbra CFDI ni hace conciliación bancaria).
+
+Cuando el usuario tiene una fuga activa en el workspace que coincide con la familia (p. ej. Alegra para `cotizador`), la comparativa usa el nombre del servicio y el costo anual real detectado en sus estados de cuenta.
+
+## Versiones y diff (`bond.product.app_versions`)
+
+Las versiones se leen directamente de `app_specs` (`(id, version)`):
+
+- `GET /v2/apps`: lista las mini-apps guardadas (versión más reciente de cada una) como `AppCard`.
+- `GET /v2/apps/{app_id}/versions`: historial ascendente con autor (`builder` en v1, `user` en ediciones posteriores) y resumen del cambio entre versiones consecutivas.
+- `GET /v2/apps/{app_id}/diff?from=&to=`: diff unificado (`difflib.unified_diff`) sobre el JSON canónico con llaves ordenadas (`sort_keys=True`). Sin `from`/`to`, compara las dos últimas versiones.
+- La edición en lenguaje natural sigue pasando por v1 `POST /apps/{spec_id}/edit`, que crea la siguiente versión y migra las tablas locales.
+
 ## Ejemplo: cotizador
 
 Spec de referencia (`bond.replace.examples.cotizador.COTIZADOR`). `get_example(family)` devuelve una copia:
